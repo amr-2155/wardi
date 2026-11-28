@@ -59,8 +59,9 @@ export interface AudioPlayerActions {
   loadReciters: () => Promise<void>;
   /** Select a reciter by ID. */
   selectReciter: (reciterId: string) => Promise<void>;
-  /** Load and prepare a surah for playback. */
-  loadSurah: (surah: number, startAyah?: number) => Promise<void>;
+  /** Load and prepare a surah for playback. Pass autoplay to start playing
+      as soon as the first verse's source lands on the element. */
+  loadSurah: (surah: number, startAyah?: number, autoplay?: boolean) => Promise<void>;
   /** Play the loaded track. */
   play: () => void;
   /** Pause playback. */
@@ -192,6 +193,10 @@ export function AudioPlayerProvider({
      re-rendered with the new track. A ref keeps play() from seeing the old
      (null) state and silently doing nothing. */
   const currentTrackRef = useRef<AudioTrack | null>(null);
+  /* Play intent recorded while the verse src is still resolving: play()
+     before player.load() lands is a silent no-op, so the load path checks
+     this ref and starts playback the moment the source is on the element. */
+  const playWhenReadyRef = useRef(false);
   // Per-verse retry budget for fail-stop handling (reset on every new track)
   const verseRetryRef = useRef<{ url: string; retried: boolean }>({
     url: "",
@@ -343,6 +348,7 @@ export function AudioPlayerProvider({
     if (sleepTimerEndsAt === null) return;
     const id = setTimeout(() => {
       setSleepTimerEndsAt(null);
+      playWhenReadyRef.current = false;
       playerRef.current?.pause();
     }, Math.max(0, sleepTimerEndsAt - Date.now()));
     return () => clearTimeout(id);
@@ -447,7 +453,12 @@ export function AudioPlayerProvider({
   // Loads the verse-level audio queue for sequential playback.
   // startAyah (default 1) supports manual resume from a saved position.
   const loadSurahInternal = useCallback(
-    async (surahNum: number, reciterId?: string, startAyah = 1) => {
+    async (
+      surahNum: number,
+      reciterId?: string,
+      startAyah = 1,
+      autoplay = false
+    ) => {
       const reciterIdResolved = reciterId ?? settings.selectedReciter;
       if (!reciterIdResolved) {
         setError("اختر قارئًا أولًا.");
@@ -504,7 +515,12 @@ export function AudioPlayerProvider({
         setCurrentVerseIndex(startIndex);
 
         // Load the first verse into the player (through the verse cache).
-        void resolveAudioSrc(firstTrack.url).then((u) => player.load(u));
+        void resolveAudioSrc(firstTrack.url).then((u) => {
+          player.load(u);
+          const want = autoplay || playWhenReadyRef.current;
+          playWhenReadyRef.current = false;
+          if (want) void player.play().catch(() => {});
+        });
       } catch {
         setError(
           isOnline()
@@ -528,9 +544,11 @@ export function AudioPlayerProvider({
       setCurrentReciter(reciter);
       setSettings((prev) => ({ ...prev, selectedReciter: reciterId }));
 
-      // If we had a track loaded, reload it with the new reciter
+      // If we had a track loaded, reload it with the new reciter; keep
+      // playing when the user was listening (it used to just stop).
       if (currentSurah) {
-        await loadSurahInternal(currentSurah.number, reciterId);
+        const keepPlaying = playerRef.current?.isPlaying ?? false;
+        await loadSurahInternal(currentSurah.number, reciterId, 1, keepPlaying);
       }
 
       setError(null);
@@ -539,8 +557,8 @@ export function AudioPlayerProvider({
   );
 
   const loadSurah = useCallback(
-    (surahNum: number, startAyah?: number) =>
-      loadSurahInternal(surahNum, undefined, startAyah),
+    (surahNum: number, startAyah?: number, autoplay = false) =>
+      loadSurahInternal(surahNum, undefined, startAyah, autoplay),
     [loadSurahInternal]
   );
 
@@ -549,7 +567,8 @@ export function AudioPlayerProvider({
     [selectReciter]
   );
 
-  // Resume from a saved fail-stop position (manual only — never autoplayed).
+  // Resume from a saved fail-stop position. Never fires automatically on app
+  // start; the banner tap is what triggers it, and that tap starts playing.
   const resumeCb = useCallback(async () => {
     const pos = loadAudioResume();
     if (!pos) return;
@@ -558,17 +577,19 @@ export function AudioPlayerProvider({
       setCurrentReciter(reciter);
       setSettings((prev) => ({ ...prev, selectedReciter: pos.reciterId }));
     }
-    await loadSurahInternal(pos.surah, pos.reciterId, pos.ayah);
+    await loadSurahInternal(pos.surah, pos.reciterId, pos.ayah, true);
   }, [reciters, loadSurahInternal]);
 
   const playCb = useCallback(() => {
     /* Never bail on a stale render-time `currentTrack`: loadSurah() sets the
        track and resolves in the same async action that then calls play(). */
     if (!currentTrackRef.current) return;
+    playWhenReadyRef.current = true;
     void player.play();
   }, [player]);
 
   const pauseCb = useCallback(() => {
+    playWhenReadyRef.current = false;
     player.pause();
   }, [player]);
 
@@ -580,16 +601,67 @@ export function AudioPlayerProvider({
   );
 
   const previousCb = useCallback(() => {
-    // Previous → previous surah
+    // Previous → previous surah; keep playing if the user was listening.
     if (!currentSurah || currentSurah.number <= 1) return;
-    void loadSurahInternal(currentSurah.number - 1);
+    const keepPlaying =
+      (playerRef.current?.isPlaying ?? false) || playWhenReadyRef.current;
+    void loadSurahInternal(currentSurah.number - 1, undefined, 1, keepPlaying);
   }, [currentSurah, loadSurahInternal]);
 
   const nextCb = useCallback(() => {
-    // Next → next surah
+    // Next → next surah; keep playing if the user was listening.
     if (!currentSurah || currentSurah.number >= SURAH_COUNT) return;
-    void loadSurahInternal(currentSurah.number + 1);
+    const keepPlaying =
+      (playerRef.current?.isPlaying ?? false) || playWhenReadyRef.current;
+    void loadSurahInternal(currentSurah.number + 1, undefined, 1, keepPlaying);
   }, [currentSurah, loadSurahInternal]);
+
+  // --- Lock screen / media keys (Media Session API) ---
+  // Shows the recited surah + reciter on the lock screen and notification
+  // shade, and wires headset / lock-screen buttons to the player.
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) {
+      return;
+    }
+    const ms = navigator.mediaSession;
+    ms.setActionHandler("play", () => playCb());
+    ms.setActionHandler("pause", () => pauseCb());
+    ms.setActionHandler("previoustrack", () => previousCb());
+    ms.setActionHandler("nexttrack", () => nextCb());
+    return () => {
+      ms.setActionHandler("play", null);
+      ms.setActionHandler("pause", null);
+      ms.setActionHandler("previoustrack", null);
+      ms.setActionHandler("nexttrack", null);
+    };
+  }, [playCb, pauseCb, previousCb, nextCb]);
+
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) {
+      return;
+    }
+    if (!currentSurah || !currentTrack) return;
+    navigator.mediaSession.metadata = new window.MediaMetadata({
+      title:
+        currentTrack.ayah !== undefined
+          ? `${currentSurah.name} · ${currentTrack.ayah}`
+          : currentSurah.name,
+      artist: currentReciter?.name ?? "",
+      album: "Wardi",
+      artwork: [{ src: "/icon.png", sizes: "512x512", type: "image/png" }],
+    });
+  }, [currentSurah, currentReciter, currentTrack]);
+
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) {
+      return;
+    }
+    navigator.mediaSession.playbackState = player.isPlaying
+      ? "playing"
+      : currentTrack
+        ? "paused"
+        : "none";
+  }, [player.isPlaying, currentTrack]);
 
   const setVolumeCb = useCallback(
     (volume: number) => {

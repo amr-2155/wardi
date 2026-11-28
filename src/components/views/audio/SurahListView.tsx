@@ -32,19 +32,25 @@ export function SurahListView({
     currentTrack,
     resumePosition,
     player,
-    actions: { loadSurah, pause, resume },
+    actions: { loadSurah, play, pause, resume },
   } = useAudioPlayer();
 
   // Auto-load the last-played surah from settings if no surah is loaded yet.
   // (This is handled by AudioProvider on mount via persisted settings.)
 
   const handlePlay = (surah: number) => {
-    if (currentSurah?.number === surah && player.isPlaying) {
-      void pause();
-    } else {
-      void loadSurah(surah);
-      // play() will be called once the track is loaded via AudioProvider
+    if (currentSurah?.number === surah) {
+      // Row of the loaded surah toggles play/pause; it never restarts it.
+      if (player.isPlaying) {
+        pause();
+      } else {
+        play();
+      }
+      return;
     }
+    // One tap on a new surah starts listening immediately: load with
+    // autoplay, no second tap on the player's big button.
+    void loadSurah(surah, undefined, true);
   };
 
   // Determine if a surah row is currently playing
@@ -139,13 +145,11 @@ export function SurahListView({
             <div
               key={s.number}
               className={`flex items-center gap-1 rounded-xl border border-transparent pe-1 transition-colors ${
-                isThisSurah
-                  ? "border-gold/30 bg-primary-soft"
-                  : "hover:bg-surface-2"
-              } ${
                 isPlaying
                   ? "bg-primary-deep text-white hover:bg-primary-deep"
-                  : ""
+                  : isThisSurah
+                    ? "border-gold/30 bg-primary-soft"
+                    : "hover:bg-surface-2"
               }`}
             >
             <button
@@ -183,7 +187,9 @@ export function SurahListView({
                     <Clock size={12} className="text-gold-strong" />
                   )}
                 </div>
-                <span className="text-[10px] text-muted">
+                <span
+                  className={`text-[10px] ${isPlaying ? "text-white/70" : "text-muted"}`}
+                >
                   {t("audio.ayahCount", { count: s.ayahCount })}
                 </span>
               </div>
