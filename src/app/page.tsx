@@ -202,6 +202,7 @@ export default function Page() {
             {tab === "khatma" && <KhatmaView data={data} />}
             {tab === "library" && (
               <LibraryView
+                key={openAudioSignal}
                 quran={quran}
                 data={data}
                 onOpen={setView}

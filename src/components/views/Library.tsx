@@ -1,7 +1,7 @@
 "use client";
 
 import { Bookmark, BookOpen, Check, ChevronLeft, Clock3, HeartHandshake, History, ArrowDownToLine, MoonStar, PenLine, ScrollText, Search, Shuffle, Sparkles, Sunrise, Target } from "lucide-react";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { Card, SegmentControl, Sheet } from "@/components/ui";
 import { DatasetNotice } from "@/components/DatasetNotice";
 import { VerseText } from "@/components/quran";
@@ -48,15 +48,13 @@ export function LibraryView({
   const [query, setQuery] = useState("");
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [section, setSection] = useState<"search" | "bookmarks" | "index">("search");
-  const [subSection, setSubSection] = useState<"verses" | "audio">("verses");
-  /* The MiniPlayer expand button bumps this signal; skip the initial 0 so a
-     fresh mount stays on the verses sub-section. */
-  useEffect(() => {
-    if (openAudioSignal === 0) return;
-    setSection("search");
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSubSection("audio");
-  }, [openAudioSignal]);
+  /* The MiniPlayer expand button bumps openAudioSignal, and page.tsx remounts
+     this view with the signal as key: the lazy initializer then opens the
+     audio sub-section directly, with no effect and no extra render. Ordinary
+     visits keep the verses sub-section. */
+  const [subSection, setSubSection] = useState<"verses" | "audio">(() =>
+    openAudioSignal > 0 ? "audio" : "verses"
+  );
   const [indexTab, setIndexTab] = useState<"surahs" | "juz">("surahs");
   const [duaOpen, setDuaOpen] = useState(false);
   const [sajdaOpen, setSajdaOpen] = useState(false);
