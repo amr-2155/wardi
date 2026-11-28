@@ -554,8 +554,6 @@ const ARABIC_INVENTORY = {
     "not translatable copy: the Arabic-Indic digit table used to shape numerals",
   "src/components/views/audio/RecitersView.tsx":
     "out of the approved W2 scope: reciter genre labels",
-  "src/components/ProgressRing.tsx":
-    "out of the approved W2 scope: shared aria-label",
   "src/components/TadabburSheet.tsx":
     "out of the approved W2 scope: copy notice (the full-tafsir CTA is now localized)",
 };

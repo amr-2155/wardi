@@ -2,6 +2,8 @@
 
 import type { CSSProperties, ReactNode } from "react";
 
+import { useLocale } from "@/lib/locale";
+
 export function ProgressRing({
   percent,
   size = 64,
@@ -35,13 +37,14 @@ export function ProgressRing({
   const offset = circumference - (clamped / 100) * circumference;
   /* Keep the pointer legible even on a very thin ring. */
   const dotRadius = Math.max(2.2, stroke * 0.62);
+  const { t } = useLocale();
 
   return (
     <div
       className={`relative shrink-0 ${className}`}
       style={{ width: size, height: size }}
       role="img"
-      aria-label={`التقدم ${clamped}%`}
+      aria-label={t("ui.progress", { percent: clamped })}
     >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <circle

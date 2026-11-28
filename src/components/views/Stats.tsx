@@ -96,7 +96,10 @@ export function StatsView({ data, onBack }: { data: WardData; onBack: () => void
         />
       </div>
 
-      <Card className="mt-3 flex items-center justify-between p-4">
+      {/* flex-wrap + gap: in English the two value lines are wide enough to
+          overlap with justify-between; wrapping drops the month block below
+          instead of colliding. */}
+      <Card className="mt-3 flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
           <p className="text-[11px] text-muted">{t("stats.avgReading")}</p>
           <p className="text-xl font-black">

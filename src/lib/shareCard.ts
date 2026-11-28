@@ -182,7 +182,9 @@ async function render(
   }
 
   const verseBlock = lineHeight * lines.length;
-  const height = Math.min(MAX_HEIGHT, Math.max(900, 300 + verseBlock + 190));
+  // Sized by content: a short ayah gets a compact card instead of a tall
+  // frame with a dead band under the reference line.
+  const height = Math.min(MAX_HEIGHT, Math.max(700, 300 + verseBlock + 190));
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = height;
@@ -316,7 +318,9 @@ function renderWeek(
   palettes: { quran: string; ui: string }
 ): HTMLCanvasElement {
   const p = input.theme === "dark" ? DARK : LIGHT;
-  const height = 1180;
+  // Header block ends at y = 170 + 64 + 64; the 2x2 grid starts 70 below it.
+  // Height follows the grid bottom so the card has no empty lower third.
+  const height = 298 + 70 + 2 * 250 + 28 + 172;
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = height;
