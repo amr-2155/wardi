@@ -503,25 +503,25 @@ function GrowthCell({
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`flex flex-col gap-2 rounded-2xl border p-3 text-start transition active:scale-[0.98] ${
+      className={`flex flex-col gap-1.5 rounded-2xl border px-2.5 py-2 text-start transition active:scale-[0.98] ${
         checked ? "border-primary/40 bg-primary-soft" : "border-line bg-surface-2/60"
       }`}
     >
       <span className="flex w-full items-center justify-between gap-2">
-        <span className="text-[13px] font-black leading-5">{label}</span>
+        <span className="text-[12px] font-black leading-4">{label}</span>
         <span
-          className={`flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+          className={`flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors ${
             checked ? "bg-primary" : "bg-surface-3"
           }`}
         >
           <span
-            className={`h-4 w-4 rounded-full bg-white shadow transition-all ${
+            className={`h-3 w-3 rounded-full bg-white shadow transition-all ${
               checked ? "ms-auto" : ""
             }`}
           />
         </span>
       </span>
-      {description && <span className="block text-[10px] leading-4 text-muted">{description}</span>}
+      {description && <span className="block text-[9px] leading-3.5 text-muted">{description}</span>}
     </button>
   );
 }
