@@ -201,7 +201,10 @@ export default function Page() {
                 key={openAudioSignal}
                 quran={quran}
                 data={data}
-                onOpen={setView}
+                onOpen={(v, mode) => {
+                  if (v === "mushaf" && mode) setMushafMode(mode);
+                  setView(v);
+                }}
                 onOpenAyah={(ayahId) => setQuranRoute({ mode: "ayah", ayahId })}
                 onOpenDaily={() =>
                   quran.daily && setQuranRoute({ mode: "ayah", ayahId: quran.daily.ref })

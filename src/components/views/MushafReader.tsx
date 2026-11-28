@@ -504,6 +504,7 @@ function DockButton({
   toolsTrigger = false,
   expanded,
   finish = false,
+  marker = false,
 }: {
   icon: ReactNode;
   label: string;
@@ -517,6 +518,8 @@ function DockButton({
   expanded?: boolean;
   /** The finish-page check: gold ink and ring so it reads as the commit action. */
   finish?: boolean;
+  /** The small bookmark toggle in the progress row (round 28). */
+  marker?: boolean;
 }) {
   return (
     <button
@@ -525,6 +528,7 @@ function DockButton({
       disabled={disabled}
       aria-label={label}
       data-finish={finish || undefined}
+      data-marker={marker || undefined}
       aria-expanded={expanded}
       aria-pressed={active || undefined}
       aria-disabled={disabled || undefined}
@@ -542,6 +546,14 @@ function DockButton({
               border: "1px solid color-mix(in oklab, var(--mgold-strong) 72%, transparent)",
               boxShadow: "0 10px 22px -12px color-mix(in oklab, var(--mgold) 80%, transparent)",
             }
+          : marker
+            ? {
+                color: "var(--mgold)",
+                background: active
+                  ? "color-mix(in oklab, var(--mgold) 24%, var(--mpaper-top))"
+                  : "color-mix(in oklab, var(--mpaper-top) 88%, white)",
+                border: "1.5px solid var(--mgold)",
+              }
           : finish
             ? {
                 color: "var(--mgold)",
@@ -1979,7 +1991,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
       if (walkDir !== null) endWalk();
       advancingRef.current = true;
       setDoneFlash(true);
-      tryVibrate(45);
+      tryVibrate(22); // light tick on finish (Amr, round 28)
       let nextPage = page;
       if (page < range.end) nextPage = page + 1;
       const doneNext = nextPage - range.start + 1;
@@ -2002,7 +2014,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
     if (walkDir !== null) endWalk();
     advancingRef.current = true;
     setDoneFlash(true);
-    tryVibrate(45);
+    tryVibrate(22); // light tick on finish (Amr, round 28)
 
     const reached = clampPage(page, range.start, range.end);
     const wasComplete = wardIsComplete(sessionRef.current);
@@ -2334,6 +2346,16 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
       info: pageInfo(dataset, meta, clampPage(b, 1, 604)),
     }));
   }, [session.bookmarks, quran.dataset, quran.meta]);
+
+  /* One-tap bookmark of the page on screen (round 28): saves it when absent,
+     removes it when already saved. The list is the session's bookmarks, which
+     the Library lists under the saved tab. */
+  const pageMarked = page !== null && (session.bookmarks ?? []).includes(page);
+  const toggleBookmark = useCallback(() => {
+    if (page === null) return;
+    if ((sessionRef.current.bookmarks ?? []).includes(page)) removeBookmark(page);
+    else saveBookmark();
+  }, [page, removeBookmark, saveBookmark]);
 
   /* Session elapsed time label, derived from the open-timestamp snapshot. */
   const elapsedLabel = useMemo(() => {
@@ -3153,6 +3175,14 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
             >
               {String(Math.round(donePct))}%
             </span>
+            <DockButton
+              icon={<Bookmark size={14} strokeWidth={2.6} fill={pageMarked ? "currentColor" : "none"} />}
+              label={t(pageMarked ? "mushaf.bookmarkRemove" : "mushaf.bookmark")}
+              marker
+              active={pageMarked}
+              disabled={page === null}
+              onClick={toggleBookmark}
+            />
           </div>
 
           {/* DONE LINE — only the completed state keeps a calm confirmation

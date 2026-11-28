@@ -9,14 +9,18 @@ import { TAFSIR, TOPICS } from "@/data/quran";
 import { tadabburPool } from "@/lib/quran/tafsir";
 import { useLocale } from "@/lib/locale";
 import type { FullViewId } from "@/lib/types";
+import type { ReaderMode } from "@/components/SegmentedControl";
 import type { QuranData } from "@/hooks/useQuran";
 import type { Chapter, Verse, QuranSearchResult } from "@/lib/quran/types";
 import { DATASET_META } from "@/lib/quran/store";
-import { fromArabicIndic } from "@/lib/quran/mushaf";
+import { fromArabicIndic, pageInfo } from "@/lib/quran/mushaf";
 import { refFromGlobalId } from "@/lib/quran/progress";
 import {
   MUSHAF_QURAN_LAST_PAGE_KEY,
+  loadQuranSession,
+  loadSession,
   resolveQuranResumePage,
+  saveQuranResumePage,
 } from "@/lib/quran/mushafSession";
 import { QURAN_DUA_REFS, SAJDA_REFS } from "@/data/quranLists";
 import { useDailyEssentials } from "@/hooks/useDailyEssentials";
@@ -38,7 +42,7 @@ export function LibraryView({
   data: WardData;
   onOpenAyah: (ayahId: string) => void;
   onOpenDaily: () => void;
-  onOpen: (view: FullViewId) => void;
+  onOpen: (view: FullViewId, mode?: ReaderMode) => void;
   /* Bumped each time the MiniPlayer asks to open the audio screen; the
      effect below flips the sub-section to audio. */
   openAudioSignal: number;
@@ -56,6 +60,20 @@ export function LibraryView({
     openAudioSignal > 0 ? "audio" : "verses"
   );
   const [indexTab, setIndexTab] = useState<"surahs" | "juz">("surahs");
+  /* Pages the reader saved with its one-tap bookmark (round 28). Read once
+     per mount from the mushaf sessions (storage is unreadable at prerender,
+     so the lazy initializer falls back to empty). */
+  const [savedPages] = useState<number[]>(() => {
+    try {
+      const all = [
+        ...(loadQuranSession()?.bookmarks ?? []),
+        ...(loadSession()?.bookmarks ?? []),
+      ];
+      return [...new Set(all)].filter((n) => Number.isInteger(n) && n >= 1 && n <= 604);
+    } catch {
+      return [];
+    }
+  });
   const [duaOpen, setDuaOpen] = useState(false);
   const [sajdaOpen, setSajdaOpen] = useState(false);
   /* Last mushaf page the user actually read; null until mounted (the key
@@ -323,7 +341,7 @@ export function LibraryView({
         <SegmentControl<"search" | "bookmarks" | "index">
           options={[
             { value: "search", label: t("library.searchTab") },
-            { value: "bookmarks", label: `${t("library.bookmarksTab")} (${quran.bookmarks.length})` },
+            { value: "bookmarks", label: `${t("library.bookmarksTab")} (${quran.bookmarks.length + savedPages.length})` },
             { value: "index", label: t("library.indexTab") },
           ]}
           value={section}
@@ -512,7 +530,7 @@ export function LibraryView({
             <div className="mt-5">
               <DatasetNotice quran={quran} />
             </div>
-          ) : quran.bookmarks.length === 0 ? (
+          ) : quran.bookmarks.length === 0 && savedPages.length === 0 ? (
             <Card className="mt-10 p-10 text-center text-muted animate-fade-up">
               <Bookmark size={30} className="mx-auto mb-3" />
               {t("library.noBookmarks")}
@@ -520,6 +538,44 @@ export function LibraryView({
             </Card>
           ) : (
             <div className="mt-5 flex flex-col gap-2.5">
+              {savedPages.length > 0 && (
+                <>
+                  <p className="text-[11px] font-black text-muted">{t("library.savedPages")}</p>
+                  {savedPages.map((pg) => {
+                    const info =
+                      quran.dataset && quran.meta ? pageInfo(quran.dataset, quran.meta, pg) : null;
+                    return (
+                      <button
+                        key={`page-${pg}`}
+                        type="button"
+                        data-saved-page={pg}
+                        onClick={() => {
+                          saveQuranResumePage(pg);
+                          onOpen("mushaf", "quran");
+                        }}
+                        className="flex w-full items-center gap-3 rounded-[22px] border border-gold/30 bg-gold-soft p-3.5 text-start shadow-sm transition active:scale-[0.99]"
+                      >
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold text-primary-deep">
+                          <Bookmark size={18} fill="currentColor" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-black">
+                            {t("mushaf.pageNumber", { page: String(pg) })}
+                          </span>
+                          {info && (
+                            <span className="block truncate text-[11px] font-bold text-muted">
+                              {t("mushaf.surah", { name: info.surah })}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                  {quran.bookmarks.length > 0 && (
+                    <p className="mt-2 text-[11px] font-black text-muted">{t("library.savedAyahs")}</p>
+                  )}
+                </>
+              )}
               {quran.bookmarks.map((ref, i) => {
                 const resolved = quran.getAyah(ref);
                 if (!resolved) return null;

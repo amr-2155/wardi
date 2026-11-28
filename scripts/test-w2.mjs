@@ -251,8 +251,8 @@ const FROZEN_HASHES = {
      with a padding transition. Round 26b (Amr: raise the bottom page number):
      its bare-state offset moved from ~0.6rem to 1.5rem. Round 27 (Amr: all
      numbers read in Latin digits): the UI chrome dropped toArabicIndic and
-     ar-EG formatters gained u-nu-latn. Round 27c (Amr: a small progress circle up top): the bare-state corner progress ring now shows in every skin. Round 27e (Amr: a check button that finishes the page): a gold check DockButton in the dock calls the existing finishPage. Tap/gesture/zoom logic untouched. */
-  "src/components/views/MushafReader.tsx": "9E5D9BD1A541459E",
+     ar-EG formatters gained u-nu-latn. Round 27c (Amr: a small progress circle up top): the bare-state corner progress ring now shows in every skin. Round 27e (Amr: a check button that finishes the page): a gold check DockButton in the dock calls the existing finishPage. Round 28 (Amr: one-tap bookmark + light haptic on finish): a small bookmark toggle in the progress row saves/removes the page, and finishPage vibrates lightly. Tap/gesture/zoom logic untouched. */
+  "src/components/views/MushafReader.tsx": "324DDC2B8AFC3A17",
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for
