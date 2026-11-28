@@ -704,6 +704,7 @@ const AR: Record<string, string> = {
   "ui.progress": "التقدم {{percent}}%",
 
   "audio.searchPlaceholder": "ابحث عن قارئ...",
+  "audio.searchSurahPlaceholder": "ابحث عن سورة...",
   "audio.noReciters": "لم يتم العثور على قراء.",
   "audio.selected": "محدد",
   "audio.surahs": "قائمة السور",
@@ -733,6 +734,7 @@ const AR: Record<string, string> = {
   "audio.resume": "استئناف",
   "audio.resumeLabel": "استئناف {{surah}} — آية {{ayah}}",
   "audio.ayahCount": "{{count}} آية",
+  "audio.ayahOf": "آية {{ayah}} من {{total}}",
   "library.versesTab": "آيات",
   "library.audioTab": "الصوت",
   "library.audioDesc": "قراءة منطوقة للقرآن",
@@ -1625,6 +1627,7 @@ const EN: Record<string, string> = {
   "ui.progress": "Progress {{percent}}%",
 
   "audio.searchPlaceholder": "Search reciters...",
+  "audio.searchSurahPlaceholder": "Search surahs...",
   "audio.noReciters": "No reciters found.",
   "audio.selected": "Selected",
   "audio.surahs": "Surahs",
@@ -1654,6 +1657,7 @@ const EN: Record<string, string> = {
   "audio.resume": "Resume",
   "audio.resumeLabel": "Resume {{surah}} — verse {{ayah}}",
   "audio.ayahCount": "{{count}} verses",
+  "audio.ayahOf": "Verse {{ayah}} of {{total}}",
   "library.versesTab": "Verses",
   "library.audioTab": "Audio",
   "library.audioDesc": "Listen to Quran recitation",

@@ -18,6 +18,7 @@ export function AudioPlayer() {
   const {
     currentReciter,
     currentSurah,
+    currentTrack,
     player,
     playbackRate,
     repeatAyah,
@@ -105,6 +106,14 @@ export function AudioPlayer() {
           <p className="text-xs text-muted">
             {currentReciter?.name || ""}
           </p>
+          {currentSurah && currentTrack?.ayah !== undefined && (
+            <p className="text-[10px] font-bold text-gold-strong">
+              {t("audio.ayahOf", {
+                ayah: currentTrack.ayah,
+                total: currentSurah.ayahCount,
+              })}
+            </p>
+          )}
         </div>
         {player.state === "loading" && (
           <Loader2 size={16} className="animate-spin text-gold-strong" />

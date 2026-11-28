@@ -1,9 +1,10 @@
 "use client";
 
-import { Play, Pause, Clock, ArrowDownToLine, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Play, Pause, Clock, ArrowDownToLine, Trash2, Search } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useLocale } from "@/lib/locale";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
+import { matchesArabic } from "@/lib/arabicSearch";
 import { formatTime } from "@/hooks/useAudio";
 import { audioProvider } from "@/lib/audio";
 import {
@@ -55,6 +56,21 @@ export function SurahListView({
 
   // Determine if a surah row is currently playing
   const playingSurah = currentSurah?.number;
+
+  /* Filter box: matches the Arabic name without diacritics, the English
+     name, or the exact surah number — 114 rows is a long scroll. */
+  const [surahQuery, setSurahQuery] = useState("");
+  const visibleSurahs = useMemo(() => {
+    const q = surahQuery.trim();
+    if (!q) return surahs;
+    const asNum = Number(q);
+    return surahs.filter(
+      (s) =>
+        (Number.isInteger(asNum) && s.number === asNum) ||
+        matchesArabic(s.name, q) ||
+        s.englishName.toLowerCase().includes(q.toLowerCase())
+    );
+  }, [surahs, surahQuery]);
 
   /* Whole-surah downloads: pct while running, plus a version counter that
      re-reads the cache index after a download/delete finishes. */
@@ -130,9 +146,25 @@ export function SurahListView({
         </button>
       )}
 
+      {/* Surah filter */}
+      <div className="relative">
+        <Search
+          size={17}
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+        />
+        <input
+          type="search"
+          value={surahQuery}
+          onChange={(e) => setSurahQuery(e.target.value)}
+          placeholder={t("audio.searchSurahPlaceholder")}
+          aria-label={t("audio.searchSurahPlaceholder")}
+          className="w-full rounded-2xl border border-line bg-surface px-4 py-2.5 pr-3 pl-10 text-sm font-bold text-ink outline-none placeholder:font-normal placeholder:text-muted focus-within:border-gold/40"
+        />
+      </div>
+
       {/* Surah list */}
       <div className="flex flex-col gap-0.5">
-        {surahs.map((s) => {
+        {visibleSurahs.map((s) => {
           const isPlaying = s.number === playingSurah && player.isPlaying;
           const isThisSurah = s.number === currentSurah?.number;
 

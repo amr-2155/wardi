@@ -535,6 +535,15 @@ export function AudioPlayerProvider({
 
   const selectReciter = useCallback(
     async (reciterId: string) => {
+      /* "" is the list view's "back to reciters": clear the selection so the
+         reciter list shows. It used to fall into the not-found branch and
+         the back button did nothing. */
+      if (reciterId === "") {
+        setCurrentReciter(null);
+        setSettings((prev) => ({ ...prev, selectedReciter: "" }));
+        setError(null);
+        return;
+      }
       const reciter = reciters.find((r) => r.id === reciterId);
       if (!reciter) {
         setError("لم يتم العثر على القارئ المطلوب.");
@@ -545,10 +554,12 @@ export function AudioPlayerProvider({
       setSettings((prev) => ({ ...prev, selectedReciter: reciterId }));
 
       // If we had a track loaded, reload it with the new reciter; keep
-      // playing when the user was listening (it used to just stop).
+      // playing when the user was listening (it used to just stop), and
+      // keep the verse position instead of restarting from ayah 1.
       if (currentSurah) {
         const keepPlaying = playerRef.current?.isPlaying ?? false;
-        await loadSurahInternal(currentSurah.number, reciterId, 1, keepPlaying);
+        const keepAyah = currentTrackRef.current?.ayah ?? 1;
+        await loadSurahInternal(currentSurah.number, reciterId, keepAyah, keepPlaying);
       }
 
       setError(null);
