@@ -247,13 +247,27 @@ function fitGlyph(
   /* "page" measures the printed page itself, not the glyph block, so the sheet
      — including its frame and margins — is shown whole and never cropped. */
   const whole = mode === "page" || !box;
-  const cw = whole ? PAGE_W : box.r - box.l;
-  const ch = whole ? PAGE_H : box.b - box.t;
-  const offX = whole ? 0 : box.l;
-  const offY = whole ? 0 : box.t;
+  /* The glyph box is a TIGHT ink bounding box: fitting it exactly sliced the
+     outer letters against the screen edges (and the drawn gold frame) on full
+     pages like Baqarah 3. A small paper halo around the ink keeps every glyph
+     whole, and the non-fill modes also keep the ink inside the gold frame
+     (inset 10px) with a little air around it. "full" stays edge-to-edge — its
+     documented trade — and the halo alone protects its glyphs. */
+  const HALO_X = 26;
+  const HALO_Y = 20;
+  const FRAME_GAP = 14;
+  const l = whole ? 0 : Math.max(0, box.l - HALO_X);
+  const r = whole ? PAGE_W : Math.min(PAGE_W, box.r + HALO_X);
+  const tp = whole ? 0 : Math.max(0, box.t - HALO_Y);
+  const bt = whole ? PAGE_H : Math.min(PAGE_H, box.b + HALO_Y);
+  const cw = r - l;
+  const ch = bt - tp;
+  const offX = l;
+  const offY = tp;
+  const inset = whole || mode === "full" ? 0 : FRAME_GAP;
   const ratio = cw / ch;
-  const aw = area.w;
-  const ah = area.h;
+  const aw = Math.max(1, area.w - inset * 2);
+  const ah = Math.max(1, area.h - inset * 2);
   let bw = Math.min(aw, ah * ratio);
   let bh = bw / ratio;
   if (mode === "full") {
@@ -2538,7 +2552,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
             className="mushaf-position-pill mx-auto flex min-w-0 max-w-[76%] flex-col items-center justify-center gap-0.5 rounded-full px-3.5 py-1 text-center transition active:scale-[0.99]"
           >
             <span
-              className="block w-full truncate font-quran text-[15px] font-bold leading-tight"
+              className="block w-full truncate font-quran text-[15px] leading-normal"
               style={{ color: "var(--mink)" }}
             >
               {info

@@ -18,6 +18,12 @@ public class MainActivity extends BridgeActivity {
     registerPlugin(WardiNavigationPlugin.class);
     registerPlugin(WardiWidgetPlugin.class);
     super.onCreate(savedInstanceState);
+    // Draw the WebView edge-to-edge. The mushaf reader hides the system bars,
+    // and the strip the status bar used to occupy stayed behind as a dark
+    // band over the page while the WebView was boxed below it. Now the paper
+    // reaches the top of the screen, and screens keep their content clear of
+    // the bars through env(safe-area-inset-*) (viewport-fit: cover).
+    WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
     // The mushaf reader hides the system bars from JS through Capacitor's
     // built-in SystemBars plugin. This behaviour lets an edge swipe reveal
     // them for a moment instead of leaving them pinned over the page.

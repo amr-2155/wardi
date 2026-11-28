@@ -68,7 +68,7 @@ html{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;scrol
 
 html.dark{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}
 
-body{background:var(--bg);min-height:100dvh;color:var(--ink);font-family:var(--font-cairo), "Segoe UI", system-ui, sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizelegibility}
+body{background:var(--bg);min-height:100dvh;color:var(--ink);font-family:var(--font-cairo), "Segoe UI", system-ui, sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizelegibility;padding-top:env(safe-area-inset-top, 0px)}
 
 .font-quran{letter-spacing:normal;word-spacing:normal;font-weight:400}
 
@@ -466,9 +466,13 @@ input[type=number]{appearance:textfield}
 }
 .mushaf-position-pill > span:first-child{
   font-size:16px;
-  line-height:1.2;
-  font-weight:600;
-  letter-spacing:-.01em;
+  /* Amiri has no bold cut: a synthesized 600 smeared the fine strokes while
+     the tight tracking and line box clipped the descenders (dots/tails), so
+     «سورة البقرة» read as «سورة الفقة». The face stays Amiri at its natural
+     weight with room for its descenders. */
+  line-height:1.5;
+  font-weight:400;
+  letter-spacing:normal;
 }
 .mushaf-position-pill > span:last-child{
   margin-top:0;

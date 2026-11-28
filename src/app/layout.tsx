@@ -36,6 +36,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  /* cover lets the WebView draw edge-to-edge so env(safe-area-inset-*) carry
+     real values on the device; without it every inset resolves to 0. */
+  viewportFit: "cover",
   themeColor: "#123b30",
 };
 
