@@ -234,8 +234,13 @@ const FROZEN_HASHES = {
      12-page glyph cache, and the skin preference read moved to a lazy
      initializer (lint rule on setState-in-effect). Round 4 same day: recent
      search chips + diacritic-insensitive match highlighting in the search
-     sheet. Immersive behaviour covered by test-mushaf.mjs. */
-  "src/components/views/MushafReader.tsx": "906A123163173243",
+     sheet. Immersive behaviour covered by test-mushaf.mjs.
+     Re-pinned again 2026-11-28 (round 22, Amr-flagged design fixes): the
+     position-pill surah label dropped the synthesized bold weight/tight
+     tracking that clipped Amiri's descenders ("البقرة" read as "الفقة"), and
+     the glyph fit gained a paper halo + frame gap so edge glyphs no longer
+     overlap the drawn gold frame. Layout/fit/behaviour otherwise unchanged. */
+  "src/components/views/MushafReader.tsx": "B3CF078EFCB84652",
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for
