@@ -3175,6 +3175,13 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               navigation surface or losing anything when it fades away. */}
           <div className="mushaf-dock flex items-center justify-center gap-2.5 px-3">
             <DockButton
+              icon={<Check size={14} strokeWidth={3} />}
+              label={t("mushaf.finishPage")}
+              finish
+              disabled={page === null || (isQuranMode ? !canNext : isDone)}
+              onClick={finishPage}
+            />
+            <DockButton
               icon={<ChevronLeft size={17} className="rtl:-scale-x-100" />}
               label={t("mushaf.prevShort")}
               disabled={!canPrev}
@@ -3220,13 +3227,6 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               icon={<Type size={17} />}
               label={t("mushaf.textSize")}
               onClick={() => setTextSizeOpen(true)}
-            />
-            <DockButton
-              icon={<Check size={19} strokeWidth={3} />}
-              label={t("mushaf.finishPage")}
-              finish
-              disabled={page === null || (isQuranMode ? !canNext : isDone)}
-              onClick={finishPage}
             />
             <DockButton
               icon={<ChevronRight size={17} className="rtl:-scale-x-100" />}

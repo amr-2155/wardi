@@ -730,6 +730,8 @@ input[type=number]{appearance:textfield}
   color:var(--mgold) !important;
 }
 .mushaf-dock .mushaf-dock-btn:not([data-primary]){width:2.4rem;height:2.4rem}
+/* Round 27f (Amr): the check sits at the right end and is smaller. */
+.mushaf-dock .mushaf-dock-btn[data-finish]{width:1.85rem;height:1.85rem;margin-inline:.2rem}
 /* ── Quran page redesign, round 4: four directions ─────────────────────
    The reader root carries data-skin. Each block is a whole direction, not a
    tweak: a different silhouette for the header, the page surface and the
