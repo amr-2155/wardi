@@ -167,7 +167,8 @@ check("I12: the footer is a shallow reading dock, not a second toolbar", () => {
   const footer = reader.slice(reader.indexOf("<footer"), reader.indexOf("</footer>"));
   for (const token of [
     "skipVerse",
-    "finishPage",
+    /* finishPage left this list in round 27e: Amr asked for a gold check
+       in the dock that finishes the page. */
     "jumpTo",
     "flowDown",
     "flowUp",

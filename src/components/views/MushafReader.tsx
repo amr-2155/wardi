@@ -503,6 +503,7 @@ function DockButton({
   primary = false,
   toolsTrigger = false,
   expanded,
+  finish = false,
 }: {
   icon: ReactNode;
   label: string;
@@ -514,6 +515,8 @@ function DockButton({
   toolsTrigger?: boolean;
   /** Set on the tools trigger so the panel's state is announced. */
   expanded?: boolean;
+  /** The finish-page check: gold ink and ring so it reads as the commit action. */
+  finish?: boolean;
 }) {
   return (
     <button
@@ -521,6 +524,7 @@ function DockButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
+      data-finish={finish || undefined}
       aria-expanded={expanded}
       aria-pressed={active || undefined}
       aria-disabled={disabled || undefined}
@@ -538,6 +542,13 @@ function DockButton({
               border: "1px solid color-mix(in oklab, var(--mgold-strong) 72%, transparent)",
               boxShadow: "0 10px 22px -12px color-mix(in oklab, var(--mgold) 80%, transparent)",
             }
+          : finish
+            ? {
+                color: "var(--mgold)",
+                background: "color-mix(in oklab, var(--mgold) 16%, var(--mpaper-top))",
+                border: "1.5px solid var(--mgold)",
+                boxShadow: "0 8px 18px -12px color-mix(in oklab, var(--mgold) 70%, transparent)",
+              }
           : {
               color: "var(--mink)",
               background: active
@@ -3209,6 +3220,13 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               icon={<Type size={17} />}
               label={t("mushaf.textSize")}
               onClick={() => setTextSizeOpen(true)}
+            />
+            <DockButton
+              icon={<Check size={19} strokeWidth={3} />}
+              label={t("mushaf.finishPage")}
+              finish
+              disabled={page === null || (isQuranMode ? !canNext : isDone)}
+              onClick={finishPage}
             />
             <DockButton
               icon={<ChevronRight size={17} className="rtl:-scale-x-100" />}

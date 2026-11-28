@@ -638,8 +638,8 @@ input[type=number]{appearance:textfield}
 .mushaf-dock{
   width:fit-content;
   margin:.55rem auto .6rem;
-  padding:.45rem .75rem;
-  gap:.6rem;
+  padding:.45rem .6rem;
+  gap:.4rem;
   border-radius:1.6rem;
   background:color-mix(in oklab, var(--mbar) 93%, transparent);
   border:1px solid var(--mbar-border);
@@ -722,6 +722,14 @@ input[type=number]{appearance:textfield}
   background:color-mix(in oklab, var(--mgold) 20%, transparent) !important;
   color:var(--mgold-strong) !important;
 }
+/* Round 27e (Amr): the finish-page check is a gold-ringed circle, so it reads
+   as the "I finished this page" action among the quiet icons. */
+.mushaf-dock-btn[data-finish]{
+  background:color-mix(in oklab, var(--mgold) 16%, transparent) !important;
+  border:1.5px solid var(--mgold) !important;
+  color:var(--mgold) !important;
+}
+.mushaf-dock .mushaf-dock-btn:not([data-primary]){width:2.4rem;height:2.4rem}
 /* ── Quran page redesign, round 4: four directions ─────────────────────
    The reader root carries data-skin. Each block is a whole direction, not a
    tweak: a different silhouette for the header, the page surface and the
