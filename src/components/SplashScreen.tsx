@@ -46,7 +46,7 @@ export function SplashScreen() {
       <div className="relative flex flex-col items-center">
         <div className="animate-glow-pulse absolute h-32 w-32 rounded-[40px] bg-gold/20 blur-2xl" />
         <Image
-          src="/wardi-icon-1024.png"
+          src="/icon.png"
           alt={t("app.name")}
           width={112}
           height={112}
