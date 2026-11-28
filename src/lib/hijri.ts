@@ -62,7 +62,7 @@ export function formatHijri(h: HijriDate, locale: string): string {
     const cand = new Date(probe.getFullYear(), probe.getMonth(), probe.getDate() - back);
     const hp = partsOf(cand);
     if (hp.day === h.day && hp.month === h.month && hp.year === h.year) {
-      return new Intl.DateTimeFormat(locale === "ar" ? "ar-SA-u-ca-islamic-umalqura" : "en-u-ca-islamic-umalqura", {
+      return new Intl.DateTimeFormat(locale === "ar" ? "ar-SA-u-ca-islamic-umalqura-nu-latn" : "en-u-ca-islamic-umalqura", {
         day: "numeric",
         month: "long",
         year: "numeric",

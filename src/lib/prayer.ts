@@ -138,8 +138,9 @@ export function formatTime(d: Date, arabicDigits = false): string {
   const periodEn = h24 < 12 ? "AM" : "PM";
   const str = `${h12}:${pad(d.getMinutes())}`;
   if (!arabicDigits) return `${str} ${periodEn}`;
-  const withPeriod = `${str} ${periodAr}`;
-  return withPeriod.replace(/\d/g, (dig) => "٠١٢٣٤٥٦٧٨٩"[Number(dig)]);
+  /* Amr 2026-11-28: every number in the app reads in Latin digits, prayer
+     times included — the ص/م period marker stays Arabic. */
+  return `${str} ${periodAr}`;
 }
 
 export interface NextPrayer {

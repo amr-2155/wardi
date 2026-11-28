@@ -61,7 +61,7 @@ export const MAX_HIJRI_OFFSET = 2;
 export function hijriMonthLabel(date: Date, locale: "ar" | "en"): string {
   try {
     return new Intl.DateTimeFormat(
-      locale === "ar" ? "ar-SA-u-ca-islamic-umalqura" : "en-u-ca-islamic-umalqura",
+      locale === "ar" ? "ar-SA-u-ca-islamic-umalqura-nu-latn" : "en-u-ca-islamic-umalqura",
       { month: "long" }
     ).format(date);
   } catch {
@@ -69,10 +69,10 @@ export function hijriMonthLabel(date: Date, locale: "ar" | "en"): string {
   }
 }
 
-/** Short Gregorian date for a fast day, e.g. "٢ مارس" / "2 Mar". */
+/** Short Gregorian date for a fast day, e.g. "2 مارس" / "2 Mar". */
 export function gregorianDayLabel(date: Date, locale: "ar" | "en"): string {
   try {
-    return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+    return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
       day: "numeric",
       month: "short",
     }).format(date);

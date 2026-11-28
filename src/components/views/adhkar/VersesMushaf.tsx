@@ -26,7 +26,7 @@ export function VersesMushaf({
   const { locale } = useLocale();
   const parts = useMemo(() => parseMushafParts(text), [text]);
   const digits = useMemo(
-    () => new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en"),
+    () => new Intl.NumberFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en"),
     [locale]
   );
 

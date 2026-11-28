@@ -248,8 +248,11 @@ const FROZEN_HASHES = {
      transient overlays. Round 26 same day (Amr: tools must never touch the
      text): the reservation now follows the chrome state — capped while bare,
      full measured bar heights while the tools show — and the page re-centres
-     with a padding transition. Tap/gesture/zoom logic untouched. */
-  "src/components/views/MushafReader.tsx": "216769D5D6991E9C",
+     with a padding transition. Round 26b (Amr: raise the bottom page number):
+     its bare-state offset moved from ~0.6rem to 1.5rem. Round 27 (Amr: all
+     numbers read in Latin digits): the UI chrome dropped toArabicIndic and
+     ar-EG formatters gained u-nu-latn. Tap/gesture/zoom logic untouched. */
+  "src/components/views/MushafReader.tsx": "8B5223EC4AA44F21",
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for
@@ -559,8 +562,6 @@ const ARABIC_INVENTORY = {
     "frozen by decision: audio architecture untouched in W2",
   "src/components/providers/PrayerProvider.tsx":
     "orphaned prayer feature, notification artist string",
-  "src/components/views/PrayerView.tsx":
-    "not translatable copy: the Arabic-Indic digit table used to shape numerals",
   "src/components/views/audio/RecitersView.tsx":
     "out of the approved W2 scope: reciter genre labels",
   "src/components/TadabburSheet.tsx":

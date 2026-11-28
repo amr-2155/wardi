@@ -70,13 +70,13 @@ function dateKey(d: Date): string {
 /** Same calendar and output as `formatHijri`, but for one concrete day. */
 function hijriLabel(day: Date, locale: Locale): string {
   return new Intl.DateTimeFormat(
-    locale === "ar" ? "ar-SA-u-ca-islamic-umalqura" : "en-u-ca-islamic-umalqura",
+    locale === "ar" ? "ar-SA-u-ca-islamic-umalqura-nu-latn" : "en-u-ca-islamic-umalqura",
     { day: "numeric", month: "long", year: "numeric" }
   ).format(day);
 }
 
 function gregorianLabel(day: Date, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -86,11 +86,11 @@ function gregorianLabel(day: Date, locale: Locale): string {
 export type WidgetWeekDay = {
   /** `YYYY-MM-DD` in the device timezone — how the native side picks today. */
   dateKey: string;
-  /** Pre-localized "١٨ ربيع الآخر ١٤٤٨ هـ" / "18 Rabiʻ al-Awwal 1448 AH". */
+  /** Pre-localized "18 ربيع الآخر 1448 هـ" / "18 Rabiʻ al-Awwal 1448 AH". */
   hijri: string;
-  /** Pre-localized "٥ نوفمبر ٢٠٢٦" / "5 November 2026". */
+  /** Pre-localized "5 نوفمبر 2026" / "5 November 2026". */
   gregorian: string;
-  /** Display strings per prayer, e.g. "٥:٣٤ ص". */
+  /** Display strings per prayer, e.g. "5:34 ص". */
   times: Record<PrayerId, string>;
   /** Epoch millis per prayer, for next-prayer selection and countdown. */
   epochs: Record<PrayerId, number>;

@@ -90,11 +90,10 @@ export function PrayerView({ onBack }: { onBack: () => void }) {
   const duePrayers = (today ? AFTER_PRAYERS : []).filter(
     (p) => today && today[p].getTime() <= now.getTime()
   );
-  /* display only: degree and percent readouts keep Eastern numerals here
-     (the countdown comes from humanizeDuration, which is deliberately Latin).
-     PrayerProvider stays locale-free. */
-  const localizeNumbers = (s: string) =>
-    arabicDigits ? s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : s;
+  /* display only: every number in the app reads in Latin digits (Amr,
+     2026-11-28) — no Eastern-numeral conversion anywhere. PrayerProvider
+     stays locale-free. */
+  const localizeNumbers = (s: string) => s;
 
   const parts = next ? splitDuration(next.secondsTo) : null;
   const includeSeconds = !parts || (parts.days === 0 && parts.hours === 0);

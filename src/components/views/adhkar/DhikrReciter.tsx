@@ -65,7 +65,7 @@ export function DhikrReciter({
   const pressRef = useRef<number | null>(null);
 
   const digits = useMemo(
-    () => new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en"),
+    () => new Intl.NumberFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en"),
     [locale]
   );
 

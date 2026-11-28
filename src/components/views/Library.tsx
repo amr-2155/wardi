@@ -12,7 +12,7 @@ import type { FullViewId } from "@/lib/types";
 import type { QuranData } from "@/hooks/useQuran";
 import type { Chapter, Verse, QuranSearchResult } from "@/lib/quran/types";
 import { DATASET_META } from "@/lib/quran/store";
-import { fromArabicIndic, toArabicIndic } from "@/lib/quran/mushaf";
+import { fromArabicIndic } from "@/lib/quran/mushaf";
 import { refFromGlobalId } from "@/lib/quran/progress";
 import {
   MUSHAF_QURAN_LAST_PAGE_KEY,
@@ -243,13 +243,13 @@ export function LibraryView({
               <span className="block text-sm font-black text-ink">{t("library.continueTitle")}</span>
               <span className="mt-0.5 block text-[10px] leading-4 text-muted">
                 {t("library.continuePage", {
-                  page: toArabicIndic(resumePage),
-                  total: toArabicIndic(604),
+                  page: String(resumePage),
+                  total: String(604),
                 })}
               </span>
             </span>
             <span className="shrink-0 text-[11px] font-black text-gold-strong">
-              {toArabicIndic(Math.round((resumePage / 604) * 100))}{t("mushaf.percent")}
+              {String(Math.round((resumePage / 604) * 100))}{t("mushaf.percent")}
             </span>
           </span>
           <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-surface-2">
@@ -460,16 +460,16 @@ export function LibraryView({
                         style={{ animationDelay: `${Math.min(i, 12) * 25}ms` }}
                       >
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-[12px] font-black text-gold-strong">
-                          {toArabicIndic(c.id)}
+                          {String(c.id)}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm font-black text-ink">{c.name}</span>
                           <span className="mt-0.5 block text-[10px] text-muted">
                             {t(c.place === "makkah" ? "library.makkah" : "library.madinah")}
                             {" · "}
-                            {toArabicIndic(c.ayahCount)} {t("library.ayahsCount")}
+                            {String(c.ayahCount)} {t("library.ayahsCount")}
                             {" · "}
-                            {t("library.pageShort")} {toArabicIndic(c.page)}
+                            {t("library.pageShort")} {String(c.page)}
                           </span>
                         </span>
                         <ChevronLeft size={15} className="shrink-0 text-muted rtl:rotate-180" />
@@ -484,16 +484,16 @@ export function LibraryView({
                         style={{ animationDelay: `${Math.min(i, 12) * 25}ms` }}
                       >
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-[12px] font-black text-primary-ink">
-                          {toArabicIndic(j.juz)}
+                          {String(j.juz)}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm font-black text-ink">
-                            {t("library.juzLabel")} {toArabicIndic(j.juz)}
+                            {t("library.juzLabel")} {String(j.juz)}
                           </span>
                           <span className="mt-0.5 block text-[10px] text-muted">
-                            {t("library.startsFrom")} {j.name} · {t("library.verse")} {toArabicIndic(j.ayah)}
+                            {t("library.startsFrom")} {j.name} · {t("library.verse")} {String(j.ayah)}
                             {" · "}
-                            {t("library.pageShort")} {toArabicIndic(j.page)}
+                            {t("library.pageShort")} {String(j.page)}
                           </span>
                         </span>
                         <ChevronLeft size={15} className="shrink-0 text-muted rtl:rotate-180" />

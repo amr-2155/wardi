@@ -783,7 +783,7 @@ const AR: Record<string, string> = {
   "method.Tehran": "معهد الجيوفيزياء — جامعة طهران",
 
   "sound.alafasy": "مشاري راشد العفاسي",
-  "sound.alafasy2": "مشاري العفاسي ٢",
+  "sound.alafasy2": "مشاري العفاسي 2",
   "sound.dubai": "أذان دبي",
   "sound.nafees": "نفيس",
   "sound.turkey": "الأذان التركي",
@@ -1894,7 +1894,7 @@ export function getWeekStart(locale: Locale, today: Date): Date {
 
 export function formatLocaleDate(locale: Locale, key: string): string {
   const d = new Date(`${key}T00:00:00`);
-  return d.toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US", {
+  return d.toLocaleDateString(locale === "ar" ? "ar-EG-u-nu-latn" : "en-US", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -1903,7 +1903,7 @@ export function formatLocaleDate(locale: Locale, key: string): string {
 
 export function formatLocaleShort(locale: Locale, key: string): string {
   const d = new Date(`${key}T00:00:00`);
-  return d.toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US", {
+  return d.toLocaleDateString(locale === "ar" ? "ar-EG-u-nu-latn" : "en-US", {
     day: "numeric",
     month: "short",
   });

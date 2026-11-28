@@ -37,7 +37,7 @@ import { useDialogA11y } from "@/hooks/useDialogA11y";
 import { useLocale } from "@/lib/locale";
 import type { QuranData } from "@/hooks/useQuran";
 import type { WardData } from "@/hooks/useWardData";
-import { pageAyahs, pageDwellFactor, pageInfo, toArabicIndic } from "@/lib/quran/mushaf";
+import { pageAyahs, pageDwellFactor, pageInfo } from "@/lib/quran/mushaf";
 import {
   loadMushafTheme,
   saveMushafTheme,
@@ -423,7 +423,7 @@ function tryVibrate(ms: number): void {
 
 function formatDateTime(iso: string, lang: "ar" | "en"): string {
   try {
-    return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-US", {
+    return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-US", {
       dateStyle: "short",
       timeStyle: "short",
     }).format(new Date(iso));
@@ -1459,12 +1459,12 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
   const reportPageError = useCallback(async () => {
     const where =
       page !== null && info
-        ? `${info.surah} — ${t("mushaf.pageNumber", { page: toArabicIndic(info.page) })} • ${t(
+        ? `${info.surah} — ${t("mushaf.pageNumber", { page: String(info.page) })} • ${t(
             "mushaf.posLine",
             {
-              j: toArabicIndic(info.juz),
-              h: toArabicIndic(info.hizb),
-              q: toArabicIndic(info.quarter),
+              j: String(info.juz),
+              h: String(info.hizb),
+              q: String(info.quarter),
             },
           )}`
         : "";
@@ -2038,7 +2038,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
         setDoneFlash(false);
         showToast(
           t("mushaf.wardMissingPages", {
-            missing: toArabicIndic(Math.max(0, rangeTotal - res.reached)),
+            missing: String(Math.max(0, rangeTotal - res.reached)),
           }),
         );
       }, ADVANCE_MS);
@@ -2332,8 +2332,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
     const m = Math.floor(ms / 60000);
     const h = Math.floor(m / 60);
     return h > 0
-      ? t("mushaf.duration", { h: toArabicIndic(h), m: toArabicIndic(m % 60) })
-      : t("mushaf.minutes", { m: toArabicIndic(Math.max(m, 1)) });
+      ? t("mushaf.duration", { h: String(h), m: String(m % 60) })
+      : t("mushaf.minutes", { m: String(Math.max(m, 1)) });
   }, [infoOpen, infoOpenedAt, session.sessionStartTime, t]);
 
   const jumpTo = useCallback(
@@ -2527,7 +2527,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                 className="absolute text-[8px] font-black tabular-nums"
                 style={{ color: "var(--mink)" }}
               >
-                {toArabicIndic(Math.round(donePct))}
+                {String(Math.round(donePct))}
               </span>
             </div>
           )}
@@ -2571,8 +2571,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                 style={{ color: "var(--mmuted)" }}
               >
                 {t("mushaf.posShort", {
-                  j: toArabicIndic(info.juz),
-                  h: toArabicIndic(info.hizb),
+                  j: String(info.juz),
+                  h: String(info.hizb),
                 })}
               </span>
             )}
@@ -2686,7 +2686,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                     {t("mushaf.pageLoadError")}
                   </p>
                   <p className="text-xs font-bold text-[#5a4a28]/70">
-                    {t("mushaf.pageNumber", { page: toArabicIndic(page) })}
+                    {t("mushaf.pageNumber", { page: String(page) })}
                   </p>
                   <button
                     type="button"
@@ -2854,10 +2854,10 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                 setJumpOpen(true);
               }}
               data-page-number
-              aria-label={t("mushaf.pageNumber", { page: toArabicIndic(page) })}
+              aria-label={t("mushaf.pageNumber", { page: String(page) })}
               className="mushaf-page-number animate-scale-in pointer-events-auto font-quran text-[14px] font-bold tabular-nums"
             >
-              {toArabicIndic(page)}
+              {String(page)}
             </button>
           </div>
         )}
@@ -2909,7 +2909,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                   <p className="mt-1.5 text-xs leading-5 text-muted">
                     {t("mushaf.quranStoppedAt")}{" "}
                     <span className="font-black text-ink">
-                      {toArabicIndic(resumePage)}
+                      {String(resumePage)}
                     </span>
                   </p>
                   {info && (
@@ -2917,14 +2917,14 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                       {t("mushaf.surah", { name: info.surah })} •{" "}
                       {t("mushaf.nowReading", {
                         name: info.surah,
-                        page: toArabicIndic(resumePage),
+                        page: String(resumePage),
                       })}
                     </p>
                   )}
                   <p className="mt-0.5 text-xs font-bold text-gold-strong">
                     {t("mushaf.quranResumePages", {
-                      done: toArabicIndic(Math.max(0, resumePage - range.start)),
-                      total: toArabicIndic(rangeTotal),
+                      done: String(Math.max(0, resumePage - range.start)),
+                      total: String(rangeTotal),
                     })}
                   </p>
                 </>
@@ -2938,13 +2938,13 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                     </span>{" "}
                     •{" "}
                     {t("mushaf.pageNumber", {
-                      page: toArabicIndic(resumePage),
+                      page: String(resumePage),
                     })}
                   </p>
                   <p className="mt-0.5 text-xs font-bold text-gold-strong">
                     {t("mushaf.wardShort", {
-                      done: toArabicIndic(wardReached),
-                      total: toArabicIndic(rangeTotal),
+                      done: String(wardReached),
+                      total: String(rangeTotal),
                     })}
                   </p>
                 </>
@@ -2990,7 +2990,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               <p className="mt-1 text-xs font-bold text-muted">{t("mushaf.completionSub")}</p>
               <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-4 py-1.5 text-xs font-black text-gold-strong">
                 <Check size={14} strokeWidth={3.5} />
-                {t("mushaf.compPages", { total: toArabicIndic(rangeTotal) })}
+                {t("mushaf.compPages", { total: String(rangeTotal) })}
               </div>
 
               <div className="mt-5 space-y-2.5 rounded-2xl bg-surface-soft p-3.5 text-left">
@@ -3019,8 +3019,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                     <span className="text-muted">{t("mushaf.compDuration")}</span>
                     <span className="font-black text-ink">
                       {t("mushaf.duration", {
-                        h: toArabicIndic(Math.floor(durationMs / 3600000)),
-                        m: toArabicIndic(Math.max(1, Math.round((durationMs % 3600000) / 60000))),
+                        h: String(Math.floor(durationMs / 3600000)),
+                        m: String(Math.max(1, Math.round((durationMs % 3600000) / 60000))),
                       })}
                     </span>
                   </div>
@@ -3030,9 +3030,9 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               {!customRange && (
                 <p className="mt-4 rounded-xl bg-success-soft px-3 py-2.5 text-xs font-bold text-success">
                   {t("mushaf.tomorrow", {
-                    from: toArabicIndic(data.tomorrowStart),
-                    to: toArabicIndic(data.tomorrowEnd),
-                    n: toArabicIndic(data.tomorrowPages),
+                    from: String(data.tomorrowStart),
+                    to: String(data.tomorrowEnd),
+                    n: String(data.tomorrowPages),
                   })}
                 </p>
               )}
@@ -3105,20 +3105,20 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                 isQuranMode
                   ? t("mushaf.quranMode")
                   : t("mushaf.wardCount", {
-                      done: toArabicIndic(wardReached),
-                      total: toArabicIndic(rangeTotal),
+                      done: String(wardReached),
+                      total: String(rangeTotal),
                     })
               }
               className="mushaf-bar-btn shrink-0 rounded-xl px-1 py-0.5 text-start leading-tight"
             >
               <span className="block whitespace-nowrap text-[10.5px] font-black tabular-nums">
                 {t("mushaf.wardCount", {
-                  done: toArabicIndic(
+                  done: String(
                     isQuranMode
                       ? Math.max(0, (page ?? range.start) - range.start + 1)
                       : wardReached,
                   ),
-                  total: toArabicIndic(rangeTotal),
+                  total: String(rangeTotal),
                 })}
               </span>
             </button>
@@ -3139,7 +3139,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               className="num-ltr hidden shrink-0 whitespace-nowrap text-[12px] font-black tabular-nums"
               style={{ color: "var(--mmuted)" }}
             >
-              {toArabicIndic(Math.round(donePct))}%
+              {String(Math.round(donePct))}%
             </span>
           </div>
 
@@ -3243,8 +3243,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                   <p className="text-base font-black">{t("mushaf.surah", { name: info.surah })}</p>
                   <p className="mt-0.5 text-xs font-bold text-muted">
                     {t("mushaf.pageAyahs", {
-                      from: toArabicIndic(info.ayahFrom),
-                      to: toArabicIndic(info.ayahTo),
+                      from: String(info.ayahFrom),
+                      to: String(info.ayahTo),
                     })}
                   </p>
                 </div>
@@ -3261,13 +3261,13 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
 
             <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface-soft px-4 py-3">
               <p className="text-xs font-black text-ink">
-                {t("mushaf.pageNumber", { page: toArabicIndic(info.page) })}
+                {t("mushaf.pageNumber", { page: String(info.page) })}
               </p>
               <p className="text-xs font-black text-gold-strong">
                 {t("mushaf.posLine", {
-                  j: toArabicIndic(info.juz),
-                  h: toArabicIndic(info.hizb),
-                  q: toArabicIndic(info.quarter),
+                  j: String(info.juz),
+                  h: String(info.hizb),
+                  q: String(info.quarter),
                 })}
               </p>
             </div>
@@ -3278,8 +3278,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                   <p className="text-xs font-bold text-muted">{t("mushaf.quranProgress")}</p>
                   <p className="text-xs font-black text-gold-strong">
                     {t("mushaf.quranProgressOf", {
-                      done: toArabicIndic(quranProgress),
-                      total: toArabicIndic(rangeTotal),
+                      done: String(quranProgress),
+                      total: String(rangeTotal),
                     })}
                   </p>
                 </div>
@@ -3299,8 +3299,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                   <p className="text-xs font-bold text-muted">{t("mushaf.wardProgress")}</p>
                   <p className="text-xs font-black text-gold-strong">
                     {t("mushaf.ofPages", {
-                      done: toArabicIndic(wardReached),
-                      total: toArabicIndic(rangeTotal),
+                      done: String(wardReached),
+                      total: String(rangeTotal),
                     })}
                   </p>
                 </div>
@@ -3325,7 +3325,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                 <div className="rounded-2xl bg-surface-soft p-3 text-center">
                   <p className="text-xs font-bold text-muted">{t("mushaf.streakLabel")}</p>
                   <p className="mt-1 text-[12px] font-black text-gold-strong">
-                    {t("mushaf.streakDays", { n: toArabicIndic(data.streak) })}
+                    {t("mushaf.streakDays", { n: String(data.streak) })}
                   </p>
                 </div>
               )}
@@ -3380,15 +3380,15 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
             {isQuranMode ? (
               <div className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-surface-2 px-4 py-3 text-sm font-black text-ink">
                 {t("mushaf.quranProgressOf", {
-                  done: toArabicIndic(quranProgress),
-                  total: toArabicIndic(rangeTotal),
+                  done: String(quranProgress),
+                  total: String(rangeTotal),
                 })}
               </div>
             ) : (
               <div className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-gold-soft px-4 py-3 text-sm font-black text-gold-strong">
                 {t("mushaf.wardOf", {
-                  from: toArabicIndic(range.start),
-                  to: toArabicIndic(range.end),
+                  from: String(range.start),
+                  to: String(range.end),
                 })}
               </div>
             )}
@@ -3400,8 +3400,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                 </p>
                 <p className="mt-1 text-[12px] font-black text-ink">
                   {isQuranMode
-                    ? `${toArabicIndic(quranProgress)} / ${toArabicIndic(rangeTotal)}`
-                    : `${toArabicIndic(wardReached)} / ${toArabicIndic(rangeTotal)}`}
+                    ? `${String(quranProgress)} / ${String(rangeTotal)}`
+                    : `${String(wardReached)} / ${String(rangeTotal)}`}
                 </p>
               </div>
               <div className="rounded-2xl bg-surface-soft p-3 text-center">
@@ -3409,7 +3409,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                   {isQuranMode ? t("mushaf.remainingPages") : t("mushaf.remainingPages")}
                 </p>
                 <p className="mt-1 text-[12px] font-black text-ink">
-                  {toArabicIndic(isQuranMode ? Math.max(0, rangeTotal - quranProgress) : remainingPages)}
+                  {String(isQuranMode ? Math.max(0, rangeTotal - quranProgress) : remainingPages)}
                 </p>
               </div>
               <div className="rounded-2xl bg-surface-soft p-3 text-center">
@@ -3419,7 +3419,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                     : t("mushaf.currentPageShort")}
                 </p>
                 <p className="mt-1 text-[12px] font-black text-ink">
-                  {toArabicIndic(
+                  {String(
                     page !== null && page < range.end ? page + 1 : page ?? range.start,
                   )}
                 </p>
@@ -4091,7 +4091,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                           </span>
                           {s.page !== null && (
                             <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-black text-gold-strong">
-                              {t("mushaf.indexPage", { p: toArabicIndic(s.page) })}
+                              {t("mushaf.indexPage", { p: String(s.page) })}
                             </span>
                           )}
                         </button>
@@ -4128,11 +4128,11 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                       <span className="mt-1 flex items-center justify-between gap-2">
                         <span className="truncate text-[11px] font-bold text-muted">
                           {t("mushaf.surah", { name: r.surah })} •{" "}
-                          {t("mushaf.searchAyah", { n: toArabicIndic(r.ayah) })}
+                          {t("mushaf.searchAyah", { n: String(r.ayah) })}
                         </span>
                         {r.page !== null && (
                           <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-black text-gold-strong">
-                            {t("mushaf.indexPage", { p: toArabicIndic(r.page) })}
+                            {t("mushaf.indexPage", { p: String(r.page) })}
                           </span>
                         )}
                       </span>
@@ -4165,8 +4165,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
             </p>
             <p className="mt-1 text-center text-xs font-bold text-muted">
               {t(isQuranMode ? "mushaf.quranJumpHint" : "mushaf.jumpHint", {
-                from: toArabicIndic(range.start),
-                to: toArabicIndic(range.end),
+                from: String(range.start),
+                to: String(range.end),
               })}
             </p>
 
@@ -4274,19 +4274,19 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                         className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-right transition hover:bg-surface-soft active:scale-[0.99]"
                       >
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-xs font-black text-gold-strong">
-                          {toArabicIndic(r.id)}
+                          {String(r.id)}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-quran text-base leading-snug">
                             {r.name}
                           </span>
                           <span className="block truncate text-[11px] font-bold text-muted">
-                            {r.transliteration} ÷ {toArabicIndic(r.count)}{" "}
+                            {r.transliteration} ÷ {String(r.count)}{" "}
                             {t("quran.ayahMany")}
                           </span>
                         </span>
                         <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-black text-gold-strong">
-                          {t("mushaf.indexPage", { p: toArabicIndic(r.start) })}
+                          {t("mushaf.indexPage", { p: String(r.start) })}
                         </span>
                       </button>
                     ))}
@@ -4305,11 +4305,11 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                       className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-right transition hover:bg-surface-soft active:scale-[0.99]"
                     >
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-xs font-black text-gold-strong">
-                        {toArabicIndic(r.juz)}
+                        {String(r.juz)}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-black">
-                          {t("mushaf.indexJuzOf", { n: toArabicIndic(r.juz) })}
+                          {t("mushaf.indexJuzOf", { n: String(r.juz) })}
                         </span>
                         {r.surah && (
                           <span className="block truncate text-[11px] font-bold text-muted">
@@ -4318,7 +4318,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                         )}
                       </span>
                       <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-black text-gold-strong">
-                        {t("mushaf.indexPage", { p: toArabicIndic(r.start) })}
+                        {t("mushaf.indexPage", { p: String(r.start) })}
                       </span>
                     </button>
                   ))}
@@ -4348,7 +4348,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               <div>
                 <p className="text-base font-black">{t("mushaf.bookmarksTitle")}</p>
                 <p className="mt-0.5 text-xs font-bold text-muted">
-                  {t("mushaf.bookmarksCount", { n: toArabicIndic(bookmarkRows.length) })}
+                  {t("mushaf.bookmarksCount", { n: String(bookmarkRows.length) })}
                 </p>
               </div>
               <button
@@ -4386,7 +4386,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-black">
-                            {t("mushaf.pageNumber", { page: toArabicIndic(r.page) })}
+                            {t("mushaf.pageNumber", { page: String(r.page) })}
                           </span>
                           {r.info && (
                             <span className="block truncate text-[11px] font-bold text-muted">
@@ -4457,7 +4457,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                         : "bg-surface text-muted ring-1 ring-line"
                     }`}
                   >
-                    {toArabicIndic(level)}
+                    {String(level)}
                   </button>
                 );
               })}
@@ -4535,7 +4535,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
 
             <p className="mt-3 text-[11px] font-bold text-muted">
               {t("mushaf.wardPages", {
-                n: toArabicIndic(
+                n: String(
                   Math.max(
                     1,
                     Math.min(quran.meta?.pages ?? 604, Number.parseInt(setupTo, 10) || range.end) -

@@ -104,7 +104,7 @@ check("I7: the bar band is measured, not hardcoded", () => {
   assert.match(reader, /"--mushaf-bar-bot-h"/, "bottom band var");
   assert.match(reader, /paddingTop: "var\(--mushaf-bar-top-h, 0px\)"/, "main must reserve the top band");
   assert.match(reader, /paddingBottom: "var\(--mushaf-bar-bot-h, 0px\)"/, "main must reserve the bottom band");
-  assert.match(reader, /\[celebration\]\)/, "the band must be re-measured when the footer unmounts");
+  assert.match(reader, /\[celebration, chrome\]\)/, "the band must be re-measured when the footer unmounts or the tools toggle (round 26: the reservation follows the chrome state)");
 });
 
 check("I8: the band is a blur of the same paper, not an opaque slab", () => {

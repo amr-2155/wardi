@@ -11,7 +11,7 @@ import { Sheet } from "@/components/ui";
 import { usePublishedTafsirSource } from "@/hooks/usePublishedTafsirSource";
 import type { QuranData } from "@/hooks/useQuran";
 import { useLocale } from "@/lib/locale";
-import { pageAyahs, toArabicIndic, type PageAyah } from "@/lib/quran/mushaf";
+import { pageAyahs, type PageAyah } from "@/lib/quran/mushaf";
 import { buildTafsirModel, type TafsirResult } from "@/lib/tafsir";
 import { getDraftTafsir, isTafsirDraftPreviewEnabled } from "@/lib/tafsir/drafts";
 
@@ -130,7 +130,7 @@ export function PageAyahsSheet({
         >
           <div className="flex items-center justify-between gap-2">
             <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-[10px] font-black text-gold-strong">
-              {a.chapterName} · {toArabicIndic(a.verseNumber)}
+              {a.chapterName} · {String(a.verseNumber)}
             </span>
             {bookmarked && <Bookmark size={13} className="shrink-0 text-gold-strong" fill="currentColor" />}
           </div>

@@ -29,10 +29,10 @@ export const daysBetween = (startKey: string, endKey: string): number =>
   Math.round((parseKey(endKey).getTime() - parseKey(startKey).getTime()) / 86400000);
 
 export const formatArabicDate = (key: string): string =>
-  parseKey(key).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
+  parseKey(key).toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" });
 
 export const formatArabicShort = (key: string): string =>
-  parseKey(key).toLocaleDateString("ar-EG", { day: "numeric", month: "short" });
+  parseKey(key).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" });
 
 export const formatArabicFull = (key: string): string =>
-  parseKey(key).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+  parseKey(key).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" });

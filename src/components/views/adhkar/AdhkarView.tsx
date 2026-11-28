@@ -32,7 +32,6 @@ import {
   saveAdhkarFavorites,
   type AdhkarCounts,
 } from "@/lib/adhkarStore";
-import { toArabicIndic } from "@/lib/quran/mushaf";
 import { loadDhikrFeedback, playCompletionFeedback, playDhikrTapFeedback, saveDhikrFeedback, type DhikrFeedback } from "@/lib/dhikrFeedback";
 import { matchesAnyArabic } from "@/lib/arabicSearch";
 import { msUntilNextMidnight, todayKey } from "@/lib/dates";
@@ -241,7 +240,7 @@ function AdhkarHome({
   onOpenCategory: (id: DhikrCategoryId) => void;
 }) {
   const { locale, t } = useLocale();
-  const numStr = (v: number) => (locale === "ar" ? toArabicIndic(v) : String(v));
+  const numStr = (v: number) => String(v);
   const favoriteIds = new Set(favorites);
   const resumeTitle = resumeCategory
     ? (() => {
@@ -375,7 +374,7 @@ function AdhkarCategoryList({
   onToggleFavorite: (id: string) => void;
 }) {
   const { locale, t } = useLocale();
-  const numStr = (v: number) => (locale === "ar" ? toArabicIndic(v) : String(v));
+  const numStr = (v: number) => String(v);
   const [query, setQuery] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [reciting, setReciting] = useState(false);
@@ -546,7 +545,7 @@ function DhikrCard({
   delay: number;
 }) {
   const { locale, t } = useLocale();
-  const numStr = (v: number) => (locale === "ar" ? toArabicIndic(v) : String(v));
+  const numStr = (v: number) => String(v);
   const target = item.count ?? 1;
   const isMulti = target > 1;
   const done = current >= target;

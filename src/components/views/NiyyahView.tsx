@@ -182,7 +182,7 @@ function NiyyahCard({
 }) {
   const { locale, t } = useLocale();
   const category = NIYYAH_CATEGORIES.find((c) => c.id === item.category);
-  const date = new Date(item.createdAt).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US", {
+  const date = new Date(item.createdAt).toLocaleDateString(locale === "ar" ? "ar-EG-u-nu-latn" : "en-US", {
     day: "numeric",
     month: "short",
   });
