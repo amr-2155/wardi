@@ -245,8 +245,11 @@ const FROZEN_HASHES = {
      width, and the bar reservation is capped at the always-visible overlays
      (48px top / 28px bottom) instead of the full measured bar heights, so the
      bare reading view no longer keeps big dead bands. Revealed bars remain
-     transient overlays. Tap/gesture/zoom logic untouched. */
-  "src/components/views/MushafReader.tsx": "6FAE0541729B9B4F",
+     transient overlays. Round 26 same day (Amr: tools must never touch the
+     text): the reservation now follows the chrome state — capped while bare,
+     full measured bar heights while the tools show — and the page re-centres
+     with a padding transition. Tap/gesture/zoom logic untouched. */
+  "src/components/views/MushafReader.tsx": "216769D5D6991E9C",
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for

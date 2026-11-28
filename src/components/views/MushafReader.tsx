@@ -1633,14 +1633,16 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
     const shell = shellRef.current;
     if (!shell) return;
     const apply = () => {
-      /* The page is centred inside the band between the bars, but the bars
-         are transient overlays: reserving their full measured height left big
-         dead bands above and below the page in the bare reading state. Cap
-         the reservation at just enough room for the always-visible overlays
-         (the position pill up top, the page number at the foot); a revealed
-         bar briefly overlaps only the page's paper margin, never its fit. */
-      const top = Math.min(headerRef.current?.offsetHeight ?? 0, 48);
-      const bot = Math.min(footerRef.current?.offsetHeight ?? 0, 28);
+      /* Bare reading reserves only what the always-visible overlays need
+         (the position pill up top, the page number at the foot), so the page
+         fills the screen. The moment the tools show, the reservation grows to
+         the bars' full measured height so a revealed bar can never sit on the
+         Quran text — the page just re-centres in the smaller band, and the
+         main's padding transition makes that shift a smooth slide. */
+      const topFull = headerRef.current?.offsetHeight ?? 0;
+      const botFull = footerRef.current?.offsetHeight ?? 0;
+      const top = chrome ? topFull : Math.min(topFull, 48);
+      const bot = chrome ? botFull : Math.min(botFull, 28);
       shell.style.setProperty("--mushaf-bar-top-h", `${top}px`);
       shell.style.setProperty("--mushaf-bar-bot-h", `${bot}px`);
     };
@@ -1649,7 +1651,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
     if (headerRef.current) ro.observe(headerRef.current);
     if (footerRef.current) ro.observe(footerRef.current);
     return () => ro.disconnect();
-  }, [celebration]);
+  }, [celebration, chrome]);
 
   /* ── Transient chrome ─────────────────────────────────────────────────
         Header and footer are overlays over the page: hidden on open, revealed
@@ -2602,6 +2604,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
         style={{
           paddingTop: "var(--mushaf-bar-top-h, 0px)",
           paddingBottom: "var(--mushaf-bar-bot-h, 0px)",
+          transition: "padding 0.25s ease",
         }}
       >
         {loading ? (
