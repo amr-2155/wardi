@@ -2491,16 +2491,17 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
         style={{ paddingTop: "max(0.5rem, var(--mushaf-safe-top))" }}
       >
         <div className="relative flex h-11 items-center justify-center px-2">
-          {/* READING PROGRESS RING — the reveal direction keeps one small gold
-              ring at the head of the page while the tools are away, so the
-              reader sees how far they are without any control on screen. It
-              gives the corner back to the back button when the tools open. */}
-          {skin === "reveal" && (
+          {/* BARE-STATE PROGRESS — a quiet corner ring at the head of the
+              page while the tools are away, so the reader sees how far they
+              are without any control on screen. It gives the corner back to
+              the back button when the tools open. Round 27c (Amr): every
+              skin gets it, not only reveal. */}
+          {(
             <div
               className={`pointer-events-none absolute inset-y-0 start-1.5 my-auto flex h-7 w-7 items-center justify-center transition-opacity duration-200 ${
                 chrome ? "opacity-0" : "opacity-100"
               }`}
-              aria-label={t("mushaf.wardProgress")}
+              aria-label={t(isQuranMode ? "mushaf.quranProgress" : "mushaf.wardProgress")}
               role="img"
             >
               <svg viewBox="0 0 36 36" className="h-7 w-7 -rotate-90" aria-hidden>
@@ -2527,7 +2528,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                 className="absolute text-[8px] font-black tabular-nums"
                 style={{ color: "var(--mink)" }}
               >
-                {String(Math.round(donePct))}
+                {`${Math.round(donePct)}%`}
               </span>
             </div>
           )}
