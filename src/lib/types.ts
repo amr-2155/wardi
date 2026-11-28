@@ -88,7 +88,6 @@ export type TadabburJournalEntry = {
 
 export type TabId = "home" | "history" | "khatma" | "library" | "settings";
 export type FullViewId =
-  | "reading"
   | "plan"
   | "stats"
   | "quran"

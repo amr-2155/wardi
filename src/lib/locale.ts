@@ -81,8 +81,6 @@ const AR: Record<string, string> = {
   "home.featureNiyyahTitle": "نيّتي",
   "home.featureNiyyahSub": "اكتب نيتك وتابع التزامك",
   "home.featureNiyyahEmpty": "لم تضف نية بعد",
-  "home.featureReadingTitle": "وضع القراءة",
-  "home.featureReadingSub": "سجّل صفحاتك وأنهِ وردك",
   "home.featureIndexTitle": "الفهرس",
   "home.featureIndexSub": "سور القرآن وأجزاؤه",
   "home.featureOccTitle": "المناسبات",
@@ -417,17 +415,6 @@ const AR: Record<string, string> = {
   "plan.formula": "الورد اليومي = الأساسي {{base}} + عدد الزيادات × {{inc}}",
 
   "reading.progressOf": "أنجزت {{done}} من {{total}} صفحة",
-  "reading.doneMsg": "ما شاء الله، أتممت وردك اليوم 🤍",
-  "reading.tomorrow": "غدًا تبدأ من صفحة {{from}} حتى {{to}} ({{n}} صفحة)",
-  "reading.backHome": "العودة للرئيسية",
-
-  /* W2: strings ReadingMode.tsx renders that had no existing key. */
-  "reading.modeSub": "ركز على صفحتك في ورد اليوم",
-  "reading.nowAt": "أنت الآن في صفحة {{n}}",
-  "reading.trackTitle": "تتبع تقدمك",
-  "reading.manualLabel": "وصلت لصفحة... (سجّل تقدمك يدويًا)",
-  "reading.allowedRange": "النطاق المسموح: صفحة {{from}} ← {{to}}",
-  "reading.onCompleteNote": "عند الإنهاء ينتقل وردك تلقائيًا إلى الصفحة التالية غدًا",
 
   /* Reading-reminder notifications (W1/B1). Only the strings the OS alarm
      itself renders live here, so the notification text always comes from
@@ -520,7 +507,6 @@ const AR: Record<string, string> = {
   "mushaf.pageNumber": "صفحة {{page}}",
   "mushaf.nowReading": "سورة {{name}} • صفحة {{page}}",
   "mushaf.wardShort": "وردك: {{done}} / {{total}}",
-  "mushaf.readingMode": "وضع القراءة",
   "mushaf.stoppedAt": "توقفت عند",
   "mushaf.resume": "متابعة القراءة ←",
   "mushaf.startOver": "البدء من البداية",
@@ -1011,8 +997,6 @@ const EN: Record<string, string> = {
   "home.featureNiyyahTitle": "My intention",
   "home.featureNiyyahSub": "Write it down and stay committed",
   "home.featureNiyyahEmpty": "No intention added yet",
-  "home.featureReadingTitle": "Reading mode",
-  "home.featureReadingSub": "Log your pages and close your ward",
   "home.featureIndexTitle": "Index",
   "home.featureIndexSub": "Surahs and juz of the Quran",
   "home.featureOccTitle": "Occasions",
@@ -1348,18 +1332,6 @@ const EN: Record<string, string> = {
   "plan.formula": "Daily ward = Base {{base}} + increases × {{inc}}",
 
   "reading.progressOf": "Completed {{done}} of {{total}} pages",
-  "reading.doneMsg": "MashaAllah, you completed your ward today 🤍",
-  "reading.tomorrow": "Tomorrow: page {{from}} to {{to}} ({{n}} pages)",
-  "reading.backHome": "Back to Home",
-
-  /* W2: strings ReadingMode.tsx renders that had no existing key. */
-  "reading.modeSub": "Focus on your page in today's ward",
-  "reading.nowAt": "You are now on page {{n}}",
-  "reading.trackTitle": "Track your progress",
-  "reading.manualLabel": "Reached page... (log your progress manually)",
-  "reading.allowedRange": "Allowed range: page {{from}} ← {{to}}",
-  "reading.onCompleteNote":
-    "When you finish, your ward moves automatically to the next page tomorrow",
 
   /* Reading-reminder notifications (W1/B1) - mirrors the Arabic block. */
   "reminder.title": "Today's Ward",
@@ -1446,7 +1418,6 @@ const EN: Record<string, string> = {
   "mushaf.pageNumber": "Page {{page}}",
   "mushaf.nowReading": "Surah {{name}} • Page {{page}}",
   "mushaf.wardShort": "Ward: {{done}} / {{total}}",
-  "mushaf.readingMode": "Reading mode",
   "mushaf.stoppedAt": "You stopped at",
   "mushaf.resume": "Continue reading ←",
   "mushaf.startOver": "Start over",

@@ -9,7 +9,6 @@ import { HomeView } from "@/components/views/Home";
 import { KhatmaView } from "@/components/views/Khatma";
 import { LibraryView } from "@/components/views/Library";
 import { PlanView } from "@/components/views/Plan";
-import { ReadingModeView } from "@/components/views/ReadingMode";
 import { SettingsView } from "@/components/views/Settings";
 import { StatsView } from "@/components/views/Stats";
 import { AyahView } from "@/components/views/Ayah";
@@ -139,9 +138,6 @@ export default function Page() {
       <PrayerProvider>
       <AudioPlayerProvider>
       {(() => {
-        if (view === "reading") {
-          return <ReadingModeView data={data} onBack={() => setView(null)} />;
-        }
         if (view === "plan") {
           return <PlanView data={data} onBack={() => setView(null)} />;
         }

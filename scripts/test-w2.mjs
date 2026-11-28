@@ -65,7 +65,6 @@ const W2_VIEWS = [
   "src/components/views/Khatma.tsx",
   "src/components/views/Plan.tsx",
   "src/components/views/QuranReader.tsx",
-  "src/components/views/ReadingMode.tsx",
   "src/components/views/Settings.tsx",
   "src/components/views/Stats.tsx",
 ];
@@ -373,10 +372,6 @@ const W2_KEY_GROUPS = {
   ],
   "History + Stats": ["history.partial", "history.record", "stats.daysCount"],
   "Tafsir source credit": ["tadabbur.section.fromSource"],
-  "ReadingMode": [
-    "reading.modeSub", "reading.nowAt", "reading.trackTitle",
-    "reading.manualLabel", "reading.allowedRange", "reading.onCompleteNote",
-  ],
 };
 
 check("C1: the derived Home key set is real", () => {
@@ -708,9 +703,9 @@ check("C5: an unknown persisted value falls back instead of breaking", () => {
 });
 
 check("C5: t() interpolates parameters in both languages", () => {
-  const key = "reading.allowedRange";
-  const ar = t("ar", key, { from: 10, to: 29 });
-  const en = t("en", key, { from: 10, to: 29 });
+  const key = "reading.progressOf";
+  const ar = t("ar", key, { done: 10, total: 29 });
+  const en = t("en", key, { done: 10, total: 29 });
   for (const [name, out] of [["ar", ar], ["en", en]]) {
     assert.ok(out.includes("10") && out.includes("29"), `${name} dropped a value: ${out}`);
     assert.ok(!/\{\{/.test(out), `${name} leaked a placeholder: ${out}`);
