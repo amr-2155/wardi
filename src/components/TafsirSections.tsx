@@ -54,7 +54,7 @@ export function TafsirSections({ tafsir }: { tafsir: TafsirEntry }) {
         open={openKey === "reflect"}
         onToggle={() => toggle("reflect")}
       >
-        <p className="font-quran text-sm leading-7 text-primary">{tafsir.reflection}</p>
+        <p className="font-quran text-sm leading-7 text-primary-ink">{tafsir.reflection}</p>
       </AccordionItem>
 
       <div className="mt-1 flex items-start gap-1.5 rounded-2xl border border-line bg-surface-2 px-3 py-2.5 text-[10px] leading-5 text-muted">

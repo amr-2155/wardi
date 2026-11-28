@@ -391,7 +391,7 @@ export function LibraryView({
                     className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition active:scale-95 animate-fade-up ${
                       selectedTopic === topic.name
                         ? "bg-primary text-white"
-                        : "bg-surface-2 text-ink hover:bg-primary-soft hover:text-primary"
+                        : "bg-surface-2 text-ink hover:bg-primary-soft hover:text-primary-ink"
                     }`}
                     style={{ animationDelay: `${i * 40}ms` }}
                   >
@@ -492,7 +492,7 @@ export function LibraryView({
                         className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-start shadow-sm transition active:scale-[0.99] animate-fade-up"
                         style={{ animationDelay: `${Math.min(i, 12) * 25}ms` }}
                       >
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-[12px] font-black text-primary">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-[12px] font-black text-primary-ink">
                           {toArabicIndic(j.juz)}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -616,7 +616,7 @@ function VerseCard({
   color?: "primary" | "gold";
   delay?: number;
 }) {
-  const accentClass = color === "gold" ? "bg-gold-soft text-gold-strong" : "bg-primary-soft text-primary";
+  const accentClass = color === "gold" ? "bg-gold-soft text-gold-strong" : "bg-primary-soft text-primary-ink";
   return (
     <button
       type="button"

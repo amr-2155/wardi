@@ -405,7 +405,7 @@ export function HomeView({
                 })}
               </p>
               {dailyTafsir?.reflection && (
-                <p className="mx-auto mt-3 max-w-[36ch] text-xs font-bold leading-7 text-primary">
+                <p className="mx-auto mt-3 max-w-[36ch] text-xs font-bold leading-7 text-primary-ink">
                   {dailyTafsir.reflection}
                 </p>
               )}
@@ -533,7 +533,7 @@ export function HomeView({
           size={46}
           stroke={5}
           label={
-            <span className="text-[10px] font-black text-primary">{numStr(data.khatmaPercent)}%</span>
+            <span className="text-[10px] font-black text-primary-ink">{numStr(data.khatmaPercent)}%</span>
           }
         />
         <span className="flex-1">
@@ -560,7 +560,7 @@ export function HomeView({
           <button
             type="button"
             onClick={data.clearManualOverride}
-            className="rounded-full bg-surface px-3 py-1.5 text-[10px] font-bold text-primary shadow-sm"
+            className="rounded-full bg-surface px-3 py-1.5 text-[10px] font-bold text-primary-ink shadow-sm"
           >
             {t("ui.cancel")}
           </button>
@@ -572,7 +572,7 @@ export function HomeView({
       {data.carryover.all.length > 0 && (
         <div className="mt-3 animate-fade-up rounded-[22px] border border-primary/30 bg-primary/5 p-3.5">
           <div className="flex items-center gap-2">
-            <CalendarDays size={18} className="shrink-0 text-primary" />
+            <CalendarDays size={18} className="shrink-0 text-primary-ink" />
             <span className="text-xs font-black">{t("home.carryoverTitle")}</span>
           </div>
 
@@ -670,7 +670,7 @@ export function HomeView({
                       <span className="min-w-0 flex-1 truncate text-muted">
                         {formatLocaleDate(locale, w.date)} — {w.remaining}
                       </span>
-                      <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 font-bold text-primary">
+                      <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 font-bold text-primary-ink">
                         {w.decision === "postpone"
                           ? t("home.carryoverPostponedTag")
                           : t("home.carryoverResolvedTag")}

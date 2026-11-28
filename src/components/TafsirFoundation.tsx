@@ -72,7 +72,7 @@ export function TafsirFoundation({
       {showContext && neighbors && (
         <section>
           <div className="mb-2 flex items-center gap-1.5">
-            <BookOpen size={14} className="text-primary" />
+            <BookOpen size={14} className="text-primary-ink" />
             <h4 className="text-xs font-black">{t("tafsir.foundation.context")}</h4>
           </div>
           <div className="flex flex-col gap-2">
@@ -97,7 +97,7 @@ export function TafsirFoundation({
       {showAsbabBlock && (
         <section>
           <div className="mb-2 flex items-center gap-1.5">
-            <Info size={14} className="text-primary" />
+            <Info size={14} className="text-primary-ink" />
             <h4 className="text-xs font-black">{t("tafsir.section.revelation")}</h4>
           </div>
           {asbab === "failed" ? (

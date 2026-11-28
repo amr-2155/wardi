@@ -54,7 +54,7 @@ export function HistoryView({ data }: { data: WardData }) {
                 day.done
                   ? "bg-primary text-white"
                   : day.partial
-                    ? "bg-primary/15 text-primary"
+                    ? "bg-primary/15 text-primary-ink"
                     : "bg-surface-2 text-muted"
               }`}
               title={`${day.pages} ${t("week.pages")}`}
@@ -85,7 +85,7 @@ export function HistoryView({ data }: { data: WardData }) {
             <Card key={item.id} className="flex items-center gap-3 p-3.5">
               <div
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
-                  item.completed ? "bg-primary-soft text-primary" : "bg-surface-2 text-muted"
+                  item.completed ? "bg-primary-soft text-primary-ink" : "bg-surface-2 text-muted"
                 }`}
               >
                 <CalendarCheck2 size={18} />

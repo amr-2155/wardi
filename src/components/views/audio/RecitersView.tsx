@@ -145,7 +145,7 @@ export function RecitersView() {
                 </span>
               </div>
               {isSelected && (
-                <span className="text-[10px] font-black text-primary">
+                <span className="text-[10px] font-black text-primary-ink">
                   {t("audio.selected")}
                 </span>
               )}

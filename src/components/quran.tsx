@@ -132,7 +132,7 @@ onOpen: (ayahId: string) => void;
         className="w-full rounded-2xl border border-line bg-surface p-3 text-end transition active:scale-[0.99]"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[10px] font-black text-primary">
+          <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[10px] font-black text-primary-ink">
             {t(RELATION_LABEL_KEYS[related.relationType])}
           </span>
         <ExternalLink size={13} className="text-muted" />

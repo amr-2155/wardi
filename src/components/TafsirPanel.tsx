@@ -221,7 +221,7 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
           <dl className="flex flex-col gap-2">
             {entry.vocabulary.map((v, i) => (
               <div key={i} className="rounded-xl bg-surface-2 px-3 py-2">
-                <dt className="text-xs font-black text-primary">{v.term}</dt>
+                <dt className="text-xs font-black text-primary-ink">{v.term}</dt>
                 <dd className="mt-0.5 text-[11px] leading-6 text-ink">{v.meaning}</dd>
               </div>
             ))}
@@ -277,7 +277,7 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
               <li key={i} className="flex gap-2 text-sm leading-7 text-ink">
                 <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-strong" />
                 <span>
-                  <span className="font-black text-primary">{benefitLabel(b, t)}: </span>
+                  <span className="font-black text-primary-ink">{benefitLabel(b, t)}: </span>
                   {b.text}
                 </span>
               </li>
@@ -296,7 +296,7 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
               {entry.scholars.views.map((v, i) => (
                 <li key={i} className="rounded-xl border border-line bg-surface-2 px-3 py-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-black text-primary">{v.view}</span>
+                    <span className="text-xs font-black text-primary-ink">{v.view}</span>
                     {v.strength === "stronger" && (
                       <span className="rounded-full bg-success/15 px-2 py-0.5 text-[9px] font-black text-success">
                         {t("tafsir.scholar.stronger")}
@@ -336,7 +336,7 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
         <Section icon={Compass} title={t("tafsir.section.reflection")}>
           <ol className="flex list-decimal flex-col gap-2 ps-5">
             {entry.reflection.map((q, i) => (
-              <li key={i} className="text-sm leading-7 text-primary">
+              <li key={i} className="text-sm leading-7 text-primary-ink">
                 {q}
               </li>
             ))}
@@ -346,7 +346,7 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
 
       {entry.dua && (
         <Section icon={Heart} title={t("tafsir.section.dua")}>
-          <p className="font-quran text-sm leading-8 text-primary">{entry.dua}</p>
+          <p className="font-quran text-sm leading-8 text-primary-ink">{entry.dua}</p>
         </Section>
       )}
 
@@ -430,7 +430,7 @@ function Section({
 function ApplicationRow({ label, text }: { label: string; text: string }) {
   return (
     <div className="rounded-xl bg-surface-2 px-3 py-2">
-      <p className="text-[11px] font-black text-primary">{label}</p>
+      <p className="text-[11px] font-black text-primary-ink">{label}</p>
       <p className="mt-0.5 text-[11px] leading-6 text-ink">{text}</p>
     </div>
   );

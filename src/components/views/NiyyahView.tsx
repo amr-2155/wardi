@@ -61,7 +61,11 @@ export function NiyyahView({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-5 pb-32 animate-fade-slide-up">
+    /* w-full matters here: body is a column flex container, so without an
+     * explicit width this div is a flex item sized to fit-content, and the
+     * full-bleed examples row below (-mx-5 overflow-x-auto) would stretch the
+     * whole screen to 512px and overflow the viewport. */
+    <div className="mx-auto w-full min-h-dvh max-w-lg px-5 pb-32 pt-6 animate-fade-slide-up">
       <header className="animate-fade-up" style={{ animationDelay: "0ms" }}>
         <ScreenHeader title={t("niyyah.title")} subtitle={t("niyyah.subtitle")} onBack={onBack} />
       </header>
@@ -89,7 +93,7 @@ export function NiyyahView({ onBack }: { onBack: () => void }) {
               key={category.id}
               type="button"
               onClick={() => addWithExample(category.id)}
-              className="shrink-0 rounded-2xl border border-line bg-surface px-3.5 py-2.5 text-xs font-bold text-ink shadow-sm transition hover:bg-primary-soft hover:text-primary active:scale-95"
+              className="shrink-0 rounded-2xl border border-line bg-surface px-3.5 py-2.5 text-xs font-bold text-ink shadow-sm transition hover:bg-primary-soft hover:text-primary-ink active:scale-95"
             >
               + {locale === "ar" ? category.titleAr : category.titleEn}
             </button>
@@ -189,7 +193,7 @@ function NiyyahCard({
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex flex-wrap items-center gap-1.5">
             {category ? (
-              <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-black text-primary">
+              <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-black text-primary-ink">
                 {locale === "ar" ? category.titleAr : category.titleEn}
               </span>
             ) : (
@@ -207,7 +211,7 @@ function NiyyahCard({
             type="button"
             onClick={onEdit}
             aria-label={t("niyyah.edit")}
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-2 text-muted transition hover:text-primary active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-2 text-muted transition hover:text-primary-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <Pencil size={15} />
           </button>
@@ -264,7 +268,7 @@ function NiyyahEditor({
                 className={`rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-95 ${
                   category === c.id
                     ? "bg-primary text-white"
-                    : "bg-surface-2 text-ink hover:bg-primary-soft hover:text-primary"
+                    : "bg-surface-2 text-ink hover:bg-primary-soft hover:text-primary-ink"
                 }`}
               >
                 {label}

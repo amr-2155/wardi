@@ -132,7 +132,7 @@ export function PrayerBar() {
                 </span>
               </span>
               <span className="flex shrink-0 flex-col items-end">
-                <span className="text-sm font-black leading-tight tabular-nums text-primary">
+                <span className="text-sm font-black leading-tight tabular-nums text-primary-ink">
                   {formatTime(next.time, arabicDigits)}
                 </span>
                 <span className="text-[10px] font-bold text-muted">{t("prayer.remaining")}</span>

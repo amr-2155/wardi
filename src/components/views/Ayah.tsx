@@ -204,7 +204,7 @@ export function AyahView({
             {topics.map((topic) => (
               <span
                 key={topic.id}
-                className="rounded-full bg-primary-soft px-3 py-1 text-[10px] font-bold text-primary"
+                className="rounded-full bg-primary-soft px-3 py-1 text-[10px] font-bold text-primary-ink"
               >
                 {topic.name}
               </span>
@@ -268,7 +268,7 @@ export function AyahView({
             <button
               type="button"
               onClick={() => void handleListen()}
-              className="text-[11px] font-black text-primary underline"
+              className="text-[11px] font-black text-primary-ink underline"
             >
               {t("audio.retry")}
             </button>
@@ -287,7 +287,7 @@ export function AyahView({
       <button
         type="button"
         onClick={handleVerify}
-        className="mx-auto mt-2 flex items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-bold text-muted transition hover:text-primary"
+        className="mx-auto mt-2 flex items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-bold text-muted transition hover:text-primary-ink"
       >
         <ShieldCheck size={12} />
         {t("ayah.verify")}

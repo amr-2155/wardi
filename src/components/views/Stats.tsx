@@ -74,7 +74,7 @@ export function StatsView({ data, onBack }: { data: WardData; onBack: () => void
           icon={<Activity size={18} />}
           value={data.totalRead}
           label={t("stats.totalPages")}
-          accent="bg-primary-soft text-primary"
+          accent="bg-primary-soft text-primary-ink"
         />
         <StatCard
           icon={<CalendarDays size={18} />}
@@ -150,7 +150,7 @@ export function StatsView({ data, onBack }: { data: WardData; onBack: () => void
             style={{ width: `${data.khatmaPercent}%` }}
           />
         </div>
-        <p className="mt-2 text-[11px] font-bold text-primary">
+        <p className="mt-2 text-[11px] font-bold text-primary-ink">
           {data.khatmaPercent}% {t("stats.completed")}
         </p>
       </Card>

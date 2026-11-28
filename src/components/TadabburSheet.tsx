@@ -174,7 +174,7 @@ export function TadabburSheet({
                 <button
                   type="button"
                   onClick={() => void handleListen()}
-                  className="text-[11px] font-black text-primary underline"
+                  className="text-[11px] font-black text-primary-ink underline"
                 >
                   {t("audio.retry")}
                 </button>

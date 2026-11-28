@@ -190,7 +190,7 @@ export function TadabburSection({
           <div className="mb-3 flex justify-center">
             <SurahBadge name={candidateResolved.chapter.name} />
           </div>
-          <p className="mb-3 text-xs font-black text-primary">
+          <p className="mb-3 text-xs font-black text-primary-ink">
             {t("tadabbur.verseOf", { name: candidateResolved.chapter.name, number: candidateResolved.verse.number })}
           </p>
           <VerseText text={candidateResolved.verse.text} className="text-xl leading-[2.3]" />
@@ -247,7 +247,7 @@ export function TadabburSection({
                     className="focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary flex w-full items-center gap-3 px-5 py-3.5 text-right"
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary-soft">
-                      <Icon size={15} className="text-primary" />
+                      <Icon size={15} className="text-primary-ink" />
                     </span>
                     <span className="flex-1">
                       <span className="text-sm font-black">{t(section.labelKey)}</span>
@@ -270,15 +270,15 @@ export function TadabburSection({
             {/* TIMER */}
             <div className="border-b border-line px-5 py-4">
               <div className="flex items-center gap-2">
-                <Clock3 size={14} className="text-primary" />
-                <span className="text-xs font-black text-primary">{t("tadabbur.timerTitle")}</span>
+                <Clock3 size={14} className="text-primary-ink" />
+                <span className="text-xs font-black text-primary-ink">{t("tadabbur.timerTitle")}</span>
               </div>
               {!timerActive && !timerDone && (
                 <div className="mt-3 flex items-center gap-3">
                   <button
                     type="button"
                     onClick={startTimer}
-                    className="focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary flex h-10 items-center gap-2 rounded-2xl border border-primary/30 bg-primary-soft px-4 text-xs font-black text-primary transition active:scale-95"
+                    className="focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary flex h-10 items-center gap-2 rounded-2xl border border-primary/30 bg-primary-soft px-4 text-xs font-black text-primary-ink transition active:scale-95"
                   >
                     <Clock3 size={14} />
                     {t("tadabbur.timerStart")}
@@ -287,7 +287,7 @@ export function TadabburSection({
               )}
               {timerActive && (
                 <div className="mt-3 flex items-center gap-3">
-                  <span className="text-2xl font-black tabular-nums text-primary">
+                  <span className="text-2xl font-black tabular-nums text-primary-ink">
                     {formatTime(timerSeconds)}
                   </span>
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-primary-soft">
@@ -461,7 +461,7 @@ function SectionContent({
       );
     case "reflect":
       return (
-        <p className="text-sm font-bold leading-7 text-primary">{tafsir.reflection}</p>
+        <p className="text-sm font-bold leading-7 text-primary-ink">{tafsir.reflection}</p>
       );
     default:
       return null;

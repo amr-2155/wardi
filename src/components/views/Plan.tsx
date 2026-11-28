@@ -56,7 +56,7 @@ export function PlanView({ data, onBack }: { data: WardData; onBack: () => void 
       {data.settings.autoIncrease ? (
         data.increaseInfo && (
           <Card className="mt-3 flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink">
               <Clock3 size={19} />
             </div>
             <div className="flex-1">
@@ -113,7 +113,7 @@ export function PlanView({ data, onBack }: { data: WardData; onBack: () => void 
                   isCurrent
                     ? "bg-gold text-primary-deep"
                     : isPast
-                      ? "bg-primary-soft text-primary"
+                      ? "bg-primary-soft text-primary-ink"
                       : "bg-surface-2 text-muted"
                 }`}
               >

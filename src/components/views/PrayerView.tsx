@@ -161,7 +161,7 @@ export function PrayerView({ onBack }: { onBack: () => void }) {
               <p className="mt-1 truncate text-4xl font-black leading-none text-ink">
                 {next ? t(PRAYER_LABELS[next.prayer]) : "—"}
               </p>
-              <p className="mt-2 text-sm font-black tabular-nums text-primary">
+              <p className="mt-2 text-sm font-black tabular-nums text-primary-ink">
                 {next ? fmt(next.time) : "—"}
               </p>
             </div>
@@ -296,7 +296,7 @@ export function PrayerView({ onBack }: { onBack: () => void }) {
                         </span>
                       )}
                     </span>
-                    <span className="shrink-0 text-sm font-black tabular-nums text-primary">
+                    <span className="shrink-0 text-sm font-black tabular-nums text-primary-ink">
                       {time ? fmt(time) : "—"}
                     </span>
                   </li>

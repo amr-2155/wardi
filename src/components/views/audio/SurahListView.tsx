@@ -200,7 +200,7 @@ export function SurahListView({
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-black ${
                   isPlaying
                     ? "bg-white/20 text-white"
-                    : "bg-primary-soft text-primary"
+                    : "bg-primary-soft text-primary-ink"
                 }`}
               >
                 {s.number}
