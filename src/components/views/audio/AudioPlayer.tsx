@@ -24,7 +24,8 @@ export function AudioPlayer() {
     repeatAyah,
     autoNextSurah,
     sleepTimerEndsAt,
-    actions: { play, pause, seek, setVolume, mute, unmute, previous, next, setPlaybackRate, toggleRepeatAyah, toggleAutoNextSurah, setSleepTimer, setFullPlayerVisible },
+    sleepAtSurahEnd,
+    actions: { play, pause, seek, setVolume, mute, unmute, previous, next, setPlaybackRate, toggleRepeatAyah, toggleAutoNextSurah, setSleepTimer, setSleepAtSurahEnd, setFullPlayerVisible },
   } = useAudioPlayer();
 
   /* Tell the MiniPlayer to hide while the full player is on screen. */
@@ -276,13 +277,15 @@ export function AudioPlayer() {
             aria-expanded={sleepOpen}
             title={t("audio.sleepTimer")}
             className={`flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-bold focus:outline-none focus:ring-2 focus:ring-gold ${
-              sleepTimerEndsAt !== null ? "bg-gold-soft text-gold-strong" : "text-muted hover:bg-surface"
+              sleepTimerEndsAt !== null || sleepAtSurahEnd ? "bg-gold-soft text-gold-strong" : "text-muted hover:bg-surface"
             }`}
           >
             <Timer size={14} />
             {sleepRemainingMin !== null
               ? t("audio.sleepRemaining", { min: sleepRemainingMin })
-              : t("audio.sleepTimer")}
+              : sleepAtSurahEnd
+                ? t("audio.sleepEndOfSurah")
+                : t("audio.sleepTimer")}
           </button>
           {sleepOpen && (
             <div className="absolute bottom-full end-0 z-20 mb-1 w-28 overflow-hidden rounded-2xl border border-line bg-surface shadow-lg">
@@ -290,6 +293,7 @@ export function AudioPlayer() {
                 type="button"
                 onClick={() => {
                   setSleepTimer(null);
+                  setSleepAtSurahEnd(false);
                   setSleepOpen(false);
                 }}
                 className="block w-full px-3 py-2 text-start text-[11px] font-bold text-ink hover:bg-surface-2"
@@ -309,6 +313,18 @@ export function AudioPlayer() {
                   {t("audio.sleepMin", { min: m })}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setSleepAtSurahEnd(true);
+                  setSleepOpen(false);
+                }}
+                className={`block w-full px-3 py-2 text-start text-[11px] font-bold hover:bg-surface-2 ${
+                  sleepAtSurahEnd ? "text-gold-strong" : "text-ink"
+                }`}
+              >
+                {t("audio.sleepEndOfSurah")}
+              </button>
             </div>
           )}
         </div>

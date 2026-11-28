@@ -55,6 +55,8 @@ export interface AudioPlayerState {
   /** True while the full AudioPlayer is on screen; the MiniPlayer hides then
      so the two never stack. Session-only, set by AudioPlayer mount/unmount. */
   fullPlayerVisible: boolean;
+  /** Sleep option: pause when the current surah finishes (session-only). */
+  sleepAtSurahEnd: boolean;
 }
 
 export interface AudioPlayerActions {
@@ -98,6 +100,10 @@ export interface AudioPlayerActions {
   /** Internal: AudioPlayer registers its visibility so the MiniPlayer hides
      itself while the full player is on screen. */
   setFullPlayerVisible: (visible: boolean) => void;
+  /** Arm/disarm the end-of-surah sleep option. Arming clears the minute
+     timer, and setting a minute timer disarms this: the two are mutually
+     exclusive. Session-only. */
+  setSleepAtSurahEnd: (on: boolean) => void;
 }
 
 export type AudioPlayerContextValue = AudioPlayerState & {
@@ -181,10 +187,21 @@ export function AudioPlayerProvider({
 
   // --- Sleep timer (session-only, never persisted) ---
   const [sleepTimerEndsAt, setSleepTimerEndsAt] = useState<number | null>(null);
+  const [sleepAtSurahEnd, setSleepAtSurahEnd] = useState(false);
+  const sleepAtSurahEndRef = useRef(sleepAtSurahEnd);
+  useEffect(() => {
+    sleepAtSurahEndRef.current = sleepAtSurahEnd;
+  }, [sleepAtSurahEnd]);
+  const setSleepAtSurahEndCb = useCallback((on: boolean) => {
+    setSleepAtSurahEnd(on);
+    if (on) setSleepTimerEndsAt(null);
+  }, []);
+
   const setSleepTimerCb = useCallback((minutes: number | null) => {
     setSleepTimerEndsAt(
       minutes !== null && minutes > 0 ? Date.now() + minutes * 60_000 : null
     );
+    if (minutes !== null && minutes > 0) setSleepAtSurahEnd(false);
   }, []);
 
   // --- Verse queue for sequential playback ---
@@ -275,6 +292,14 @@ export function AudioPlayerProvider({
       // Final verse ended — surah genuinely complete: clear saved position
       clearAudioResume();
       setResumePosition(null);
+      /* Sleep at end of surah: stop here instead of rolling into the next
+         surah, even when auto-next is on. One-shot: disarm after firing. */
+      if (sleepAtSurahEndRef.current) {
+        setSleepAtSurahEnd(false);
+        playWhenReadyRef.current = false;
+        setTrack(null);
+        return;
+      }
       /* Optional continuous listening: roll straight into the next surah.
          Repeat-ayah is intentionally not carried over; the new surah starts
          at verse 1 like any manual selection. */
@@ -646,13 +671,27 @@ export function AudioPlayerProvider({
     ms.setActionHandler("pause", () => pauseCb());
     ms.setActionHandler("previoustrack", () => previousCb());
     ms.setActionHandler("nexttrack", () => nextCb());
+    ms.setActionHandler("seekto", (details) => {
+      if (details.seekTime !== undefined) seekCb(details.seekTime);
+    });
+    ms.setActionHandler("seekbackward", () => {
+      const p = playerRef.current;
+      if (p) seekCb(Math.max(0, p.currentTime - 10));
+    });
+    ms.setActionHandler("seekforward", () => {
+      const p = playerRef.current;
+      if (p) seekCb(Math.min(p.duration || p.currentTime + 10, p.currentTime + 10));
+    });
     return () => {
       ms.setActionHandler("play", null);
       ms.setActionHandler("pause", null);
       ms.setActionHandler("previoustrack", null);
       ms.setActionHandler("nexttrack", null);
+      ms.setActionHandler("seekto", null);
+      ms.setActionHandler("seekbackward", null);
+      ms.setActionHandler("seekforward", null);
     };
-  }, [playCb, pauseCb, previousCb, nextCb]);
+  }, [playCb, pauseCb, previousCb, nextCb, seekCb]);
 
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) {
@@ -680,6 +719,27 @@ export function AudioPlayerProvider({
         ? "paused"
         : "none";
   }, [player.isPlaying, currentTrack]);
+
+  /* Lock-screen progress bar + seek position. Unsupported or not-yet-loaded
+     durations are skipped; bad input on older engines is swallowed. */
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) {
+      return;
+    }
+    const ms = navigator.mediaSession;
+    if (!("setPositionState" in ms)) return;
+    const d = player.duration;
+    if (!Number.isFinite(d) || d <= 0) return;
+    try {
+      ms.setPositionState({
+        duration: d,
+        position: Math.min(player.currentTime, d),
+        playbackRate: settings.playbackRate,
+      });
+    } catch {
+      // older engines reject positions outside [0, duration]
+    }
+  }, [player.currentTime, player.duration, settings.playbackRate]);
 
   const setVolumeCb = useCallback(
     (volume: number) => {
@@ -767,6 +827,7 @@ export function AudioPlayerProvider({
     autoNextSurah: settings.autoNextSurah,
     sleepTimerEndsAt,
     fullPlayerVisible,
+    sleepAtSurahEnd,
     // Player
     player,
     // Actions
@@ -790,6 +851,7 @@ export function AudioPlayerProvider({
       toggleAutoNextSurah: toggleAutoNextSurahCb,
       setSleepTimer: setSleepTimerCb,
       setFullPlayerVisible,
+      setSleepAtSurahEnd: setSleepAtSurahEndCb,
     },
   };
 
