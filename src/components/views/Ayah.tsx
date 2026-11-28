@@ -191,7 +191,9 @@ export function AyahView({
       {/* VERSE CARD */}
       <div className="mt-5 rounded-[28px] border border-gold/30 bg-surface p-6 text-center shadow-md">
         <div className="mb-4 flex items-center justify-center gap-2">
-          <SurahBadge name={chapter.name} count={chapter.verses.length} />
+          {/* Badge number is the ayah shown, matching the caption below;
+              the chapter's verse count read as the wrong ayah number. */}
+          <SurahBadge name={chapter.name} count={verse.number} />
         </div>
         <VerseText text={verse.text} className="text-2xl sm:text-[26px] leading-[2.3]" />
         <p className="mt-5 text-[11px] font-bold text-muted">

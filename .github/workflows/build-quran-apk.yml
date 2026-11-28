@@ -39,10 +39,12 @@ jobs:
       - name: Download the bundled notification adhan (res/raw/adhan.mp3)
         run: node scripts/download-adhan.mjs
 
-      - name: Verify the adhan raw resource is present
+      - name: Verify the adhan raw resource and web fallback are present
         run: |
           test -f android/app/src/main/res/raw/adhan.mp3
           test $(stat -c%s android/app/src/main/res/raw/adhan.mp3) -gt 3500000
+          test -f public/audio/adhan-alafasy.mp3
+          test $(stat -c%s public/audio/adhan-alafasy.mp3) -gt 3500000
 
       - name: Download the 604 Madani mushaf page images (WebP)
         run: node scripts/download-pages.mjs

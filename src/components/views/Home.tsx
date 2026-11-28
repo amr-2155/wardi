@@ -391,7 +391,11 @@ export function HomeView({
           <div className="rounded-[28px] border border-gold/40 bg-surface p-5 shadow-sm">
             <div className="text-center">
               <div className="mb-3 flex justify-center">
-                <SurahBadge name={dailyResolved.chapter.name} count={dailyResolved.chapter.verses.length} />
+                {/* Badge number is the ayah, matching the verseOf caption
+                    below the verse — the chapter's total verse count here
+                    read as the wrong ayah number (Ar-Rum showed 60 next to
+                    ayah 21's text). */}
+                <SurahBadge name={dailyResolved.chapter.name} count={dailyResolved.verse.number} />
               </div>
               <VerseText text={dailyResolved.verse.text} className="text-xl leading-[2.3] sm:text-2xl" />
               <p className="mt-3 text-[11px] font-bold text-muted">

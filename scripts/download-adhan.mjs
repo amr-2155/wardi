@@ -10,6 +10,9 @@
 // app's default in-app adhan (ADHAN_SOUNDS[0] in src/lib/prayerSettings.ts),
 // so the notification sounds like the selection the app ships with.
 //
+// It also writes public/audio/adhan-alafasy.mp3, the offline fallback the
+// in-app (foreground) adhan player retries when the CDN stream cannot load.
+//
 // Usage: node scripts/download-adhan.mjs
 import { createHash } from "node:crypto";
 import { mkdirSync, statSync, writeFileSync } from "node:fs";
@@ -19,6 +22,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_DIR = join(ROOT, "android", "app", "src", "main", "res", "raw");
 const TARGET = join(OUT_DIR, "adhan.mp3");
+const WEB_DIR = join(ROOT, "public", "audio");
+const WEB_TARGET = join(WEB_DIR, "adhan-alafasy.mp3");
 const URL = "https://cdn.aladhan.com/audio/adhans/a9.mp3";
 const RETRIES = 3;
 // Guard against a truncated or substituted download: the known clip is
@@ -27,6 +32,7 @@ const MIN_BYTES = 3_500_000;
 const MAX_BYTES = 5_500_000;
 
 mkdirSync(OUT_DIR, { recursive: true });
+mkdirSync(WEB_DIR, { recursive: true });
 
 const size = () => {
   try {
@@ -52,8 +58,9 @@ if (size() < MIN_BYTES || size() > MAX_BYTES) {
         (buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0);
       if (!isMp3) throw new Error("not an MP3 payload");
       writeFileSync(TARGET, buf);
+      writeFileSync(WEB_TARGET, buf);
       console.log(
-        `adhan.mp3: ${buf.length} bytes, sha256 ${createHash("sha256").update(buf).digest("hex").slice(0, 16)}`
+        `adhan.mp3 + adhan-alafasy.mp3: ${buf.length} bytes, sha256 ${createHash("sha256").update(buf).digest("hex").slice(0, 16)}`
       );
       lastError = null;
       break;
@@ -67,5 +74,15 @@ if (size() < MIN_BYTES || size() > MAX_BYTES) {
     process.exit(1);
   }
 } else {
+  /* The raw resource is the gate's concern; make sure the web fallback copy
+     is present too even when the download itself is skipped. */
+  try {
+    const webSize = statSync(WEB_TARGET).size;
+    if (webSize < MIN_BYTES || webSize > MAX_BYTES) throw new Error("bad size");
+  } catch {
+    const { copyFileSync } = await import("node:fs");
+    copyFileSync(TARGET, WEB_TARGET);
+    console.log("adhan-alafasy.mp3 restored from res/raw copy");
+  }
   console.log(`adhan.mp3 already present (${size()} bytes)`);
 }

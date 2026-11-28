@@ -203,7 +203,7 @@ export function LibraryView({
           />
           <FeatureCard
             icon={<Target size={19} />}
-            tone="violet"
+            tone="deep"
             title={t("home.featureNiyyahTitle")}
             subtitle={t("home.featureNiyyahSub")}
             badge={
@@ -215,7 +215,7 @@ export function LibraryView({
           />
           <FeatureCard
             icon={<ScrollText size={19} />}
-            tone="rose"
+            tone="solid"
             title={t("home.featureIndexTitle")}
             subtitle={t("home.featureIndexSub")}
             onPress={() => {
@@ -225,7 +225,8 @@ export function LibraryView({
           />
           <FeatureCard
             icon={<PenLine size={19} />}
-            tone="rose"
+            tone="leaf"
+            wide
             title={t("home.featureReadingTitle")}
             subtitle={t("home.featureReadingSub")}
             badge={data.isDone ? t("home.done") : undefined}
@@ -645,11 +646,16 @@ function TopicEmpty({ t }: { t: (key: string) => string }) {
   );
 }
 
+/* Tile icon chips stay inside the brand palette (deep green + accent + sand),
+   which also keeps them in step with the user's chosen accent theme — the old
+   violet/rose chips were the only pink/purple elements in the app and ignored
+   the accent setting entirely. */
 const FEATURE_TONES = {
   gold: "bg-gold-soft text-gold-strong",
   teal: "bg-primary-soft text-primary-ink",
-  violet: "bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300",
-  rose: "bg-rose-100 text-rose-500 dark:bg-rose-500/15 dark:text-rose-300",
+  deep: "bg-primary text-gold",
+  solid: "bg-gold text-primary-deep",
+  leaf: "bg-success-soft text-success",
 } as const;
 
 /**
@@ -698,6 +704,7 @@ function FeatureCard({
   badge,
   done = false,
   onPress,
+  wide = false,
 }: {
   icon: React.ReactNode;
   tone: keyof typeof FEATURE_TONES;
@@ -706,6 +713,8 @@ function FeatureCard({
   badge?: string;
   done?: boolean;
   onPress?: () => void;
+  /* Span the full grid row (odd tile counts leave a hole otherwise). */
+  wide?: boolean;
 }) {
   const body = (
     <>
@@ -731,7 +740,7 @@ function FeatureCard({
 
   const className = `flex flex-col items-start gap-2.5 rounded-[22px] border border-line bg-surface p-4 text-start shadow-sm transition ${
     onPress ? "active:scale-[0.97]" : ""
-  }`;
+  } ${wide ? "col-span-2" : ""}`;
 
   if (!onPress) {
     return <div className={className}>{body}</div>;

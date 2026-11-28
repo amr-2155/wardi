@@ -32,6 +32,12 @@ import {
   type PrayerSettings,
 } from "@/lib/prayerSettings";
 import { getLocaleFromStorage, t as translateKey } from "@/lib/locale";
+
+/* Bundled copy of the default adhan (Alafasy, same clip as ADHAN_SOUNDS[0]).
+   A dead network or a down CDN must never turn the adhan into silence, so
+   every foreground playback retries once from this local file before giving
+   up. Downloaded by scripts/download-adhan.mjs (same source clip). */
+const OFFLINE_ADHAN_URL = "/audio/adhan-alafasy.mp3";
 import {
   ensureNotificationPermission,
   isNativePlatform,
@@ -338,11 +344,25 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
       if (nativeCovers("adhan", prayer)) return;
       const sound = ADHAN_SOUNDS.find((x) => x.id === s.adhanSoundId) ?? ADHAN_SOUNDS[0];
       const audio = ensureAudio();
-      audio.src = sound.url;
       audio.volume = 1;
       const adhanTime = todayRef.current?.[prayer] ?? new Date();
+      let fellBack = false;
       try {
+        audio.src = sound.url;
         await audio.play();
+      } catch {
+        /* CDN unreachable (offline, captive portal, CDN down): fall back to
+           the bundled default clip so the adhan is never silent. */
+        try {
+          audio.src = OFFLINE_ADHAN_URL;
+          await audio.play();
+          fellBack = true;
+        } catch {
+          showAlert("adhan", prayer, "adhan.title", "adhan.autoplayNote");
+          return;
+        }
+      }
+      try {
         setPlaying(true);
         // Lock-screen / media-tray entry for the adhan itself.
         try {
@@ -371,6 +391,17 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
           showAlert("adhan", prayer, "adhan.title", "adhan.playingBody", adhanTime);
         };
         audio.onerror = () => {
+          /* A stream that started but stalled mid-playback gets the same
+             bundled fallback once before we admit failure. */
+          if (!fellBack) {
+            fellBack = true;
+            audio.src = OFFLINE_ADHAN_URL;
+            void audio.play().catch(() => {
+              setPlaying(false);
+              showAlert("adhan", prayer, "adhan.title", "adhan.playError", adhanTime);
+            });
+            return;
+          }
           setPlaying(false);
           showAlert("adhan", prayer, "adhan.title", "adhan.playError", adhanTime);
         };
@@ -423,14 +454,20 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
       const s = settingsRef.current;
       const sound = ADHAN_SOUNDS.find((x) => x.id === s.adhanSoundId) ?? ADHAN_SOUNDS[0];
       const audio = ensureAudio();
-      audio.src = sound.url;
       audio.volume = 1;
       audio.onended = () => setPlaying(false);
       try {
+        audio.src = sound.url;
         await audio.play();
         setPlaying(true);
       } catch {
-        showAlert("reminder", prayer ?? "fajr", "adhan.title", "adhan.autoplayNote");
+        try {
+          audio.src = OFFLINE_ADHAN_URL;
+          await audio.play();
+          setPlaying(true);
+        } catch {
+          showAlert("reminder", prayer ?? "fajr", "adhan.title", "adhan.autoplayNote");
+        }
       }
     },
     [ensureAudio, showAlert]
