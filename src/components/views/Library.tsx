@@ -1,7 +1,7 @@
 "use client";
 
 import { Bookmark, BookOpen, Check, ChevronLeft, Clock3, HeartHandshake, History, ArrowDownToLine, MoonStar, PenLine, ScrollText, Search, Shuffle, Sparkles, Sunrise, Target } from "lucide-react";
-import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Card, SegmentControl, Sheet } from "@/components/ui";
 import { DatasetNotice } from "@/components/DatasetNotice";
 import { VerseText } from "@/components/quran";
@@ -23,7 +23,6 @@ import { useDailyEssentials } from "@/hooks/useDailyEssentials";
 import { formatHijri, todayHijri } from "@/lib/hijri";
 import type { WardData } from "@/hooks/useWardData";
 import { RecitersView } from "@/components/views/audio/RecitersView";
-import { MiniPlayer } from "@/components/views/audio/MiniPlayer";
 
 const topics = TOPICS;
 
@@ -33,12 +32,16 @@ export function LibraryView({
   onOpenAyah,
   onOpenDaily,
   onOpen,
+  openAudioSignal,
 }: {
   quran: QuranData;
   data: WardData;
   onOpenAyah: (ayahId: string) => void;
   onOpenDaily: () => void;
   onOpen: (view: FullViewId) => void;
+  /* Bumped each time the MiniPlayer asks to open the audio screen; the
+     effect below flips the sub-section to audio. */
+  openAudioSignal: number;
 }) {
   const { t, locale } = useLocale();
   const hijriLabel = useMemo(() => formatHijri(todayHijri(), locale), [locale]);
@@ -46,6 +49,14 @@ export function LibraryView({
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [section, setSection] = useState<"search" | "bookmarks" | "index">("search");
   const [subSection, setSubSection] = useState<"verses" | "audio">("verses");
+  /* The MiniPlayer expand button bumps this signal; skip the initial 0 so a
+     fresh mount stays on the verses sub-section. */
+  useEffect(() => {
+    if (openAudioSignal === 0) return;
+    setSection("search");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSubSection("audio");
+  }, [openAudioSignal]);
   const [indexTab, setIndexTab] = useState<"surahs" | "juz">("surahs");
   const [duaOpen, setDuaOpen] = useState(false);
   const [sajdaOpen, setSajdaOpen] = useState(false);
@@ -538,9 +549,6 @@ export function LibraryView({
           )}
         </>
       )}
-
-      {/* MINI PLAYER (global, always rendered when a track is loaded) */}
-      <MiniPlayer />
 
       <Sheet open={duaOpen} onClose={() => setDuaOpen(false)} title={t("library.duasTitle")}>
         {quran.datasetStatus !== "verified" ? (

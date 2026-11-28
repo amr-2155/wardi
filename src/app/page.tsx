@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { BottomNav } from "@/components/BottomNav";
+import { MiniPlayer, OPEN_AUDIO_EVENT } from "@/components/views/audio/MiniPlayer";
 import { TadabburSheet } from "@/components/TadabburSheet";
 import { HistoryView } from "@/components/views/History";
 import { HomeView } from "@/components/views/Home";
@@ -40,6 +41,9 @@ export default function Page() {
   const data = useWardData();
   const quran = useQuran({ dailyPages: data.dailyPages, totalPages: data.settings.totalPages });
   const [tab, setTab] = useState<TabId>("home");
+  /* Bumped by the MiniPlayer expand button; Library listens and opens its
+     audio sub-section. */
+  const [openAudioSignal, setOpenAudioSignal] = useState(0);
   const [view, setView] = useState<FullViewId | null>(null);
   /* Remembers whether the Mushaf was opened for the full mushaf or just
      today's ward, so the reader boots in the matching mode. */
@@ -49,6 +53,15 @@ export default function Page() {
   /* First-launch setup. Lazy init reads localStorage once; the overlay writes
      the seen-flag itself, so dismissing it can never reopen it. */
   const [showOnboarding, setShowOnboarding] = useState(() => !loadOnboarding().seen);
+
+  useEffect(() => {
+    const open = () => {
+      setTab("library");
+      setOpenAudioSignal((n) => n + 1);
+    };
+    window.addEventListener(OPEN_AUDIO_EVENT, open);
+    return () => window.removeEventListener(OPEN_AUDIO_EVENT, open);
+  }, []);
 
   /* Every screen is a full-page swap, not a route change, so the browser keeps
      the previous page's scroll offset. Without this, opening a detail screen
@@ -196,9 +209,13 @@ export default function Page() {
                 onOpenDaily={() =>
                   quran.daily && setQuranRoute({ mode: "ayah", ayahId: quran.daily.ref })
                 }
+                openAudioSignal={openAudioSignal}
               />
             )}
             {tab === "settings" && <SettingsView data={data} />}
+            {/* The mini player follows playback across the tab screens; it
+                hides itself while the full player is on screen. */}
+            {view === null && quranRoute === null && <MiniPlayer />}
             <BottomNav active={tab} onChange={setTab} />
             <TadabburSheet
               open={showTadabbur}

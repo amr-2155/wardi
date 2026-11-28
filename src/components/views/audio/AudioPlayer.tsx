@@ -24,8 +24,14 @@ export function AudioPlayer() {
     repeatAyah,
     autoNextSurah,
     sleepTimerEndsAt,
-    actions: { play, pause, seek, setVolume, mute, unmute, previous, next, setPlaybackRate, toggleRepeatAyah, toggleAutoNextSurah, setSleepTimer },
+    actions: { play, pause, seek, setVolume, mute, unmute, previous, next, setPlaybackRate, toggleRepeatAyah, toggleAutoNextSurah, setSleepTimer, setFullPlayerVisible },
   } = useAudioPlayer();
+
+  /* Tell the MiniPlayer to hide while the full player is on screen. */
+  useEffect(() => {
+    setFullPlayerVisible(true);
+    return () => setFullPlayerVisible(false);
+  }, [setFullPlayerVisible]);
 
   // Sleep timer menu + remaining-minutes countdown.
   const [sleepOpen, setSleepOpen] = useState(false);

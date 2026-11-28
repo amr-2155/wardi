@@ -1,9 +1,13 @@
 "use client";
 
-import { Pause, Play, ChevronUp } from "lucide-react";
+import { Pause, Play, ChevronUp, SkipForward } from "lucide-react";
 import { useLocale } from "@/lib/locale";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { formatTime } from "@/hooks/useAudio";
+
+/* Dispatched by the expand button; page.tsx switches to the library tab and
+   Library opens its audio sub-section, where the full player lives. */
+export const OPEN_AUDIO_EVENT = "wardi-open-audio-player";
 
 /**
  * MiniPlayer — a compact player bar that appears at the bottom of the screen
@@ -19,11 +23,13 @@ export function MiniPlayer() {
     currentReciter,
     currentTrack,
     player,
-    actions: { play, pause },
+    fullPlayerVisible,
+    actions: { play, pause, next },
   } = useAudioPlayer();
 
-  // Only render when a track is loaded.
-  if (!currentTrack || !currentSurah) return null;
+  /* Render only when a track is loaded, and hide while the full player is on
+     screen so the two never stack. */
+  if (!currentTrack || !currentSurah || fullPlayerVisible) return null;
 
   const progressPct =
     player.duration > 0
@@ -39,10 +45,7 @@ export function MiniPlayer() {
   };
 
   const handleExpand = () => {
-    // This dispatches to the AudioPlayer via the global AudioContext
-    // In a real implementation, this would navigate to the full player view.
-    // For V1, the full player is already visible below the surah list,
-    // so the MiniPlayer is primarily for when the user is in other tabs.
+    window.dispatchEvent(new CustomEvent(OPEN_AUDIO_EVENT));
   };
 
   return (
@@ -68,6 +71,8 @@ export function MiniPlayer() {
           </p>
           <p className="text-[10px] text-muted">
             {currentReciter?.name || ""}
+            {" · "}
+            {currentTrack.ayah != null && t("audio.ayahOf", { ayah: currentTrack.ayah, total: currentSurah.ayahCount })}
           </p>
         </div>
 
@@ -83,6 +88,16 @@ export function MiniPlayer() {
           ) : (
             <Play size={14} />
           )}
+        </button>
+
+        {/* Next surah */}
+        <button
+          type="button"
+          onClick={() => void next()}
+          aria-label={t("audio.next")}
+          className="rounded-xl p-1 text-ink hover:bg-surface focus:outline-none focus:ring-2 focus:ring-gold"
+        >
+          <SkipForward size={16} />
         </button>
 
         {/* Expand button */}

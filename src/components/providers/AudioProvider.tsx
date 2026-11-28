@@ -52,6 +52,9 @@ export interface AudioPlayerState {
   autoNextSurah: boolean;
   /** Sleep timer: epoch ms when playback should pause (null = off, session-only). */
   sleepTimerEndsAt: number | null;
+  /** True while the full AudioPlayer is on screen; the MiniPlayer hides then
+     so the two never stack. Session-only, set by AudioPlayer mount/unmount. */
+  fullPlayerVisible: boolean;
 }
 
 export interface AudioPlayerActions {
@@ -92,6 +95,9 @@ export interface AudioPlayerActions {
   toggleAutoNextSurah: () => void;
   /** Set a sleep timer in minutes (null cancels). Session-only. */
   setSleepTimer: (minutes: number | null) => void;
+  /** Internal: AudioPlayer registers its visibility so the MiniPlayer hides
+     itself while the full player is on screen. */
+  setFullPlayerVisible: (visible: boolean) => void;
 }
 
 export type AudioPlayerContextValue = AudioPlayerState & {
@@ -141,6 +147,7 @@ export function AudioPlayerProvider({
   // Saved resume position for manual resume after a fail-stop (survives reload)
   const [resumePosition, setResumePosition] =
     useState<AudioResumePosition | null>(() => loadAudioResume());
+  const [fullPlayerVisible, setFullPlayerVisible] = useState(false);
 
   // --- Settings persistence ---
   const [settings, setSettings] = useState<AudioSettings>(() =>
@@ -759,6 +766,7 @@ export function AudioPlayerProvider({
     repeatAyah: settings.repeatAyah,
     autoNextSurah: settings.autoNextSurah,
     sleepTimerEndsAt,
+    fullPlayerVisible,
     // Player
     player,
     // Actions
@@ -781,6 +789,7 @@ export function AudioPlayerProvider({
       toggleRepeatAyah: toggleRepeatAyahCb,
       toggleAutoNextSurah: toggleAutoNextSurahCb,
       setSleepTimer: setSleepTimerCb,
+      setFullPlayerVisible,
     },
   };
 
