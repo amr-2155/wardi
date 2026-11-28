@@ -310,7 +310,7 @@ input[type=number]{appearance:textfield}
 
 .mushaf-reader[data-mushaf-theme=sepia]{--mpaper-top:#efe2c6;--mpaper-bot:#e6d5b6;--mvignette:#4a381833;--mink:#4a3a1c;--mmuted:#4a3a1c99;--mgold:#9c7430;--mgold-strong:#7d5a1e;--mbar:#221c12d6;--mbar-border:#bc945457}
 
-.mushaf-reader[data-mushaf-theme=dark]{--mpaper-top:#262220;--mpaper-bot:#171412;--mvignette:#00000042;--mink:#ece7dc;--mmuted:#ece7dc9e;--mgold:#d7b873;--mgold-strong:#e8cf93;--mbar:#0a0a0adb;--mbar-border:#d7b8734d;--mbtn-border:#ffffff29;--mimg-filter:invert(.92) hue-rotate(180deg) saturate(.75) brightness(1.05);--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}
+.mushaf-reader[data-mushaf-theme=dark]{--mpaper-top:#000;--mpaper-bot:#000;--mvignette:transparent;--mink:#f2efe4;--mmuted:#f2efe4a6;--mgold:#d9b878;--mgold-strong:#ecd39b;--mbar:#0a0a0adb;--mbar-border:#d9b8784d;--mbtn-border:#ffffff29;--mimg-filter:invert(.95) hue-rotate(180deg) saturate(.7) brightness(1.06);--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}
 .mushaf-reader[data-mushaf-theme=midnight]{--mpaper-top:#000;--mpaper-bot:#000;--mvignette:#00000000;--mink:#f2efe4;--mmuted:#f2efe4a6;--mgold:#e3c078;--mgold-strong:#f0d69a;--mbar:#000000e6;--mbar-border:#e3c07855;--mbtn-border:#ffffff2e;--mimg-filter:invert(.95) hue-rotate(180deg) saturate(.7) brightness(1.08);--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}
 
 /* Sheets rendered inside the reader (ayah menu, tafsir, reciter, jump,
@@ -324,7 +324,15 @@ input[type=number]{appearance:textfield}
   --gold:var(--mgold);--gold-strong:var(--mgold-strong);--gold-soft:#2a2212;--gold-hover:var(--mgold);
   --danger:#e06052;--danger-soft:#3a211e;--success:#4d9e70;--success-soft:#1c352a;--info:#5fa3d9;--info-soft:#212f42;
 }
-.mushaf-reader[data-mushaf-theme=dark]{--bg:#171412;--surface:#211d19;--surface-2:#2b2620;--surface-3:#352e26}
+.mushaf-reader[data-mushaf-theme=dark]{--bg:#000;--surface:#101012;--surface-2:#191a1c;--surface-3:#242528}
+
+/* Dark = the pure-black reading direction Amr picked (round 24): no printed
+   frame and no vignette, and the header pill and page number read as bare
+   text, so nothing sits between the reader and the page. Midnight keeps its
+   own framed treatment. */
+.mushaf-reader[data-mushaf-theme=dark] .mushaf-stage:before{display:none}
+.mushaf-reader[data-mushaf-theme=dark] .mushaf-position-pill{border:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.mushaf-reader[data-mushaf-theme=dark] .mushaf-page-number{border:0;background:none;box-shadow:none;color:var(--mgold-strong)}
 .mushaf-reader[data-mushaf-theme=midnight]{--bg:#000;--surface:#161310;--surface-2:#201b16;--surface-3:#2a241c}
 
 .mushaf-stage{background:linear-gradient(180deg, var(--mpaper-top), var(--mpaper-bot))}
