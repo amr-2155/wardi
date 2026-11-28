@@ -633,11 +633,13 @@ input[type=number]{appearance:textfield}
    One rounded dock instead of five loose circles; the primary action reads
    as a button with a word, the other four stay quiet icons. Round 27b (Amr):
    real air between the progress row and the dock, and between the dock and
-   the screen edge. */
+   the screen edge. Round 27d (Amr): the dock hugs its buttons — a compact
+   centred pill with even gaps instead of a full-width bar with dead ends. */
 .mushaf-dock{
-  margin:.55rem .85rem .6rem;
-  padding:.4rem .55rem;
-  gap:.35rem;
+  width:fit-content;
+  margin:.55rem auto .6rem;
+  padding:.45rem .75rem;
+  gap:.6rem;
   border-radius:1.6rem;
   background:color-mix(in oklab, var(--mbar) 93%, transparent);
   border:1px solid var(--mbar-border);
