@@ -213,14 +213,15 @@ export function splitDuration(totalSeconds: number): DurationParts {
 }
 
 export function humanizeDuration(parts: DurationParts, locale: "ar" | "en", includeSeconds = false): string {
-  const arabicDigits = (n: number) =>
-    String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+  /* Latin digits on purpose: the Cairo UI font's Eastern Arabic digits are
+     geometric enough to read as artifacts (١ is a bare bar), so Arabic UI
+     copy carries Latin numerals. */
   if (locale === "ar") {
     const units: string[] = [];
-    if (parts.days > 0) units.push(`${arabicDigits(parts.days)} يوم`);
-    if (parts.hours > 0) units.push(`${arabicDigits(parts.hours)} ساعة`);
-    if (parts.minutes > 0) units.push(`${arabicDigits(parts.minutes)} دقيقة`);
-    if (parts.seconds > 0 && includeSeconds) units.push(`${arabicDigits(parts.seconds)} ثانية`);
+    if (parts.days > 0) units.push(`${parts.days} يوم`);
+    if (parts.hours > 0) units.push(`${parts.hours} ساعة`);
+    if (parts.minutes > 0) units.push(`${parts.minutes} دقيقة`);
+    if (parts.seconds > 0 && includeSeconds) units.push(`${parts.seconds} ثانية`);
     return units.length ? units.join(" و ") : "اللحظة";
   }
   const units: string[] = [];

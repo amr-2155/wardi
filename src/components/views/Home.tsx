@@ -10,9 +10,7 @@ import {
   ChevronLeft,
   Clock3,
   Flame,
-  Landmark,
   MoonStar,
-  Quote,
   Shield,
   SlidersHorizontal,
   Sparkles,
@@ -24,16 +22,14 @@ import { PrayerBar } from "@/components/PrayerBar";
 import { Chip, NumberField, Sheet } from "@/components/ui";
 import { SurahBadge, VerseText } from "@/components/quran";
 import { formatLocaleDate, useLocale } from "@/lib/locale";
-import { toArabicIndic } from "@/lib/quran/mushaf";
 import { celebrateKhatma, celebrateWard } from "@/lib/haptics";
 import type { CarryoverChoice, FullViewId, WardDay } from "@/lib/types";
 import type { ReaderMode } from "@/components/SegmentedControl";
 import type { WardData } from "@/hooks/useWardData";
 import type { QuranData } from "@/hooks/useQuran";
 import { defaultSession, saveLastPage, saveSession } from "@/lib/quran/mushafSession";
-import { DHIKR_CATEGORIES, DHIKR_ITEMS } from "@/data/adhkar";
 import { TAFSIR } from "@/data/quran";
-import { dayOfYear, isLastTenNights, isRamadan, seerahNext, todayHijri, upcomingOccasions } from "@/lib/hijri";
+import { isLastTenNights, isRamadan, todayHijri, upcomingOccasions } from "@/lib/hijri";
 
 export function HomeView({
   data,
@@ -49,10 +45,12 @@ export function HomeView({
   onOpenAyah: (ayahId: string) => void;
 }) {
   const { t, locale } = useLocale();
-  /* In Arabic UI Arabic-Indic digits are the norm (the reader uses them); Latin
-     digits interleaved with Arabic text look like a display bug, so user-visible
-     Arabic-locale numbers go through this helper. */
-  const numStr = (v: number) => (locale === "ar" ? toArabicIndic(v) : String(v));
+  /* UI stats use Latin digits even in Arabic: Cairo's Eastern Arabic digits
+     are strictly geometric (the one is a bare vertical bar, the two a
+     hard-cornered stroke), and at display sizes they read as rendering
+     artifacts rather than numbers. Quranic text keeps its own digits in
+     the reader fonts. */
+  const numStr = (v: number) => String(v);
   const [wardSheet, setWardSheet] = useState(false);
   const [carryoverReviewOpen, setCarryoverReviewOpen] = useState(false);
   /* The ward is a RANGE (from → to), matching how it is written in the mushaf:
@@ -159,28 +157,12 @@ export function HomeView({
     [],
   );
 
-  /* Deterministic dua of the day, rotating through the adhkar dataset. The
-     text itself comes from data (never a source literal), so the W2
-     no-hardcoded-Arabic gate is unaffected. */
-  const duaOfDay = useMemo(() => {
-    if (DHIKR_ITEMS.length === 0) return null;
-    return DHIKR_ITEMS[dayOfYear() % DHIKR_ITEMS.length];
-  }, []);
-  const duaCategory = duaOfDay
-    ? DHIKR_CATEGORIES.find((c) => c.id === duaOfDay.category)
-    : undefined;
-
-  /* Next Seerah milestone from today (exact-day hit reads as "today"). */
-  const seerah = useMemo(() => seerahNext(), []);
-  /* Daily-content cluster (dua + seerah) starts open; collapsing keeps Home
-     ward-focused without losing the content. */
-  const [dailyOpen, setDailyOpen] = useState(true);
   const streakPill = (
-    <span className="flex items-center gap-1 rounded-2xl bg-orange-100 px-3 py-2 text-xs font-black text-orange-600 transition active:scale-95 dark:bg-orange-500/15 dark:text-orange-400">
+    <span className="flex items-center gap-1 rounded-2xl bg-gold-soft px-3 py-2 text-xs font-black text-gold-strong transition active:scale-95">
       <Flame size={15} />
       {numStr(data.streak)}
       {data.shieldsLeft > 0 && (
-        <span className="ms-1 flex items-center gap-0.5 rounded-full bg-white/60 px-1.5 py-0.5 text-[10px] text-orange-600 dark:bg-black/20 dark:text-orange-300">
+        <span className="ms-1 flex items-center gap-0.5 rounded-full bg-surface px-1.5 py-0.5 text-[10px] text-gold-strong">
           <Shield size={11} />
           {numStr(data.shieldsLeft)}
         </span>
@@ -392,81 +374,6 @@ export function HomeView({
         </section>
       )}
 
-      {/* DAILY NOURISHMENT — collapsible dua + seerah cluster so the ward
-          hero stays the focus of Home. */}
-      <div className="mt-4">
-        <button
-          type="button"
-          onClick={() => setDailyOpen((o) => !o)}
-          aria-expanded={dailyOpen}
-          className="flex w-full items-center justify-between px-1 py-1 text-[11px] font-black text-muted transition active:scale-[0.99]"
-        >
-          <span className="flex items-center gap-1.5">
-            <Sparkles size={12} className="text-gold-strong" />
-            {t("home.dailyNourish")}
-          </span>
-          <ChevronDown
-            size={15}
-            className={`transition-transform duration-300 ${dailyOpen ? "rotate-180" : ""}`}
-          />
-        </button>
-        {dailyOpen && (
-          <div className="animate-fade-up">
-      {/* DUA OF THE DAY — deterministic rotation through the adhkar set. */}
-      {duaOfDay && (
-        <section className="animate-rise-in mt-4 rounded-[26px] border border-gold/30 bg-gold-soft p-4">
-          <div className="mb-2 flex items-center justify-between px-1">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-gold-strong">
-              <Quote size={12} />
-              {t("home.duaTitle")}
-            </div>
-            {duaCategory && (
-              <span className="rounded-full bg-surface px-2.5 py-1 text-[10px] font-black text-muted">
-                {locale === "ar" ? duaCategory.titleAr : duaCategory.titleEn}
-              </span>
-            )}
-          </div>
-          <p className="line-clamp-4 text-sm font-bold leading-7 text-ink">{duaOfDay.text}</p>
-          <div className="mt-2.5 flex items-center justify-between gap-2">
-            <span className="truncate text-[10px] text-muted">{duaOfDay.source}</span>
-            <button
-              type="button"
-              onClick={() => onOpen("adhkar")}
-              className="shrink-0 rounded-full bg-gold px-3.5 py-1.5 text-[10px] font-black text-primary-deep transition active:scale-95"
-            >
-              {t("home.duaOpen")}
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* THIS DAY IN SEERAH — next Hijri milestone from the curated list. */}
-      {seerah && (
-        <section className="animate-rise-in mt-4 rounded-[26px] border border-line bg-surface p-4 shadow-sm">
-          <div className="mb-2 flex items-center justify-between px-1">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-muted">
-              <Landmark size={12} className="text-gold-strong" />
-              {t("home.seerahTitle")}
-            </div>
-            <span
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-black ${
-                seerah.daysAway === 0 ? "bg-gold text-primary-deep" : "bg-surface-2 text-muted"
-              }`}
-            >
-              {seerah.daysAway === 0
-                ? t("occ.today")
-                : seerah.daysAway === 1
-                  ? t("occ.tomorrow")
-                  : t("occ.daysAway", { n: seerah.daysAway })}
-            </span>
-          </div>
-          <p className="text-sm font-black text-ink">{t(seerah.event.titleKey)}</p>
-          <p className="mt-1 text-[11px] leading-5 text-muted">{t(seerah.event.descKey)}</p>
-        </section>
-      )}
-          </div>
-        )}
-      </div>
 
       {/* AYAH OF THE DAY — part of the ward. When the Quran text is missing
           the card would just vanish, so the reason is stated instead. */}
