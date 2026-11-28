@@ -90,8 +90,9 @@ export function PrayerView({ onBack }: { onBack: () => void }) {
   const duePrayers = (today ? AFTER_PRAYERS : []).filter(
     (p) => today && today[p].getTime() <= now.getTime()
   );
-  /* display only: degree readouts and the countdown should not be Latin
-     numerals inside an Arabic-only screen (PrayerProvider stays locale-free). */
+  /* display only: degree and percent readouts keep Eastern numerals here
+     (the countdown comes from humanizeDuration, which is deliberately Latin).
+     PrayerProvider stays locale-free. */
   const localizeNumbers = (s: string) =>
     arabicDigits ? s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : s;
 
@@ -142,12 +143,14 @@ export function PrayerView({ onBack }: { onBack: () => void }) {
       </header>
 
       <div className="mx-auto min-h-dvh max-w-lg px-5 pb-32 pt-24">
-        {/* NEXT PRAYER — the reason the screen exists, so it leads. The living
-            mosque sky sits behind a scrim so the countdown stays readable in
-            every phase, day or night. */}
+        {/* NEXT PRAYER — the reason the screen exists, so it leads. The sky
+            sets the phase's tint (dawn lavender, noon blue, night slate); the
+            scrim keeps every label readable over it. The top of the card is
+            where the text lives, so a barely-there scrim there used to leave
+            the countdown and labels washed out against the dark phases. */}
         <div className="animate-rise-in relative overflow-hidden rounded-[26px] border border-line shadow-sm">
           <PrayerSky prayer={next?.prayer ?? current ?? "dhuhr"} />
-          <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/72 to-surface/10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/85 to-surface/70" />
           <div className="relative p-5">
           <div className="pointer-events-none absolute -end-16 -top-16 h-44 w-44 rounded-full bg-gold/15 blur-3xl" />
           <div className="relative flex items-start justify-between gap-3">
@@ -178,8 +181,9 @@ export function PrayerView({ onBack }: { onBack: () => void }) {
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <div className="mt-2 flex items-center justify-between text-[10px] font-bold text-muted">
-                <span>{t("prayer.remaining")}</span>
+              {/* Only the percent here; the "remaining" label already sits
+                  above the countdown itself. */}
+              <div className="mt-2 text-end text-[10px] font-bold text-muted">
                 <span className="tabular-nums">{localizeNumbers(`${Math.round(progress)}%`)}</span>
               </div>
             </div>
