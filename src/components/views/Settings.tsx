@@ -4,7 +4,7 @@ import { BookOpen, Database, Download, Music, Palette, Trash2, Upload } from "lu
 import { useRef, useState } from "react";
 import { PrayerSettingsPanel } from "@/components/PrayerSettingsPanel";
 import { RemindersSettingsPanel } from "@/components/RemindersSettingsPanel";
-import { Card, NumberField, SectionLabel, SegmentControl, Toggle } from "@/components/ui";
+import { Card, NumberField, SectionLabel, SegmentControl } from "@/components/ui";
 import {
   audioCacheStats,
   clearAudioCache,
@@ -157,12 +157,23 @@ export function SettingsView({ data }: { data: WardData }) {
       <div className="mt-5">
         <SectionLabel>{t("settings.growthSection")}</SectionLabel>
         <Card className="p-4">
-          <Toggle
-            checked={auto}
-            onChange={() => data.toggleAutoIncrease()}
-            label={t("settings.autoIncrease")}
-            description={t("settings.autoIncreaseDesc")}
-          />
+          {/* The two growth options sit side by side as one control; tapping a
+              cell flips that option (they stay independent — both may be on)
+              and its sub-settings unfold underneath. */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <GrowthCell
+              checked={auto}
+              onChange={() => data.toggleAutoIncrease()}
+              label={t("settings.autoIncrease")}
+              description={t("settings.autoIncreaseDesc")}
+            />
+            <GrowthCell
+              checked={data.settings.khatmaIncreaseEnabled}
+              onChange={(v) => data.updateSetting("khatmaIncreaseEnabled", v)}
+              label={t("settings.khatmaIncrease.title")}
+              description={t("settings.khatmaIncrease.desc")}
+            />
+          </div>
           {auto && (
             <div className="mt-4 animate-fade-up space-y-4 border-t border-line pt-4">
               <NumberField
@@ -197,21 +208,15 @@ export function SettingsView({ data }: { data: WardData }) {
               </div>
             </div>
           )}
-          <div className="mt-4 animate-fade-up space-y-4 border-t border-line pt-4">
-            <Toggle
-              checked={data.settings.khatmaIncreaseEnabled}
-              onChange={(v) => data.updateSetting("khatmaIncreaseEnabled", v)}
-              label={t("settings.khatmaIncrease.title")}
-              description={t("settings.khatmaIncrease.desc")}
-            />
-            {data.settings.khatmaIncreaseEnabled && (
+          {data.settings.khatmaIncreaseEnabled && (
+            <div className="mt-4 animate-fade-up border-t border-line pt-4">
               <NumberField
                 label={t("settings.khatmaIncrease.amount")}
                 value={data.settings.khatmaIncreaseAmount}
                 onChange={(v) => data.updateSetting("khatmaIncreaseAmount", v)}
               />
-            )}
-          </div>
+            </div>
+          )}
         </Card>
       </div>
 
@@ -471,5 +476,52 @@ export function SettingsView({ data }: { data: WardData }) {
         {t("settings.about")}
       </p>
     </div>
+  );
+}
+
+/**
+ * Compact half-width toggle cell for the ward-growth options. The whole cell
+ * is the switch: tapping flips the option, the mini switch mirrors the same
+ * track/knob styling as the shared Toggle, and the enabled state tints the
+ * cell so the two states read at a glance. Sub-settings for enabled options
+ * unfold under the grid in the card above.
+ */
+function GrowthCell({
+  checked,
+  onChange,
+  label,
+  description,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  label: string;
+  description?: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className={`flex flex-col gap-2 rounded-2xl border p-3 text-start transition active:scale-[0.98] ${
+        checked ? "border-primary/40 bg-primary-soft" : "border-line bg-surface-2/60"
+      }`}
+    >
+      <span className="flex w-full items-center justify-between gap-2">
+        <span className="text-[13px] font-black leading-5">{label}</span>
+        <span
+          className={`flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+            checked ? "bg-primary" : "bg-surface-3"
+          }`}
+        >
+          <span
+            className={`h-4 w-4 rounded-full bg-white shadow transition-all ${
+              checked ? "ms-auto" : ""
+            }`}
+          />
+        </span>
+      </span>
+      {description && <span className="block text-[10px] leading-4 text-muted">{description}</span>}
+    </button>
   );
 }
