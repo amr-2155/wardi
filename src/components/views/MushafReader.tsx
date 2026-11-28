@@ -243,6 +243,7 @@ function fitGlyph(
   area: { w: number; h: number },
   mode: MushafFitId,
   box: GlyphBox | null,
+  frameGap = 14,
 ): { w: number; h: number; placeLeft: number; placeTop: number; imgW: number; imgH: number } {
   /* "page" measures the printed page itself, not the glyph block, so the sheet
      — including its frame and margins — is shown whole and never cropped. */
@@ -255,7 +256,6 @@ function fitGlyph(
      documented trade — and the halo alone protects its glyphs. */
   const HALO_X = 26;
   const HALO_Y = 20;
-  const FRAME_GAP = 14;
   const l = whole ? 0 : Math.max(0, box.l - HALO_X);
   const r = whole ? PAGE_W : Math.min(PAGE_W, box.r + HALO_X);
   const tp = whole ? 0 : Math.max(0, box.t - HALO_Y);
@@ -264,7 +264,7 @@ function fitGlyph(
   const ch = bt - tp;
   const offX = l;
   const offY = tp;
-  const inset = whole || mode === "full" ? 0 : FRAME_GAP;
+  const inset = whole || mode === "full" ? 0 : frameGap;
   const ratio = cw / ch;
   const aw = Math.max(1, area.w - inset * 2);
   const ah = Math.max(1, area.h - inset * 2);
@@ -1395,7 +1395,9 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
     return rows.filter((r) => r.end >= range.start && r.start <= range.end);
   }, [quran.dataset, quran.meta, isQuranMode, range.start, range.end]);
 
-  const fit = area ? fitGlyph(area, fitMode, glyph) : null;
+  /* The dark theme has no drawn frame, so its fit keeps no frame gap: the
+     page uses the full stage width (the halo still protects edge glyphs). */
+  const fit = area ? fitGlyph(area, fitMode, glyph, mushafTheme === "dark" ? 0 : 14) : null;
 
   const showPill = useCallback((p: number, done: number, total: number) => {
     if (pillTimer.current !== null) window.clearTimeout(pillTimer.current);
@@ -1631,14 +1633,16 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
     const shell = shellRef.current;
     if (!shell) return;
     const apply = () => {
-      shell.style.setProperty(
-        "--mushaf-bar-top-h",
-        `${headerRef.current?.offsetHeight ?? 0}px`,
-      );
-      shell.style.setProperty(
-        "--mushaf-bar-bot-h",
-        `${footerRef.current?.offsetHeight ?? 0}px`,
-      );
+      /* The page is centred inside the band between the bars, but the bars
+         are transient overlays: reserving their full measured height left big
+         dead bands above and below the page in the bare reading state. Cap
+         the reservation at just enough room for the always-visible overlays
+         (the position pill up top, the page number at the foot); a revealed
+         bar briefly overlaps only the page's paper margin, never its fit. */
+      const top = Math.min(headerRef.current?.offsetHeight ?? 0, 48);
+      const bot = Math.min(footerRef.current?.offsetHeight ?? 0, 28);
+      shell.style.setProperty("--mushaf-bar-top-h", `${top}px`);
+      shell.style.setProperty("--mushaf-bar-bot-h", `${bot}px`);
     };
     apply();
     const ro = new ResizeObserver(apply);

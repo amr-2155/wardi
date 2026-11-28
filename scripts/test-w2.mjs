@@ -239,8 +239,14 @@ const FROZEN_HASHES = {
      position-pill surah label dropped the synthesized bold weight/tight
      tracking that clipped Amiri's descenders ("البقرة" read as "الفقة"), and
      the glyph fit gained a paper halo + frame gap so edge glyphs no longer
-     overlap the drawn gold frame. Layout/fit/behaviour otherwise unchanged. */
-  "src/components/views/MushafReader.tsx": "B3CF078EFCB84652",
+     overlap the drawn gold frame. Layout/fit/behaviour otherwise unchanged.
+     Re-pinned again 2026-11-28 (round 24, Amr's fill-the-screen request): the
+     dark (frameless) theme drops the frame gap so the page uses full stage
+     width, and the bar reservation is capped at the always-visible overlays
+     (48px top / 28px bottom) instead of the full measured bar heights, so the
+     bare reading view no longer keeps big dead bands. Revealed bars remain
+     transient overlays. Tap/gesture/zoom logic untouched. */
+  "src/components/views/MushafReader.tsx": "6FAE0541729B9B4F",
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for
