@@ -2843,7 +2843,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
             style={{
               bottom: chrome
                 ? "calc(var(--mushaf-bar-bot-h, 0px) + 0.35rem)"
-                : "max(0.6rem, calc(var(--mushaf-safe-bottom, 0px) + 0.35rem))",
+                : "max(1.5rem, calc(var(--mushaf-safe-bottom, 0px) + 1.1rem))",
             }}
           >
             <button
