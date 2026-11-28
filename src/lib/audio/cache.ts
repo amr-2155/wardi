@@ -17,7 +17,12 @@ const INDEX_KEY = "wardi:audio:cache-index-v1";
 /** ~120 short verses ≈ 15-25 MB worst case. */
 const MAX_ENTRIES = 120;
 
-type CacheIndexEntry = { ts: number; size: number; pinned?: boolean };
+/* reciter: the Quran.com reciter id whose verse this URL belongs to. Two
+   reciters' files share the SSSVVV.mp3 filename shape, so the filename alone
+   cannot tell them apart; the tag is written at cache time. Entries from
+   before tagging have no reciter: they count toward (and are deleted by) any
+   reciter's view, and pick up their tag the next time they are played. */
+type CacheIndexEntry = { ts: number; size: number; pinned?: boolean; reciter?: string };
 type CacheIndex = Record<string, CacheIndexEntry>;
 
 /* A handful of live object URLs: enough for the current track plus the ones
@@ -80,7 +85,10 @@ async function evict(cache: Cache, idx: CacheIndex): Promise<void> {
  * fetched-and-stored blob on first play, or the original URL when caching is
  * impossible (the honest fallback).
  */
-export async function resolveAudioSrc(url: string): Promise<string> {
+export async function resolveAudioSrc(
+  url: string,
+  reciterId?: string | null
+): Promise<string> {
   if (!supported() || !/^https:\/\//.test(url)) return url;
   try {
     const cache = await caches.open(CACHE_NAME);
@@ -88,7 +96,11 @@ export async function resolveAudioSrc(url: string): Promise<string> {
     if (hit) {
       const blob = await hit.blob();
       const idx = readIndex();
-      idx[url] = { ts: Date.now(), size: idx[url]?.size ?? blob.size };
+      idx[url] = {
+        ts: Date.now(),
+        size: idx[url]?.size ?? blob.size,
+        reciter: idx[url]?.reciter ?? reciterId ?? undefined,
+      };
       writeIndex(idx);
       const objectUrl = URL.createObjectURL(blob);
       trackObjectUrl(objectUrl);
@@ -104,7 +116,7 @@ export async function resolveAudioSrc(url: string): Promise<string> {
       })
     );
     const idx = readIndex();
-    idx[url] = { ts: Date.now(), size: blob.size };
+    idx[url] = { ts: Date.now(), size: blob.size, reciter: reciterId ?? undefined };
     await evict(cache, idx);
     writeIndex(idx);
     const objectUrl = URL.createObjectURL(blob);
@@ -150,17 +162,23 @@ function surahKeyRe(surah: number): RegExp {
   return new RegExp(`/${String(surah).padStart(3, "0")}\\d{3}\\.mp3$`);
 }
 
-/** How much of a surah is already stored (works fully offline). */
-export function surahCacheInfo(surah: number): { count: number; bytes: number } {
+/** How much of a surah is already stored (works fully offline). With a
+    reciter id, only that reciter's files count; untagged legacy entries
+    count toward everyone until they are re-tagged or cleared. */
+export function surahCacheInfo(
+  surah: number,
+  reciterId?: string | null
+): { count: number; bytes: number } {
   const idx = readIndex();
   const re = surahKeyRe(surah);
   let count = 0;
   let bytes = 0;
   for (const url of Object.keys(idx)) {
-    if (re.test(url)) {
-      count += 1;
-      bytes += idx[url]?.size ?? 0;
-    }
+    if (!re.test(url)) continue;
+    const entry = idx[url];
+    if (reciterId && entry?.reciter && entry.reciter !== reciterId) continue;
+    count += 1;
+    bytes += entry?.size ?? 0;
   }
   return { count, bytes };
 }
@@ -172,7 +190,8 @@ export function surahCacheInfo(surah: number): { count: number; bytes: number } 
  */
 export async function downloadTracks(
   urls: string[],
-  onProgress?: (done: number, total: number) => void
+  onProgress?: (done: number, total: number) => void,
+  reciterId?: string | null
 ): Promise<number> {
   if (!supported()) return 0;
   let added = 0;
@@ -182,8 +201,8 @@ export async function downloadTracks(
       const url = urls[i]!;
       const idx = readIndex();
       if (idx[url]) {
-        if (!idx[url].pinned) {
-          idx[url] = { ...idx[url]!, pinned: true };
+        if (!idx[url].pinned || (reciterId && !idx[url].reciter)) {
+          idx[url] = { ...idx[url]!, pinned: true, reciter: idx[url]!.reciter ?? reciterId ?? undefined };
           writeIndex(idx);
         }
       } else {
@@ -197,7 +216,7 @@ export async function downloadTracks(
                 headers: { "content-type": res.headers.get("content-type") ?? "audio/mpeg" },
               })
             );
-            idx[url] = { ts: Date.now(), size: blob.size, pinned: true };
+            idx[url] = { ts: Date.now(), size: blob.size, pinned: true, reciter: reciterId ?? undefined };
             writeIndex(idx);
             added += blob.size;
           }
@@ -213,11 +232,21 @@ export async function downloadTracks(
   return added;
 }
 
-/** Remove one surah's downloaded verses from the cache and the index. */
-export async function removeSurahFromCache(surah: number): Promise<void> {
+/** Remove one surah's downloaded verses from the cache and the index. With
+    a reciter id, only that reciter's copies go (plus untagged legacy ones);
+    another reciter's download of the same surah is left alone. */
+export async function removeSurahFromCache(
+  surah: number,
+  reciterId?: string | null
+): Promise<void> {
   const re = surahKeyRe(surah);
   const idx = readIndex();
-  const mine = Object.keys(idx).filter((u) => re.test(u));
+  const mine = Object.keys(idx).filter((u) => {
+    if (!re.test(u)) return false;
+    const entry = idx[u];
+    if (reciterId && entry?.reciter && entry.reciter !== reciterId) return false;
+    return true;
+  });
   if (supported()) {
     try {
       const cache = await caches.open(CACHE_NAME);

@@ -53,6 +53,8 @@ const ACCENT_SWATCHES: { id: AccentId; dot: string; labelKey: string }[] = [
 /** Surahs whose every verse is in the audio cache (whole-surah downloads). */
 function listDownloadedSurahs(): { number: number; name: string; sizeMb: string }[] {
   return SURAH_DATA.filter((s) => {
+    /* Aggregate across reciters on purpose: Settings is about freeing
+       storage, so it counts every reciter's copies of the surah. */
     const info = surahCacheInfo(s.number);
     return s.ayahCount > 0 && info.count >= s.ayahCount;
   }).map((s) => ({
@@ -89,7 +91,7 @@ export function SettingsView({ data }: { data: WardData }) {
   };
 
   const handleRemoveDownload = (surah: number) => {
-    void removeSurahFromCache(surah).then(refreshAudioState);
+    void removeSurahFromCache(surah).then(refreshAudioState); // all reciters: freeing storage
   };
 
   const handleExport = () => {

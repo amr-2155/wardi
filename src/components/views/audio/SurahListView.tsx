@@ -87,7 +87,8 @@ export function SurahListView({
       await downloadTracks(
         queue.tracks.map((tr) => tr.url),
         (done, total) =>
-          setDlPct((prev) => ({ ...prev, [surah]: Math.round((done / total) * 100) }))
+          setDlPct((prev) => ({ ...prev, [surah]: Math.round((done / total) * 100) })),
+        currentReciter.id
       );
     } finally {
       setDlPct((prev) => {
@@ -100,7 +101,7 @@ export function SurahListView({
   };
 
   const handleDeleteDownload = async (surah: number) => {
-    await removeSurahFromCache(surah);
+    await removeSurahFromCache(surah, currentReciter?.id);
     setCacheVersion((v) => v + 1);
   };
 
@@ -168,7 +169,7 @@ export function SurahListView({
           const isPlaying = s.number === playingSurah && player.isPlaying;
           const isThisSurah = s.number === currentSurah?.number;
 
-          const info = surahCacheInfo(s.number);
+          const info = surahCacheInfo(s.number, currentReciter?.id);
           const downloaded = info.count >= s.ayahCount && s.ayahCount > 0;
           const pct = dlPct[s.number];
           const sizeMb = (info.bytes / 1048576).toFixed(1);

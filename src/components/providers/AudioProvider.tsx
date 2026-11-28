@@ -261,7 +261,7 @@ export function AudioPlayerProvider({
     if (repeatAyahRef.current) {
       const same = queue.tracks[currentVerseIndexRef.current];
       if (same) {
-        void resolveAudioSrc(same.url).then((u) => {
+        void resolveAudioSrc(same.url, selectedReciterRef.current).then((u) => {
           player.load(u);
           void player.play().catch(() => {
             setError("تعذر متابعة تشغيل السورة تلقائيًا. يرجى الضغط على زر التشغيل.");
@@ -281,7 +281,7 @@ export function AudioPlayerProvider({
       setCurrentVerseIndex(nextIndex);
       persistResume(queue.surah, nextTrack.ayah ?? nextIndex + 1);
       // Through the bounded verse cache: a cached verse replays offline.
-      void resolveAudioSrc(nextTrack.url).then((u) => {
+      void resolveAudioSrc(nextTrack.url, selectedReciterRef.current).then((u) => {
         player.load(u);
         // Auto-resume playback for continuous surah playback
         void player.play().catch(() => {
@@ -330,7 +330,7 @@ export function AudioPlayerProvider({
             setCurrentVerseIndex(0);
             setTrack(first);
             persistResume(finishedSurah + 1, first.ayah ?? 1);
-            const u = await resolveAudioSrc(first.url);
+            const u = await resolveAudioSrc(first.url, selectedReciterRef.current);
             player.load(u);
             void player.play().catch(() => {
               setError("تعذر متابعة تشغيل السورة تلقائيًا. يرجى الضغط على زر التشغيل.");
@@ -458,7 +458,7 @@ export function AudioPlayerProvider({
       // second identical failure still leaves a valid resume point.
       verseRetryRef.current.retried = true;
       persistResume(currentSurah.number, ayah);
-      void resolveAudioSrc(trackUrl).then((u) => {
+      void resolveAudioSrc(trackUrl, selectedReciterRef.current).then((u) => {
         player.load(u);
         void player.play().catch(() => {
           // A play rejection surfaces again via player.error → fail-stop below.
@@ -547,7 +547,7 @@ export function AudioPlayerProvider({
         setCurrentVerseIndex(startIndex);
 
         // Load the first verse into the player (through the verse cache).
-        void resolveAudioSrc(firstTrack.url).then((u) => {
+        void resolveAudioSrc(firstTrack.url, selectedReciterRef.current).then((u) => {
           player.load(u);
           const want = autoplay || playWhenReadyRef.current;
           playWhenReadyRef.current = false;
