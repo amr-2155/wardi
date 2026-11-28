@@ -50,7 +50,9 @@ export const METHODS: PrayerMethod[] = [
   { id: "Jafari", label: "method.Jafari" },
 ];
 
-export const DEFAULT_METHOD: CalculationMethodId = "Makkah";
+/* Default for new installs only: stored settings keep their saved method
+ * (sanitizePrayerSettings preserves any valid stored value). */
+export const DEFAULT_METHOD: CalculationMethodId = "Egypt";
 
 export interface CoordinatesLike {
   latitude: number;

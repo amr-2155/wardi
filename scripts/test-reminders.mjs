@@ -58,7 +58,7 @@ const {
   minutesBefore,
 } = await load("reminderTime.js");
 const { hijriOf } = await load("hijri.js");
-const { upcomingWhiteDays, gregorianDayLabel, hijriMonthLabel } = await load("whiteDays.js");
+const { upcomingWhiteDays, nextWhiteDays, gregorianDayLabel, hijriMonthLabel } = await load("whiteDays.js");
 const {
   parseNumberDraft,
   commitNumberDraft,
@@ -150,6 +150,38 @@ check("white days: custom reminder time is honoured", () => {
 check("white days: an invalid time falls back to 20:00", () => {
   const list = upcomingWhiteDays(NOW, { time: "99:99" });
   assert.equal(list[0].notifyAt.getHours(), 20);
+});
+
+check("nextWhiteDays: the coming window is complete and counted from today", () => {
+  const win = nextWhiteDays(NOW);
+  assert.ok(win);
+  assert.deepEqual(win.fastDays.map((d) => d.day), [13, 14, 15]);
+  assert.deepEqual(
+    win.fastDays.map((d) => iso(d.date)),
+    ["2026-11-23", "2026-11-24", "2026-11-25"]
+  );
+  assert.equal(win.hijriMonth, 6);
+  assert.equal(win.hijriYear, 1448);
+  assert.equal(win.daysAway, 24); // Oct 30 -> Nov 23
+});
+
+check("nextWhiteDays: on the 14th the current window still shows as today", () => {
+  const win = nextWhiteDays(at(2026, 11, 24, 21)); // 14 Jumada II, evening
+  assert.ok(win);
+  assert.equal(win.daysAway, 0);
+  assert.equal(iso(win.fastDays[0].date), "2026-11-23");
+  assert.equal(win.hijriMonth, 6);
+});
+
+check("nextWhiteDays: after the 15th it moves to the next month", () => {
+  const win = nextWhiteDays(at(2026, 11, 26, 9)); // 16 Jumada II
+  assert.ok(win);
+  assert.equal(win.hijriMonth, 7); // Rajab
+  assert.deepEqual(
+    win.fastDays.map((d) => iso(d.date)),
+    ["2026-12-22", "2026-12-23", "2026-12-24"]
+  );
+  assert.equal(win.daysAway, 26); // Nov 26 -> Dec 22
 });
 
 check("white days: +1 offset advances the Hijri date by a day (fasts one day earlier)", () => {

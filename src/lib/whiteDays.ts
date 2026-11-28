@@ -189,3 +189,61 @@ export function upcomingWhiteDays(
 
   return out.sort((a, b) => a.notifyAt.getTime() - b.notifyAt.getTime());
 }
+
+export type WhiteDaysWindow = {
+  /** 13, 14 and 15 of the month, with their Gregorian equivalents. */
+  fastDays: WhiteDaysFastDay[];
+  hijriMonth: number;
+  hijriYear: number;
+  /** Days from today to the 13th; 0 while any of the three days is today. */
+  daysAway: number;
+};
+
+/**
+ * The next white-days window for display, not for scheduling: this month's
+ * 13/14/15 while any of them is still today or ahead, otherwise next month's.
+ * Unlike `upcomingWhiteDays` it ignores reminder times, so opening the app on
+ * the 14th still shows the current window as "today" instead of jumping a
+ * month ahead.
+ */
+export function nextWhiteDays(
+  now: Date = new Date(),
+  options: WhiteDaysOptions = {}
+): WhiteDaysWindow | null {
+  const offset = clampOffset(options.offsetDays);
+  const start = startOfDay(now);
+
+  /* Start two days back so a today of the 14th or 15th still finds its own
+   * complete 13/14/15 window; a today of the 16th only finds a partial one
+   * (13 is out of the walk) and correctly falls through to next month. */
+  const byMonth = new Map<string, WhiteDaysFastDay[]>();
+  for (let ahead = -2; ahead <= 75; ahead += 1) {
+    const date = addDays(start, ahead);
+    const hijri = hijriOf(date, offset);
+    if (hijri.day < 13 || hijri.day > 15) continue;
+    const key = monthKey(hijri);
+    const bucket = byMonth.get(key) ?? [];
+    bucket.push({ day: hijri.day, date, hijri });
+    byMonth.set(key, bucket);
+    /* No early exit: the second month's bucket only becomes complete after
+     * all three of its days have been collected. */
+  }
+
+  for (const days of byMonth.values()) {
+    const byDay = new Map(days.map((entry) => [entry.day, entry]));
+    const fastDays = [13, 14, 15]
+      .map((day) => byDay.get(day))
+      .filter((entry): entry is WhiteDaysFastDay => Boolean(entry));
+    if (fastDays.length !== 3) continue;
+    const raw = Math.round(
+      (fastDays[0].date.getTime() - start.getTime()) / 86400000
+    );
+    return {
+      fastDays,
+      hijriMonth: fastDays[0].hijri.month,
+      hijriYear: fastDays[0].hijri.year,
+      daysAway: Math.max(0, raw),
+    };
+  }
+  return null;
+}
