@@ -73,6 +73,7 @@ next-env.d.ts
 
 # Large generated binary assets (reproducible via scripts/)
 #   scripts/download-pages.mjs      -> public/quran/pages/*.webp
+#   scripts/download-adhan.mjs      -> android/app/src/main/res/raw/adhan.mp3
 #   scripts/generate-icons.ps1      -> app icons
 # ayah-meta.json is generated too, but it is small (65 KB), required at runtime
 # and asserted by the harnesses, so it is tracked rather than gitignored.

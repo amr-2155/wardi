@@ -153,7 +153,11 @@ const W2_FILES = W2_VIEWS.map((rel) => {
    test-ward.mjs, test-ward-p0.mjs and test-reflection.mjs. */
 const FROZEN_HASHES = {
   "src/lib/quran/search.ts": "F3884270DDC7F6FF",
-  "src/lib/wardReminder.ts": "58F592421CED19A1",
+  /* Re-pinned 2026-11-28 (round 13): wardReminder's smallIcon pointed at
+     ic_stat_icon_config_sample, a resource that does not exist in res/;
+     the notification fell back to a generic system icon. Now points at the
+     bundled ic_stat_wardi crescent. No scheduling semantics changed. */
+  "src/lib/wardReminder.ts": "125f7efd5748132e",
   /* Re-pinned 2026-10-31: added `minutesBefore()` so the "N minutes before
      the prayer" offset has one tested definition instead of an inline
      multiplication in two files. Pure addition; no existing behaviour changed

@@ -187,7 +187,7 @@ export async function scheduleWardReminder(
           isExactNotification: false,
           channelId: CH_WARD,
           extra: { kind: "wardReminder" },
-          smallIcon: "ic_stat_icon_config_sample",
+          smallIcon: "ic_stat_wardi",
         },
       ],
     });

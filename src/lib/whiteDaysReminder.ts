@@ -182,6 +182,7 @@ export async function scheduleWhiteDaysReminders(input: WhiteDaysInput): Promise
         // MUST stay false — see the rationale in wardReminder.ts.
         isExactNotification: false,
         channelId: CH_WHITE_DAYS,
+        smallIcon: "ic_stat_wardi",
         extra: { kind: "whiteDays", key: reminder.key },
       })),
     });

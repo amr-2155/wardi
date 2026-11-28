@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon for notifications: a solid crescent. Android masks the
+     alpha channel, so keep it a single white shape on transparent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFF">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M20.354,15.354A9,9 0 0,1 8.646,3.646 9.003,9.003 0 0,0 12,21a9.003,9.003 0 0,0 8.354,-5.646z" />
+</vector>

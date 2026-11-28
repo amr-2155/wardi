@@ -45,13 +45,27 @@ const ID_MAX = 4999;
 export type NativePrayerEventKind = "adhan" | "pre" | "iqamaReminder" | "iqama";
 
 /* Sound-carrying notification channels (Android 8+). The OS plays the adhan
-   audio directly from these — no CDN, works with the screen locked/off. */
-const CH_ADHAN = "wardi_adhan";
-const CH_IQAMA = "wardi_iqama";
+   audio directly from these — no CDN, works with the screen locked/off.
+
+   v2 IDs: a channel's sound is immutable once created (Android 8+). The
+   original wardi_adhan / wardi_iqama channels pointed at res/raw/adhan,
+   which did not exist, so they stayed silent forever. The v2 channels pair
+   with the now-bundled res/raw/adhan.mp3; the legacy IDs are deleted below
+   so the system settings screen doesn't list dead channels. */
+const CH_ADHAN = "wardi_adhan_v2";
+const CH_IQAMA = "wardi_iqama_v2";
+const LEGACY_CHANNELS = ["wardi_adhan", "wardi_iqama"];
 
 /** Create the prayer sound channels once. Idempotent. */
 export async function ensurePrayerNotificationChannels(): Promise<void> {
   if (!isNativePlatform()) return;
+  for (const id of LEGACY_CHANNELS) {
+    try {
+      await LocalNotifications.deleteChannel({ id });
+    } catch {
+      /* channel never existed on this device — fine */
+    }
+  }
   try {
     await LocalNotifications.createChannel({
       id: CH_ADHAN,
@@ -252,6 +266,7 @@ export async function schedulePrayerNotifications(
           body: n.body,
           schedule: { at: n.at, allowWhileIdle: true },
           ...soundChannel,
+          smallIcon: "ic_stat_wardi",
           extra: n.extra,
         };
       }),

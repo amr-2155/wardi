@@ -98,4 +98,12 @@
          dropped by the WebView, which is why the counter never felt like it
          responded on the phone. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Adhan timing is the app's core function, so exact alarms must fire at
+         the minute: with targetSdk 36 on Android 14+, SCHEDULE_EXACT_ALARM
+         (declared by the notifications plugin) is NOT pre-granted, and the
+         plugin's schedule() would bounce the user to a system settings
+         screen or fall back to inexact delivery minutes late. USE_EXACT_ALARM
+         is granted at install without a prompt; this APK is distributed
+         directly, not via Play, so the alarm-app policy label does not apply. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 </manifest>
