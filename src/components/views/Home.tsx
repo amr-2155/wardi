@@ -190,7 +190,7 @@ export function HomeView({
   );
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-5 pb-32">
+    <div className="mx-auto min-h-dvh w-full max-w-lg px-5 pb-32">
       {/* HEADER */}
       <header className="animate-rise-in flex items-center justify-between pb-5 pt-7">
         <div>

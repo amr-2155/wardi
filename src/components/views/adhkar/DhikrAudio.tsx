@@ -108,7 +108,7 @@ export function DhikrAudio({
 
   return (
     <div className="mt-3 rounded-2xl border border-line bg-surface px-3 py-3">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {source === "quran" ? (
           <>
             <label
@@ -124,7 +124,7 @@ export function DhikrAudio({
                 saveAdhkarReciter(event.target.value);
                 setReciter(event.target.value as typeof reciter);
               }}
-              className="h-9 min-w-0 flex-1 rounded-xl bg-surface-2 px-2 text-xs font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="h-9 min-w-[8.5rem] flex-1 rounded-xl bg-surface-2 px-2 text-xs font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               {adhkarReciters(locale).map((option) => (
                 <option key={option.id} value={option.id}>

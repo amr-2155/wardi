@@ -183,7 +183,7 @@ export function AyahView({
   };
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-5 pb-14">
+    <div className="mx-auto min-h-dvh w-full max-w-lg px-5 pb-14">
       <div className="pt-6">
         <ScreenHeader title={t("ayah.title")} onBack={onBack} subtitle={ayahId} />
       </div>

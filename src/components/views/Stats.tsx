@@ -66,7 +66,7 @@ export function StatsView({ data, onBack }: { data: WardData; onBack: () => void
   };
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-5 py-5">
+    <div className="mx-auto min-h-dvh w-full max-w-lg px-5 py-5">
       <ScreenHeader title={t("stats.title")} subtitle={t("stats.subtitle")} onBack={onBack} />
 
       <div className="mt-5 grid grid-cols-2 gap-3">

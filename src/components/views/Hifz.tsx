@@ -87,7 +87,7 @@ export function HifzView({
 
   if (!quran.dataset) {
     return (
-      <div className="mx-auto min-h-dvh max-w-lg px-5 py-5">
+      <div className="mx-auto min-h-dvh w-full max-w-lg px-5 py-5">
         <ScreenHeader title={t("hifz.title")} onBack={onBack} />
         <p className="mt-6 text-center text-xs font-bold text-muted">{t("app.loading")}</p>
       </div>
@@ -95,7 +95,7 @@ export function HifzView({
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-5 py-5 pb-10">
+    <div className="mx-auto min-h-dvh w-full max-w-lg px-5 py-5 pb-10">
       <ScreenHeader title={t("hifz.title")} subtitle={t("hifz.subtitle")} onBack={onBack} />
 
       {/* TODAY — the new portion */}

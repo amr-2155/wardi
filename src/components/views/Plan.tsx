@@ -12,7 +12,7 @@ export function PlanView({ data, onBack }: { data: WardData; onBack: () => void 
   const currentIndex = currentPlanIndex(data.settings, data.today);
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-5 py-5">
+    <div className="mx-auto min-h-dvh w-full max-w-lg px-5 py-5">
       <ScreenHeader title={t("plan.title")} subtitle={t("plan.subtitle")} onBack={onBack} />
 
       {/* SUMMARY */}

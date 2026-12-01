@@ -141,7 +141,7 @@ export function PrayerView({ onBack }: { onBack: () => void }) {
         </div>
       </header>
 
-      <div className="mx-auto min-h-dvh max-w-lg px-5 pb-32 pt-24">
+      <div className="mx-auto min-h-dvh w-full max-w-lg px-5 pb-32 pt-24">
         {/* NEXT PRAYER — the reason the screen exists, so it leads. The sky
             sets the phase's tint (dawn lavender, noon blue, night slate); the
             scrim keeps every label readable over it. The top of the card is

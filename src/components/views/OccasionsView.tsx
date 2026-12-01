@@ -44,7 +44,7 @@ export function OccasionsView({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-5 pb-32 animate-fade-slide-up">
+    <div className="mx-auto min-h-dvh w-full max-w-lg px-5 pb-32 animate-fade-slide-up">
       <header className="flex items-center gap-3 pb-4 pt-6 animate-fade-up">
         <button
           type="button"

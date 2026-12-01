@@ -44,7 +44,7 @@ export function KhatmaView({ data }: { data: WardData }) {
   const [giftName, setGiftName] = useState("");
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-5 pb-32 pt-6">
+    <div className="mx-auto min-h-dvh w-full max-w-lg px-5 pb-32 pt-6">
       <h2 className="text-2xl font-black">{t("khatma.title")}</h2>
       <p className="mt-1 text-[11px] text-muted">
         {completedList.length > 0

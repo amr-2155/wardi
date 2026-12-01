@@ -195,7 +195,7 @@ export function AdhkarView({ onBack }: { onBack: () => void }) {
   const subtitle = category ? "" : t("adhkar.subtitle");
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-5 pb-32 animate-fade-slide-up">
+    <div className="mx-auto min-h-dvh w-full max-w-lg px-5 pb-32 animate-fade-slide-up">
       <header className="animate-fade-up">
         <ScreenHeader
           title={title}

@@ -180,7 +180,7 @@ export function LibraryView({
       : topicVerses;
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-5 pb-32 animate-fade-slide-up">
+    <div className="mx-auto min-h-dvh w-full max-w-lg px-5 pb-32 animate-fade-slide-up">
       {/* HEADER */}
       <header className="animate-fade-up" style={{ animationDelay: "0ms" }}>
         <div className="flex items-center gap-2 pb-4 pt-6">
