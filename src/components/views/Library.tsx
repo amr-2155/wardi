@@ -198,8 +198,8 @@ export function LibraryView({
           the library so Home stays focused on the ward. */}
       <section className="mt-4">
         <h2 className="mb-2 px-1 text-[11px] font-black text-muted">{t("home.essentials")}</h2>
-        <div className="grid grid-cols-2 gap-3">
-          <FeatureCard
+        <div className="flex flex-col gap-2.5">
+          <FeatureRow
             icon={<Sunrise size={19} />}
             tone="gold"
             title={t("home.featureAdhkarTitle")}
@@ -212,14 +212,14 @@ export function LibraryView({
             done={essentials.adhkarComplete}
             onPress={() => onOpen("adhkar")}
           />
-          <FeatureCard
+          <FeatureRow
             icon={<Clock3 size={19} />}
             tone="teal"
             title={t("home.featurePrayerTitle")}
             subtitle={t("home.featurePrayerSub")}
             onPress={() => onOpen("prayer")}
           />
-          <FeatureCard
+          <FeatureRow
             icon={<Target size={19} />}
             tone="deep"
             title={t("home.featureNiyyahTitle")}
@@ -231,7 +231,7 @@ export function LibraryView({
             }
             onPress={() => onOpen("niyyah")}
           />
-          <FeatureCard
+          <FeatureRow
             icon={<ScrollText size={19} />}
             tone="solid"
             title={t("home.featureIndexTitle")}
@@ -739,6 +739,53 @@ function WideCard({
         {sub && <span className="mt-0.5 block text-[10px] leading-4 text-muted">{sub}</span>}
       </span>
       <ChevronLeft size={16} className="shrink-0 text-gold-strong rtl:rotate-180" />
+    </button>
+  );
+}
+
+/* Same information as the old 2x2 FeatureCard grid, as one labelled row per
+   entry: every Library destination shares the row shape (icon, title, one
+   line, badge/done, chevron). */
+function FeatureRow({
+  icon,
+  tone,
+  title,
+  subtitle,
+  badge,
+  done = false,
+  onPress,
+}: {
+  icon: React.ReactNode;
+  tone: keyof typeof FEATURE_TONES;
+  title: string;
+  subtitle: string;
+  badge?: string;
+  done?: boolean;
+  onPress?: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      className="flex w-full items-center gap-3 rounded-[22px] border border-line bg-surface p-3.5 text-start shadow-sm transition active:scale-[0.99]"
+    >
+      <span
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${FEATURE_TONES[tone]}`}
+      >
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-black text-ink">{title}</span>
+        <span className="mt-0.5 block truncate text-[10px] leading-4 text-muted">{subtitle}</span>
+      </span>
+      {done ? (
+        <Check size={16} className="shrink-0 text-success" />
+      ) : badge ? (
+        <span className="shrink-0 rounded-full bg-gold-soft px-2.5 py-1 text-[10px] font-black text-gold-strong">
+          {badge}
+        </span>
+      ) : null}
+      <ChevronLeft size={16} className="shrink-0 text-muted rtl:rotate-180" />
     </button>
   );
 }
