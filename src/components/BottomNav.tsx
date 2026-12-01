@@ -1,14 +1,13 @@
 "use client";
 
-import { BookHeart, BookOpen, History, Library, Settings } from "lucide-react";
+import { BookOpen, ChartColumn, Library, Settings } from "lucide-react";
 import { useLocale } from "@/lib/locale";
 import type { TabId } from "@/lib/types";
 
 const ITEMS: { id: TabId; labelKey: string; icon: typeof BookOpen }[] = [
   { id: "home", labelKey: "nav.home", icon: BookOpen },
-  { id: "history", labelKey: "nav.history", icon: History },
+  { id: "progress", labelKey: "nav.progress", icon: ChartColumn },
   { id: "library", labelKey: "nav.library", icon: Library },
-  { id: "khatma", labelKey: "nav.khatma", icon: BookHeart },
   { id: "settings", labelKey: "nav.settings", icon: Settings },
 ];
 
@@ -22,7 +21,7 @@ export function BottomNav({
   const { t } = useLocale();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-      <div className="mx-auto grid max-w-lg grid-cols-5">
+      <div className="mx-auto grid max-w-lg grid-cols-4">
         {ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = active === item.id;

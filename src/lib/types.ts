@@ -86,7 +86,7 @@ export type TadabburJournalEntry = {
   personalNote: string;
 };
 
-export type TabId = "home" | "history" | "khatma" | "library" | "settings";
+export type TabId = "home" | "progress" | "library" | "settings";
 export type FullViewId =
   | "plan"
   | "hifz"

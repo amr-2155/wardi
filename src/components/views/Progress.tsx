@@ -1,15 +1,37 @@
 "use client";
 
-import { BookHeart, Check, Gift, Plus, Sparkles } from "lucide-react";
+import {
+  Activity,
+  BookHeart,
+  CalendarCheck2,
+  Check,
+  Flame,
+  Gift,
+  History,
+  Plus,
+  RotateCcw,
+  Share2,
+  Sparkles,
+  Trophy,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { loadDedications, saveDedication, type DedicationMap } from "@/lib/dedications";
 import { ProgressRing } from "@/components/ProgressRing";
 import { Card } from "@/components/ui";
-import { formatLocaleShort, useLocale } from "@/lib/locale";
+import { addDays, parseKey } from "@/lib/dates";
+import { formatLocaleShort, getWeekdayShort, useLocale } from "@/lib/locale";
+import { shareWeekCard } from "@/lib/shareCard";
 import type { WardData } from "@/hooks/useWardData";
 
-export function KhatmaView({ data }: { data: WardData }) {
+/**
+ * One progress home: the current khatma (ring, map, finished list), the week
+ * numbers and chart, and the reading log. It replaces the old History,
+ * Khatma and Stats screens, which duplicated each other's numbers.
+ */
+export function ProgressView({ data }: { data: WardData }) {
   const { t, locale } = useLocale();
+
+  /* Finished khatmas, from the log. */
   const finished = new Map<number, { date: string; pages: number }>();
   for (const reading of data.history) {
     if (reading.completed && reading.endPage >= data.settings.totalPages) {
@@ -21,8 +43,6 @@ export function KhatmaView({ data }: { data: WardData }) {
   const completedList = [...finished.entries()].sort((a, b) => a[0] - b[0]);
   const khatmaRemaining = data.settings.totalPages - data.startPage + 1;
 
-  /* Heat-map coverage for the CURRENT khatma: union of this khatma's recorded
-     ranges. Today's ward range is overlaid, everything else stays honest. */
   const total = Math.max(1, data.settings.totalPages);
   const covered = useMemo(() => {
     const set = new Set<number>();
@@ -37,15 +57,63 @@ export function KhatmaView({ data }: { data: WardData }) {
   const wardFrom = Math.max(1, data.startPage);
   const wardTo = Math.min(total, data.endPage);
 
-  /* Reward dedications per finished khatma. Local form state only tracks
-     which card is being gifted right now. */
   const [dedications, setDedications] = useState<DedicationMap>(() => loadDedications());
   const [gifting, setGifting] = useState<number | null>(null);
   const [giftName, setGiftName] = useState("");
 
+  const avg = data.totalDays > 0 ? Math.round(data.totalRead / data.totalDays) : 0;
+  const monthStart = addDays(data.today, -29);
+  const monthDone = data.history.filter(
+    (item) => item.completed && item.date >= monthStart && item.date <= data.today
+  );
+  const monthRead = monthDone.reduce((sum, item) => sum + item.pages, 0);
+  const monthDays = new Set(monthDone.map((item) => item.date)).size;
+
+  const bars = Array.from({ length: 7 }, (_, i) => {
+    const key = addDays(data.today, -(6 - i));
+    const pages = data.history
+      .filter((item) => item.completed && item.date === key)
+      .reduce((sum, item) => sum + item.pages, 0);
+    return { key, pages };
+  });
+  const maxBar = Math.max(1, ...bars.map((b) => b.pages));
+  const weekPages = bars.reduce((sum, b) => sum + b.pages, 0);
+
+  const shareAsText = async () => {
+    const text = t("stats.weekShareText", { n: weekPages, app: t("app.name") });
+    if (navigator.share) {
+      try {
+        await navigator.share({ text });
+        return;
+      } catch {
+        // fall through to copy
+      }
+    }
+    await navigator.clipboard.writeText(text);
+  };
+
+  const handleShareWeek = async () => {
+    await shareWeekCard(
+      {
+        rows: [
+          { label: t("stats.totalPages"), value: String(data.totalRead) },
+          { label: t("stats.totalDays"), value: String(data.totalDays) },
+          { label: t("stats.currentStreak"), value: String(data.streak) },
+          { label: t("week.pages"), value: String(weekPages) },
+        ],
+        headline: t("stats.weekReport"),
+        subline: t("stats.last7"),
+        appName: t("app.name"),
+        rtl: locale === "ar",
+        theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
+      },
+      shareAsText
+    );
+  };
+
   return (
     <div className="mx-auto min-h-dvh w-full max-w-lg px-5 pb-32 pt-6">
-      <h2 className="text-2xl font-black">{t("khatma.title")}</h2>
+      <h2 className="text-2xl font-black">{t("progress.title")}</h2>
       <p className="mt-1 text-[11px] text-muted">
         {completedList.length > 0
           ? t("khatma.doneCount", { n: completedList.length })
@@ -73,10 +141,7 @@ export function KhatmaView({ data }: { data: WardData }) {
               {t("khatma.currentN", { n: data.settings.khatmaNumber })}
             </p>
             <p className="mt-1 text-[11px] text-white/70">
-              {t("khatma.pageOf", {
-                from: data.startPage,
-                to: data.settings.totalPages,
-              })}
+              {t("khatma.pageOf", { from: data.startPage, to: data.settings.totalPages })}
             </p>
             <p className="mt-0.5 text-[11px] text-gold">
               {t("khatma.remaining", { n: khatmaRemaining })}
@@ -85,9 +150,9 @@ export function KhatmaView({ data }: { data: WardData }) {
         </div>
       </section>
 
-      {/* KHATMA MAP — one cell per page, coloured from real history. Cells
+      {/* KHATMA MAP - one cell per page, coloured from real history. Cells
           are decorative; the summary line carries the same fact as text. */}
-      <section className="mt-4 rounded-[26px] border border-line bg-surface p-4 shadow-sm">
+      <section className="mt-3 rounded-[26px] border border-line bg-surface p-4 shadow-sm">
         <div className="mb-1 flex items-center justify-between px-1">
           <p className="text-[11px] font-black text-muted">{t("khatma.mapTitle")}</p>
           <p className="text-[10px] font-bold text-muted">
@@ -103,11 +168,7 @@ export function KhatmaView({ data }: { data: WardData }) {
               <span
                 key={page}
                 className={`aspect-square rounded-[2px] ${
-                  inWard
-                    ? "bg-primary ring-1 ring-primary"
-                    : read
-                      ? "bg-gold"
-                      : "bg-surface-2"
+                  inWard ? "bg-primary ring-1 ring-primary" : read ? "bg-gold" : "bg-surface-2"
                 }`}
               />
             );
@@ -129,20 +190,68 @@ export function KhatmaView({ data }: { data: WardData }) {
         </div>
       </section>
 
-      {/* START NEW */}
       <button
         type="button"
         onClick={data.startNewKhatma}
-        className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-sm font-black text-white transition active:scale-[0.98]"
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-sm font-black text-white transition active:scale-[0.98]"
       >
         <Plus size={18} />
         {t("khatma.startNew")}
       </button>
 
-      {/* COMPLETED LIST */}
-      <div className="mb-2 mt-5 flex items-center gap-1.5">
+      {/* WEEK NUMBERS */}
+      <p className="mb-2 mt-6 px-1 text-[11px] font-black text-muted">{t("progress.weekSection")}</p>
+      <div className="grid grid-cols-3 gap-2">
+        <SummaryCard label={t("history.thisWeek")} value={`${data.weekRead}`} unit={t("week.pages")} />
+        <SummaryCard label={t("history.wardDays")} value={`${data.totalDays}`} unit={t("week.days")} />
+        <SummaryCard label={t("history.totalPages")} value={`${data.totalRead}`} unit={t("week.pages")} />
+      </div>
+
+      <Card className="mt-3 flex flex-wrap items-center justify-between gap-3 p-4">
+        <Stat icon={<Flame size={16} />} value={data.streak} label={t("stats.currentStreak")} />
+        <Stat icon={<Trophy size={16} />} value={data.bestStreak} label={t("stats.bestStreak")} />
+        <Stat icon={<Activity size={16} />} value={avg} label={t("stats.avgReading")} />
+        <div className="text-end">
+          <p className="text-[11px] text-muted">{t("stats.last30")}</p>
+          <p className="text-lg font-black">
+            {monthRead} {t("week.pages")}
+          </p>
+          <p className="text-[10px] text-muted">{t("stats.daysCount", { n: monthDays })}</p>
+        </div>
+      </Card>
+
+      <Card className="mt-3 p-4">
+        <div className="flex h-32 items-end justify-between gap-2">
+          {bars.map((bar) => (
+            <div key={bar.key} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+              <span className="text-[9px] font-bold text-muted">{bar.pages || ""}</span>
+              <div
+                className={`w-full max-w-8 rounded-t-lg transition-all ${
+                  bar.pages > 0 ? "bg-gradient-to-t from-primary to-primary/60" : "bg-surface-2"
+                }`}
+                style={{ height: `${bar.pages > 0 ? Math.max(8, (bar.pages / maxBar) * 100) : 4}%` }}
+              />
+              <span className="text-[9px] text-muted">
+                {getWeekdayShort(locale, parseKey(bar.key))}
+              </span>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <button
+        type="button"
+        onClick={() => void handleShareWeek()}
+        className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gold text-sm font-black text-primary-deep shadow-md transition active:scale-[0.98]"
+      >
+        <Share2 size={16} />
+        {t("stats.shareWeek")}
+      </button>
+
+      {/* COMPLETED KHATMAS */}
+      <div className="mb-2 mt-6 flex items-center gap-1.5 px-1">
         <BookHeart size={15} className="text-gold-strong" />
-        <p className="text-[11px] font-bold text-muted">{t("khatma.completedList")}</p>
+        <p className="text-[11px] font-black text-muted">{t("khatma.completedList")}</p>
       </div>
 
       {completedList.length === 0 ? (
@@ -219,6 +328,88 @@ export function KhatmaView({ data }: { data: WardData }) {
           })}
         </div>
       )}
+
+      {/* READING LOG */}
+      <div className="mb-2 mt-6 flex items-center justify-between px-1">
+        <p className="text-[11px] font-black text-muted">{t("history.records")}</p>
+        <span className="text-[10px] text-muted">
+          {t("history.record", { n: data.history.length })}
+        </span>
+      </div>
+
+      {data.history.length === 0 ? (
+        <Card className="p-10 text-center text-muted">
+          <History size={30} className="mx-auto mb-3" />
+          {t("history.empty")}
+        </Card>
+      ) : (
+        <div className="space-y-2">
+          {data.history.map((item) => (
+            <Card key={item.id} className="flex items-center gap-3 p-3.5">
+              <div
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
+                  item.completed ? "bg-primary-soft text-primary-ink" : "bg-surface-2 text-muted"
+                }`}
+              >
+                <CalendarCheck2 size={18} />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-black">
+                  {item.startPage} ← {item.endPage}
+                </p>
+                <p className="mt-0.5 text-[11px] text-muted">
+                  {formatLocaleShort(locale, item.date)} · {t("history.khatma", { n: item.khatma })}
+                  {item.mode === "manual" && ` · ${t("history.edit")}`} · {item.pages}{" "}
+                  {t("week.pages")}
+                  {!item.completed && ` · ${t("history.partial")}`}
+                </p>
+              </div>
+              <span className="text-xs font-black text-gold-strong">{item.pages}</span>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {data.history.length > 0 && (
+        <button
+          type="button"
+          onClick={data.undoLastReading}
+          className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-danger/30 bg-danger-soft text-xs font-bold text-danger transition active:scale-[0.98]"
+        >
+          <RotateCcw size={15} />
+          {t("history.undo")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function SummaryCard({ label, value, unit }: { label: string; value: string; unit: string }) {
+  return (
+    <Card className="p-3.5 text-center">
+      <p className="text-[10px] text-muted">{label}</p>
+      <p className="mt-1 text-2xl font-black">{value}</p>
+      <p className="text-[9px] text-muted">{unit}</p>
+    </Card>
+  );
+}
+
+function Stat({
+  icon,
+  value,
+  label,
+}: {
+  icon: React.ReactNode;
+  value: number;
+  label: string;
+}) {
+  return (
+    <div>
+      <p className="flex items-center gap-1 text-[11px] text-muted">
+        {icon}
+        {label}
+      </p>
+      <p className="mt-0.5 text-lg font-black">{value}</p>
     </div>
   );
 }

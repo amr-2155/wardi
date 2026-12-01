@@ -60,13 +60,13 @@ const W2_VIEWS = [
   "src/components/TafsirSections.tsx",
   "src/components/ui.tsx",
   "src/components/views/Ayah.tsx",
-  "src/components/views/History.tsx",
   "src/components/views/Home.tsx",
-  "src/components/views/Khatma.tsx",
   "src/components/views/Plan.tsx",
+  "src/components/views/Progress.tsx",
   "src/components/views/QuranReader.tsx",
   "src/components/views/Settings.tsx",
   "src/components/views/Stats.tsx",
+  /* 2026-12-02: History.tsx and Khatma.tsx merged into Progress.tsx; Stats.tsx kept for its locale keys until the Progress rewrite lands them. */
 ];
 
 const W2_FILES = W2_VIEWS.map((rel) => {
@@ -885,7 +885,9 @@ check("C8: the W2 views do render dates through the locale-aware helpers", () =>
   const users = W2_FILES
     .filter((f) => /formatLocale(Date|Short)\(/.test(f.src))
     .map((f) => f.rel);
-  assert.ok(users.length >= 4,
+  /* 2026-12-02: History and Khatma merged into Progress, so the W2 view
+     count and the date-formatting floor dropped together (was >= 4). */
+  assert.ok(users.length >= 3,
     `expected several views to format dates by locale, found ${users.length}`);
 });
 

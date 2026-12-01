@@ -11,9 +11,10 @@ const AR: Record<string, string> = {
   "splash.desc": "اقرأ صفحتك، أنجز وردك، وتابع تقدمك خطوة بخطوة.",
 
   "nav.home": "وردي",
-  "nav.history": "السجل",
+  "nav.progress": "تقدمي",
   "nav.library": "المكتبة",
-  "nav.khatma": "ختماتي",
+  "progress.title": "تقدمي",
+  "progress.weekSection": "أسبوعك",
   "nav.settings": "الإعدادات",
 
   "home.welcome": "أهلًا بك",
@@ -987,9 +988,10 @@ const EN: Record<string, string> = {
   "splash.desc": "Read your page, complete your ward, and follow your progress step by step.",
 
   "nav.home": "Home",
-  "nav.history": "History",
+  "nav.progress": "Progress",
   "nav.library": "Library",
-  "nav.khatma": "Khatmaat",
+  "progress.title": "My progress",
+  "progress.weekSection": "Your week",
   "nav.settings": "Settings",
 
   "home.welcome": "Welcome",

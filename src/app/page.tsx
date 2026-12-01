@@ -4,12 +4,11 @@ import { useState, useEffect } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import { MiniPlayer, OPEN_AUDIO_EVENT } from "@/components/views/audio/MiniPlayer";
 import { TadabburSheet } from "@/components/TadabburSheet";
-import { HistoryView } from "@/components/views/History";
 import { HomeView } from "@/components/views/Home";
-import { KhatmaView } from "@/components/views/Khatma";
 import { LibraryView } from "@/components/views/Library";
 import { HifzView } from "@/components/views/Hifz";
 import { PlanView } from "@/components/views/Plan";
+import { ProgressView } from "@/components/views/Progress";
 import { SettingsView } from "@/components/views/Settings";
 import { StatsView } from "@/components/views/Stats";
 import { AyahView } from "@/components/views/Ayah";
@@ -182,7 +181,7 @@ export default function Page() {
               }}
               onReview={() => {
                 setView(null);
-                setTab("history");
+                setTab("progress");
               }}
               onOpenAyah={(ayahId) => setQuranRoute({ mode: "ayah", ayahId })}
               initialMode={mushafMode}
@@ -210,6 +209,12 @@ export default function Page() {
                 data={data}
                 quran={quran}
                 onOpen={(v, mode) => {
+                  /* Stats merged into the Progress tab: Home's stats buttons
+                     now open that tab instead of a removed view. */
+                  if (v === "stats") {
+                    setTab("progress");
+                    return;
+                  }
                   if (v === "mushaf") {
                     setMushafTarget(null);
                     if (mode) setMushafMode(mode);
@@ -220,8 +225,7 @@ export default function Page() {
                 onOpenAyah={(ayahId) => setQuranRoute({ mode: "ayah", ayahId })}
               />
             )}
-            {tab === "history" && <HistoryView data={data} />}
-            {tab === "khatma" && <KhatmaView data={data} />}
+            {tab === "progress" && <ProgressView data={data} />}
             {tab === "library" && (
               <LibraryView
                 key={openAudioSignal}
