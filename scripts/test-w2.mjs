@@ -61,12 +61,10 @@ const W2_VIEWS = [
   "src/components/ui.tsx",
   "src/components/views/Ayah.tsx",
   "src/components/views/Home.tsx",
-  "src/components/views/Plan.tsx",
   "src/components/views/Progress.tsx",
   "src/components/views/QuranReader.tsx",
   "src/components/views/Settings.tsx",
-  "src/components/views/Stats.tsx",
-  /* 2026-12-02: History.tsx and Khatma.tsx merged into Progress.tsx; Stats.tsx kept for its locale keys until the Progress rewrite lands them. */
+  /* 2026-12-02: History and Khatma merged into Progress.tsx; Plan merged into Settings.tsx; Stats removed (its numbers live in Progress). */
 ];
 
 const W2_FILES = W2_VIEWS.map((rel) => {

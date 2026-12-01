@@ -7,10 +7,8 @@ import { TadabburSheet } from "@/components/TadabburSheet";
 import { HomeView } from "@/components/views/Home";
 import { LibraryView } from "@/components/views/Library";
 import { HifzView } from "@/components/views/Hifz";
-import { PlanView } from "@/components/views/Plan";
 import { ProgressView } from "@/components/views/Progress";
 import { SettingsView } from "@/components/views/Settings";
-import { StatsView } from "@/components/views/Stats";
 import { AyahView } from "@/components/views/Ayah";
 import { QuranReaderView } from "@/components/views/QuranReader";
 import { MushafReaderView } from "@/components/views/MushafReader";
@@ -142,9 +140,6 @@ export default function Page() {
       <PrayerProvider>
       <AudioPlayerProvider>
       {(() => {
-        if (view === "plan") {
-          return <PlanView data={data} onBack={() => setView(null)} />;
-        }
         if (view === "hifz") {
           return (
             <HifzView
@@ -157,9 +152,6 @@ export default function Page() {
               }}
             />
           );
-        }
-        if (view === "stats") {
-          return <StatsView data={data} onBack={() => setView(null)} />;
         }
         if (view === "mushaf") {
           const routed = renderQuranRoute();
@@ -209,10 +201,14 @@ export default function Page() {
                 data={data}
                 quran={quran}
                 onOpen={(v, mode) => {
-                  /* Stats merged into the Progress tab: Home's stats buttons
-                     now open that tab instead of a removed view. */
+                  /* Stats merged into the Progress tab, Plan into Settings:
+                     Home's old buttons now open those tabs directly. */
                   if (v === "stats") {
                     setTab("progress");
+                    return;
+                  }
+                  if (v === "plan") {
+                    setTab("settings");
                     return;
                   }
                   if (v === "mushaf") {

@@ -1,10 +1,10 @@
 "use client";
 
-import { BookOpen, Database, Download, Music, Palette, Share2, Trash2, Upload } from "lucide-react";
+import { BookOpen, CalendarRange, ChevronDown, Clock3, Database, Download, Music, Palette, Share2, Trash2, TrendingUp, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { PrayerSettingsPanel } from "@/components/PrayerSettingsPanel";
 import { RemindersSettingsPanel } from "@/components/RemindersSettingsPanel";
-import { Card, NumberField, SectionLabel, SegmentControl } from "@/components/ui";
+import { Card, NumberField, SegmentControl } from "@/components/ui";
 import {
   audioCacheStats,
   clearAudioCache,
@@ -12,9 +12,10 @@ import {
   removeSurahFromCache,
 } from "@/lib/audio/cache";
 import { SURAH_DATA } from "@/lib/audio/quran-com";
-import { useLocale } from "@/lib/locale";
+import { formatLocaleDate, formatLocaleShort, useLocale } from "@/lib/locale";
 import { useAccent, type AccentId } from "@/lib/accent";
 import type { ThemeMode } from "@/lib/types";
+import { currentPlanIndex, planTimeline } from "@/lib/ward";
 import type { WardData } from "@/hooks/useWardData";
 import type { ImportPlan, ImportRejectionCode } from "@/lib/backup";
 import { saveBackupNatively, shareBackupNatively } from "@/lib/nativeBackup";
@@ -84,6 +85,8 @@ export function SettingsView({ data }: { data: WardData }) {
   const [shareStatus, setShareStatus] = useState<"opened" | "failed" | null>(null);
   const [downloads, setDownloads] = useState(listDownloadedSurahs);
   const auto = data.settings.autoIncrease;
+  const steps = planTimeline(data.settings, 12);
+  const currentIndex = currentPlanIndex(data.settings, data.today);
 
   const refreshAudioState = () => {
     setAudioStats(audioCacheStats());
@@ -166,8 +169,7 @@ export function SettingsView({ data }: { data: WardData }) {
     <div className="mx-auto min-h-dvh w-full max-w-lg px-5 pb-32 pt-6">
       <h2 className="text-2xl font-black">{t("settings.title")}</h2>
 
-      {/* WARD */}
-      <SectionLabel>{t("nav.home")}</SectionLabel>
+      <SettingsSection title={t("settings.secWard")} defaultOpen>
       <Card className="space-y-4 p-4">
         <NumberField
           label={t("settings.lastPage")}
@@ -190,8 +192,7 @@ export function SettingsView({ data }: { data: WardData }) {
       </Card>
 
       {/* DEVELOPMENT */}
-      <div className="mt-5">
-        <SectionLabel>{t("settings.growthSection")}</SectionLabel>
+      <div className="mt-3">
         <Card className="p-4">
           {/* The two growth options sit side by side as one control; tapping a
               cell flips that option (they stay independent — both may be on)
@@ -257,8 +258,7 @@ export function SettingsView({ data }: { data: WardData }) {
       </div>
 
       {/* QURAN */}
-      <div className="mt-5">
-        <SectionLabel>{t("settings.quranSection")}</SectionLabel>
+      <div className="mt-3">
         <Card className="p-4">
           <NumberField
             label={t("settings.totalPages")}
@@ -268,9 +268,87 @@ export function SettingsView({ data }: { data: WardData }) {
         </Card>
       </div>
 
+      {/* PLAN — merged here from its own screen: the summary numbers already
+          live in the ward cards above, so this is only the forward-looking
+          part: the next increase and the 12-step schedule. */}
+      {data.settings.autoIncrease && data.increaseInfo && (
+        <Card className="mt-3 flex items-center gap-3 p-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink">
+            <Clock3 size={19} />
+          </div>
+          <div className="flex-1">
+            <p className="text-[11px] text-muted">{t("plan.nextIncrease")}</p>
+            <p className="text-sm font-black">{formatLocaleDate(locale, data.increaseInfo.date)}</p>
+          </div>
+          <div className="text-end">
+            <p className="text-[10px] text-muted">
+              {data.increaseInfo.daysLeft === 0
+                ? t("plan.today")
+                : t("plan.afterDays", { n: data.increaseInfo.daysLeft })}
+            </p>
+            <p className="text-sm font-black text-gold-strong">
+              {data.increaseInfo.nextPages} {t("week.pages")}
+            </p>
+          </div>
+        </Card>
+      )}
+
+      <p className="mb-2 mt-4 flex items-center gap-1.5 px-1 text-[11px] font-black text-muted">
+        <CalendarRange size={13} />
+        {t("plan.schedule")}
+      </p>
+      <Card className="p-2">
+        {steps.map((step, idx) => {
+          const isCurrent = idx === currentIndex;
+          const isPast = idx < currentIndex;
+          return (
+            <div
+              key={step.index}
+              className={`flex items-center gap-3 rounded-2xl p-3 ${
+                isCurrent ? "border border-gold/50 bg-gold-soft" : ""
+              }`}
+            >
+              <div
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-black ${
+                  isCurrent
+                    ? "bg-gold text-primary-deep"
+                    : isPast
+                      ? "bg-primary-soft text-primary-ink"
+                      : "bg-surface-2 text-muted"
+                }`}
+              >
+                {step.pages}
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-bold">
+                  {t("plan.fromTo", { from: step.startDay, to: step.endDay })}
+                  {isCurrent && (
+                    <span className="ms-2 rounded-full bg-primary px-2 py-0.5 text-[9px] font-bold text-white">
+                      {t("plan.here")}
+                    </span>
+                  )}
+                </p>
+                <p className="mt-0.5 text-[11px] text-muted">
+                  {formatLocaleShort(locale, step.date)}
+                </p>
+              </div>
+              <p className="text-sm font-black">
+                {step.pages} {t("week.pages")}
+              </p>
+            </div>
+          );
+        })}
+      </Card>
+      <p className="mt-3 text-center text-[11px] text-muted">
+        {t("plan.formula", {
+          base: data.settings.baseDailyPages,
+          inc: data.settings.increaseAmount,
+        })}
+      </p>
+      </SettingsSection>
+
       {/* AUDIO CACHE (offline replay of recently played verses) */}
-      <div className="mt-5">
-        <SectionLabel>{t("settings.audioCache.section")}</SectionLabel>
+      <SettingsSection title={t("settings.audioCache.section")}>
         <Card className="p-4">
           <div className="flex items-center gap-2 text-sm font-bold">
             <Music size={16} className="text-gold-strong" />
@@ -327,11 +405,10 @@ export function SettingsView({ data }: { data: WardData }) {
             </button>
           )}
         </Card>
-      </div>
+      </SettingsSection>
 
-      {/* APPEARANCE */}
-      <div className="mt-5">
-        <SectionLabel>{t("settings.appearance")}</SectionLabel>
+      {/* APPEARANCE + LANGUAGE */}
+      <SettingsSection title={t("settings.secLook")}>
         <Card className="p-4">
           <div className="mb-3 flex items-center gap-2 text-sm font-bold">
             <Palette size={16} className="text-gold-strong" />
@@ -367,32 +444,26 @@ export function SettingsView({ data }: { data: WardData }) {
             </div>
           </div>
         </Card>
-      </div>
 
-      {/* LANGUAGE */}
-      <div className="mt-5">
-        <SectionLabel>{t("settings.language")}</SectionLabel>
-        <Card className="p-4">
+        <Card className="mt-3 p-4">
+          <p className="mb-2.5 text-[11px] font-bold text-muted">{t("settings.language")}</p>
           <SegmentControl
             options={LANGUAGES}
             value={locale}
             onChange={setLocale}
           />
         </Card>
-      </div>
+      </SettingsSection>
 
-      {/* PRAYER — mounted here so the persisted calculation method, madhab,
-          iqama offset and sound actually have a UI that can change them.
-          Without this the whole prayer settings surface was write-only. */}
+      {/* PRAYER + REMINDERS — the persisted calculation method, madhab,
+          iqama offset, sounds and reminder toggles all live here. */}
+      <SettingsSection title={t("settings.secPrayer")}>
       <PrayerSettingsPanel />
-
-      {/* REMINDERS — one organised section: ward, prayer, iqama, white days
-          and sounds. Replaces the separate Notifications card. */}
       <RemindersSettingsPanel data={data} />
+      </SettingsSection>
 
       {/* DATA */}
-      <div className="mt-5">
-        <SectionLabel>{t("settings.dataSection")}</SectionLabel>
+      <SettingsSection title={t("settings.dataSection")}>
         <Card className="space-y-3 p-4">
           <button
             type="button"
@@ -521,11 +592,9 @@ export function SettingsView({ data }: { data: WardData }) {
             {t("settings.dataNote")}
           </div>
         </Card>
-      </div>
 
-      {/* DANGER */}
-      <div className="mt-5">
-        <Card className="border border-danger/20 p-4">
+        {/* DANGER */}
+        <Card className="mt-3 border border-danger/20 p-4">
           <div className="mb-3 flex items-center gap-2 text-sm font-bold text-danger">
             <Trash2 size={16} />
             {t("settings.dangerZone")}
@@ -538,7 +607,7 @@ export function SettingsView({ data }: { data: WardData }) {
             <Trash2 size={16} /> {t("settings.deleteAll")}
           </button>
         </Card>
-      </div>
+      </SettingsSection>
 
       <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-[10px] text-muted">
         <BookOpen size={12} className="text-gold-strong" />
@@ -598,5 +667,39 @@ function GrowthCell({
       </span>
       {description && <span className="block text-[9px] leading-3.5 text-muted">{description}</span>}
     </button>
+  );
+}
+
+/**
+ * One collapsible settings group. The settings page grew past five screens of
+ * scrolling, so each group collapses to a titled row; the ward group (the one
+ * changed most often) starts open.
+ */
+function SettingsSection({
+  title,
+  defaultOpen = false,
+  children,
+}: {
+  title: string;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <section className="mt-4">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between rounded-2xl bg-surface-2 px-4 py-3 text-start transition active:scale-[0.99]"
+      >
+        <span className="text-[13px] font-black">{title}</span>
+        <ChevronDown
+          size={17}
+          className={`text-muted transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      {open && <div className="mt-3 animate-fade-up">{children}</div>}
+    </section>
   );
 }

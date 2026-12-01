@@ -87,10 +87,12 @@ export type TadabburJournalEntry = {
 };
 
 export type TabId = "home" | "progress" | "library" | "settings";
+/* "plan" and "stats" stay as virtual ids: Home's old buttons send them and
+   page.tsx redirects to the Settings / Progress tabs (merged screens). */
 export type FullViewId =
   | "plan"
-  | "hifz"
   | "stats"
+  | "hifz"
   | "quran"
   | "ayah"
   | "mushaf"
