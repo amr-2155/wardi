@@ -181,7 +181,12 @@ const FROZEN_HASHES = {
      network, excluded from backups). Round 4 same day: the reader category
      gained ward:v2:mushaf:recent-searches (json list, included in backups).
      Covered by the A1/A2/A3 checks in test-w1. */
-  "src/lib/userData.ts": "651E4E1039D91B36",
+  /* Re-pinned 2026-12-01 (1.2.9): the registry gained ward:v2:hifz, the
+     memorisation plan and its review history. JSON, sanitized on read, and
+     exported with every other category — a review schedule built over months is
+     exactly what a backup must not lose. Covered by the A1/A2 checks and by
+     scripts/test-hifz.mjs (H9). */
+  "src/lib/userData.ts": "549bddaea5ae0904",
   /* Re-pinned 2026-11-17: import validation follows the registry's declared
      format instead of demanding JSON from every key. Corrupt JSON is still
      rejected; only the intentionally-bare string preferences are exempt from
@@ -252,7 +257,47 @@ const FROZEN_HASHES = {
      its bare-state offset moved from ~0.6rem to 1.5rem. Round 27 (Amr: all
      numbers read in Latin digits): the UI chrome dropped toArabicIndic and
      ar-EG formatters gained u-nu-latn. Round 27c (Amr: a small progress circle up top): the bare-state corner progress ring now shows in every skin. Round 27e (Amr: a check button that finishes the page): a gold check DockButton in the dock calls the existing finishPage. Round 28 (Amr: one-tap bookmark + light haptic on finish): a small bookmark toggle in the progress row saves/removes the page, and finishPage vibrates lightly. Tap/gesture/zoom logic untouched. */
-  "src/components/views/MushafReader.tsx": "324DDC2B8AFC3A17",
+     /* Re-pinned 2026-12-01 (per-ayah tap): a single tap on the printed page now
+      resolves to the ayah under the finger through the bundled coordinate map
+      (public/quran/ayah-map.json, built by scripts/build-ayah-map.mjs) and opens
+      that one ayah; a tap on no ayah keeps the old tools toggle. Double-tap zoom,
+      swipes, pan and the long-press ayah list are unchanged. */
+     /* Re-pinned 2026-12-01 (1.2.8, Amr's "add more"): three additions, no
+      counting or page-turn semantics changed. (1) A tapped ayah is also written
+      into the reading session (lastAyah/lastAyahPage), so the resume card names
+      the exact verse and the page highlights it on reopen — the page alone was
+      the resume point before. (2) The recitation keeps a zoomed-in reader on the
+      ayah it is on: the page pans to it when it leaves the middle band, and a
+      follow page-turn keeps the zoom instead of resetting to fit. (3) The ayah
+      highlight now also comes from that saved session ref. */
+     /* Re-pinned 2026-12-01 (1.2.9, Amr's "شوف انت" + surah-video idea): the
+      reader gained two entry points that are links, not behaviour: an explicit
+      initialPage/initialAyah seed (the memorisation plan opens the exact ayah,
+      seeded in the page initializer so the first paint is already right) and a
+      "شرح السورة" tool that hands a verified YouTube link to the system. Page
+      turning, counting and the ayah highlight are unchanged.
+      Re-pinned 2026-12-01 (1.3.0, Amr's "the important things above"): the
+      header gained a quick-tools strip (tafsir, surah video, page ayahs,
+      bookmark) and the tools sheet was regrouped under four headings, so
+      tafsir and page ayahs no longer repeat inside the sheet. */
+/* Re-pinned 2026-12-01 (1.3.3): quick-bar labels grew from 10.5px muted to
+     13px full-ink bold and the position pill's surah name from 16px to 19px
+     Amiri with a heavier juz/hizb line, per Amr's "make the text clear and
+     the fonts nice". No behaviour changed. */
+  /* Re-pinned 2026-12-01 (1.3.4): the quick bar is now five smaller
+     rectangles — tafsir, surah video, page ayahs, reciter, search — per Amr's
+     "make the 3 smaller and add 2 more". Labels use new short locale keys;
+     reciter/search open their existing sheets. */
+  /* Re-pinned 2026-12-01 (1.3.5): the bottom dock lost its pill container
+     and its six actions are now small rectangles with visible labels under
+     the icons, matching the top strip (Amr: "restyle the bottom too").
+     Actions unchanged. */
+  /* Re-pinned 2026-12-01 (1.4.0): the tools panel is now a column of
+     rectangular labeled rows in Amr's style, and every action already in the
+     top or bottom strip (text size, appearance, reciter, listen, prev/next,
+     finish, bookmark, page info) was removed from it instead of duplicated.
+     Remaining actions unchanged. */
+  "src/components/views/MushafReader.tsx": "6d32e2b44e268bf8",
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for

@@ -8,6 +8,7 @@ import { HistoryView } from "@/components/views/History";
 import { HomeView } from "@/components/views/Home";
 import { KhatmaView } from "@/components/views/Khatma";
 import { LibraryView } from "@/components/views/Library";
+import { HifzView } from "@/components/views/Hifz";
 import { PlanView } from "@/components/views/Plan";
 import { SettingsView } from "@/components/views/Settings";
 import { StatsView } from "@/components/views/Stats";
@@ -47,6 +48,10 @@ export default function Page() {
   /* Remembers whether the Mushaf was opened for the full mushaf or just
      today's ward, so the reader boots in the matching mode. */
   const [mushafMode, setMushafMode] = useState<ReaderMode>("ward");
+  /* Where the memorisation plan sent him: the reader opens on that printed page
+     with that ayah lit, then the target is cleared so a later open from Home
+     behaves normally. */
+  const [mushafTarget, setMushafTarget] = useState<{ page: number; ref: string } | null>(null);
   const [quranRoute, setQuranRoute] = useState<QuranRoute>(null);
   const [showTadabbur, setShowTadabbur] = useState(false);
   /* First-launch setup. Lazy init reads localStorage once; the overlay writes
@@ -141,6 +146,19 @@ export default function Page() {
         if (view === "plan") {
           return <PlanView data={data} onBack={() => setView(null)} />;
         }
+        if (view === "hifz") {
+          return (
+            <HifzView
+              quran={quran}
+              onBack={() => setView(null)}
+              onOpenAyah={(page, ref) => {
+                setMushafMode("quran");
+                setMushafTarget({ page, ref });
+                setView("mushaf");
+              }}
+            />
+          );
+        }
         if (view === "stats") {
           return <StatsView data={data} onBack={() => setView(null)} />;
         }
@@ -151,7 +169,12 @@ export default function Page() {
             <MushafReaderView
               data={data}
               quran={quran}
-              onBack={() => setView(null)}
+              initialPage={mushafTarget?.page ?? null}
+              initialAyah={mushafTarget?.ref ?? null}
+              onBack={() => {
+                setMushafTarget(null);
+                setView(null);
+              }}
               onGoReflection={() => {
                 setView(null);
                 setTab("home");
@@ -187,7 +210,10 @@ export default function Page() {
                 data={data}
                 quran={quran}
                 onOpen={(v, mode) => {
-                  if (v === "mushaf" && mode) setMushafMode(mode);
+                  if (v === "mushaf") {
+                    setMushafTarget(null);
+                    if (mode) setMushafMode(mode);
+                  }
                   setView(v);
                 }}
                 onOpenTadabbur={() => setShowTadabbur(true)}
@@ -202,7 +228,10 @@ export default function Page() {
                 quran={quran}
                 data={data}
                 onOpen={(v, mode) => {
-                  if (v === "mushaf" && mode) setMushafMode(mode);
+                  if (v === "mushaf") {
+                    setMushafTarget(null);
+                    if (mode) setMushafMode(mode);
+                  }
                   setView(v);
                 }}
                 onOpenAyah={(ayahId) => setQuranRoute({ mode: "ayah", ayahId })}

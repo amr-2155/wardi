@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  BookCheck,
   BookMarked,
   BookOpen,
   CalendarDays,
@@ -30,6 +31,7 @@ import type { QuranData } from "@/hooks/useQuran";
 import { defaultSession, saveLastPage, saveSession } from "@/lib/quran/mushafSession";
 import { TAFSIR } from "@/data/quran";
 import { isLastTenNights, isRamadan, todayHijri, upcomingOccasions } from "@/lib/hijri";
+import { dayKey, loadHifz, todayView, type HifzChapter } from "@/lib/hifz";
 
 export function HomeView({
   data,
@@ -51,6 +53,23 @@ export function HomeView({
      artifacts rather than numbers. Quranic text keeps its own digits in
      the reader fonts. */
   const numStr = (v: number) => String(v);
+  /* Today's memorisation, read once per dataset change: the card names the
+     portion and the number of reviews due, and never invents either. */
+  const hifz = useMemo(() => {
+    const chapters: HifzChapter[] = (quran.dataset?.chapters ?? []).map((c) => ({
+      id: c.id,
+      name: c.name,
+      ayahCount: c.ayahCount,
+    }));
+    const state = loadHifz(chapters);
+    const today = todayView(state, chapters, dayKey());
+    const first = today.newGroups[0];
+    const name = first ? (chapters.find((c) => c.id === first.surah)?.name ?? "") : "";
+    const portion = first
+      ? `${name} ${first.from === first.to ? String(first.from) : `${first.from}–${first.to}`}`
+      : "";
+    return { portion, reviews: today.due.length, done: today.newDone };
+  }, [quran.dataset]);
   const [wardSheet, setWardSheet] = useState(false);
   const [carryoverReviewOpen, setCarryoverReviewOpen] = useState(false);
   /* The ward is a RANGE (from → to), matching how it is written in the mushaf:
@@ -521,6 +540,33 @@ export function HomeView({
           </span>
         </button>
       </div>
+
+      {/* MEMORISATION — the other half of the daily work: what to memorise,
+          and what is due for review today. */}
+      <button
+        type="button"
+        onClick={() => onOpen("hifz")}
+        className="mt-3 flex w-full items-center gap-3 rounded-[22px] border border-line bg-surface p-3.5 text-start shadow-sm transition active:scale-[0.98]"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-gold-strong">
+          <BookCheck size={19} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs font-black">{t("hifz.homeTitle")}</span>
+          <span className="mt-0.5 block truncate text-[11px] font-bold text-muted">
+            {hifz.portion
+              ? t("hifz.homeToday", { portion: hifz.portion })
+              : hifz.done
+                ? t("hifz.homeDone")
+                : t("hifz.none")}
+          </span>
+        </span>
+        {hifz.reviews > 0 && (
+          <span className="shrink-0 rounded-full bg-primary-soft px-2.5 py-1 text-[10px] font-black text-primary-ink">
+            {t("hifz.homeReview", { n: numStr(hifz.reviews) })}
+          </span>
+        )}
+      </button>
 
       {/* KHATMA PROGRESS */}
       <button

@@ -6,6 +6,9 @@ import { DatasetNotice } from "@/components/DatasetNotice";
 import { SurahBadge, VerseText } from "@/components/quran";
 import { AyahActionsSheet } from "@/components/views/AyahActionsSheet";
 import { useLocale } from "@/lib/locale";
+import { openExternal } from "@/lib/externalLink";
+import { videoForSurah, watchUrl } from "@/data/surahVideos";
+import { PlayCircle } from "lucide-react";
 import type { QuranData } from "@/hooks/useQuran";
 
 /** A press longer than this opens the actions menu (the natural gesture). */
@@ -26,6 +29,10 @@ export function QuranReaderView({
 }) {
   const { t } = useLocale();
   const chapter = quran.dataset?.chapters.find((c) => c.id === chapterId);
+  /* The verified explanation video for this surah, if one exists. No entry
+     means no button: the app never sends him to a video it has not checked. */
+  const chapterVideo = videoForSurah(chapterId);
+  const [videoFailed, setVideoFailed] = useState(false);
   const highlightEl = useRef<HTMLDivElement | null>(null);
   /* Tapped verse awaiting its actions menu. The sheet (not immediate
      navigation) is the tap response, so quick actions stay one tap away
@@ -82,6 +89,40 @@ export function QuranReaderView({
           {chapter.revelationPlace}
         </p>
       </div>
+
+      {/* SURAH EXPLAINED — opens the verified video on YouTube itself. */}
+      {chapterVideo && (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              setVideoFailed(false);
+              void openExternal(watchUrl(chapterVideo)).then((ok) => {
+                if (!ok) setVideoFailed(true);
+              });
+            }}
+            className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 text-start shadow-sm transition active:scale-[0.98]"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ff0000]/10 text-[#ff0000]">
+              <PlayCircle size={18} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-black">{t("quran.surahVideo")}</span>
+              <span className="mt-0.5 block truncate text-[10px] font-bold text-muted">
+                {t("quran.videoBy", {
+                  channel: chapterVideo.channel,
+                  views: chapterVideo.views,
+                })}
+              </span>
+            </span>
+          </button>
+          {videoFailed && (
+            <p className="mt-1.5 text-center text-[11px] font-bold text-danger">
+              {t("quran.videoFailed")}
+            </p>
+          )}
+        </>
+      )}
 
       {/* VERSES */}
       <div className="mt-5 flex flex-col gap-4">

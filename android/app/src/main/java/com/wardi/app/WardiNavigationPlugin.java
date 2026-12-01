@@ -1,5 +1,8 @@
 package com.wardi.app;
 
+import android.content.Intent;
+import android.net.Uri;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -37,6 +40,38 @@ public class WardiNavigationPlugin extends Plugin {
     JSObject result = new JSObject();
     result.put("screen", WardiLaunch.current != null ? WardiLaunch.current : "");
     call.resolve(result);
+  }
+
+  /**
+   * Open an external link (a YouTube video today) outside the WebView.
+   *
+   * A plain window.open inside the Android shell keeps the URL in the WebView,
+   * so the link looked dead. ACTION_VIEW hands it to whatever app owns the
+   * link: the YouTube app when it is installed, the browser otherwise. Only
+   * http(s) URLs are accepted, and the page is never loaded inside the app.
+   */
+  @PluginMethod
+  public void openUrl(PluginCall call) {
+    String url = call.getString("url");
+    if (url == null || url.trim().isEmpty()) {
+      call.reject("empty url");
+      return;
+    }
+    String trimmed = url.trim();
+    if (!trimmed.startsWith("https://") && !trimmed.startsWith("http://")) {
+      call.reject("only http(s) links can be opened");
+      return;
+    }
+    try {
+      Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(trimmed));
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      getContext().startActivity(intent);
+      JSObject result = new JSObject();
+      result.put("opened", true);
+      call.resolve(result);
+    } catch (Exception e) {
+      call.reject(e.getMessage() == null ? "could not open the link" : e.getMessage());
+    }
   }
 
   /** Called by MainActivity with the incoming intent's `wardi_open` extra. */

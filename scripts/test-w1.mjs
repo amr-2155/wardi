@@ -237,6 +237,10 @@ const SEED = {
   "ward:v2:adhkar-counts": JSON.stringify({ a: 3 }),
   "ward:v2:adhkar-favorites": JSON.stringify(["a"]),
   "ward:v2:niyyah": JSON.stringify({ text: "n" }),
+  "ward:v2:hifz": JSON.stringify({
+    plan: { version: 1, ayahsPerDay: 3, reviewsPerDay: 10, order: "from-end", paused: false },
+    progress: { version: 1, cursor: { surah: 114, ayah: 1 }, finished: false, segments: [], history: [] },
+  }),
   "ward-settings": JSON.stringify({ baseWard: 20 }),
   "ward-history": JSON.stringify([]),
   "ward:v2:mushaf:glyph-box-v3": JSON.stringify({ boxes: [] }),

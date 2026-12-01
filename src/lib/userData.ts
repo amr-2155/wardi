@@ -66,6 +66,10 @@ export const USER_DATA_KEYS: readonly UserDataKey[] = [
 
   // --- Progress + daily state ---
   { key: "ward:v2:freezes:v1", category: "progress", format: "json" },
+  /* Memorisation plan + review history (lib/hifz.ts). JSON, sanitized on read,
+     and part of every backup: a review schedule built over months is exactly
+     what a user must not lose. */
+  { key: "ward:v2:hifz", category: "progress", format: "json" },
   { key: "ward:v2:after-prayer:v1", category: "daily", format: "json" },
 
   // --- Dedications (user-written) ---

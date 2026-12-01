@@ -151,6 +151,9 @@ export function PrayerSettingsPanel() {
               );
             })}
           </div>
+          <p className="mt-2 text-[10px] leading-relaxed text-muted">
+            {t("settings.soundCredit")}
+          </p>
         </div>
 
         <Toggle

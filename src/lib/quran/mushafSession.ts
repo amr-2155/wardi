@@ -57,7 +57,32 @@ export type MushafSession = {
   bookmark: number | null;
   /** Bookmark list, most-recent-first (max 20). */
   bookmarks: number[];
+  /**
+   * The last printed ayah he touched, as "surah:ayah".
+   *
+   * The page alone was not enough to resume from: "كمّل من هنا" reopened the
+   * right page but left him to find his line again. This is what the resume
+   * card names and what the page highlights on reopen. Null until he taps a
+   * verse, and never guessed — only an ayah the coordinate map actually
+   * returned for a page he was on.
+   */
+  lastAyah: string | null;
+  /** Printed page `lastAyah` sits on (kept with it so a resume never has to
+      resolve the map before it can highlight). */
+  lastAyahPage: number | null;
 };
+
+/** "s:a" inside the real Quran, else null. Rejects anything invented. */
+export function sanitizeAyahRef(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const m = /^(\d{1,3}):(\d{1,3})$/.exec(v.trim());
+  if (!m) return null;
+  const surah = Number(m[1]);
+  const ayah = Number(m[2]);
+  if (!Number.isInteger(surah) || surah < 1 || surah > 114) return null;
+  if (!Number.isInteger(ayah) || ayah < 1 || ayah > 286) return null;
+  return `${surah}:${ayah}`;
+}
 
 export const MUSHAF_SESSION_KEY = "ward:v2:mushaf:session";
 export const MUSHAF_LAST_PAGE_KEY = "ward:v2:mushaf:page"; // legacy, kept for continuity
@@ -214,6 +239,8 @@ export function defaultSession(partial?: Partial<MushafSession>): MushafSession 
     brightness: 1,
     bookmark: null,
     bookmarks: [],
+    lastAyah: null,
+    lastAyahPage: null,
   };
   if (partial) {
     const p = { ...partial } as Partial<MushafSession>;
@@ -242,6 +269,13 @@ function normalizeStoredSession(parsed: MushafSession): MushafSession {
   parsed.brightness = clampBri(parsed.brightness ?? 1);
   parsed.bookmark = Number.isInteger(parsed.bookmark) ? (parsed.bookmark as number) : null;
   parsed.bookmarks = sanitizeBookmarks(parsed.bookmarks);
+  parsed.lastAyah = sanitizeAyahRef(parsed.lastAyah);
+  parsed.lastAyahPage = parsed.lastAyah
+    ? validStoredPage(parsed.lastAyahPage, 604) || null
+    : null;
+  /* A ref with no page cannot be highlighted or resumed to, so it is not kept:
+     half a resume point would only ever be wrong. */
+  if (parsed.lastAyahPage === null) parsed.lastAyah = null;
   parsed.lastReadPage = Number.isInteger(parsed.lastReadPage)
     ? (parsed.lastReadPage as number)
     : parsed.startPage;

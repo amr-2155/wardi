@@ -10,7 +10,8 @@
     android:id="@+id/wardi_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/wardi_widget_bg_dark">
+    android:background="@drawable/wardi_widget_bg_dark"
+    android:layoutDirection="locale">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -72,7 +73,7 @@
                 android:maxLines="1" />
         </LinearLayout>
 
-        <View
+        <FrameLayout
             android:id="@+id/ov_divider"
             android:layout_width="match_parent"
             android:layout_height="1dp"

@@ -6,7 +6,7 @@ import { Card, NumberField, SectionLabel, SegmentControl, Toggle } from "@/compo
 import { usePrayer } from "@/components/providers/PrayerProvider";
 import { useLocale } from "@/lib/locale";
 import { formatTime, PRAYER_LABELS, PRAYERS_ADHAN } from "@/lib/prayer";
-import { speakPrayerAlert } from "@/lib/prayerVoice";
+import { playPrayerAlert } from "@/lib/prayerVoice";
 import {
   formatDayList,
   hijriMonthLabel,
@@ -172,7 +172,7 @@ export function RemindersSettingsPanel({ data }: { data: WardData }) {
               {settings.prePrayerVoiceEnabled && (
                 <button
                   type="button"
-                  onClick={() => speakPrayerAlert("asr", locale)}
+                  onClick={() => playPrayerAlert("asr", locale)}
                   className="mt-3 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-surface-2 text-xs font-bold transition active:scale-[0.98]"
                 >
                   <Volume2 size={14} className="text-gold-strong" />

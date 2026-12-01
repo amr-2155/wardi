@@ -11,12 +11,18 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
   @Override
   public void onCreate(Bundle savedInstanceState) {
+    // Prayer sound channels on the alarm stream, created before any JS runs so
+    // a channel's immutable sound/stream settings are the ones we want.
+    PrayerChannels.ensure(this);
     // Native TTS for the adhkar screen, the widget bridge and the widget
     // deep-link channel. Android System WebView has no Web Speech API, so the
     // TTS bridge is what makes automatic recitation work inside the app.
     registerPlugin(DhikrVoicePlugin.class);
     registerPlugin(WardiNavigationPlugin.class);
     registerPlugin(WardiWidgetPlugin.class);
+    // Backup files must land somewhere the user can find them: the WebView has
+    // no download handler, so the export goes through this plugin instead.
+    registerPlugin(WardiBackupPlugin.class);
     super.onCreate(savedInstanceState);
     // Draw the WebView edge-to-edge. The mushaf reader hides the system bars,
     // and the strip the status bar used to occupy stayed behind as a dark

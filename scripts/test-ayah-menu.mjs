@@ -170,14 +170,57 @@ check("M11: every static t() key in the sheet and reader resolves in both langua
 
 /* ---- frozen ground the menu must not move ---- */
 
-check("M12: MushafReader is untouched (image pages have no ayah to tap)", () => {
-  /* Do not duplicate the byte-hash pin here: test-w2.mjs C6 owns it in
-     FROZEN_HASHES. Keeping a second copy made this test fail whenever the
-     reader was legitimately re-pinned there. The invariant this test must
-     protect is the tap surface, not the exact bytes. */
+check("M12: a page tap resolves through the bundled coordinate map, never a guess", () => {
+  /* Round 31 replaced the old premise of this check ("image pages have no ayah
+     to tap"): the pages are still raster, but public/quran/ayah-map.json now
+     carries calibrated per-ayah rectangles for all 604 of them, so a tap CAN
+     name its ayah. What this test protects now is the honesty of that path: the
+     reader must ask the map, open the single ayah the map returns, and fall back
+     to the old tools toggle only when the tap lands on no ayah at all. */
   const src = read("src/components/views/MushafReader.tsx");
   assert.ok(src.length > 100_000, "the reader source looks truncated");
-  assert.ok(!src.includes("AyahActionsSheet"), "the sheet must not be wired into image pages");
+  assert.match(src, /ayahAt\(peekAyahMap\(\)/, "the tap must resolve through the ayah map");
+  assert.match(
+    src,
+    /if \(ref\) \{\s*setTapAyah\(ref\);[\s\S]{0,200}?return;/,
+    "a resolved tap opens exactly one ayah and stops"
+  );
+  assert.ok(
+    !/setTapAyah\([^)]*\.map\(/.test(src),
+    "a tap must never open a list of ayahs"
+  );
+});
+
+check("M12c: the printed ayah is highlighted, and the recitation highlight is the map's", () => {
+  /* The map is not only for taps: the page lights up the ayah whose sheet is
+     open, and the ayah being recited right now when it sits on this page. Both
+     must come from the same rectangles, never from a guess. */
+  const src = read("src/components/views/MushafReader.tsx");
+  assert.match(src, /rectsFor\(ayahMap, page, highlightRef\)/, "the highlight must come from the map");
+  assert.match(src, /audio\.currentTrack\?\.ayah/, "the recited ayah must drive the highlight");
+  assert.match(src, /pageAyahRefs\.includes\(recitedRef\)/, "only an ayah printed on this page may be lit");
+  assert.match(src, /tapAyah \?\?/, "the open sheet's ayah takes precedence over the recitation");
+});
+
+check("M12b: the bundled tap map covers every page and every ayah, inside the page", () => {
+  const map = JSON.parse(read("public/quran/ayah-map.json")).pages;
+  const pages = Object.keys(map);
+  assert.equal(pages.length, 604, "the map must cover all 604 pages");
+  let ayahs = 0;
+  for (const [page, list] of Object.entries(map)) {
+    assert.ok(list.length > 0, `page ${page} has no ayahs`);
+    for (const e of list) {
+      assert.ok(e.s >= 1 && e.s <= 114, `page ${page}: bad surah ${e.s}`);
+      assert.ok(e.a >= 1, `page ${page}: bad ayah ${e.a}`);
+      assert.ok(e.r.length > 0, `page ${page} ${e.s}:${e.a} has no rectangle`);
+      for (const [x0, y0, x1, y1] of e.r) {
+        assert.ok(x0 >= 0 && x1 <= 1 && y0 >= 0 && y1 <= 1, `page ${page} ${e.s}:${e.a} leaves the page`);
+        assert.ok(x1 > x0 && y1 > y0, `page ${page} ${e.s}:${e.a} has an empty rectangle`);
+      }
+      ayahs++;
+    }
+  }
+  assert.equal(ayahs, 6236, "the map must carry every ayah of the Quran exactly once");
 });
 
 /* ---- guard against a vacuous suite ---- */
@@ -255,6 +298,114 @@ check("M17: a mushaf tafsir deep link reaches the ayah screen", () => {
   assert.ok(
     mushaf.indexOf("if (routed) return routed;") < mushaf.indexOf("<MushafReaderView"),
     "the route must win before the reader is rendered"
+  );
+});
+
+check("M18: the resume point is the exact ayah, not just its page", () => {
+  /* "Continue from here" used to reopen the right page and leave him to find
+     his line. The tapped ayah is now written into the reading session, named
+     on the resume card, and highlighted again when that page reopens. */
+  const reader = read("src/components/views/MushafReader.tsx");
+  assert.match(
+    reader,
+    /const markAyah = useCallback\([\s\S]{0,260}?patchSession\(\{ lastAyah: ref, lastAyahPage: target \}\)/,
+    "a tapped ayah must be written into the session with its page"
+  );
+  assert.match(
+    reader,
+    /setTapAyah\(ref\);\s*if \(page !== null\) markAyah\(page, ref\)/,
+    "the tap path must record the ayah it opened"
+  );
+  assert.match(
+    reader,
+    /session\.lastAyahPage === page \? session\.lastAyah : null/,
+    "reopening that page must highlight the saved ayah"
+  );
+  assert.match(
+    reader,
+    /t\("mushaf\.resumeAyah", \{\s*surah: resumeAyah\.chapter,\s*ayah: String\(resumeAyah\.ayah\),/,
+    "the resume card must name the verse"
+  );
+  const session = read("src/lib/quran/mushafSession.ts");
+  assert.match(session, /lastAyah: string \| null;/, "the session type must carry the ayah");
+  assert.match(session, /sanitizeAyahRef\(parsed\.lastAyah\)/, "a stored ref must be validated");
+  const locale = read("src/lib/locale.ts");
+  const keys = locale.match(/"mushaf\.resumeAyah"/g) ?? [];
+  assert.equal(keys.length, 2, "the resume-ayah line must exist in both languages");
+});
+
+check("M19: at reading zoom the recitation keeps its ayah on screen", () => {
+  /* The page already turned to follow the recitation, but at zoom the ayah
+     could still sit off-screen. It must be brought back from the recited
+     ayah's own rectangles (never the open sheet's), and a follow page turn
+     must keep the zoom instead of dropping back to fit. */
+  const reader = read("src/components/views/MushafReader.tsx");
+  assert.match(
+    reader,
+    /const recitedRects = useMemo\([\s\S]{0,200}?rectsFor\(ayahMap, page, recitedRef\)/,
+    "the follow pan must use the recited ayah's rectangles"
+  );
+  assert.match(
+    reader,
+    /if \(view\.scale <= 1\.02\) return;/,
+    "at fit zoom the whole page is visible, so no pan is needed"
+  );
+  assert.match(
+    reader,
+    /if \(yInView > area\.h \* 0\.24 && yInView < area\.h \* 0\.76\) return;/,
+    "the pan must leave an ayah that is already in the middle band alone"
+  );
+  assert.match(reader, /applyViewRaw\(next, true\);/, "the follow pan is a view change only");
+  assert.match(
+    reader,
+    /goTo\(p, undefined, false, null, viewRef\.current\.scale > 1\.02\)/,
+    "a follow page turn must keep the reading zoom"
+  );
+  assert.match(
+    reader,
+    /if \(keepZoom\) skipResetRef\.current = true;/,
+    "the page-settle effect must honour the kept zoom"
+  );
+});
+
+check("M20: the backup can leave the phone through the share sheet", () => {
+  /* "Share the backup on Drive or WhatsApp" is Android's own chooser over the
+     exported JSON: not a second export format, and not a claim of success when
+     the sheet never opened. */
+  const js = read("src/lib/nativeBackup.ts");
+  assert.match(
+    js,
+    /share: \(options: \{ name: string; data: string \}\)/,
+    "the bridge must expose share"
+  );
+  assert.match(js, /export async function shareBackupNatively/, "a share entry point must exist");
+  assert.match(js, /return result\?\.shared === true;/, "only a real chooser counts as shared");
+
+  const plugin = read("android/app/src/main/java/com/wardi/app/WardiBackupPlugin.java");
+  assert.match(
+    plugin,
+    /@PluginMethod\s*public void share\(PluginCall call\)/,
+    "the plugin must implement share"
+  );
+  assert.match(plugin, /Intent\.ACTION_SEND/, "sharing must use the system send intent");
+  assert.match(plugin, /FileProvider\.getUriForFile/, "the file must go out through the FileProvider");
+  assert.match(
+    plugin,
+    /FLAG_GRANT_READ_URI_PERMISSION/,
+    "the receiving app needs read access to that one file"
+  );
+  assert.match(
+    plugin,
+    /new File\(getContext\(\)\.getCacheDir\(\), "backups"\)/,
+    "the shared copy belongs in the cache, not in a second permanent file"
+  );
+
+  const settings = read("src/components/views/Settings.tsx");
+  assert.match(settings, /await shareBackupNatively\(name, data\.exportJSON\(\)\)/);
+  assert.match(
+    settings,
+    /setShareStatus\(ok \? "opened" : "failed"\)/,
+    "a failed share must say so instead of looking done"
   );
 });
 

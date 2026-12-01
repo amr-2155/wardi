@@ -71,6 +71,7 @@ const {
   loadQuranSession,
   resolveQuranResumePage,
   saveQuranResumePage,
+  sanitizeAyahRef,
 } = await import(pathToFileURL(join(OUT, "mushafSession.js")).href);
 
 let pass = 0;
@@ -196,6 +197,73 @@ check("all existing mushaf keys remain registered for backup/delete", () => {
   for (const key of [Q_PAGE, Q_SESSION, WARD_PAGE, WARD_SESSION]) {
     assert.equal(src.includes(`"${key}"`), true, `${key} missing from USER_DATA_KEYS`);
   }
+});
+
+/* 10 — the resume point is the exact ayah, and only a real one. */
+check("a tapped ayah survives the session round trip", () => {
+  reset();
+  saveQuranSession(
+    defaultSession({
+      version: 1,
+      startPage: 1,
+      endPage: 604,
+      totalPages: 604,
+      lastReadPage: 42,
+      lastAyah: "2:255",
+      lastAyahPage: 42,
+      sessionStartTime: new Date().toISOString(),
+    })
+  );
+  const back = loadQuranSession();
+  assert.equal(back.lastAyah, "2:255");
+  assert.equal(back.lastAyahPage, 42);
+});
+
+check("an invented ayah ref is dropped, never resumed to", () => {
+  reset();
+  saveQuranSession(
+    defaultSession({
+      version: 1,
+      startPage: 1,
+      endPage: 604,
+      totalPages: 604,
+      lastReadPage: 42,
+      lastAyah: "115:1",
+      lastAyahPage: 42,
+      sessionStartTime: new Date().toISOString(),
+    })
+  );
+  const back = loadQuranSession();
+  assert.equal(back.lastAyah, null);
+  assert.equal(back.lastAyahPage, null);
+});
+
+check("the ayah ref sanitizer keeps only real Quran references", () => {
+  assert.equal(sanitizeAyahRef("2:255"), "2:255");
+  assert.equal(sanitizeAyahRef(" 114:6 "), "114:6");
+  for (const bad of ["", "2", "0:1", "115:1", "2:0", "2:287", "a:b", null, 25, {}]) {
+    assert.equal(sanitizeAyahRef(bad), null, `${String(bad)} must be rejected`);
+  }
+});
+
+/* 11 — an ayah with no page is not a resume point on its own. */
+check("an ayah without its page never survives alone", () => {
+  reset();
+  saveQuranSession(
+    defaultSession({
+      version: 1,
+      startPage: 1,
+      endPage: 604,
+      totalPages: 604,
+      lastReadPage: 42,
+      lastAyah: "2:255",
+      lastAyahPage: null,
+      sessionStartTime: new Date().toISOString(),
+    })
+  );
+  const back = loadQuranSession();
+  assert.equal(back.lastAyah, null, "a ref with no page cannot be highlighted or resumed");
+  assert.equal(back.lastAyahPage, null);
 });
 
 console.log(`\n${pass} passed, ${failures.length} failed`);

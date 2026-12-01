@@ -91,9 +91,23 @@ check("I6: hidden tools are untouchable and out of the a11y tree", () => {
   const hidden = reader.match(/pointer-events-none[^"`]*opacity-0/g) ?? [];
   assert.ok(hidden.length >= 3, "every fading control needs a hidden state");
   const inert = reader.match(/inert=\{!chrome\}/g) ?? [];
-  assert.equal(inert.length, 3, "back, close and footer must be inert while hidden");
   const aria = reader.match(/aria-hidden=\{!chrome\}/g) ?? [];
-  assert.equal(aria.length, 3, "back, close and footer must leave the a11y tree while hidden");
+  /* Back, close and the footer, plus one strip per quick-tools design on
+     screen. The strip is being compared in four shapes, so the count follows
+     the source instead of a hardcoded number: every fading control still has
+     to be both inert and out of the a11y tree. */
+  const strips = (reader.match(/data-quick-tools/g) ?? []).length;
+  assert.ok(strips >= 1, "the quick-tools strip must exist");
+  assert.equal(
+    inert.length,
+    3 + strips,
+    "back, close, every quick-tools strip and the footer must be inert while hidden",
+  );
+  assert.equal(
+    aria.length,
+    3 + strips,
+    "back, close, every quick-tools strip and the footer must leave the a11y tree while hidden",
+  );
 });
 
 /* ---- the reserved band: an overlay must never cover a line ---- */
@@ -195,7 +209,9 @@ check("I13: the dock owns a dismissible floating tool panel", () => {
   assert.match(reader, /onClick=\{closeTools\}/, "outside click and X must both close");
   assert.match(reader, /aria-label=\{t\("mushaf.tools"\)\}/, "the panel must be named");
   assert.match(reader, /role="dialog"/, "the panel must be a modal dialog");
-  /* Every row tool moved here; none may be lost in the redesign. */
+  /* Every row tool lives exactly once now — in the top strip, the dock, or
+     this panel (1.4.0 removed the duplicates the panel used to carry); none
+     may be lost. */
   for (const key of [
     "mushaf.textSize",
     "mushaf.tafsir",
@@ -207,14 +223,13 @@ check("I13: the dock owns a dismissible floating tool panel", () => {
     "mushaf.prevShort",
     "mushaf.nextShort",
     "mushaf.finishShort",
-    "mushaf.listen",
+    "mushaf.listenShort",
     "mushaf.prevAyah",
     "mushaf.nextAyah",
     "mushaf.stopRecite",
     "mushaf.followAudio",
     "mushaf.toolIndex",
     "mushaf.searchShort",
-    "mushaf.pageInfoShort",
     "mushaf.wardInfo",
     "mushaf.wardSetup",
     "mushaf.modeShort",
@@ -224,6 +239,9 @@ check("I13: the dock owns a dismissible floating tool panel", () => {
   ]) {
     assert.ok(reader.includes(`t("${key}")`), `the tool panel is missing ${key}`);
   }
+  /* Page info lives on the header position pill since 1.4.0 (its label is a
+     mode ternary, so it is matched structurally, not by key). */
+  assert.match(reader, /data-position-pill/, "the position pill opens page info");
 });
 
 check("I14: text size has a preview, A-/A/A+ and one owner for fit chips", () => {

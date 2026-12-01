@@ -8,6 +8,20 @@ export interface AdhanSound {
 }
 
 export const ADHAN_SOUNDS: AdhanSound[] = [
+  /* Bundled, openly licensed recording (CC0, Wikimedia Commons). Local file,
+     so it plays offline and is the sound the OS notification channel uses. */
+  {
+    id: "sheikh-cc0",
+    label: "sound.sheikhCc0",
+    url: "/audio/adhan-sheikh.mp3",
+  },
+  /* Cairo mosque recording (CC BY 4.0, AhmadAiuby on Freesound). Amr asked for
+     an Egyptian voice as a second choice. */
+  {
+    id: "sheikh-maadi",
+    label: "sound.sheikhMaadi",
+    url: "/audio/adhan-maadi.mp3",
+  },
   {
     id: "alafasy",
     label: "sound.alafasy",
@@ -87,7 +101,7 @@ export const DEFAULT_PRAYER_SETTINGS: PrayerSettings = {
   longitude: DEFAULT_LOCATION.longitude,
   method: DEFAULT_METHOD,
   asr: "standard",
-  adhanSoundId: "alafasy",
+  adhanSoundId: "sheikh-cc0",
   adhanEnabled: true,
   preAdhanReminderEnabled: true,
   preAdhanLeadMin: 10,

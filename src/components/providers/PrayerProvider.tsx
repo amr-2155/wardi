@@ -37,7 +37,7 @@ import { getLocaleFromStorage, t as translateKey } from "@/lib/locale";
    A dead network or a down CDN must never turn the adhan into silence, so
    every foreground playback retries once from this local file before giving
    up. Downloaded by scripts/download-adhan.mjs (same source clip). */
-const OFFLINE_ADHAN_URL = "/audio/adhan-alafasy.mp3";
+const OFFLINE_ADHAN_URL = "/audio/adhan-sheikh.mp3";
 import {
   ensureNotificationPermission,
   isNativePlatform,
@@ -46,7 +46,7 @@ import {
   schedulePrayerNotifications,
 } from "@/lib/nativeNotifications";
 import { minutesBefore } from "@/lib/reminderTime";
-import { speakPrayerAlert } from "@/lib/prayerVoice";
+import { playPrayerAlert } from "@/lib/prayerVoice";
 import { scheduleWhiteDaysReminders, whiteDaysScheduleSignature } from "@/lib/whiteDaysReminder";
 import { syncPrayerWidget } from "@/lib/prayerWidgetSync";
 import { useLocale } from "@/lib/locale";
@@ -416,13 +416,18 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
   const fireReminder = useCallback(
     (prayer: PrayerId, time: Date) => {
       const s = settingsRef.current;
-      if (s.prePrayerVoiceEnabled) {
-        /* Foreground only: Android will not start TTS from a backgrounded
-           page. `speakPrayerAlert` returns false when there is no engine, and
-           we fall back to the chime so the alert is never silent by accident. */
-        const spoke = speakPrayerAlert(prayer, getLocaleFromStorage());
+      /* The scheduled OS notification already plays the same muezzin clip on
+         the alert channel. Starting the in-app copy too made the alert sound
+         twice with the app open. */
+      const nativePlays = nativeCovers("pre", prayer);
+      if (!nativePlays && s.prePrayerVoiceEnabled) {
+        /* Foreground only: Android will not start audio from a backgrounded
+           page. `playPrayerAlert` plays the bundled muezzin clip and returns
+           false only when nothing could start, so we fall back to the chime
+           and the alert is never silent by accident. */
+        const spoke = playPrayerAlert(prayer, getLocaleFromStorage());
         if (!spoke && lockedRef.current && s.reminderSoundEnabled) playChime();
-      } else if (lockedRef.current && s.reminderSoundEnabled) {
+      } else if (!nativePlays && lockedRef.current && s.reminderSoundEnabled) {
         playChime();
       }
       // The pre-prayer reminder is NOT the daily ward reminder: `reminder.body`
@@ -431,15 +436,19 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
       // take {{prayer}} and are the ones this alert actually means.
       showAlert("reminder", prayer, "prayer.reminderTitle", "prayer.reminderBody", time);
     },
-    [playChime, showAlert]
+    [playChime, showAlert, nativeCovers]
   );
 
   const fireIqamaReminder = useCallback(
     (prayer: PrayerId, time: Date) => {
-      if (lockedRef.current && settingsRef.current.reminderSoundEnabled) playChime();
+      /* Same rule as the pre-adhan alert: the OS notification carries its own
+         sound, so a second in-app chime is a duplicate, not a reminder. */
+      if (!nativeCovers("iqamaReminder", prayer) && lockedRef.current && settingsRef.current.reminderSoundEnabled) {
+        playChime();
+      }
       showAlert("iqamaReminder", prayer, "iqama.reminderTitle", "iqama.soonBody", time);
     },
-    [playChime, showAlert]
+    [playChime, showAlert, nativeCovers]
   );
 
   const fireIqama = useCallback(

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CircleAlert, Pause, Play, Sparkles } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, CircleAlert, Pause, Play, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { ReciterSheet } from "@/components/audio/ReciterSheet";
 import { useAudioPlayer } from "@/components/providers/AudioProvider";
@@ -34,11 +34,18 @@ export function AyahActionsSheet({
   ayahRef,
   onClose,
   onOpenAyah,
+  onPrev,
+  onNext,
 }: {
   quran: QuranData;
   ayahRef: string | null;
   onClose: () => void;
   onOpenAyah: (ayahId: string) => void;
+  /* Reading flow: when the caller knows the neighbouring ayahs (the mushaf page
+     does), it can pass them so the reader moves ayah by ayah without closing the
+     sheet. Both are optional; without them the sheet is exactly as before. */
+  onPrev?: () => void;
+  onNext?: () => void;
 }) {
   const { t } = useLocale();
   const audio = useAudioPlayer();
@@ -152,6 +159,29 @@ export function AyahActionsSheet({
       <Sheet open onClose={onClose} title={title}>
         {resolved ? (
           <>
+            {/* AYAH-BY-AYAH: previous / next inside the sheet */}
+            {(onPrev || onNext) && (
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={onPrev}
+                  disabled={!onPrev}
+                  className="flex h-9 items-center gap-1 rounded-full bg-surface-2 px-3 text-[11px] font-black text-primary-ink transition active:scale-[0.97] disabled:opacity-35"
+                >
+                  <ChevronRight size={14} />
+                  {t("ayah.prevAyah")}
+                </button>
+                <button
+                  type="button"
+                  onClick={onNext}
+                  disabled={!onNext}
+                  className="flex h-9 items-center gap-1 rounded-full bg-surface-2 px-3 text-[11px] font-black text-primary-ink transition active:scale-[0.97] disabled:opacity-35"
+                >
+                  {t("ayah.nextAyah")}
+                  <ChevronLeft size={14} />
+                </button>
+              </div>
+            )}
             {/* VERSE PREVIEW */}
             <div className="mb-3 flex items-center gap-2">
               <SurahBadge name={resolved.chapter.name} count={resolved.verse.number} />

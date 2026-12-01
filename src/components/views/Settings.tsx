@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Database, Download, Music, Palette, Trash2, Upload } from "lucide-react";
+import { BookOpen, Database, Download, Music, Palette, Share2, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { PrayerSettingsPanel } from "@/components/PrayerSettingsPanel";
 import { RemindersSettingsPanel } from "@/components/RemindersSettingsPanel";
@@ -17,6 +17,7 @@ import { useAccent, type AccentId } from "@/lib/accent";
 import type { ThemeMode } from "@/lib/types";
 import type { WardData } from "@/hooks/useWardData";
 import type { ImportPlan, ImportRejectionCode } from "@/lib/backup";
+import { saveBackupNatively, shareBackupNatively } from "@/lib/nativeBackup";
 
 /**
  * Honest, specific rejection text. Never a generic "success".
@@ -74,6 +75,13 @@ export function SettingsView({ data }: { data: WardData }) {
   const [pending, setPending] = useState<ImportPlan | null>(null);
   const [audioStats, setAudioStats] = useState(() => audioCacheStats());
   const [clearedAudio, setClearedAudio] = useState(false);
+  /** Where the last export landed, or a failure flag. The Android WebView has
+      no download handler, so the file is written natively there and this line
+      tells the user where to find it. */
+  const [exportPath, setExportPath] = useState<string | null>(null);
+  const [exportFailed, setExportFailed] = useState(false);
+  /** Result of the last share attempt, so the line under it is never a lie. */
+  const [shareStatus, setShareStatus] = useState<"opened" | "failed" | null>(null);
   const [downloads, setDownloads] = useState(listDownloadedSurahs);
   const auto = data.settings.autoIncrease;
 
@@ -94,14 +102,42 @@ export function SettingsView({ data }: { data: WardData }) {
     void removeSurahFromCache(surah).then(refreshAudioState); // all reciters: freeing storage
   };
 
-  const handleExport = () => {
-    const blob = new Blob([data.exportJSON()], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `wardi-backup-${data.today}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleExport = async () => {
+    const name = `wardi-backup-${data.today}.json`;
+    const json = data.exportJSON();
+    setExportFailed(false);
+    setExportPath(null);
+    // On the phone the file is written into Downloads by the native plugin:
+    // a blob download link does nothing inside the WebView.
+    const where = await saveBackupNatively(name, json);
+    if (where) {
+      setExportPath(where);
+      return;
+    }
+    try {
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+      setExportPath(name);
+    } catch {
+      setExportFailed(true);
+    }
+  };
+
+  /**
+   * Share the backup off the device: Android's share sheet, so Drive, WhatsApp
+   * or mail can take it. The same bytes as the export, written by the native
+   * plugin into the app cache and shared through the FileProvider.
+   */
+  const handleShare = async () => {
+    setShareStatus(null);
+    const name = `wardi-backup-${data.today}.json`;
+    const ok = await shareBackupNatively(name, data.exportJSON());
+    setShareStatus(ok ? "opened" : "failed");
   };
 
   /* Phase 1: parse + validate only. Nothing is written here, so a bad file
@@ -360,11 +396,44 @@ export function SettingsView({ data }: { data: WardData }) {
         <Card className="space-y-3 p-4">
           <button
             type="button"
-            onClick={handleExport}
+            onClick={() => void handleExport()}
             className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-surface-2 text-xs font-bold transition active:scale-[0.98]"
           >
             <Download size={16} /> {t("settings.export")}
           </button>
+          {exportPath && (
+            <p className="mt-2 text-center text-[11px] font-bold text-muted">
+              {t("settings.exportSaved", { path: exportPath })}
+            </p>
+          )}
+          {exportFailed && (
+            <p className="mt-2 text-center text-[11px] font-bold text-danger">
+              {t("settings.exportFailed")}
+            </p>
+          )}
+          {/* Sharing needs the native plugin; the button appears once an
+              export has actually produced a file on this device. */}
+          {exportPath && exportPath.includes("/") && (
+            <>
+              <button
+                type="button"
+                onClick={() => void handleShare()}
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-surface-2 text-xs font-bold transition active:scale-[0.98]"
+              >
+                <Share2 size={16} /> {t("settings.shareBackup")}
+              </button>
+              {shareStatus === "opened" && (
+                <p className="mt-2 text-center text-[11px] font-bold text-muted">
+                  {t("settings.shareOpened")}
+                </p>
+              )}
+              {shareStatus === "failed" && (
+                <p className="mt-2 text-center text-[11px] font-bold text-danger">
+                  {t("settings.shareFailed")}
+                </p>
+              )}
+            </>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -474,6 +543,12 @@ export function SettingsView({ data }: { data: WardData }) {
       <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-[10px] text-muted">
         <BookOpen size={12} className="text-gold-strong" />
         {t("settings.about")}
+      </p>
+
+      {/* CREDIT — the ayah positions on the mushaf pages come from an outside
+          dataset published under CC BY 4.0, which requires attribution. */}
+      <p className="mt-2 text-center text-[10px] leading-4 text-muted">
+        {t("settings.creditAyahMap")}
       </p>
     </div>
   );

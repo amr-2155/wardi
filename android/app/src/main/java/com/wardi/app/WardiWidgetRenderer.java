@@ -148,10 +148,10 @@ public final class WardiWidgetRenderer {
     JSONObject labels = root != null ? root.optJSONObject("labels") : null;
 
     views.setInt(R.id.wardi_root, "setBackgroundResource", bg);
-    views.setInt(
-        R.id.wardi_root,
-        "setLayoutDirection",
-        arabic ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+    /* Layout direction comes from android:layoutDirection="locale" in the
+       layout XML. View.setLayoutDirection is not @RemotableViewMethod, so
+       calling it through setInt made RemoteViews reject the whole update and
+       the widget failed to load ("حدث خطأ عند تحميل التطبيق المصغر"). */
 
     if (layout == R.layout.wardi_widget_strip) {
       bindStrip(views, fresh ? today : null, labels, next, fresh, paper, muted, accent, cell,

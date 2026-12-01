@@ -13,7 +13,6 @@ import {
   Flag,
   Gauge,
   Headphones,
-  Info,
   Library,
   List,
   LocateFixed,
@@ -29,6 +28,7 @@ import {
   Trash2,
   Type,
   X,
+  PlayCircle,
 } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -38,6 +38,8 @@ import { useLocale } from "@/lib/locale";
 import type { QuranData } from "@/hooks/useQuran";
 import type { WardData } from "@/hooks/useWardData";
 import { pageAyahs, pageDwellFactor, pageInfo } from "@/lib/quran/mushaf";
+import { ayahAt, loadAyahMap, peekAyahMap, rectsFor } from "@/lib/quran/ayahHit";
+import { AyahActionsSheet } from "@/components/views/AyahActionsSheet";
 import {
   loadMushafTheme,
   saveMushafTheme,
@@ -45,6 +47,8 @@ import {
   type MushafThemeId,
 } from "@/lib/quran/readerTheme";
 import { getGlobalId, resolveAyah } from "@/lib/quran/validate";
+import { openExternal } from "@/lib/externalLink";
+import { videoForSurah, watchUrl } from "@/data/surahVideos";
 import { getGlobalIdOfRef } from "@/lib/quran/search";
 import { makeNormalizedIndex } from "@/lib/quran/normalize";
 import { highlightSegments } from "@/lib/quran/highlight";
@@ -437,7 +441,7 @@ type ViewState = { scale: number; tx: number; ty: number };
 /* One circular tool in the floating reader menu. Static component so each
    button's onClick stays lexically attached to its own <button> and the refs
    rule can verify the handler boundary (a render-built array defeated it). */
-function ToolCircle({
+function ToolRow({
   icon,
   label,
   onClick,
@@ -452,6 +456,10 @@ function ToolCircle({
   disabled?: boolean;
   ariaLabel?: string;
 }) {
+  /* Amr, 1.4.0: the tools panel lists its actions as full-width rectangular
+     rows with clear bold labels — the round icon grid is gone, and every
+     action that already lives in the top or bottom strip was removed from
+     here instead of duplicated. */
   return (
     <button
       type="button"
@@ -461,29 +469,23 @@ function ToolCircle({
       aria-pressed={active || undefined}
       aria-disabled={disabled || undefined}
       data-active={active || undefined}
-      className={`group flex min-w-0 flex-col items-center gap-1 rounded-2xl px-0.5 py-1 transition active:scale-95 ${
+      className={`flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-start transition active:scale-[0.98] ${
         disabled ? "pointer-events-none opacity-35" : ""
       }`}
+      style={{
+        color: "var(--mink)",
+        background: active
+          ? "color-mix(in oklab, var(--mgold) 26%, var(--mpaper-top))"
+          : "color-mix(in oklab, var(--mpaper-top) 88%, white)",
+        border: "1px solid color-mix(in oklab, var(--mgold) 32%, transparent)",
+        boxShadow:
+          "0 6px 14px -12px color-mix(in oklab, var(--mink) 50%, transparent)",
+      }}
     >
-      <span
-        className="flex h-11 w-11 items-center justify-center rounded-full transition"
-        style={{
-          color: "var(--mink)",
-          background: active
-            ? "color-mix(in oklab, var(--mgold) 30%, var(--mpaper-top))"
-            : "color-mix(in oklab, var(--mpaper-top) 88%, white)",
-          border: "1px solid color-mix(in oklab, var(--mgold) 34%, transparent)",
-          boxShadow: active
-            ? "0 8px 18px -12px color-mix(in oklab, var(--mgold) 70%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--mgold) 35%, transparent)"
-            : "0 6px 14px -12px color-mix(in oklab, var(--mink) 50%, transparent)",
-        }}
-      >
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center">
         {icon}
       </span>
-      <span
-        className="block w-full truncate text-center text-[9px] font-bold leading-tight"
-        style={{ color: "var(--mmuted)" }}
-      >
+      <span className="min-w-0 flex-1 truncate text-[12px] font-bold">
         {label}
       </span>
     </button>
@@ -497,6 +499,7 @@ function ToolCircle({
 function DockButton({
   icon,
   label,
+  short,
   onClick,
   active = false,
   disabled = false,
@@ -508,6 +511,9 @@ function DockButton({
 }: {
   icon: ReactNode;
   label: string;
+  /** Visible label under the icon: set on the rectangular dock buttons so
+      each action reads in words, not only in glyphs (Amr, 1.3.5). */
+  short?: string;
   onClick: () => void;
   active?: boolean;
   disabled?: boolean;
@@ -535,9 +541,9 @@ function DockButton({
       data-active={active || undefined}
       data-primary={primary || undefined}
       data-tools-fab={toolsTrigger || undefined}
-      className={`mushaf-dock-btn flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition active:scale-95 ${
-        disabled ? "pointer-events-none opacity-35" : ""
-      }`}
+      className={`mushaf-dock-btn flex shrink-0 items-center justify-center transition active:scale-95 ${
+        short ? "flex-col gap-1 rounded-[9px] py-1.5" : "h-10 w-10 rounded-full"
+      } ${disabled ? "pointer-events-none opacity-35" : ""}`}
       style={
         primary
           ? {
@@ -572,6 +578,9 @@ function DockButton({
       }
     >
       {icon}
+      {short ? (
+        <span className="text-[9.5px] font-bold leading-none">{short}</span>
+      ) : null}
     </button>
   );
 }
@@ -588,6 +597,8 @@ export function MushafReaderView({
   onOpenAyah,
   sessionSeed,
   initialMode = "ward",
+  initialPage = null,
+  initialAyah = null,
 }: {
   data: WardData;
   quran: QuranData;
@@ -603,9 +614,18 @@ export function MushafReaderView({
     wirdId?: string | null;
   };
   initialMode?: ReaderMode;
+  /** Open on this printed page (the memorisation plan's "open in the mushaf"). */
+  initialPage?: number | null;
+  /** Light this ayah when the reader opens there. */
+  initialAyah?: string | null;
 }) {
   const { t, locale } = useLocale();
-  const [page, setPage] = useState<number | null>(null);
+  /* An explicit target page (the memorisation plan's "open in the mushaf")
+     starts the reader there instead of at the saved resume point. Seeded in the
+     initializer rather than an effect, so the first paint is already right. */
+  const [page, setPage] = useState<number | null>(() =>
+    initialPage && initialPage > 0 ? clampPage(initialPage, 1, 604) : null,
+  );
   const [readerMode, setReaderMode] = useState<ReaderMode>(initialMode);
   const [celebration, setCelebration] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
@@ -624,6 +644,18 @@ export function MushafReaderView({
   const [toolsOpen, setToolsOpen] = useState(false);
   const [textSizeOpen, setTextSizeOpen] = useState(false);
   const [tafsirOpen, setTafsirOpen] = useState(false);
+  /* Round 31 (Amr: "I press any ayah and only that ayah shows up"): a single
+     tap on the printed page resolves to the ayah under the finger through the
+     bundled coordinate map and opens that ayah alone. A tap on no ayah keeps
+     the old behaviour (toggle the tools). */
+  const [tapAyah, setTapAyah] = useState<string | null>(null);
+  /* The last ayah he touched on this page. Its highlight stays after the sheet
+     closes so the page shows where he was, and clears when the page turns. */
+  const [lastAyah, setLastAyah] = useState<{ page: number; ref: string } | null>(() =>
+    initialPage && initialAyah ? { page: initialPage, ref: initialAyah } : null,
+  );
+  /* The tap map, held in state so the highlight re-renders when it lands. */
+  const [ayahMap, setAyahMap] = useState(peekAyahMap());
   /* Long-press on the page (or the tools button) opens the page's ayah list:
      the honest substitute for per-ayah tap while the pages are raster images
      without a coordinates database. */
@@ -858,6 +890,17 @@ export function MushafReaderView({
     });
   }, []);
 
+  /* Remember the verse he touched twice: in state so the page can light it up
+     now, and in the session so the resume card reopens at that exact ayah instead
+     of only its page. */
+  const markAyah = useCallback(
+    (target: number, ref: string) => {
+      setLastAyah({ page: target, ref });
+      patchSession({ lastAyah: ref, lastAyahPage: target });
+    },
+    [patchSession],
+  );
+
   /* One resume target for both Continue surfaces. Quran mode reads the single
      storage authority; ward mode keeps its existing session-based behaviour. */
   const lastPageTarget = useCallback(
@@ -1029,6 +1072,9 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
   const autoTickRef = useRef(false);
   const lastTapTime = useRef(0);
   const singleTimer = useRef<number | null>(null);
+  /* Where the pending single tap landed on the printed page (0..1 of the image),
+     kept across the double-tap window so a slow second tap still zooms. */
+  const pendingTap = useRef<{ x: number; y: number } | null>(null);
   const longPressTimer = useRef<number | null>(null);
   const longPressFired = useRef(false);
   const pillTimer = useRef<number | null>(null);
@@ -1512,6 +1558,17 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
   /* Reader-owned tafsir opens the same grounded reflection sheet as Home. If the
      host supplied a full-ayah route, the sheet's deep link uses it and closes
      the reader first; otherwise the sheet still works on its own. */
+  /* The ayahs printed on this page, in reading order. The single-ayah sheet
+     uses them so the reader can step to the next/previous ayah without closing
+     it: reading tafsir ayah by ayah instead of tapping, closing, tapping. */
+  const pageAyahRefs = useMemo(
+    () =>
+      page !== null && quran.dataset && quran.meta
+        ? pageAyahs(quran.dataset, quran.meta, page).map((a) => a.ref)
+        : [],
+    [page, quran.dataset, quran.meta],
+  );
+
   const handleOpenAyah = useCallback(
     (ayahId: string) => {
       setTafsirOpen(false);
@@ -1522,13 +1579,22 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
   );
 
   const goTo = useCallback(
-    (next: number, done?: number, silent = false, flow: "down" | "up" | null = null) => {
+    (
+      next: number,
+      done?: number,
+      silent = false,
+      flow: "down" | "up" | null = null,
+      keepZoom = false,
+    ) => {
       const clamped = clampPage(next, range.start, range.end);
       setFlowDir(flow);
+      // Keep the reading zoom only when the caller re-anchors the pan itself
+      // (recitation follow); every other turn goes back to fit.
+      if (keepZoom) skipResetRef.current = true;
       setPage(clamped);
       setGlyph(precomputedGlyph(clamped) ?? glyphCache.get(clamped) ?? null);
       setImgError(false);
-      resetZoom(false);
+      if (!keepZoom) resetZoom(false);
       if (!silent) {
         showPill(
           clamped,
@@ -1541,6 +1607,47 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
       }
     },
     [range.start, range.end, rangeTotal, resetZoom, showPill, isQuranMode, glyphCache],
+  );
+
+  /* Step to the neighbouring ayah anywhere in the mushaf, turning the page when
+     the neighbour is printed on another page. Bounded by the first and last ayah
+     of the Quran, so it never runs off either end. */
+  const [tapSurah, tapNumber] = tapAyah ? tapAyah.split(":").map(Number) : [0, 0];
+  const chapters = quran.dataset?.chapters ?? [];
+  const lastChapter = chapters[chapters.length - 1];
+  const canStepPrev = !!tapAyah && (tapSurah > 1 || tapNumber > 1);
+  const canStepNext =
+    !!tapAyah &&
+    (tapSurah < 114 || tapNumber < (lastChapter?.ayahCount ?? 6));
+
+  const stepAyah = useCallback(
+    (dir: -1 | 1) => {
+      if (!tapAyah || !quran.dataset || !quran.meta) return;
+      const [s, a] = tapAyah.split(":").map(Number);
+      const list = quran.dataset.chapters;
+      const chapter = list.find((c) => c.id === s);
+      if (!chapter) return;
+      let ns = s;
+      let na = a + dir;
+      if (na < 1) {
+        if (s <= 1) return;
+        ns = s - 1;
+        na = list.find((c) => c.id === ns)?.ayahCount ?? 1;
+      } else if (na > chapter.ayahCount) {
+        if (s >= 114) return;
+        ns = s + 1;
+        na = 1;
+      }
+      const gid = getGlobalId(ns, na, list);
+      if (gid === null) return;
+      const target = quran.meta.pageByAyah[gid - 1];
+      if (target !== undefined && target !== page) goTo(target);
+      setTapAyah(`${ns}:${na}`);
+      if (target === undefined || target === page) {
+        markAyah(target ?? page ?? 0, `${ns}:${na}`);
+      }
+    },
+    [tapAyah, quran.dataset, quran.meta, page, goTo, markAyah],
   );
 
   /* Auto-scroll engine: turns one page forward at a time. Reaching the last
@@ -1616,6 +1723,19 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
       disposed = true;
       wakeLockRef.current?.release?.().catch(() => {});
       wakeLockRef.current = null;
+    };
+  }, []);
+
+  /* The per-ayah tap map is a single static asset: warm it when the reader opens
+     so the first tap resolves immediately instead of falling back to the tools
+     toggle. A failed load simply leaves every tap on the old behaviour. */
+  useEffect(() => {
+    let alive = true;
+    void loadAyahMap().then((m) => {
+      if (alive && m) setAyahMap(m);
+    });
+    return () => {
+      alive = false;
     };
   }, []);
 
@@ -1766,6 +1886,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
     toolsOpen ||
     textSizeOpen ||
     tafsirOpen ||
+    tapAyah !== null ||
     ayahsOpen ||
     searchOpen ||
     reciterOpen ||
@@ -1788,17 +1909,40 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
      Double tap stays reserved for zoom, page turns stay on swipes, and taps on
      the tools themselves never reach this handler (they are a separate
      overlay layer, not children of the page surface). */
+  /* Where a tap landed on the printed page, as 0..1 of the page image. The live
+     element is measured so zoom, pan and fit mode are already accounted for. */
+  const tapPoint = useCallback((clientX: number, clientY: number) => {
+    const el = pageImgRef.current;
+    if (!el) return null;
+    const box = el.getBoundingClientRect();
+    if (box.width <= 0 || box.height <= 0) return null;
+    const x = (clientX - box.left) / box.width;
+    const y = (clientY - box.top) / box.height;
+    if (x < 0 || x > 1 || y < 0 || y > 1) return null;
+    return { x, y };
+  }, []);
+
   const onSingleTap = useCallback(() => {
+    const hit = pendingTap.current;
+    pendingTap.current = null;
+    if (hit) {
+      const ref = ayahAt(peekAyahMap(), page, hit.x, hit.y);
+      if (ref) {
+        setTapAyah(ref);
+        if (page !== null) markAyah(page, ref);
+        tryVibrate(8);
+        return;
+      }
+    }
     if (chrome) hideChrome();
     else showChrome();
-  }, [chrome, hideChrome, showChrome]);
+  }, [chrome, hideChrome, page, showChrome, markAyah]);
 
   const onDoubleTap = useCallback(() => {
     toggleZoom();
   }, [toggleZoom]);
 
-  const handleTap = useCallback(() => {
-    const now = Date.now();
+  const handleTap = useCallback(() => {    const now = Date.now();
     if (now - lastTapTime.current < DOUBLE_TAP_MS) {
       lastTapTime.current = 0;
       if (singleTimer.current !== null) {
@@ -1954,6 +2098,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
           // A manual flip never resumes auto-scroll: onTouchStart pauses it,
           // and only the explicit Resume control may start it again.
         } else if (!moved) {
+          const tap = tapPoint(ch.clientX, ch.clientY);
+          pendingTap.current = tap;
           handleTap();
         }
         applyViewRaw(ZERO, true);
@@ -1961,7 +2107,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
         setView({ ...ZERO });
       }
     },
-    [celebration, commitView, goNextP, goPrevP, handleTap, applyViewRaw, locale, clearLongPress],
+    [celebration, commitView, goNextP, goPrevP, handleTap, applyViewRaw, locale, clearLongPress, tapPoint],
   );
 
   /* Desktop/trackpad equivalent of the touch pause: any wheel interaction with
@@ -2383,6 +2529,30 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
   /* ── Page recitation (streams the current page from the saved reciter) ── */
   const audio = useAudioPlayer();
 
+  /* The tap map, held in state so the highlight below re-renders when it lands. */
+  /* Which printed ayah to light up: the one whose sheet is open, otherwise the
+     one being recited right now if it sits on this page. The recitation already
+     turns pages to follow along; this makes the ayah it is on visible. */
+  const recitedRef =
+    audio.currentSurah && audio.currentTrack?.ayah !== undefined
+      ? `${audio.currentSurah.number}:${audio.currentTrack.ayah}`
+      : null;
+  /* The ayah saved with the session, shown again when he reopens the page he
+     stopped on (the resume card and a plain reopen both land here). */
+  const sessionAyahRef =
+    page !== null && session.lastAyahPage === page ? session.lastAyah : null;
+  const highlightRef =
+    tapAyah ??
+    (recitedRef && pageAyahRefs.includes(recitedRef) ? recitedRef : null) ??
+    (lastAyah && lastAyah.page === page && pageAyahRefs.includes(lastAyah.ref)
+      ? lastAyah.ref
+      : null) ??
+    (sessionAyahRef && pageAyahRefs.includes(sessionAyahRef) ? sessionAyahRef : null);
+  const highlightRects = useMemo(
+    () => rectsFor(ayahMap, page, highlightRef),
+    [ayahMap, page, highlightRef],
+  );
+
   /* Autoplay once the requested track is ready (set by handleListen). */
   useEffect(() => {
     if (audio.error) {
@@ -2443,11 +2613,70 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
     const p = quran.meta.pageByAyah[gid - 1];
     if (p === undefined || p === page) return;
     // Deferred a frame: lets the highlight paint first and keeps the page
-    // turn out of the synchronous effect body.
-    const raf = requestAnimationFrame(() => goTo(p));
+    // turn out of the synchronous effect body. A zoomed-in reader keeps its
+    // zoom across the turn (the pan is re-anchored on the new ayah below).
+    const raf = requestAnimationFrame(() =>
+      goTo(p, undefined, false, null, viewRef.current.scale > 1.02),
+    );
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recitedKey, followAudio, audio.player.isPlaying]);
+
+  /* The explanation video for the surah printed on this page (null when this
+     surah has no verified entry). */
+  const pageSurahVideo = useMemo(() => {
+    if (page === null || !quran.dataset || !quran.meta) return null;
+    const first = pageAyahs(quran.dataset, quran.meta, page)[0];
+    return first ? videoForSurah(first.chapterId) : null;
+  }, [page, quran.dataset, quran.meta]);
+
+  /* The recited ayah's own rectangles on this page (never the open sheet's). */
+  const recitedRects = useMemo(
+    () =>
+      recitedRef && pageAyahRefs.includes(recitedRef)
+        ? rectsFor(ayahMap, page, recitedRef)
+        : [],
+    [ayahMap, page, recitedRef, pageAyahRefs],
+  );
+
+  /* Zoom-follow: at reading zoom the page is taller than the screen, so the
+     ayah being recited could sit off-screen even though the page was right.
+     When it leaves the comfortable band, pan the page so that ayah is back in
+     the middle. Purely a view change: no page turn, no session write, and it
+     does nothing at fit zoom (the whole page is visible there). */
+  useEffect(() => {
+    if (!followAudio) return;
+    if (!audio.player.isPlaying) return;
+    if (page === null || recitedRects.length === 0) return;
+    const view = viewRef.current;
+    if (view.scale <= 1.02) return;
+    const box = pageBoxRef.current;
+    if (!box || !area) return;
+    const height = box.offsetHeight;
+    if (height <= 0) return;
+    let top = 1;
+    let bottom = 0;
+    for (const r of recitedRects) {
+      if (r[1] < top) top = r[1];
+      if (r[3] > bottom) bottom = r[3];
+    }
+    const mid = (top + bottom) / 2;
+    const scaled = height * view.scale;
+    const yInView = area.h / 2 + (mid - 0.5) * scaled + view.ty;
+    if (yInView > area.h * 0.24 && yInView < area.h * 0.76) return;
+    const next = clampPan({ scale: view.scale, tx: view.tx, ty: -(mid - 0.5) * scaled });
+    viewRef.current = next;
+    applyViewRaw(next, true);
+  }, [
+    recitedRects,
+    followAudio,
+    audio.player.isPlaying,
+    page,
+    area,
+    fit,
+    clampPan,
+    applyViewRaw,
+  ]);
 
   const handleListen = useCallback(async () => {
     if (!quran.dataset || !quran.meta || page === null) return;
@@ -2498,6 +2727,61 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
 
   /* Stopped-at page for the resume card (snapshot state — render-pure). */
   const resumePage = clampPage(resumeLast ?? range.start, range.start, range.end);
+
+  /* The exact ayah saved with the resume point, when it sits on that page.
+     The resume card then names the verse instead of only its page. */
+  const resumeAyah = useMemo(() => {
+    const ref = session.lastAyah;
+    if (!ref || session.lastAyahPage === null || !quran.dataset) return null;
+    if (session.lastAyahPage !== resumePage) return null;
+    const found = resolveAyah(ref, quran.dataset);
+    if (!found) return null;
+    return { chapter: found.chapter.name, ayah: found.verse.number };
+  }, [session.lastAyah, session.lastAyahPage, quran.dataset, resumePage]);
+
+      /* The quick-tools strip above the page: Amr picked the three separate
+         rectangles out of four candidates, so the other shapes are gone. */
+      const quickItems = [
+        {
+          id: "tafsir",
+          label: t("mushaf.tafsir"),
+          short: t("mushaf.tafsirShort"),
+          icon: <Sparkles size={15} strokeWidth={2.2} />,
+          onClick: () => setTafsirOpen(true),
+        },
+        ...(pageSurahVideo
+          ? [
+              {
+                id: "video",
+                label: t("quran.surahVideo"),
+                short: t("mushaf.videoShort"),
+                icon: <PlayCircle size={15} strokeWidth={2.2} />,
+                onClick: () => void openExternal(watchUrl(pageSurahVideo)),
+              },
+            ]
+          : []),
+        {
+          id: "ayahs",
+          label: t("mushaf.pageAyahsMenu"),
+          short: t("mushaf.pageAyahsShort"),
+          icon: <ScrollText size={15} strokeWidth={2.2} />,
+          onClick: () => setAyahsOpen(true),
+        },
+        {
+          id: "reciter",
+          label: t("mushaf.pickReciter"),
+          short: t("mushaf.reciterShort"),
+          icon: <Headphones size={15} strokeWidth={2.2} />,
+          onClick: () => setReciterOpen(true),
+        },
+        {
+          id: "theme",
+          label: t("mushaf.appearance"),
+          short: t("mushaf.themeShort"),
+          icon: <Palette size={15} strokeWidth={2.2} />,
+          onClick: () => setThemeOpen(true),
+        },
+      ];
 
   return (
     <div
@@ -2628,6 +2912,47 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
             <X size={16} />
           </button>
         </div>
+
+        {/* QUICK TOOLS — the actions a reader reaches for most, one tap away
+            on the top edge. Amr picked the separate rectangles and asked for
+            five smaller ones (tafsir, video, ayahs, plus his two picks:
+            reciter and page color). */}
+        {(
+          <div
+            className={`mb-1.5 flex items-stretch gap-1 px-3 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+            aria-hidden={!chrome}
+            inert={!chrome}
+            data-quick-tools
+          >
+            {quickItems.map((it) => (
+              <button
+                key={it.id}
+                type="button"
+                onClick={it.onClick}
+                aria-label={it.label}
+                className="flex flex-1 items-center justify-center gap-1 rounded-[9px] py-1.5 transition active:scale-[0.97]"
+                style={{
+                  background: "color-mix(in oklab, var(--mpaper-top) 90%, white)",
+                  border: "1px solid color-mix(in oklab, var(--mgold) 32%, transparent)",
+                  boxShadow:
+                    "0 8px 18px -16px color-mix(in oklab, var(--mink) 60%, transparent)",
+                  color: "var(--mink)",
+                }}
+              >
+                {it.icon}
+                <span
+                  className="truncate text-[11px] font-bold"
+                  style={{ color: "var(--mink)" }}
+                >
+                  {it.short}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+
+
+
       </header>
 
       {/* PAGE AREA — the whole screen: the paper is centred in all of it and
@@ -2765,6 +3090,33 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                       : { maxWidth: "100%", maxHeight: "100%" }
                   }
                 />
+              )}
+              {/* The printed ayah the app means right now: the one whose sheet
+                  is open, or the one being recited on this page. */}
+              {fit && highlightRects.length > 0 && (
+                <div
+                  className="pointer-events-none absolute z-[1]"
+                  style={{
+                    left: fit.placeLeft,
+                    top: fit.placeTop,
+                    width: fit.imgW,
+                    height: fit.imgH,
+                  }}
+                  aria-hidden
+                >
+                  {highlightRects.map((r, i) => (
+                    <span
+                      key={i}
+                      className="absolute rounded-[3px] bg-gold/25 ring-1 ring-gold/70"
+                      style={{
+                        left: `${r[0] * 100}%`,
+                        top: `${r[1] * 100}%`,
+                        width: `${(r[2] - r[0]) * 100}%`,
+                        height: `${(r[3] - r[1]) * 100}%`,
+                      }}
+                    />
+                  ))}
+                </div>
               )}
             </div>
             ) : walkFit && area ? (
@@ -2928,6 +3280,17 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
           onClose={() => setAyahsOpen(false)}
           quran={quran}
           page={page}
+          onOpenAyah={handleOpenAyah}
+        />
+        {/* The ayah a single tap landed on: this one ayah alone, with its
+            meanings and tafsir. Never a list, never a guess. */}
+        <AyahActionsSheet
+          quran={quran}
+          ayahRef={tapAyah}
+          onClose={() => setTapAyah(null)}
+          onOpenAyah={handleOpenAyah}
+          onPrev={canStepPrev ? () => stepAyah(-1) : undefined}
+          onNext={canStepNext ? () => stepAyah(1) : undefined}
         />
 
         {/* resume card */}
@@ -2982,6 +3345,14 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                     })}
                   </p>
                 </>
+              )}
+              {resumeAyah && (
+                <p className="mt-1 text-xs font-bold text-ink/80">
+                  {t("mushaf.resumeAyah", {
+                    surah: resumeAyah.chapter,
+                    ayah: String(resumeAyah.ayah),
+                  })}
+                </p>
               )}
               <button
                 type="button"
@@ -3203,23 +3574,26 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               Every action here is a shortcut to a control the tools panel
               also owns, so the dock adds reach without inventing a second
               navigation surface or losing anything when it fades away. */}
-          <div className="mushaf-dock flex items-center justify-center gap-2.5 px-3">
+          <div className="mushaf-dock flex items-stretch gap-1 px-3">
             <DockButton
-              icon={<Check size={14} strokeWidth={3} />}
+              icon={<Check size={15} strokeWidth={2.6} />}
               label={t("mushaf.finishPage")}
+              short={t("mushaf.finishShort")}
               finish
               disabled={page === null || (isQuranMode ? !canNext : isDone)}
               onClick={finishPage}
             />
             <DockButton
-              icon={<ChevronLeft size={17} className="rtl:-scale-x-100" />}
+              icon={<ChevronLeft size={16} className="rtl:-scale-x-100" />}
               label={t("mushaf.prevShort")}
+              short={t("mushaf.prevShort")}
               disabled={!canPrev}
               onClick={goPrevP}
             />
             <DockButton
-              icon={toolsOpen ? <X size={17} /> : <SlidersHorizontal size={17} />}
+              icon={toolsOpen ? <X size={16} /> : <SlidersHorizontal size={16} />}
               label={t("mushaf.tools")}
+              short={t("mushaf.tools")}
               active={toolsOpen}
               expanded={toolsOpen}
               toolsTrigger
@@ -3232,14 +3606,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               }}
             />
             <DockButton
-              icon={
-                <span className="flex items-center gap-1.5">
-                  {audio.player.isPlaying ? <Pause size={15} /> : <Play size={15} />}
-                  <span className="text-[11px] font-black leading-none">
-                    {audio.player.isPlaying ? t("mushaf.listenStopShort") : t("mushaf.listenShort")}
-                  </span>
-                </span>
-              }
+              icon={audio.player.isPlaying ? <Pause size={15} /> : <Play size={15} />}
+              short={audio.player.isPlaying ? t("mushaf.listenStopShort") : t("mushaf.listenShort")}
               label={t(audio.player.isPlaying ? "mushaf.listenPause" : "mushaf.listenPlay")}
               active={audio.player.isPlaying}
               disabled={page === null}
@@ -3254,13 +3622,15 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               }}
             />
             <DockButton
-              icon={<Type size={17} />}
+              icon={<Type size={16} />}
               label={t("mushaf.textSize")}
+              short={t("mushaf.textSizeShort")}
               onClick={() => setTextSizeOpen(true)}
             />
             <DockButton
-              icon={<ChevronRight size={17} className="rtl:-scale-x-100" />}
+              icon={<ChevronRight size={16} className="rtl:-scale-x-100" />}
               label={t("mushaf.nextShort")}
+              short={t("mushaf.nextShort")}
               disabled={!canNext}
               onClick={goNextP}
             />
@@ -3558,40 +3928,10 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                   </button>
                 </div>
 
-                <div className="grid grid-cols-4 gap-x-0.5 gap-y-1.5">
-                  <ToolCircle
-                    icon={<Type size={18} />}
-                    label={t("mushaf.textSize")}
-                    onClick={() => {
-                      closeTools();
-                      setTextSizeOpen(true);
-                    }}
-                  />
-                  <ToolCircle
-                    icon={<Sparkles size={18} />}
-                    label={t("mushaf.tafsir")}
-                    onClick={() => {
-                      closeTools();
-                      setTafsirOpen(true);
-                    }}
-                  />
-                  <ToolCircle
-                    icon={<ScrollText size={18} />}
-                    label={t("mushaf.pageAyahsMenu")}
-                    onClick={() => {
-                      closeTools();
-                      setAyahsOpen(true);
-                    }}
-                  />
-                  <ToolCircle
-                    icon={<Palette size={18} />}
-                    label={t("mushaf.appearance")}
-                    onClick={() => {
-                      closeTools();
-                      setThemeOpen(true);
-                    }}
-                  />
-                  <ToolCircle
+                <div className="flex flex-col gap-1">                  <p className="mb-0.5 mt-2 px-1 text-[10.5px] font-black" style={{ color: "var(--mmuted)" }}>
+                    {t("mushaf.groupReading")}
+                  </p>
+                  <ToolRow
                     icon={<RotateCw size={18} />}
                     label={t("mushaf.orientation")}
                     onClick={() => {
@@ -3600,23 +3940,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                     }}
                   />
 
-                  <ToolCircle
-                    icon={<BookMarked size={18} />}
-                    label={t("mushaf.bookmarksShort")}
-                    onClick={() => {
-                      closeTools();
-                      setBookmarksOpen(true);
-                    }}
-                  />
-                  <ToolCircle
-                    icon={<Bookmark size={18} />}
-                    label={t("mushaf.bookmark")}
-                    onClick={() => {
-                      saveBookmark();
-                      closeTools();
-                    }}
-                  />
-                  <ToolCircle
+                  <ToolRow
                     icon={autoPaused ? <Play size={18} /> : autoScrollOn ? <Pause size={18} /> : <Play size={18} />}
                     label={
                       autoPaused
@@ -3631,7 +3955,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                       closeTools();
                     }}
                   />
-                  <ToolCircle
+                  <ToolRow
                     icon={<Gauge size={18} />}
                     label={t("mushaf.speedShort")}
                     onClick={() => {
@@ -3640,25 +3964,18 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                     }}
                   />
 
-                  <ToolCircle
-                    icon={<ChevronLeft size={18} className="rtl:rotate-180" />}
-                    label={t("mushaf.prevShort")}
-                    disabled={page === null || page <= range.start}
+                  <p className="mb-0.5 mt-2 px-1 text-[10.5px] font-black" style={{ color: "var(--mmuted)" }}>
+                    {t("mushaf.groupPage")}
+                  </p>
+                  <ToolRow
+                    icon={<BookMarked size={18} />}
+                    label={t("mushaf.bookmarksShort")}
                     onClick={() => {
-                      goPrevP();
                       closeTools();
+                      setBookmarksOpen(true);
                     }}
                   />
-                  <ToolCircle
-                    icon={<ChevronRight size={18} className="rtl:rotate-180" />}
-                    label={t("mushaf.nextShort")}
-                    disabled={page === null || page >= range.end}
-                    onClick={() => {
-                      goNextP();
-                      closeTools();
-                    }}
-                  />
-                  <ToolCircle
+                  <ToolRow
                     icon={<LocateFixed size={18} />}
                     label={t("mushaf.jumpBtn")}
                     onClick={() => {
@@ -3667,33 +3984,29 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                       setJumpOpen(true);
                     }}
                   />
-                  <ToolCircle
-                    icon={<Check size={18} />}
-                    label={t("mushaf.finishShort")}
-                    disabled={page === null || (isQuranMode ? !canNext : isDone)}
+                  <ToolRow
+                    icon={<ChevronUp size={18} />}
+                    label={t("mushaf.flowUp")}
+                    active={walkDir === -1}
+                    disabled={page === null || page <= range.start}
                     onClick={() => {
-                      finishPage();
+                      flowUp();
                       closeTools();
                     }}
                   />
-
-                  <ToolCircle
-                    icon={<Headphones size={18} />}
-                    label={t("mushaf.listen")}
+                  <ToolRow
+                    icon={<ChevronDown size={18} />}
+                    label={t("mushaf.flowDown")}
+                    active={walkDir === 1}
+                    disabled={page === null || page >= range.end}
                     onClick={() => {
-                      void handleListen();
+                      flowDown();
                       closeTools();
                     }}
-                  />
-                  <ToolCircle
-                    icon={<Sparkles size={18} />}
-                    label={t("mushaf.pickReciter")}
-                    onClick={() => {
-                      closeTools();
-                      setReciterOpen(true);
-                    }}
-                  />
-                  <ToolCircle
+                  />                  <p className="mb-0.5 mt-2 px-1 text-[10.5px] font-black" style={{ color: "var(--mmuted)" }}>
+                    {t("mushaf.groupRecite")}
+                  </p>
+                  <ToolRow
                     icon={<ChevronLeft size={18} className="rtl:rotate-180" />}
                     label={t("mushaf.prevAyah")}
                     disabled={!audio.currentTrack}
@@ -3702,18 +4015,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                       closeTools();
                     }}
                   />
-                  <ToolCircle
-                    icon={audio.player.isPlaying ? <Pause size={18} /> : <Play size={18} />}
-                    label={t(audio.player.isPlaying ? "mushaf.listenPause" : "mushaf.listenPlay")}
-                    active={audio.player.isPlaying}
-                    disabled={!audio.currentTrack}
-                    onClick={() => {
-                      if (audio.player.isPlaying) audio.actions.pause();
-                      else audio.actions.play();
-                      closeTools();
-                    }}
-                  />
-                  <ToolCircle
+                  <ToolRow
                     icon={<ChevronRight size={18} className="rtl:rotate-180" />}
                     label={t("mushaf.nextAyah")}
                     disabled={!audio.currentTrack}
@@ -3722,7 +4024,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                       closeTools();
                     }}
                   />
-                  <ToolCircle
+                  <ToolRow
                     icon={<Square size={18} />}
                     label={t("mushaf.stopRecite")}
                     disabled={!audio.currentTrack}
@@ -3731,7 +4033,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                       closeTools();
                     }}
                   />
-                  <ToolCircle
+                  <ToolRow
                     icon={<LocateFixed size={18} />}
                     label={t("mushaf.followAudio")}
                     active={followAudio}
@@ -3741,7 +4043,10 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                       closeTools();
                     }}
                   />
-                  <ToolCircle
+                  <p className="mb-0.5 mt-2 px-1 text-[10.5px] font-black" style={{ color: "var(--mmuted)" }}>
+                    {t("mushaf.groupMore")}
+                  </p>
+                  <ToolRow
                     icon={<List size={18} />}
                     label={t("mushaf.toolIndex")}
                     onClick={() => {
@@ -3750,7 +4055,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                       setIndexOpen(true);
                     }}
                   />
-                  <ToolCircle
+                  <ToolRow
                     icon={<Search size={18} />}
                     label={t("mushaf.searchShort")}
                     onClick={() => {
@@ -3759,16 +4064,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                       setSearchOpen(true);
                     }}
                   />
-                  <ToolCircle
-                    icon={<Info size={18} />}
-                    label={t("mushaf.pageInfoShort")}
-                    onClick={() => {
-                      openInfo();
-                      closeTools();
-                    }}
-                  />
-
-                  <ToolCircle
+                  <ToolRow
                     icon={<BookOpen size={18} />}
                     label={t(isQuranMode ? "mushaf.fullMushaf" : "mushaf.wardInfo")}
                     onClick={() => {
@@ -3776,8 +4072,25 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                       setWardOpen(true);
                     }}
                   />
+                  <ToolRow
+                    icon={<Library size={18} />}
+                    label={t("mushaf.modeShort")}
+                    onClick={() => {
+                      handleModeSwitch(isQuranMode ? "ward" : "quran");
+                      closeTools();
+                    }}
+                  />
+                  <ToolRow
+                    icon={<Flag size={18} />}
+                    label={t("mushaf.reportShort")}
+                    onClick={() => {
+                      closeTools();
+                      void reportPageError();
+                    }}
+                  />
+
                   {!isQuranMode && (
-                    <ToolCircle
+                    <ToolRow
                       icon={<SlidersHorizontal size={18} />}
                       label={t("mushaf.wardSetup")}
                       onClick={() => {
@@ -3788,43 +4101,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                       }}
                     />
                   )}
-                  <ToolCircle
-                    icon={<Library size={18} />}
-                    label={t("mushaf.modeShort")}
-                    onClick={() => {
-                      handleModeSwitch(isQuranMode ? "ward" : "quran");
-                      closeTools();
-                    }}
-                  />
-                  <ToolCircle
-                    icon={<Flag size={18} />}
-                    label={t("mushaf.reportShort")}
-                    onClick={() => {
-                      closeTools();
-                      void reportPageError();
-                    }}
-                  />
 
-                  <ToolCircle
-                    icon={<ChevronUp size={18} />}
-                    label={t("mushaf.flowUp")}
-                    active={walkDir === -1}
-                    disabled={page === null || page <= range.start}
-                    onClick={() => {
-                      flowUp();
-                      closeTools();
-                    }}
-                  />
-                  <ToolCircle
-                    icon={<ChevronDown size={18} />}
-                    label={t("mushaf.flowDown")}
-                    active={walkDir === 1}
-                    disabled={page === null || page >= range.end}
-                    onClick={() => {
-                      flowDown();
-                      closeTools();
-                    }}
-                  />
                 </div>
               </div>
             </>

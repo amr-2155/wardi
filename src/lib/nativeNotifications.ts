@@ -47,14 +47,27 @@ export type NativePrayerEventKind = "adhan" | "pre" | "iqamaReminder" | "iqama";
 /* Sound-carrying notification channels (Android 8+). The OS plays the adhan
    audio directly from these — no CDN, works with the screen locked/off.
 
+   The channels are also created natively in PrayerChannels.java with alarm
+   audio attributes (USAGE_ALARM), because the plugin can only ask for a sound,
+   not for the stream it plays on — and the notification stream is what made
+   the adhan too quiet on Amr's phone.
+
    v2 IDs: a channel's sound is immutable once created (Android 8+). The
    original wardi_adhan / wardi_iqama channels pointed at res/raw/adhan,
    which did not exist, so they stayed silent forever. The v2 channels pair
    with the now-bundled res/raw/adhan.mp3; the legacy IDs are deleted below
    so the system settings screen doesn't list dead channels. */
-const CH_ADHAN = "wardi_adhan_v2";
-const CH_IQAMA = "wardi_iqama_v2";
-const LEGACY_CHANNELS = ["wardi_adhan", "wardi_iqama"];
+const CH_ADHAN = "wardi_adhan_v3";
+const CH_IQAMA = "wardi_iqama_v3";
+const CH_ALERT = "wardi_alert_v1";
+/* Second adhan channel: the Cairo (Maadi) recording Amr asked for as an option.
+   A channel's sound is fixed, so each selectable adhan sound needs its own. */
+const CH_ADHAN_MAADI = "wardi_adhan_maadi_v1";
+/* v3 carries the openly licensed (CC0) recording; v2 played the old clip
+   whose reuse terms were never confirmed. v1 of the alert channel is new:
+   the pre-adhan reminder now speaks with the muezzin clip instead of the
+   phone's default notification tone. */
+const LEGACY_CHANNELS = ["wardi_adhan", "wardi_iqama", "wardi_adhan_v2", "wardi_iqama_v2"];
 
 /** Create the prayer sound channels once. Idempotent. */
 export async function ensurePrayerNotificationChannels(): Promise<void> {
@@ -82,6 +95,24 @@ export async function ensurePrayerNotificationChannels(): Promise<void> {
       description: "صوت الإقامة في موعدها",
       importance: 4,
       sound: "adhan",
+      vibration: true,
+      visibility: 1,
+    });
+    await LocalNotifications.createChannel({
+      id: CH_ADHAN_MAADI,
+      name: "الأذان — المعادي",
+      description: "أذان المعادي، القاهرة",
+      importance: 4,
+      sound: "adhan_maadi",
+      vibration: true,
+      visibility: 1,
+    });
+    await LocalNotifications.createChannel({
+      id: CH_ALERT,
+      name: "تنبيه الصلاة",
+      description: "تنبيه قبل الأذان بصوت مؤذن",
+      importance: 4,
+      sound: "alert",
       vibration: true,
       visibility: 1,
     });
@@ -254,12 +285,20 @@ export async function schedulePrayerNotifications(
   try {
     await LocalNotifications.schedule({
       notifications: toSchedule.map((n) => {
+        /* The notification sound must match the adhan voice the user picked,
+           so the Maadi recording gets its own channel. */
+        const adhanChannel =
+          settings.adhanSoundId === "sheikh-maadi"
+            ? { channelId: CH_ADHAN_MAADI, sound: "adhan_maadi" }
+            : { channelId: CH_ADHAN, sound: "adhan" };
         const soundChannel =
           n.extra.kind === "adhan"
-            ? { channelId: CH_ADHAN, sound: "adhan" }
+            ? adhanChannel
             : n.extra.kind === "iqama"
               ? { channelId: CH_IQAMA, sound: "adhan" }
-              : {};
+              : n.extra.kind === "pre"
+                ? { channelId: CH_ALERT, sound: "alert" }
+                : {};
         return {
           id: n.id,
           title: n.title,

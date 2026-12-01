@@ -394,6 +394,44 @@ input[type=number]{appearance:textfield}
   background:#ffffff0f;
   border-color:#ffffff1f;
 }
+/* The quick-tools strip above the page: one quiet pill that carries the
+   three actions a reader reaches for most, so the tools sheet below is left
+   for everything else. No per-icon rings: the pill is the only surface, a
+   hairline gold divider separates the icons, and the whole thing floats on a
+   soft warm shadow instead of a hard border (Amr, 1.3.1). */
+.mushaf-quick-bar{
+  background:linear-gradient(180deg,
+    color-mix(in oklab, var(--mpaper-top) 97%, transparent),
+    color-mix(in oklab, var(--mpaper-bot) 92%, transparent));
+  border:1px solid color-mix(in oklab, var(--mgold) 30%, transparent);
+  -webkit-backdrop-filter:blur(16px) saturate(1.06);
+  backdrop-filter:blur(16px) saturate(1.06);
+  box-shadow:
+    0 12px 28px -22px color-mix(in oklab, var(--mink) 90%, transparent),
+    inset 0 1px 0 color-mix(in oklab, white 55%, transparent);
+}
+/* Full-width ribbon option: the strip runs edge to edge under the surah pill
+   with a hairline gold rule beneath, so it reads as a toolbar of the screen
+   rather than a floating chip. */
+.mushaf-quick-ribbon{
+  background:linear-gradient(180deg,
+    color-mix(in oklab, var(--mpaper-top) 97%, transparent),
+    color-mix(in oklab, var(--mpaper-bot) 94%, transparent));
+  border-bottom:1px solid color-mix(in oklab, var(--mgold) 24%, transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(1.04);
+  backdrop-filter:blur(14px) saturate(1.04);
+  padding-top:.1rem;
+  padding-bottom:.1rem;
+}
+.mushaf-reader[data-mushaf-theme=midnight] .mushaf-quick-ribbon{
+  background:linear-gradient(180deg, #ffffff0a, #ffffff05);
+  border-bottom-color:#ffffff1f;
+}
+.mushaf-reader[data-mushaf-theme=midnight] .mushaf-quick-bar{
+  background:linear-gradient(180deg, #ffffff12, #ffffff08);
+  border-color:#ffffff26;
+  box-shadow:0 12px 28px -22px #000, inset 0 1px 0 #ffffff14;
+}
 .mushaf-bar-btn{
   color:var(--mink);
   border:1px solid color-mix(in oklab, var(--mgold) 30%, transparent);
@@ -473,7 +511,7 @@ input[type=number]{appearance:textfield}
   backdrop-filter:none;
 }
 .mushaf-position-pill > span:first-child{
-  font-size:16px;
+  font-size:19px;
   /* Amiri has no bold cut: a synthesized 600 smeared the fine strokes while
      the tight tracking and line box clipped the descenders (dots/tails), so
      «سورة البقرة» read as «سورة الفقة». The face stays Amiri at its natural
@@ -487,10 +525,10 @@ input[type=number]{appearance:textfield}
   padding:0;
   border-radius:0;
   background:none;
-  font-size:10px;
+  font-size:11px;
   line-height:1.2;
-  font-weight:600;
-  letter-spacing:.06em;
+  font-weight:700;
+  letter-spacing:.04em;
 }
 .mushaf-position-pill::after{
   content:"";
@@ -687,35 +725,52 @@ input[type=number]{appearance:textfield}
    Printed paper + gold frame (classic), a paper-toned single dock with a
    labelled primary action (clean), and the same structure surviving into
    the dark themes (OLED). */
+/* Amr, 1.3.1: the surah name stays plain text on the page, no box around
+   it — the frame made the header read as stacked cards. */
 .mushaf-position-pill{
   padding:.2rem .95rem .3rem;
-  border:1px solid color-mix(in oklab, var(--mgold) 34%, transparent);
+  border:0;
   border-radius:.9rem;
-  background:color-mix(in oklab, var(--mpaper-top) 78%, transparent);
-  -webkit-backdrop-filter:blur(10px);
-  backdrop-filter:blur(10px);
-  box-shadow:0 6px 18px -14px color-mix(in oklab, var(--mink) 80%, transparent);
+  background:transparent;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  box-shadow:none;
 }
 .mushaf-position-pill::after{
   width:2.2rem;
   margin-top:.2rem;
   background:color-mix(in oklab, var(--mgold) 45%, transparent);
 }
+/* Amr, 1.3.5: the bottom dock matches the top quick-tools strip — the pill
+   container is gone and each action is its own little rectangle with its
+   label under the icon. */
 .mushaf-dock{
-  background:color-mix(in oklab, var(--mpaper-top) 90%, transparent) !important;
-  border:1px solid color-mix(in oklab, var(--mgold) 36%, transparent) !important;
-  box-shadow:0 14px 34px -20px color-mix(in oklab, var(--mink) 70%, transparent),
-             inset 0 1px 0 color-mix(in oklab, #fff 26%, transparent) !important;
-  -webkit-backdrop-filter:blur(16px) saturate(1.05);
-  backdrop-filter:blur(16px) saturate(1.05);
+  width:100%;
+  margin:.45rem 0 .1rem;
+  padding:0 .75rem;
+  border-radius:0;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
 }
-.mushaf-dock-btn{
-  color:color-mix(in oklab, var(--mink) 84%, transparent) !important;
+/* Scoped to the dock: the small bookmark in the progress row shares the
+   mushaf-dock-btn class and must stay compact and round. */
+.mushaf-dock .mushaf-dock-btn{
+  flex:1 1 0%;
+  color:var(--mink) !important;
+  background:color-mix(in oklab, var(--mpaper-top) 90%, white) !important;
+  border:1px solid color-mix(in oklab, var(--mgold) 32%, transparent) !important;
+  border-radius:.55rem !important;
+  box-shadow:0 8px 18px -16px color-mix(in oklab, var(--mink) 60%, transparent) !important;
 }
-.mushaf-dock-btn[data-primary]{
+.mushaf-dock .mushaf-dock-btn[data-primary]{
+  padding:.375rem .15rem !important;
   background:linear-gradient(180deg,#DCC07E,#BE9A4E) !important;
   color:#2A2110 !important;
   border:1px solid color-mix(in oklab, #8A6A20 45%, transparent) !important;
+  border-radius:.55rem !important;
   box-shadow:0 6px 14px -6px rgba(140,105,40,.55), inset 0 1px 0 rgba(255,255,255,.45) !important;
 }
 .mushaf-dock-btn[data-active]:not([data-primary]){
