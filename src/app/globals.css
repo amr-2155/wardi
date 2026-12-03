@@ -755,7 +755,7 @@ input[type=number]{appearance:textfield}
    label under the icon. */
 .mushaf-dock{
   width:100%;
-  margin:.45rem 0 .1rem;
+  margin:.25rem 0 .1rem;
   padding:0 .75rem;
   border-radius:0;
   background:transparent !important;
@@ -777,7 +777,7 @@ input[type=number]{appearance:textfield}
 .mushaf-dock .mushaf-dock-btn[data-primary]{
   /* Round 35 (Amr): no card behind the listen button, only the round icon and
      its word. The circle and its glow take the theme's gold. */
-  padding:.375rem .15rem !important;
+  padding:.1rem .15rem !important;
   background:transparent !important;
   color:var(--mink) !important;
   border:0 !important;

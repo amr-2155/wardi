@@ -3679,7 +3679,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
 
           {/* PROGRESS + WARD RANGE — the reading progress of the current
               mode, and the way into the ward sheet that explains it. */}
-          <div className="flex items-center gap-2.5 px-3 pt-1">
+          <div className="flex items-center gap-2.5 px-3 pt-0.5">
             <button
               type="button"
               onClick={() => setWardOpen(true)}
@@ -3783,7 +3783,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               }}
             />
             <DockButton
-              icon={audio.player.isPlaying ? <Pause size={15} /> : <PlayOrb size={28} />}
+              icon={audio.player.isPlaying ? <Pause size={15} /> : <PlayOrb size={24} />}
               short={audio.player.isPlaying ? t("mushaf.listenStopShort") : t("mushaf.listenShort")}
               label={t(audio.player.isPlaying ? "mushaf.listenPause" : "mushaf.listenPlay")}
               active={audio.player.isPlaying}
