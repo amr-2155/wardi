@@ -292,6 +292,16 @@ function fitGlyph(
     bw *= 0.98;
     bh *= 0.98;
   }
+  /* Round 39: Amr's reference page keeps the text at about 93% of the screen
+     width, so the page never grows past that (a tall stage no longer pushes
+     the ink to the screen edges). */
+  if (mode === "auto" || mode === "width") {
+    const cap = Math.floor(area.w * 0.94);
+    if (bw > cap) {
+      bw = cap;
+      bh = bw / ratio;
+    }
+  }
   bw = Math.max(1, Math.floor(bw));
   bh = Math.max(1, Math.floor(bh));
   const s = bw / cw;
@@ -1852,12 +1862,18 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
          is always the bare one (the header's first row, the foot band), so
          showing or hiding the bars never resizes or re-centres the page; the
          revealed bars simply float over it. */
-      /* Round 37 (Amr, 2026-12-03: the bars must not cover the ayah either):
-         the reservation is now always the bars' FULL measured height, shown or
-         hidden, so the text always sits between the two bar bands, and a tap
-         still never moves the page. */
-      const top = headerRef.current?.scrollHeight ?? 0;
-      const bot = footerRef.current?.offsetHeight ?? 0;
+      /* Round 39 (Amr, 2026-12-03: "use the page on the left", his full-size
+         reference): the reservation is the bare one again (the header's first
+         row and the foot band). The page is as large as his reference and
+         never moves on a tap; the revealed bars float over the first and last
+         lines while they show. */
+      const hdr = headerRef.current;
+      const firstRow = hdr?.firstElementChild as HTMLElement | null;
+      const top =
+        hdr && firstRow
+          ? parseFloat(getComputedStyle(hdr).paddingTop || "0") + firstRow.offsetHeight
+          : 0;
+      const bot = Math.min(footerRef.current?.offsetHeight ?? 0, 22);
       shell.style.setProperty("--mushaf-bar-top-h", `${top}px`);
       shell.style.setProperty("--mushaf-bar-bot-h", `${bot}px`);
     };
