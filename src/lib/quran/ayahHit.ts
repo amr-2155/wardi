@@ -22,6 +22,8 @@ export type AyahHitEntry = {
   a: number;
   /** Rectangles as [x0, y0, x1, y1], normalised to 0..1 of the page image. */
   r: AyahRect[];
+  /** Tight highlight rectangles (hug the ayah text, stop before ornaments). */
+  h?: AyahRect[];
 };
 
 export type AyahPageMap = Record<string, AyahHitEntry[]>;
@@ -98,5 +100,5 @@ export function rectsFor(
   const list = map[String(page)];
   if (!list) return [];
   const entry = list.find((e) => e.s === surah && e.a === ayah);
-  return entry ? entry.r : [];
+  return entry ? (entry.h ?? entry.r) : [];
 }

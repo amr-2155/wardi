@@ -338,15 +338,15 @@ const AUTO_SCROLL_BASE_MS = 6000;
    enough to read along without touching the screen. Levels 2-5 keep the four
    values sessions already store, so a saved speed still means what it meant. */
 const AUTO_SPEEDS = [
-  { level: 1, value: 0.15 },
-  { level: 2, value: 0.3 },
-  { level: 3, value: 0.5 },
-  { level: 4, value: 0.75 },
-  { level: 5, value: 1 },
+  { level: 1, value: 0.05 },
+  { level: 2, value: 0.08 },
+  { level: 3, value: 0.12 },
+  { level: 4, value: 0.2 },
+  { level: 5, value: 0.4 },
 ] as const;
 
 const MIN_SCROLL_SPEED = AUTO_SPEEDS[0].value;
-const DEFAULT_SCROLL_SPEED = AUTO_SPEEDS[0].value;
+const DEFAULT_SCROLL_SPEED = AUTO_SPEEDS[1].value;
 
 /* The speed a session starts with. Level 1 is also the value the old default
    carried, so a session saved before the five speeds simply opens at the
@@ -355,7 +355,12 @@ function initialScrollSpeed(stored: unknown): number {
   const saved = Number.isFinite(stored as number)
     ? (stored as number)
     : DEFAULT_SCROLL_SPEED;
-  return clampValue(saved, MIN_SCROLL_SPEED, 1);
+  /* Older sessions stored speeds from a faster scale: snap to the nearest level. */
+  let best: number = AUTO_SPEEDS[0].value;
+  for (const { value } of AUTO_SPEEDS) {
+    if (Math.abs(value - saved) < Math.abs(best - saved)) best = value;
+  }
+  return best;
 }
 
 /* Reading size, smallest → largest. These are the persisted page-fit modes and
@@ -370,7 +375,7 @@ const SIZE_ORDER: MushafFitId[] = ["cozy", "page", "width", "auto", "full"];
 /* Gradual walking: the descend button rolls the mushaf page-by-page at the
    reading speed. A full page takes this many seconds at speed 1, and the
    level scales it (level 1 → about half a minute per page). */
-const WALK_PAGE_SECONDS_AT_MAX = 4.5;
+const WALK_PAGE_SECONDS_AT_MAX = 4.5; /* 4.5 s per page at speed 1: level 1 ≈ 90 s, default level 2 ≈ 56 s */
 
 type TouchPoint = { clientX: number; clientY: number };
 
@@ -886,7 +891,7 @@ export function MushafReaderView({
           ? (prev?.highestPageReached ?? prev?.lastReadPage ?? range.start)
           : range.start,
       autoScrollEnabled: prev?.autoScrollEnabled ?? false,
-      scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
+      scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SPEED, 1),
       // Quran mode keeps its own session context. Only a different ward range
       // starts with an empty confirmed set so progress cannot leak.
       recordedPages: (isQuranMode || sameWard) && prev ? recordedPagesOf(prev) : [],
@@ -1114,7 +1119,7 @@ export function MushafReaderView({
           readAgain: false,
           highestPageReached: prev?.highestPageReached ?? prev?.lastReadPage ?? targetRange.start,
           autoScrollEnabled: prev?.autoScrollEnabled ?? false,
-scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
+scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SPEED, 1),
           completed: false,
           updatedAt: prev?.updatedAt ?? new Date().toISOString(),
           bookmark: Number.isInteger(prev?.bookmark) ? (prev?.bookmark as number) : null,
@@ -1740,7 +1745,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
       quran.dataset && quran.meta && page !== null
         ? pageDwellFactor(quran.dataset, quran.meta, page)
         : 1;
-    const intervalMs = (AUTO_SCROLL_BASE_MS / Math.max(0.25, scrollSpeed)) * factor;
+    const intervalMs = (AUTO_SCROLL_BASE_MS / Math.max(MIN_SCROLL_SPEED, scrollSpeed)) * factor;
     const iv = window.setInterval(() => {
       const cur = pageRef.current;
       if (cur === null) return;
@@ -3127,7 +3132,42 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
           </div>
         )}
 
-
+        {/* SCROLL SPEED — visible choices for the descend button (round 41) */}
+        <div
+          className={`mb-0.5 flex items-stretch gap-1 px-3 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+          aria-hidden={!chrome}
+          inert={!chrome}
+          data-speed-row
+        >
+          <span
+            className="flex shrink-0 items-center px-1 text-[11px] font-black"
+            style={{ color: "var(--mink)" }}
+          >
+            {t("mushaf.speedRowLabel")}
+          </span>
+          {AUTO_SPEEDS.map(({ level, value }) => {
+            const on = Math.abs(scrollSpeed - value) < 0.01;
+            return (
+              <button
+                key={level}
+                type="button"
+                aria-pressed={on}
+                aria-label={`${t("mushaf.speedTitle")} ${level}`}
+                onClick={() => setSpeed(value)}
+                className="flex h-6 flex-1 items-center justify-center rounded-[8px] text-[12px] font-black leading-none transition active:scale-[0.97]"
+                style={{
+                  background: on
+                    ? "color-mix(in oklab, var(--mgold) 26%, var(--mpaper-top))"
+                    : "color-mix(in oklab, var(--mpaper-top) 90%, white)",
+                  border: `1px solid color-mix(in oklab, var(--mgold) ${on ? "70%" : "32%"}, transparent)`,
+                  color: "var(--mink)",
+                }}
+              >
+                {String(level)}
+              </button>
+            );
+          })}
+        </div>
 
       </header>
 

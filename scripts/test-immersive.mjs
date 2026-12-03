@@ -96,7 +96,7 @@ check("I6: hidden tools are untouchable and out of the a11y tree", () => {
      screen. The strip is being compared in four shapes, so the count follows
      the source instead of a hardcoded number: every fading control still has
      to be both inert and out of the a11y tree. */
-  const strips = (reader.match(/data-quick-tools/g) ?? []).length;
+  const strips = (reader.match(/data-quick-tools|data-speed-row/g) ?? []).length;
   assert.ok(strips >= 1, "the quick-tools strip must exist");
   assert.equal(
     inert.length,
