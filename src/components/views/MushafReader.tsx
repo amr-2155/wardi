@@ -508,11 +508,11 @@ function ToolRow({
   );
 }
 
-/* The round play icon on the listen button (1.5.12, Amr: a stronger, prettier
-   glow on every theme). Three layers, all in the theme's own gold so the
-   colour follows the mushaf theme: a wide soft halo disc, a tighter drop glow,
-   and the disc itself with a lighter top edge for depth. The triangle takes the
-   paper colour, so it reads on light and dark papers alike. */
+/* The round play icon on the listen button (1.5.13, Amr: the same glow as his
+   reference orb). A full-colour disc with a radial gradient (lighter in the
+   middle) and a wide, even, bright halo that fades out around it. The colour is
+   the theme's own gold, lifted to a vivid amber so the halo reads on every
+   paper. The triangle is white, as in his reference. */
 function PlayOrb({ size = 24 }: { size?: number }) {
   return (
     <svg
@@ -522,25 +522,20 @@ function PlayOrb({ size = 24 }: { size?: number }) {
       aria-hidden
       style={{
         overflow: "visible",
-        ["--orb" as string]: "color-mix(in srgb, var(--mgold) 40%, #ffbd2e)",
+        ["--orb" as string]: "color-mix(in srgb, var(--mgold) 45%, #ffb81c)",
         filter:
-          "drop-shadow(0 0 4px var(--orb)) drop-shadow(0 0 10px color-mix(in srgb, var(--orb) 85%, transparent)) drop-shadow(0 0 20px color-mix(in srgb, var(--orb) 55%, transparent))",
+          "drop-shadow(0 0 4px var(--orb)) drop-shadow(0 0 12px var(--orb)) drop-shadow(0 0 24px var(--orb))",
       }}
     >
       <defs>
-        <radialGradient id="wardi-halo" cx="50%" cy="50%" r="50%">
-          <stop offset="0.4" stopColor="var(--orb)" stopOpacity="0.5" />
-          <stop offset="1" stopColor="var(--orb)" stopOpacity="0" />
+        <radialGradient id="wardi-disc" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="color-mix(in srgb, var(--orb) 60%, #fff27a)" />
+          <stop offset="0.75" stopColor="var(--orb)" />
+          <stop offset="1" stopColor="color-mix(in srgb, var(--orb) 88%, #fff)" />
         </radialGradient>
-        <linearGradient id="wardi-disc" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="color-mix(in srgb, var(--mgold) 72%, white)" />
-          <stop offset="1" stopColor="var(--mgold)" />
-        </linearGradient>
       </defs>
-      <circle cx="24" cy="24" r="40" fill="url(#wardi-halo)" />
       <circle cx="24" cy="24" r="22" fill="url(#wardi-disc)" />
-      <circle cx="24" cy="24" r="21.4" fill="none" stroke="rgba(255,255,255,.45)" strokeWidth="1.2" />
-      <path d="M19 14.5v19l16-9.5z" fill="var(--mpaper-top)" />
+      <path d="M19 14.5v19l16-9.5z" fill="#fff" />
     </svg>
   );
 }
@@ -1857,14 +1852,12 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
          is always the bare one (the header's first row, the foot band), so
          showing or hiding the bars never resizes or re-centres the page; the
          revealed bars simply float over it. */
-      const hdr = headerRef.current;
-      const firstRow = hdr?.firstElementChild as HTMLElement | null;
-      const top =
-        hdr && firstRow
-          ? parseFloat(getComputedStyle(hdr).paddingTop || "0") + firstRow.offsetHeight
-          : 0;
-      const botFull = footerRef.current?.offsetHeight ?? 0;
-      const bot = Math.min(botFull, 22);
+      /* Round 37 (Amr, 2026-12-03: the bars must not cover the ayah either):
+         the reservation is now always the bars' FULL measured height, shown or
+         hidden, so the text always sits between the two bar bands, and a tap
+         still never moves the page. */
+      const top = headerRef.current?.scrollHeight ?? 0;
+      const bot = footerRef.current?.offsetHeight ?? 0;
       shell.style.setProperty("--mushaf-bar-top-h", `${top}px`);
       shell.style.setProperty("--mushaf-bar-bot-h", `${bot}px`);
     };
