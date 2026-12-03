@@ -338,11 +338,11 @@ const AUTO_SCROLL_BASE_MS = 6000;
    enough to read along without touching the screen. Levels 2-5 keep the four
    values sessions already store, so a saved speed still means what it meant. */
 const AUTO_SPEEDS = [
-  { level: 1, value: 0.05 },
-  { level: 2, value: 0.08 },
-  { level: 3, value: 0.12 },
-  { level: 4, value: 0.2 },
-  { level: 5, value: 0.4 },
+  { level: 1, value: 0.025 },
+  { level: 2, value: 0.0375 },
+  { level: 3, value: 0.06 },
+  { level: 4, value: 0.1 },
+  { level: 5, value: 0.18 },
 ] as const;
 
 const MIN_SCROLL_SPEED = AUTO_SPEEDS[0].value;
@@ -375,7 +375,7 @@ const SIZE_ORDER: MushafFitId[] = ["cozy", "page", "width", "auto", "full"];
 /* Gradual walking: the descend button rolls the mushaf page-by-page at the
    reading speed. A full page takes this many seconds at speed 1, and the
    level scales it (level 1 → about half a minute per page). */
-const WALK_PAGE_SECONDS_AT_MAX = 4.5; /* 4.5 s per page at speed 1: level 1 ≈ 90 s, default level 2 ≈ 56 s */
+const WALK_PAGE_SECONDS_AT_MAX = 4.5; /* 4.5 s per page at speed 1: level 1 ≈ 180 s, default level 2 ≈ 120 s */
 
 type TouchPoint = { clientX: number; clientY: number };
 
