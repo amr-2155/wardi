@@ -508,10 +508,11 @@ function ToolRow({
   );
 }
 
-/* The round play icon on the listen button (1.5.11, Amr: no card behind it,
-   a normal soft glow, colours that follow the mushaf theme). The disc is the
-   theme's gold with the paper colour for the triangle, so it reads on light
-   papers and on the dark ones; the halo is the same gold, softened. */
+/* The round play icon on the listen button (1.5.12, Amr: a stronger, prettier
+   glow on every theme). Three layers, all in the theme's own gold so the
+   colour follows the mushaf theme: a wide soft halo disc, a tighter drop glow,
+   and the disc itself with a lighter top edge for depth. The triangle takes the
+   paper colour, so it reads on light and dark papers alike. */
 function PlayOrb({ size = 24 }: { size?: number }) {
   return (
     <svg
@@ -521,10 +522,24 @@ function PlayOrb({ size = 24 }: { size?: number }) {
       aria-hidden
       style={{
         overflow: "visible",
-        filter: "drop-shadow(0 0 6px color-mix(in srgb, var(--mgold) 70%, transparent))",
+        ["--orb" as string]: "color-mix(in srgb, var(--mgold) 40%, #ffbd2e)",
+        filter:
+          "drop-shadow(0 0 4px var(--orb)) drop-shadow(0 0 10px color-mix(in srgb, var(--orb) 85%, transparent)) drop-shadow(0 0 20px color-mix(in srgb, var(--orb) 55%, transparent))",
       }}
     >
-      <circle cx="24" cy="24" r="22" fill="var(--mgold)" />
+      <defs>
+        <radialGradient id="wardi-halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0.4" stopColor="var(--orb)" stopOpacity="0.5" />
+          <stop offset="1" stopColor="var(--orb)" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="wardi-disc" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="color-mix(in srgb, var(--mgold) 72%, white)" />
+          <stop offset="1" stopColor="var(--mgold)" />
+        </linearGradient>
+      </defs>
+      <circle cx="24" cy="24" r="40" fill="url(#wardi-halo)" />
+      <circle cx="24" cy="24" r="22" fill="url(#wardi-disc)" />
+      <circle cx="24" cy="24" r="21.4" fill="none" stroke="rgba(255,255,255,.45)" strokeWidth="1.2" />
       <path d="M19 14.5v19l16-9.5z" fill="var(--mpaper-top)" />
     </svg>
   );
@@ -1837,10 +1852,19 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
          the bars' full measured height so a revealed bar can never sit on the
          Quran text — the page just re-centres in the smaller band, and the
          main's padding transition makes that shift a smooth slide. */
-      const topFull = headerRef.current?.offsetHeight ?? 0;
+      /* Round 36 (Amr, 2026-12-03: "when I tap, only the bars move, the mushaf
+         stays fixed"): the reservation no longer follows the chrome state. It
+         is always the bare one (the header's first row, the foot band), so
+         showing or hiding the bars never resizes or re-centres the page; the
+         revealed bars simply float over it. */
+      const hdr = headerRef.current;
+      const firstRow = hdr?.firstElementChild as HTMLElement | null;
+      const top =
+        hdr && firstRow
+          ? parseFloat(getComputedStyle(hdr).paddingTop || "0") + firstRow.offsetHeight
+          : 0;
       const botFull = footerRef.current?.offsetHeight ?? 0;
-      const top = topFull;
-      const bot = chrome ? botFull : Math.min(botFull, 22);
+      const bot = Math.min(botFull, 22);
       shell.style.setProperty("--mushaf-bar-top-h", `${top}px`);
       shell.style.setProperty("--mushaf-bar-bot-h", `${bot}px`);
     };
