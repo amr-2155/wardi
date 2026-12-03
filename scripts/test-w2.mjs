@@ -255,6 +255,7 @@ const FROZEN_HASHES = {
      its bare-state offset moved from ~0.6rem to 1.5rem. Round 27 (Amr: all
      numbers read in Latin digits): the UI chrome dropped toArabicIndic and
      ar-EG formatters gained u-nu-latn. Round 27c (Amr: a small progress circle up top): the bare-state corner progress ring now shows in every skin. Round 27e (Amr: a check button that finishes the page): a gold check DockButton in the dock calls the existing finishPage. Round 28 (Amr: one-tap bookmark + light haptic on finish): a small bookmark toggle in the progress row saves/removes the page, and finishPage vibrates lightly. Tap/gesture/zoom logic untouched. */
+     /* Re-pinned 2026-12-03 (round 38): Amr wants the page text as big as his reference (about 93% of the width): tighter bar bands and frame gap so the fixed bands still never cover an ayah. UI only. */
      /* Re-pinned 2026-12-03 (round 37): listen orb glow matches Amr reference; bar bands are always fully reserved so bars never cover text and taps never move the page. UI only. */
      /* Re-pinned 2026-12-03 (round 36): stronger amber glow on the listen orb; the bar reservation is always the bare one so toggling the bars never moves the page. */
      /* Re-pinned 2026-12-03 (round 35): the listen button loses its card; round gold orb with a soft glow, theme-coloured. UI only. */
@@ -312,7 +313,7 @@ const FROZEN_HASHES = {
      reads juz + page of 604; the header's ayahs card became a descend button
      that starts the gradual walk, and the walk now moves by real elapsed time
      on five speeds (1 is the slowest and the default). */
-  "src/components/views/MushafReader.tsx": "62f19d8b982280f6",
+  "src/components/views/MushafReader.tsx": "99b8b2b679ecf241",
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for

@@ -1531,7 +1531,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
 
   /* The dark theme has no drawn frame, so its fit keeps no frame gap: the
      page uses the full stage width (the halo still protects edge glyphs). */
-  const fit = area ? fitGlyph(area, fitMode, glyph, mushafTheme === "dark" ? 0 : 4) : null;
+  const fit = area ? fitGlyph(area, fitMode, glyph, mushafTheme === "dark" ? 0 : 1) : null;
 
   const showPill = useCallback((p: number, done: number, total: number) => {
     if (pillTimer.current !== null) window.clearTimeout(pillTimer.current);
@@ -3074,7 +3074,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
             reciter and page color). */}
         {(
           <div
-            className={`mb-1.5 flex items-stretch gap-1 px-3 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+            className={`mb-1 flex items-stretch gap-1 px-3 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
             aria-hidden={!chrome}
             inert={!chrome}
             data-quick-tools
@@ -3088,7 +3088,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                 onClick={it.onClick}
                 aria-label={it.label}
                 aria-pressed={it.active || undefined}
-                className={`flex flex-1 items-center justify-center gap-1 rounded-[9px] py-1.5 transition active:scale-[0.97] ${it.active ? "ring-1" : ""}`}
+                className={`flex flex-1 items-center justify-center gap-1 rounded-[9px] py-1 transition active:scale-[0.97] ${it.active ? "ring-1" : ""}`}
                 style={{
                   background: it.active
                     ? "color-mix(in oklab, var(--mgold) 26%, var(--mpaper-top))"
@@ -3654,7 +3654,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               ? "pointer-events-auto translate-y-0 opacity-100"
               : "pointer-events-none translate-y-3 opacity-0"
           }`}
-          style={{ paddingBottom: "max(0.5rem, var(--mushaf-safe-bottom))" }}
+          style={{ paddingBottom: "max(0.3rem, var(--mushaf-safe-bottom))" }}
         >
           {/* Every transport/guide row is gone: recitation, page turning and
               guided walking all live in the floating circular tools menu. The
@@ -3663,7 +3663,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
 
           {/* PROGRESS + WARD RANGE — the reading progress of the current
               mode, and the way into the ward sheet that explains it. */}
-          <div className="flex items-center gap-2.5 px-3 pt-1.5">
+          <div className="flex items-center gap-2.5 px-3 pt-1">
             <button
               type="button"
               onClick={() => setWardOpen(true)}
