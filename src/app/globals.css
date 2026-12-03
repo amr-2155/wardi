@@ -1153,3 +1153,6 @@ input[type=number]{appearance:textfield}
   line-height:1 !important;
   padding:0 .6rem 6px !important;
 }
+
+/* Amr, 1.5.5: no short rule under the surah title and juz line. */
+.mushaf-position-pill::after{display:none !important}
