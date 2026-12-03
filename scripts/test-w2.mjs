@@ -294,8 +294,11 @@ const FROZEN_HASHES = {
      rectangular labeled rows in Amr's style, and every action already in the
      top or bottom strip (text size, appearance, reciter, listen, prev/next,
      finish, bookmark, page info) was removed from it instead of duplicated.
-     Remaining actions unchanged. */
-  "src/components/views/MushafReader.tsx": "6d32e2b44e268bf8",
+     Remaining actions unchanged.
+     Re-pinned 2026-12-03 (1.5.1): header shows the exact ayah, the page fit
+     re-measures after the bars slide, long press opens the ayah options and a
+     plain tap only toggles the tools. */
+  "src/components/views/MushafReader.tsx": "f020f44ca77f8310",
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for

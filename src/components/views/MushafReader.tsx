@@ -948,7 +948,24 @@ export function MushafReaderView({
   const loading = page === null;
 
   const areaObsRef = useRef<ResizeObserver | null>(null);
+  const stageElRef = useRef<HTMLDivElement | null>(null);
+  /* Re-read the live stage size. The bars slide the page band in and out with
+     a padding transition, and a WebView can leave the last observer callback
+     stale, so the page was fitted to a taller band than the one it sits in and
+     its top and bottom were clipped. Reading the element again once the slide
+     has ended makes the fit match what is on screen. */
+  const remeasureArea = useCallback(() => {
+    const el = stageElRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setArea((cur) =>
+      cur && Math.abs(cur.w - r.width) < 1 && Math.abs(cur.h - r.height) < 1
+        ? cur
+        : { w: r.width, h: r.height },
+    );
+  }, []);
   const areaCb = useCallback((el: HTMLDivElement | null) => {
+    stageElRef.current = el;
     if (areaObsRef.current) {
       areaObsRef.current.disconnect();
       areaObsRef.current = null;
@@ -1077,6 +1094,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
   const pendingTap = useRef<{ x: number; y: number } | null>(null);
   const longPressTimer = useRef<number | null>(null);
   const longPressFired = useRef(false);
+  const pressPoint = useRef<{ x: number; y: number } | null>(null);
   const pillTimer = useRef<number | null>(null);
   const toastTimer = useRef<number | null>(null);
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
@@ -1833,10 +1851,20 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
           singleTimer.current = null;
         }
         tryVibrate(12);
-        setAyahsOpen(true);
+        /* A hold on an ayah opens that ayah's options (meaning, tafsir...).
+           A hold on empty paper falls back to the page's ayah list. */
+        const ref = pressPoint.current
+          ? ayahAt(peekAyahMap(), pageRef.current, pressPoint.current.x, pressPoint.current.y)
+          : null;
+        if (ref) {
+          setTapAyah(ref);
+          if (pageRef.current !== null) markAyah(pageRef.current, ref);
+        } else {
+          setAyahsOpen(true);
+        }
       }
     }, LONG_PRESS_MS);
-  }, [clearLongPress]);
+  }, [clearLongPress, markAyah]);
 
   const showChrome = useCallback(() => {
     setChrome(true);
@@ -1873,6 +1901,15 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
 
   /* Leaving the reader must not leave a timer behind. */
   useEffect(() => clearChromeTimer, [clearChromeTimer]);
+  /* Settle the page fit after the bars finish sliding (see remeasureArea). */
+  useEffect(() => {
+    const a = window.setTimeout(remeasureArea, 320);
+    const b = window.setTimeout(remeasureArea, 700);
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(b);
+    };
+  }, [chrome, remeasureArea]);
   useEffect(() => clearLongPress, [clearLongPress]);
 
   /* No auto-hide while any sheet/menu is open. Opening a sheet also pauses the
@@ -1922,21 +1959,13 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
     return { x, y };
   }, []);
 
+  /* A plain tap only shows or hides the tools. Ayah options belong to the
+     long press, so a stray tap while reading never covers the page. */
   const onSingleTap = useCallback(() => {
-    const hit = pendingTap.current;
     pendingTap.current = null;
-    if (hit) {
-      const ref = ayahAt(peekAyahMap(), page, hit.x, hit.y);
-      if (ref) {
-        setTapAyah(ref);
-        if (page !== null) markAyah(page, ref);
-        tryVibrate(8);
-        return;
-      }
-    }
     if (chrome) hideChrome();
     else showChrome();
-  }, [chrome, hideChrome, page, showChrome, markAyah]);
+  }, [chrome, hideChrome, showChrome]);
 
   const onDoubleTap = useCallback(() => {
     toggleZoom();
@@ -1990,6 +2019,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
         g.panX = x;
         g.panY = y;
         g.viewStart = { ...viewRef.current };
+        pressPoint.current = tapPoint(x, y);
         armLongPress();
       } else if (t.length === 2) {
         clearLongPress();
@@ -2004,7 +2034,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
         tryVibrate(8);
       }
     },
-    [celebration, applyViewRaw, autoScrollOn, autoPaused, isQuranMode, walkDir, endWalk, armLongPress, clearLongPress],
+    [celebration, applyViewRaw, autoScrollOn, autoPaused, isQuranMode, walkDir, endWalk, armLongPress, clearLongPress, tapPoint],
   );
 
   const onTouchMove = useCallback(
@@ -2548,6 +2578,31 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
       ? lastAyah.ref
       : null) ??
     (sessionAyahRef && pageAyahRefs.includes(sessionAyahRef) ? sessionAyahRef : null);
+  /* Header position: the exact ayah the app means (the lit one), with its own
+     surah; otherwise the page's ayah range, naming both surahs when the page
+     crosses from one to the next. */
+  const headerPos = useMemo(() => {
+    if (page === null || !quran.dataset || !quran.meta) return null;
+    const list = pageAyahs(quran.dataset, quran.meta, page);
+    if (list.length === 0) return null;
+    if (highlightRef) {
+      const [sn, an] = highlightRef.split(":").map(Number);
+      const hit = list.find((a) => a.chapterId === sn && a.verseNumber === an);
+      if (hit) return { name: hit.chapterName, ayah: String(an), range: null as string | null };
+    }
+    const first = list[0];
+    const last = list[list.length - 1];
+    const name =
+      first.chapterId === last.chapterId
+        ? first.chapterName
+        : `${first.chapterName} • ${last.chapterName}`;
+    return {
+      name,
+      ayah: null as string | null,
+      range: `${first.verseNumber}–${last.verseNumber}`,
+    };
+  }, [quran, page, highlightRef]);
+
   const highlightRects = useMemo(
     () => rectsFor(ayahMap, page, highlightRef),
     [ayahMap, page, highlightRef],
@@ -2880,7 +2935,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               style={{ color: "var(--mink)" }}
             >
               {info
-                ? t("mushaf.surah", { name: info.surah })
+                ? t("mushaf.surah", { name: headerPos?.name ?? info.surah })
                 : t(isQuranMode ? "mushaf.quranMode" : "mushaf.title")}
             </span>
             {info && (
@@ -2888,10 +2943,19 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                 className="block w-full truncate text-[10px] font-bold leading-tight"
                 style={{ color: "var(--mmuted)" }}
               >
-                {t("mushaf.posShort", {
-                  j: String(info.juz),
-                  h: String(info.hizb),
-                })}
+                {t(
+                  headerPos?.ayah
+                    ? "mushaf.posAyah"
+                    : headerPos?.range
+                      ? "mushaf.posRange"
+                      : "mushaf.posShort",
+                  {
+                    n: headerPos?.ayah ?? "",
+                    r: headerPos?.range ?? "",
+                    j: String(info.juz),
+                    h: String(info.hizb),
+                  },
+                )}
               </span>
             )}
           </button>
@@ -2965,6 +3029,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
           paddingBottom: "var(--mushaf-bar-bot-h, 0px)",
           transition: "padding 0.25s ease",
         }}
+        onTransitionEnd={remeasureArea}
       >
         {loading ? (
           <div className="mushaf-stage relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
