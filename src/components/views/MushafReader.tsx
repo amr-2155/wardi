@@ -258,8 +258,8 @@ function fitGlyph(
      whole, and the non-fill modes also keep the ink inside the gold frame
      (inset 10px) with a little air around it. "full" stays edge-to-edge — its
      documented trade — and the halo alone protects its glyphs. */
-  const HALO_X = 16;
-  const HALO_Y = 12;
+  const HALO_X = 6;
+  const HALO_Y = 5;
   const l = whole ? 0 : Math.max(0, box.l - HALO_X);
   const r = whole ? PAGE_W : Math.min(PAGE_W, box.r + HALO_X);
   const tp = whole ? 0 : Math.max(0, box.t - HALO_Y);
@@ -3023,10 +3023,10 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
             onClick={openInfo}
             data-position-pill
             aria-label={t(isQuranMode ? "mushaf.quranPageInfo" : "mushaf.info")}
-            className="mushaf-position-pill mx-auto flex min-w-0 max-w-[76%] flex-col items-center justify-center gap-0.5 rounded-full px-3.5 py-1 text-center transition active:scale-[0.99]"
+            className="mushaf-position-pill mx-auto flex min-w-0 max-w-[76%] flex-col items-center justify-center gap-0 rounded-full px-3.5 py-0.5 text-center transition active:scale-[0.99]"
           >
             <span
-              className="block w-full truncate font-quran text-[15px]"
+              className="block w-full truncate font-quran text-[15px] leading-[1.5]"
               style={{ color: "var(--mink)" }}
             >
               {info
@@ -3074,7 +3074,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
             reciter and page color). */}
         {(
           <div
-            className={`mb-1 flex items-stretch gap-1 px-3 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+            className={`mb-0.5 flex items-stretch gap-1 px-3 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
             aria-hidden={!chrome}
             inert={!chrome}
             data-quick-tools

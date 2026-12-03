@@ -313,7 +313,7 @@ const FROZEN_HASHES = {
      reads juz + page of 604; the header's ayahs card became a descend button
      that starts the gradual walk, and the walk now moves by real elapsed time
      on five speeds (1 is the slowest and the default). */
-  "src/components/views/MushafReader.tsx": "99b8b2b679ecf241",
+  "src/components/views/MushafReader.tsx": "fd9699047ab489bd",
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for
