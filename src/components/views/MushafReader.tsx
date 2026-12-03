@@ -508,6 +508,31 @@ function ToolRow({
   );
 }
 
+/* The glowing green play orb Amr picked for the listen button (1.5.9): a soft
+   green disc, a lime core and a white triangle, with a faint halo. Pure SVG so
+   it scales with the button and needs no asset. */
+function PlayOrb({ size = 24 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      aria-hidden
+      style={{ overflow: "visible", filter: "drop-shadow(0 0 3px rgba(98,222,160,.75))" }}
+    >
+      <defs>
+        <radialGradient id="wardi-orb" cx="50%" cy="52%" r="55%">
+          <stop offset="0" stopColor="#9fe04a" />
+          <stop offset="0.55" stopColor="#6fdc98" />
+          <stop offset="1" stopColor="#5fddA3" />
+        </radialGradient>
+      </defs>
+      <circle cx="24" cy="24" r="22" fill="url(#wardi-orb)" />
+      <path d="M19 14.5v19l16-9.5z" fill="#fff" />
+    </svg>
+  );
+}
+
 /* One icon-only control in the reading dock. Same circular paper language as
    ToolCircle, but without a caption: the dock is a quiet transport row at the
    foot of the page, so it stays shallow enough not to eat the sheet. `primary`
@@ -2910,8 +2935,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
            empty band sat on top of the first lines of the page (page 7 and
            14 lost their top line under it). */
         style={{
-          paddingTop: "max(0.5rem, var(--mushaf-safe-top))",
-          maxHeight: chrome ? "20rem" : "calc(max(0.5rem, var(--mushaf-safe-top)) + 2.75rem)",
+          paddingTop: "max(0.15rem, var(--mushaf-safe-top))",
+          maxHeight: chrome ? "20rem" : "calc(max(0.15rem, var(--mushaf-safe-top)) + 3.6rem)",
           overflow: "hidden",
           /* No hairline under the heading, and no shadow edge while bare. */
           borderBottom: 0,
@@ -2987,7 +3012,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
             className="mushaf-position-pill mx-auto flex min-w-0 max-w-[76%] flex-col items-center justify-center gap-0.5 rounded-full px-3.5 py-1 text-center transition active:scale-[0.99]"
           >
             <span
-              className="block w-full truncate font-quran text-[15px] leading-normal"
+              className="block w-full truncate font-quran text-[15px]"
               style={{ color: "var(--mink)" }}
             >
               {info
@@ -2996,7 +3021,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
             </span>
             {info && (
               <span
-                className="block w-full truncate text-[10px] font-bold leading-tight"
+                className="block w-full truncate text-[10px] font-bold"
                 style={{ color: "var(--mmuted)" }}
               >
                 {t(
@@ -3728,7 +3753,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               }}
             />
             <DockButton
-              icon={audio.player.isPlaying ? <Pause size={15} /> : <Play size={15} />}
+              icon={audio.player.isPlaying ? <Pause size={15} /> : <PlayOrb size={24} />}
               short={audio.player.isPlaying ? t("mushaf.listenStopShort") : t("mushaf.listenShort")}
               label={t(audio.player.isPlaying ? "mushaf.listenPause" : "mushaf.listenPlay")}
               active={audio.player.isPlaying}
