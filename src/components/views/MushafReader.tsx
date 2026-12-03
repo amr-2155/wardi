@@ -660,10 +660,9 @@ export function MushafReaderView({
   const [toolsOpen, setToolsOpen] = useState(false);
   const [textSizeOpen, setTextSizeOpen] = useState(false);
   const [tafsirOpen, setTafsirOpen] = useState(false);
-  /* Round 31 (Amr: "I press any ayah and only that ayah shows up"): a single
-     tap on the printed page resolves to the ayah under the finger through the
-     bundled coordinate map and opens that ayah alone. A tap on no ayah keeps
-     the old behaviour (toggle the tools). */
+  /* Round 31 added per-ayah tap; round 32 (Amr, 2026-12-03) moved that to the
+     long-press: a single tap anywhere on the page toggles the tools bar, and
+     holding a finger on an ayah opens that ayah alone. */
   const [tapAyah, setTapAyah] = useState<string | null>(null);
   /* The last ayah he touched on this page. Its highlight stays after the sheet
      closes so the page shows where he was, and clears when the page turns. */
@@ -1976,20 +1975,14 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
   }, []);
 
   const onSingleTap = useCallback(() => {
-    const hit = pendingTap.current;
+    /* Round 32 (Amr, 2026-12-03: "single tap anywhere shows the tools, tap
+       again hides them; long-press opens the ayah's menu"): a single tap no
+       longer picks the ayah under the finger — it always toggles the tools
+       bar. Picking an ayah belongs to the long-press now. */
     pendingTap.current = null;
-    if (hit) {
-      const ref = ayahAt(peekAyahMap(), page, hit.x, hit.y);
-      if (ref) {
-        setTapAyah(ref);
-        if (page !== null) markAyah(page, ref);
-        tryVibrate(8);
-        return;
-      }
-    }
     if (chrome) hideChrome();
     else showChrome();
-  }, [chrome, hideChrome, page, showChrome, markAyah]);
+  }, [chrome, hideChrome, showChrome]);
 
   const onDoubleTap = useCallback(() => {
     toggleZoom();
@@ -3236,7 +3229,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                   {highlightRects.map((r, i) => (
                     <span
                       key={i}
-                      className="absolute rounded-[3px] bg-gold/25 ring-1 ring-gold/70"
+                      className="absolute rounded-[3px] bg-gold/15 ring-1 ring-gold/30"
                       style={{
                         left: `${r[0] * 100}%`,
                         top: `${r[1] * 100}%`,

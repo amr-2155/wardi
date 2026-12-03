@@ -548,7 +548,11 @@ input[type=number]{appearance:textfield}
   justify-content:center;
   min-width:2.35rem;
   height:1.9rem;
-  padding:0 .6rem;
+  /* The Quran font's digit glyphs sit low in their line box; the 8px foot
+     padding lifts the ink to the exact middle of the pill (measured). */
+  padding:0 calc(.6rem + .67px) 8px .6rem;
+  line-height:1;
+  text-align:center;
   border-radius:999px;
   color:var(--mink);
   background:linear-gradient(180deg, var(--mpaper-top), var(--mpaper-bot));
@@ -1151,7 +1155,6 @@ input[type=number]{appearance:textfield}
   border-color:color-mix(in oklab, var(--mgold) 34%, transparent) !important;
   translate:0 -2.1rem;
   line-height:1 !important;
-  padding:0 .6rem 6px !important;
 }
 
 /* Amr, 1.5.5: no short rule under the surah title and juz line. */

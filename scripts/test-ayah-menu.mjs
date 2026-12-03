@@ -170,24 +170,37 @@ check("M11: every static t() key in the sheet and reader resolves in both langua
 
 /* ---- frozen ground the menu must not move ---- */
 
-check("M12: a page tap resolves through the bundled coordinate map, never a guess", () => {
+check("M12: the long-press resolves through the bundled coordinate map, never a guess", () => {
   /* Round 31 replaced the old premise of this check ("image pages have no ayah
      to tap"): the pages are still raster, but public/quran/ayah-map.json now
-     carries calibrated per-ayah rectangles for all 604 of them, so a tap CAN
-     name its ayah. What this test protects now is the honesty of that path: the
-     reader must ask the map, open the single ayah the map returns, and fall back
-     to the old tools toggle only when the tap lands on no ayah at all. */
+     carries calibrated per-ayah rectangles for all 604 of them, so a press CAN
+     name its ayah. Round 32 (Amr, 2026-12-03) moved picking to the long-press:
+     a single tap anywhere toggles the tools bar, and holding a finger on the
+     page resolves the ayah under it through the map and opens that one ayah;
+     empty paper falls back to the page's ayah list. What this test protects is
+     the honesty of that path: the press must ask the map and open the single
+     ayah the map returns, and the single tap must never pick an ayah. */
   const src = read("src/components/views/MushafReader.tsx");
   assert.ok(src.length > 100_000, "the reader source looks truncated");
-  assert.match(src, /ayahAt\(peekAyahMap\(\)/, "the tap must resolve through the ayah map");
+  assert.match(src, /ayahAt\(peekAyahMap\(\)/, "the press must resolve through the ayah map");
+  const lp = src.slice(src.indexOf("const armLongPress = useCallback("));
+  const lpBody = lp.slice(0, lp.indexOf("}, [clearLongPress, markAyah]"));
   assert.match(
-    src,
-    /if \(ref\) \{\s*setTapAyah\(ref\);[\s\S]{0,200}?return;/,
-    "a resolved tap opens exactly one ayah and stops"
+    lpBody,
+    /if \(ref\) \{\s*setTapAyah\(ref\);/,
+    "a resolved long-press opens exactly one ayah"
   );
+  assert.match(
+    lpBody,
+    /\} else \{\s*setAyahsOpen\(true\);/,
+    "a long-press on empty paper falls back to the page's ayah list"
+  );
+  const st = src.slice(src.indexOf("const onSingleTap = useCallback("));
+  const stBody = st.slice(0, st.indexOf("}, [chrome, hideChrome, showChrome]"));
+  assert.doesNotMatch(stBody, /ayahAt|setTapAyah/, "a single tap must never pick an ayah");
   assert.ok(
     !/setTapAyah\([^)]*\.map\(/.test(src),
-    "a tap must never open a list of ayahs"
+    "a press must never open a list of ayahs"
   );
 });
 
@@ -313,8 +326,8 @@ check("M18: the resume point is the exact ayah, not just its page", () => {
   );
   assert.match(
     reader,
-    /setTapAyah\(ref\);\s*if \(page !== null\) markAyah\(page, ref\)/,
-    "the tap path must record the ayah it opened"
+    /setTapAyah\(ref\);\s*if \(pageRef\.current !== null\) markAyah\(pageRef\.current, ref\)/,
+    "the long-press path must record the ayah it opened"
   );
   assert.match(
     reader,

@@ -105,7 +105,11 @@ for (let n = 1; n <= 604; n++) {
   if (!fs.existsSync(file)) throw new Error(`missing source geometry for page ${n}: ${file}`);
   const entries = JSON.parse(fs.readFileSync(file, "utf8"));
   const { W, bands: all } = await bands(n);
-  // Drop surah-heading ornaments: wider than 85% of the page and taller than a line.
+  // Drop surah-heading ornaments from the CALIBRATION anchors: wider than 85%
+  // of the page and taller than a line. The split below still clips against
+  // every band (`all`): a heavy ink line can outgrow 125px (page 103 line 2 is
+  // 126px) and must not lose its strip, and no ayah rect ever covers a real
+  // ornament, so the extra bands cannot invent a strip.
   const text = all.filter((b) => !((b.y1 - b.y0) > 125 && (b.x1 - b.x0) > 0.85 * W));
   if (text.length === 0) throw new Error(`no printed text found on page ${n}`);
 
@@ -118,22 +122,55 @@ for (let n = 1; n <= 604; n++) {
     }
   }
   const widest = text.reduce((a, c) => ((c.x1 - c.x0) > (a.x1 - a.x0) ? c : a), text[0]);
+  /* This page's typical line height: the modal ink-band height, 10px buckets. */
+  const buckets = new Map();
+  for (const b of text) {
+    const k = Math.round((b.y1 - b.y0) / 10);
+    buckets.set(k, (buckets.get(k) || 0) + 1);
+  }
+  const modalH = [...buckets.entries()].sort((a, b) => b[1] - a[1])[0][0] * 10;
   const sx = (widest.x1 - widest.x0) / (px1 - px0);
   const tx = widest.x0 - px0 * sx;
   const iy0 = text[0].y0, iy1 = text[text.length - 1].y1;
   const sy = (iy1 - iy0) / (py1 - py0);
   const ty = iy0 - py0 * sy;
 
-  map[n] = entries.map((e) => ({
-    s: e.surahNumber,
-    a: e.ayahNumber,
-    r: e.rs.map((r) => [
-      +((tx + r[0] * sx) / PAGE_W).toFixed(4),
-      +((ty + r[1] * sy) / PAGE_H).toFixed(4),
-      +((tx + r[2] * sx) / PAGE_W).toFixed(4),
-      +((ty + r[3] * sy) / PAGE_H).toFixed(4),
-    ]),
-  }));
+  map[n] = entries.map((e) => {
+    const out = [];
+    for (const r of e.rs) {
+      const X0 = tx + r[0] * sx, Y0 = ty + r[1] * sy, X1 = tx + r[2] * sx, Y1 = ty + r[3] * sy;
+      /* The source polygons merge contiguous full-width lines of one ayah into
+         a single tall block. Split those back into one strip per printed line
+         (clipped to the line's own ink, plus a 2px breath) so the highlight
+         hugs the text instead of painting a wide block. */
+      const lines = all.filter((b) => b.y1 > Y0 + 1 && b.y0 < Y1 - 1);
+      if (lines.length <= 1) out.push([X0, Y0, X1, Y1]);
+      else for (const b of lines) out.push([X0, Math.max(Y0, b.y0 - 2), X1, Math.min(Y1, b.y1 + 2)]);
+    }
+    /* A line's ink can arrive as two bands (superscript marks detached from
+       the letters): re-join a strip far thinner than this page's typical line
+       with its close neighbour. Real lines are never slivers, so the modal
+       band height is the honest ruler. */
+    out.sort((a, b) => a[1] - b[1]);
+    const merged = [];
+    for (const q of out) {
+      const last = merged[merged.length - 1];
+      const thin = (r) => r[3] - r[1] < modalH * 0.4;
+      if (last && q[1] - last[3] <= modalH * 0.6 && Math.abs(q[0] - last[0]) <= 4 && Math.abs(q[2] - last[2]) <= 4 && (thin(q) || thin(last))) {
+        last[3] = Math.max(last[3], q[3]);
+      } else merged.push([...q]);
+    }
+    return {
+      s: e.surahNumber,
+      a: e.ayahNumber,
+      r: merged.map((q) => [
+        +(q[0] / PAGE_W).toFixed(4),
+        +(q[1] / PAGE_H).toFixed(4),
+        +(q[2] / PAGE_W).toFixed(4),
+        +(q[3] / PAGE_H).toFixed(4),
+      ]),
+    };
+  });
   pages++; ayahs += map[n].length; rects += map[n].reduce((s, e) => s + e.r.length, 0);
 }
 
