@@ -94,7 +94,7 @@ export type AdhkarAudioStatus = "idle" | "loading" | "playing" | "paused" | "err
 export type AdhkarAudioError = "offline" | "failed" | null;
 
 /** Which of the two real sources a card plays from. */
-export type AdhkarAudioSource = "quran" | "hisn";
+export type AdhkarAudioSource = "quran" | "hisn" | "full";
 
 export type AdhkarAudioState = {
   /** Which dhikr the player belongs to, so another card cannot steal the UI. */
@@ -335,4 +335,59 @@ async function start(item: DhikrItem): Promise<void> {
   queue = urls;
   queueIndex = 0;
   await playTrack();
+}
+
+/* ------------------------------------------------------------------ */
+/* The whole morning / evening recitation                              */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The complete morning and evening adhkar recited by Mishary al-Afasy, as one
+ * recording each, streamed from the Internet Archive item AZKAR_MICHARY (64 kbps
+ * mp3, byte-range capable). Nothing is copied into the app. They are single
+ * long recordings, not split per dhikr, so they play as their own control.
+ */
+const FULL_BASE = "https://archive.org/download/AZKAR_MICHARY/";
+export const FULL_ADHKAR_URLS = {
+  morning: `${FULL_BASE}sabah_for_mobile_64kb.mp3`,
+  evening: `${FULL_BASE}masaa_for_mobile_64kb.mp3`,
+} as const;
+
+export type FullAdhkarKind = keyof typeof FULL_ADHKAR_URLS;
+
+export function fullAdhkarId(kind: FullAdhkarKind): string {
+  return `full:${kind}`;
+}
+
+/** Play / pause / resume the whole recording; it stops any single dhikr first. */
+export function toggleFullAdhkar(kind: FullAdhkarKind): void {
+  const id = fullAdhkarId(kind);
+  if (state.dhikrId === id && state.status === "playing") {
+    audio?.pause();
+    publish({ status: "paused" });
+    return;
+  }
+  if (state.dhikrId === id && state.status === "paused" && state.error === null) {
+    publish({ status: "playing" });
+    void element()
+      .play()
+      .catch(() => publish({ status: "paused" }));
+    return;
+  }
+  session += 1;
+  silenceElement();
+  publish({ dhikrId: id, status: "loading", error: null, source: "full", reciterId: null });
+  if (!isOnline()) {
+    publish({ status: "error", error: "offline" });
+    return;
+  }
+  queue = [FULL_ADHKAR_URLS[kind]];
+  queueIndex = 0;
+  void playTrack();
+}
+
+/** Stop a single dhikr's recording but leave the whole recitation running. */
+export function stopSingleAdhkarAudio(): void {
+  if (state.source === "full") return;
+  stopAdhkarAudio();
 }
