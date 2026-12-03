@@ -255,6 +255,7 @@ const FROZEN_HASHES = {
      its bare-state offset moved from ~0.6rem to 1.5rem. Round 27 (Amr: all
      numbers read in Latin digits): the UI chrome dropped toArabicIndic and
      ar-EG formatters gained u-nu-latn. Round 27c (Amr: a small progress circle up top): the bare-state corner progress ring now shows in every skin. Round 27e (Amr: a check button that finishes the page): a gold check DockButton in the dock calls the existing finishPage. Round 28 (Amr: one-tap bookmark + light haptic on finish): a small bookmark toggle in the progress row saves/removes the page, and finishPage vibrates lightly. Tap/gesture/zoom logic untouched. */
+     /* Re-pinned 2026-12-03 (round 35): the listen button loses its card; round gold orb with a soft glow, theme-coloured. UI only. */
      /* Re-pinned 2026-12-03 (round 34): the listen orb has no glow and takes the mushaf theme colours. UI only. */
      /* Re-pinned 2026-12-03 (round 33): green play orb in the listen button, header lines no longer clipped, header moved up. UI only. */
      /* Re-pinned 2026-12-03 (round 32): single tap only toggles the tools; the ayah pick moved to the long-press; highlight softened. Tap/zoom/swipe logic otherwise unchanged. */
@@ -309,7 +310,7 @@ const FROZEN_HASHES = {
      reads juz + page of 604; the header's ayahs card became a descend button
      that starts the gradual walk, and the walk now moves by real elapsed time
      on five speeds (1 is the slowest and the default). */
-  "src/components/views/MushafReader.tsx": "b3e8a75f45828686",
+  "src/components/views/MushafReader.tsx": "97888fdd330c0e29",
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for

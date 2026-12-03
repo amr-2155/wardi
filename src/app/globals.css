@@ -775,12 +775,14 @@ input[type=number]{appearance:textfield}
   box-shadow:0 8px 18px -16px color-mix(in oklab, var(--mink) 60%, transparent) !important;
 }
 .mushaf-dock .mushaf-dock-btn[data-primary]{
+  /* Round 35 (Amr): no card behind the listen button, only the round icon and
+     its word. The circle and its glow take the theme's gold. */
   padding:.375rem .15rem !important;
-  background:linear-gradient(180deg,#DCC07E,#BE9A4E) !important;
-  color:#2A2110 !important;
-  border:1px solid color-mix(in oklab, #8A6A20 45%, transparent) !important;
+  background:transparent !important;
+  color:var(--mink) !important;
+  border:0 !important;
   border-radius:.55rem !important;
-  box-shadow:0 6px 14px -6px rgba(140,105,40,.55), inset 0 1px 0 rgba(255,255,255,.45) !important;
+  box-shadow:none !important;
 }
 .mushaf-dock-btn[data-active]:not([data-primary]){
   background:color-mix(in oklab, var(--mgold) 20%, transparent) !important;

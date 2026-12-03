@@ -508,15 +508,24 @@ function ToolRow({
   );
 }
 
-/* The round play icon on the listen button (1.5.10, Amr: no glow, and the
-   colour follows the mushaf theme). The disc takes the theme's paper colour and
-   the triangle its strong gold, so both stay readable on the gold button in
-   every theme (light papers and the dark ones). Pure SVG, scales with the button. */
+/* The round play icon on the listen button (1.5.11, Amr: no card behind it,
+   a normal soft glow, colours that follow the mushaf theme). The disc is the
+   theme's gold with the paper colour for the triangle, so it reads on light
+   papers and on the dark ones; the halo is the same gold, softened. */
 function PlayOrb({ size = 24 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
-      <circle cx="24" cy="24" r="22" fill="var(--mpaper-top)" />
-      <path d="M19 14.5v19l16-9.5z" fill="var(--mgold-strong)" />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      aria-hidden
+      style={{
+        overflow: "visible",
+        filter: "drop-shadow(0 0 6px color-mix(in srgb, var(--mgold) 70%, transparent))",
+      }}
+    >
+      <circle cx="24" cy="24" r="22" fill="var(--mgold)" />
+      <path d="M19 14.5v19l16-9.5z" fill="var(--mpaper-top)" />
     </svg>
   );
 }
@@ -3741,7 +3750,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               }}
             />
             <DockButton
-              icon={audio.player.isPlaying ? <Pause size={15} /> : <PlayOrb size={24} />}
+              icon={audio.player.isPlaying ? <Pause size={15} /> : <PlayOrb size={28} />}
               short={audio.player.isPlaying ? t("mushaf.listenStopShort") : t("mushaf.listenShort")}
               label={t(audio.player.isPlaying ? "mushaf.listenPause" : "mushaf.listenPlay")}
               active={audio.player.isPlaying}
