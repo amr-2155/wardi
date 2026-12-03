@@ -719,7 +719,7 @@ check("F8: only one recording can play, and it stops when the page changes", () 
     "starting another dhikr must pause the previous one");
   const start = AUDIO_LIB.slice(AUDIO_LIB.indexOf("async function start"));
   assert.match(start, /silenceElement\(\)/, "every new dhikr must stop the previous audio");
-  assert.match(RECITER, /const go = useCallback\([\s\S]{0,400}stopSingleAdhkarAudio\(\)/,
+  assert.match(RECITER, /const go = useCallback\([\s\S]{0,400}stopAdhkarAudio\(\)/,
     "a page turn must stop the current recording");
   assert.match(RECITER, /stopAdhkarAudio\(\);\s*\n\s*\},\s*\n\s*\[\]\s*\n\s*\);/,
     "leaving the recite screen must stop the audio");

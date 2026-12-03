@@ -4,8 +4,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Pause,
-  Play,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -15,13 +13,7 @@ import { ProgressRing } from "@/components/ProgressRing";
 import type { DhikrItem } from "@/data/adhkar";
 import { loadDhikrFeedback, playCompletionFeedback, playDhikrTapFeedback } from "@/lib/dhikrFeedback";
 import { useLocale } from "@/lib/locale";
-import {
-  fullAdhkarId,
-  stopAdhkarAudio,
-  stopSingleAdhkarAudio,
-  toggleFullAdhkar,
-  useAdhkarAudio,
-} from "@/lib/adhkarAudio";
+import { stopAdhkarAudio } from "@/lib/adhkarAudio";
 import { resolveSwipeNav } from "@/lib/swipeNav";
 import { DhikrAudio } from "@/components/views/adhkar/DhikrAudio";
 import { VersesMushaf } from "@/components/views/adhkar/VersesMushaf";
@@ -66,10 +58,6 @@ export function DhikrReciter({
   const [leaving, setLeaving] = useState(false);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [finished, setFinished] = useState(false);
-  const fullAudio = useAdhkarAudio();
-  const fullKind = items[0]?.category === "morning" || items[0]?.category === "evening" ? items[0].category : null;
-  const fullMine = fullKind !== null && fullAudio.dhikrId === fullAdhkarId(fullKind);
-  const fullPlaying = fullMine && (fullAudio.status === "playing" || fullAudio.status === "loading");
   /* A short "lit" window so the Done button visibly brightens on press even
      when the tap is faster than the finger can see. */
   const [pressed, setPressed] = useState(false);
@@ -101,7 +89,7 @@ export function DhikrReciter({
       if (next < 0 || next >= items.length) return;
       /* The next page is a different dhikr: a recording from this one must not
          keep talking over it. */
-      stopSingleAdhkarAudio();
+      stopAdhkarAudio();
       setDirection(delta);
       setLeaving(true);
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
@@ -135,12 +123,12 @@ export function DhikrReciter({
     /* Still repetitions left: stay on this dhikr. */
     if (remaining > 1) return;
     if (isLast) {
-      stopSingleAdhkarAudio();
+      stopAdhkarAudio();
       setFinished(true);
       return;
     }
     /* A little longer than a page flip so the final tone is not cut off. */
-    stopSingleAdhkarAudio();
+    stopAdhkarAudio();
     setDirection(1);
     setLeaving(true);
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
@@ -257,22 +245,7 @@ export function DhikrReciter({
         >
           <X size={17} />
         </button>
-        {fullKind ? (
-        <button
-          type="button"
-          onClick={() => toggleFullAdhkar(fullKind)}
-          aria-pressed={fullPlaying}
-          className={`flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl text-xs font-black transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-            fullPlaying ? "bg-gold text-primary-deep" : "bg-gold-soft text-gold-strong"
-          }`}
-        >
-          {fullPlaying ? <Pause size={15} strokeWidth={2.6} /> : <Play size={15} strokeWidth={2.6} />}
-          {fullPlaying ? t("adhkar.audioFullPause") : t("adhkar.audioFull")}
-          {fullMine && fullAudio.status === "error" ? ` · ${t("adhkar.audioFailed")}` : ""}
-        </button>
-        ) : (
-          <span className="min-w-0 flex-1 truncate text-center text-xs font-black text-muted">{title}</span>
-        )}
+        <span className="min-w-0 flex-1 truncate text-center text-xs font-black text-muted">{title}</span>
         <span className="num-ltr text-xs font-black tabular-nums text-muted">{counter}</span>
       </div>
 

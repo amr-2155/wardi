@@ -2876,6 +2876,9 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
           paddingTop: "max(0.5rem, var(--mushaf-safe-top))",
           maxHeight: chrome ? "20rem" : "calc(max(0.5rem, var(--mushaf-safe-top)) + 2.75rem)",
           overflow: "hidden",
+          /* No hairline under the heading, and no shadow edge while bare. */
+          borderBottom: 0,
+          boxShadow: chrome ? undefined : "none",
         }}
       >
         <div className="relative flex h-11 items-center justify-center px-2">
