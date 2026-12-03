@@ -508,27 +508,15 @@ function ToolRow({
   );
 }
 
-/* The glowing green play orb Amr picked for the listen button (1.5.9): a soft
-   green disc, a lime core and a white triangle, with a faint halo. Pure SVG so
-   it scales with the button and needs no asset. */
+/* The round play icon on the listen button (1.5.10, Amr: no glow, and the
+   colour follows the mushaf theme). The disc takes the theme's paper colour and
+   the triangle its strong gold, so both stay readable on the gold button in
+   every theme (light papers and the dark ones). Pure SVG, scales with the button. */
 function PlayOrb({ size = 24 }: { size?: number }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 48 48"
-      aria-hidden
-      style={{ overflow: "visible", filter: "drop-shadow(0 0 3px rgba(98,222,160,.75))" }}
-    >
-      <defs>
-        <radialGradient id="wardi-orb" cx="50%" cy="52%" r="55%">
-          <stop offset="0" stopColor="#9fe04a" />
-          <stop offset="0.55" stopColor="#6fdc98" />
-          <stop offset="1" stopColor="#5fddA3" />
-        </radialGradient>
-      </defs>
-      <circle cx="24" cy="24" r="22" fill="url(#wardi-orb)" />
-      <path d="M19 14.5v19l16-9.5z" fill="#fff" />
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
+      <circle cx="24" cy="24" r="22" fill="var(--mpaper-top)" />
+      <path d="M19 14.5v19l16-9.5z" fill="var(--mgold-strong)" />
     </svg>
   );
 }
