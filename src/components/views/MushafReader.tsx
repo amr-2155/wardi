@@ -258,8 +258,8 @@ function fitGlyph(
      whole, and the non-fill modes also keep the ink inside the gold frame
      (inset 10px) with a little air around it. "full" stays edge-to-edge — its
      documented trade — and the halo alone protects its glyphs. */
-  const HALO_X = 26;
-  const HALO_Y = 20;
+  const HALO_X = 16;
+  const HALO_Y = 12;
   const l = whole ? 0 : Math.max(0, box.l - HALO_X);
   const r = whole ? PAGE_W : Math.min(PAGE_W, box.r + HALO_X);
   const tp = whole ? 0 : Math.max(0, box.t - HALO_Y);
@@ -1484,7 +1484,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
 
   /* The dark theme has no drawn frame, so its fit keeps no frame gap: the
      page uses the full stage width (the halo still protects edge glyphs). */
-  const fit = area ? fitGlyph(area, fitMode, glyph, mushafTheme === "dark" ? 0 : 14) : null;
+  const fit = area ? fitGlyph(area, fitMode, glyph, mushafTheme === "dark" ? 0 : 4) : null;
 
   const showPill = useCallback((p: number, done: number, total: number) => {
     if (pillTimer.current !== null) window.clearTimeout(pillTimer.current);
@@ -1802,8 +1802,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
          main's padding transition makes that shift a smooth slide. */
       const topFull = headerRef.current?.offsetHeight ?? 0;
       const botFull = footerRef.current?.offsetHeight ?? 0;
-      const top = chrome ? topFull : Math.min(topFull, 48);
-      const bot = chrome ? botFull : Math.min(botFull, 28);
+      const top = topFull;
+      const bot = chrome ? botFull : Math.min(botFull, 22);
       shell.style.setProperty("--mushaf-bar-top-h", `${top}px`);
       shell.style.setProperty("--mushaf-bar-bot-h", `${bot}px`);
     };
@@ -1959,13 +1959,21 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
     return { x, y };
   }, []);
 
-  /* A plain tap only shows or hides the tools. Ayah options belong to the
-     long press, so a stray tap while reading never covers the page. */
   const onSingleTap = useCallback(() => {
+    const hit = pendingTap.current;
     pendingTap.current = null;
+    if (hit) {
+      const ref = ayahAt(peekAyahMap(), page, hit.x, hit.y);
+      if (ref) {
+        setTapAyah(ref);
+        if (page !== null) markAyah(page, ref);
+        tryVibrate(8);
+        return;
+      }
+    }
     if (chrome) hideChrome();
     else showChrome();
-  }, [chrome, hideChrome, showChrome]);
+  }, [chrome, hideChrome, page, showChrome, markAyah]);
 
   const onDoubleTap = useCallback(() => {
     toggleZoom();
@@ -2859,8 +2867,16 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
           pill never moves and the header never grows into a card. */}
       <header
         ref={headerRef}
-        className={`mushaf-bar mushaf-bar-top mushaf-bar-overlay absolute inset-x-0 top-0 z-30`}
-        style={{ paddingTop: "max(0.5rem, var(--mushaf-safe-top))" }}
+        className={`mushaf-bar mushaf-bar-top mushaf-bar-overlay absolute inset-x-0 top-0 z-30 transition-[max-height] duration-200`}
+        /* While the tools are away the header is only its first row. Its
+           hidden tools row used to keep the full opaque height, and that
+           empty band sat on top of the first lines of the page (page 7 and
+           14 lost their top line under it). */
+        style={{
+          paddingTop: "max(0.5rem, var(--mushaf-safe-top))",
+          maxHeight: chrome ? "20rem" : "calc(max(0.5rem, var(--mushaf-safe-top)) + 2.75rem)",
+          overflow: "hidden",
+        }}
       >
         <div className="relative flex h-11 items-center justify-center px-2">
           {/* BARE-STATE PROGRESS — a quiet corner ring at the head of the

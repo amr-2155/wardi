@@ -6,7 +6,7 @@ import {
   ChevronRight,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { TouchEvent as ReactTouchEvent } from "react";
 import { Card } from "@/components/ui";
 import { ProgressRing } from "@/components/ProgressRing";
@@ -183,6 +183,44 @@ export function DhikrReciter({
     touchRef.current = null;
   };
 
+  /* Fit the text to the card. The card never scrolls: a long dhikr is scaled
+     down until all of it shows, a short one stays at full size. The scale is
+     applied straight to the element (no state), so a page turn never flashes
+     an unscaled frame. */
+  const fitBodyRef = useRef<HTMLDivElement | null>(null);
+  const fitInnerRef = useRef<HTMLDivElement | null>(null);
+  const fitText = useCallback(() => {
+    const box = fitBodyRef.current;
+    const inner = fitInnerRef.current;
+    if (!box || !inner) return;
+    const room = box.getBoundingClientRect().height;
+    const fits = (z: number) => {
+      inner.style.zoom = String(z);
+      return inner.getBoundingClientRect().height <= room + 0.5;
+    };
+    if (fits(1)) return;
+    let lo = 0.3;
+    let hi = 1;
+    for (let i = 0; i < 9; i++) {
+      const mid = (lo + hi) / 2;
+      if (fits(mid)) lo = mid;
+      else hi = mid;
+    }
+    inner.style.zoom = String(lo);
+  }, []);
+  const fitKey = `${item?.id ?? ""}|${stillOwed ? 1 : 0}|${target}|${locale}`;
+  useLayoutEffect(() => {
+    fitText();
+    const box = fitBodyRef.current;
+    if (!box || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(fitText);
+    ro.observe(box);
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      void document.fonts.ready.then(fitText);
+    }
+    return () => ro.disconnect();
+  }, [fitText, fitKey, finished]);
+
   if (finished) {
     return <DoneScreen title={title} onExit={onExit} />;
   }
@@ -197,7 +235,7 @@ export function DhikrReciter({
   const counter = t("adhkar.progress", { current: digits.format(index + 1), total: digits.format(items.length) });
 
   return (
-    <div className="mt-5 animate-fade-up">
+    <div className="mt-2 animate-fade-up">
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
@@ -221,12 +259,14 @@ export function DhikrReciter({
 
       {/* Listening: a real reciter for the Quran cards, an explicitly labelled
           automatic reading for the hadith ones. No voice list, no TTS names. */}
-      <DhikrAudio item={item} />
+      <div className="[@media(max-height:780px)]:hidden">
+        <DhikrAudio item={item} />
+      </div>
 
       {/* page card — one fixed frame for every dhikr, so the screen never
           changes size when the reader moves to a longer or shorter text. Long
-          adhkar scroll inside the frame instead of stretching the card. */}
-      <div className="relative mt-5 [perspective:1200px]">
+          adhkar are scaled to fit the frame, never scrolled. */}
+      <div className="relative mt-3 [perspective:1200px]">
         <div
           key={item.id}
           className={
@@ -246,10 +286,9 @@ export function DhikrReciter({
         >
           <Card
             className={`
-              flex flex-col overflow-hidden p-0
+              flex h-[clamp(200px,calc(100dvh-512px),560px)] flex-col overflow-hidden p-0 [@media(max-height:780px)]:h-[clamp(150px,calc(100dvh-390px),560px)]
               ${item.type === "quran" ? "border-2 border-gold/50 bg-gold-soft/40" : ""}
             `}
-            style={{ height: "clamp(340px, 52dvh, 520px)" }}
           >
             <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-5 pt-5">
               <span className="rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-black text-gold-strong">
@@ -268,7 +307,7 @@ export function DhikrReciter({
             {/* Tasbih ring: the count left is the thing the reader actually
                 looks at, so it gets the largest number on the page. */}
             {target > 1 && (
-              <div className="mt-4 flex shrink-0 flex-col items-center">
+              <div className="mt-2 flex shrink-0 flex-col items-center">
                 <div
                   role="progressbar"
                   aria-valuemin={0}
@@ -278,19 +317,19 @@ export function DhikrReciter({
                 >
                   <ProgressRing
                     percent={percent}
-                    size={124}
-                    stroke={9}
+                    size={64}
+                    stroke={6}
                     track="var(--surface-2)"
                     label={
                       <span className="flex flex-col items-center leading-none">
-                        <span className="text-[34px] font-black tabular-nums text-gold-strong">
+                        <span className="text-[22px] font-black tabular-nums text-gold-strong">
                           {digits.format(current)}
                         </span>
                       </span>
                     }
                   />
                 </div>
-                <p className="mt-2 text-xs font-bold text-muted">
+                <p className="mt-1 text-xs font-bold text-muted">
                   {stillOwed
                     ? t("adhkar.remaining", { n: remaining })
                     : t("adhkar.done")}
@@ -300,8 +339,8 @@ export function DhikrReciter({
 
             {/* The body scrolls inside the fixed frame; when the dhikr is short
                 it is centred, so short and long adhkar share the same shape. */}
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-              <div className="flex min-h-full flex-col justify-center px-5 pb-5 pt-4">
+            <div ref={fitBodyRef} className="flex min-h-0 flex-1 flex-col justify-center overflow-hidden">
+              <div ref={fitInnerRef} className="flex shrink-0 flex-col justify-center px-5 pb-4 pt-3">
                 {item.title && (
                   <p className="mb-3 text-center text-base font-black text-gold-strong">
                     {item.title}
@@ -335,9 +374,7 @@ export function DhikrReciter({
         </div>
       </div>
 
-      <p className="mt-5 text-center text-xs font-bold text-muted">
-        {stillOwed ? t("adhkar.tapHint") : isLast ? t("adhkar.finish") : t("adhkar.next")}
-      </p>
+
 
 
       {/* Done button: muted until pressed, then it lights up. The `pressed`
@@ -350,7 +387,7 @@ export function DhikrReciter({
         }}
         onPointerDown={lightUp}
         className={`
-          mx-auto mt-3 flex h-14 w-44 items-center justify-center gap-2
+          mx-auto mt-2 flex h-12 w-44 items-center justify-center gap-2
           rounded-3xl border transition-[transform,background-color,box-shadow,color] duration-200
           active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
           ${
@@ -366,7 +403,7 @@ export function DhikrReciter({
 
       {/* Page controls: forward even if the dhikr is unfinished, and back to
           re-read. RTL shows "previous" on the right, like a book. */}
-      <div className="mt-4 flex items-center justify-center gap-3">
+      <div className="mt-3 flex items-center justify-center gap-3">
         <button
           type="button"
           onClick={() => go(-1)}

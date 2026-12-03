@@ -297,8 +297,11 @@ const FROZEN_HASHES = {
      Remaining actions unchanged.
      Re-pinned 2026-12-03 (1.5.1): header shows the exact ayah, the page fit
      re-measures after the bars slide, long press opens the ayah options and a
-     plain tap only toggles the tools. */
-  "src/components/views/MushafReader.tsx": "f020f44ca77f8310",
+     plain tap only toggles the tools.
+     Re-pinned 2026-12-03 (1.5.2): the bare header is clipped to its first row
+     so its hidden tools row no longer covers the top lines of the page; the
+     page box uses less paper halo and gap so the text is larger. */
+  "src/components/views/MushafReader.tsx": "32453fcf791afee7",
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for
