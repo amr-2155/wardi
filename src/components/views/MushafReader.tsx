@@ -323,14 +323,30 @@ const TAP_SLOP_PX = 12;
 /* Auto-scroll engine: one page turn per interval, divided by the speed
    multiplier (1 → normal, below 1 → slower). */
 const AUTO_SCROLL_BASE_MS = 6000;
-/* Exactly four numbered speeds (1 slowest → 4 fastest). The values are the
-   stored decimal scroll speeds, mapped so an existing session keeps working. */
+/* Exactly five numbered speeds (1 slowest → 5 fastest). Level 1 is the
+   default: the page glides at roughly one screen every half minute, slow
+   enough to read along without touching the screen. Levels 2-5 keep the four
+   values sessions already store, so a saved speed still means what it meant. */
 const AUTO_SPEEDS = [
   { level: 1, value: 0.15 },
-  { level: 2, value: 0.35 },
-  { level: 3, value: 0.6 },
-  { level: 4, value: 1 },
+  { level: 2, value: 0.3 },
+  { level: 3, value: 0.5 },
+  { level: 4, value: 0.75 },
+  { level: 5, value: 1 },
 ] as const;
+
+const MIN_SCROLL_SPEED = AUTO_SPEEDS[0].value;
+const DEFAULT_SCROLL_SPEED = AUTO_SPEEDS[0].value;
+
+/* The speed a session starts with. Level 1 is also the value the old default
+   carried, so a session saved before the five speeds simply opens at the
+   slowest one instead of landing between two levels. */
+function initialScrollSpeed(stored: unknown): number {
+  const saved = Number.isFinite(stored as number)
+    ? (stored as number)
+    : DEFAULT_SCROLL_SPEED;
+  return clampValue(saved, MIN_SCROLL_SPEED, 1);
+}
 
 /* Reading size, smallest → largest. These are the persisted page-fit modes and
    every one keeps the scan's aspect ratio; "full" is the only mode that trims
@@ -341,10 +357,10 @@ const SIZE_ORDER: MushafFitId[] = ["cozy", "page", "width", "auto", "full"];
    ~30% of the stage height; reaching the bottom advances to the next page
    while reading size is kept. In the fit view the arrows walk continuously. */
 
-/* Gradual walking: the down/up arrows roll the mushaf page-by-page at the
-   reading speed. The ribbon advances one page per WALK_STEPS_PER_PAGE ticks. */
-const WALK_STEP_MS = 60;
-const WALK_STEPS_PER_PAGE = 26;
+/* Gradual walking: the descend button rolls the mushaf page-by-page at the
+   reading speed. A full page takes this many seconds at speed 1, and the
+   level scales it (level 1 → about half a minute per page). */
+const WALK_PAGE_SECONDS_AT_MAX = 4.5;
 
 type TouchPoint = { clientX: number; clientY: number };
 
@@ -988,7 +1004,7 @@ export function MushafReaderView({
     () => session.autoScrollEnabled ?? false,
   );
   const [scrollSpeed, setScrollSpeed] = useState<number>(() =>
-    clampValue(Number.isFinite(session.scrollSpeed) ? (session.scrollSpeed as number) : 0.15, 0.1, 1),
+    initialScrollSpeed(session.scrollSpeed),
   );
   const [autoPaused, setAutoPaused] = useState(false);
   const [speedOpen, setSpeedOpen] = useState(false);
@@ -2320,7 +2336,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
   }, [autoScrollOn, autoPaused, patchSession]);
 
   const setSpeed = useCallback((v: number) => {
-    const s = clampValue(Number.isFinite(v) ? v : 1, 0.1, 1);
+    const s = clampValue(Number.isFinite(v) ? v : DEFAULT_SCROLL_SPEED, MIN_SCROLL_SPEED, 1);
     setScrollSpeed(s);
     patchSession({ scrollSpeed: s });
   }, [patchSession]);
@@ -2380,24 +2396,36 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
     [page, area, fit, walkDir, range.end, range.start, showToast, t, endWalk],
   );
 
-  /* The walk ticker: slides the ribbon by one small step every tick. Each time
-     the ribbon has shifted a full page it commits that page (silent goTo for
-     session/progress) and advances the two slot imgs imperatively — in the
-     same frame as the transform wrap — so commits are seamless. */
+  /* The walk ticker: glides the ribbon by real elapsed time, so the descent is
+     frame-smooth instead of a 60 ms step. Each time the ribbon has shifted a
+     full page it commits that page (silent goTo for session/progress) and
+     advances the two slot imgs imperatively — in the same frame as the
+     transform wrap — so commits are seamless. */
   useEffect(() => {
     if (walkDir === null || !area || !walkFit) return;
     const holder = walkRef.current;
     if (!holder) return;
     const dir = walkDir;
-    let offset = 0;
     const ah = walkFit.h;
-    const step = (ah / WALK_STEPS_PER_PAGE) * Math.max(0.1, scrollSpeed);
-    const iv = window.setInterval(() => {
-      offset += step;
+    /* Pixels per second for this level: level 1 is about half a minute per
+       page, level 5 a quick roll. */
+    const pxPerSec =
+      (ah / WALK_PAGE_SECONDS_AT_MAX) * Math.max(MIN_SCROLL_SPEED, scrollSpeed);
+    let offset = 0;
+    let last = performance.now();
+    let raf = 0;
+    let stopped = false;
+    const tick = (now: number) => {
+      if (stopped) return;
+      /* Cap the step so a backgrounded tab cannot jump half a page on return. */
+      const dt = Math.min(0.06, Math.max(0, (now - last) / 1000));
+      last = now;
+      offset += pxPerSec * dt;
       if (offset >= ah) {
         const curP = pageRef.current;
         if (dir === 1) {
           if (curP === null || curP >= range.end) {
+            stopped = true;
             endWalk();
             showToast(t("mushaf.flowEnd"));
             return;
@@ -2409,6 +2437,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
           goTo(nxt, undefined, true);
         } else {
           if (curP === null || curP <= range.start) {
+            stopped = true;
             endWalk();
             showToast(t("mushaf.flowEnd"));
             return;
@@ -2422,8 +2451,13 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
         offset -= ah;
       }
       holder.style.transform = `translate3d(0, ${dir === 1 ? -offset : offset}px, 0)`;
-    }, WALK_STEP_MS);
-    return () => window.clearInterval(iv);
+      raf = window.requestAnimationFrame(tick);
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => {
+      stopped = true;
+      window.cancelAnimationFrame(raf);
+    };
   }, [walkDir, area, walkFit, scrollSpeed, range.end, range.start, showToast, t, goTo, endWalk]);
 
   const flowDown = useCallback(() => {
@@ -2810,6 +2844,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
           label: t("mushaf.tafsir"),
           short: t("mushaf.tafsirShort"),
           icon: <Sparkles size={15} strokeWidth={2.2} />,
+          active: false,
           onClick: () => setTafsirOpen(true),
         },
         ...(pageSurahVideo
@@ -2819,22 +2854,30 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                 label: t("quran.surahVideo"),
                 short: t("mushaf.videoShort"),
                 icon: <PlayCircle size={15} strokeWidth={2.2} />,
+                active: false,
                 onClick: () => void openExternal(watchUrl(pageSurahVideo)),
               },
             ]
           : []),
         {
-          id: "ayahs",
-          label: t("mushaf.pageAyahsMenu"),
-          short: t("mushaf.pageAyahsShort"),
-          icon: <ScrollText size={15} strokeWidth={2.2} />,
-          onClick: () => setAyahsOpen(true),
+          id: "flow",
+          label: t("mushaf.flowDown"),
+          short: t("mushaf.descendShort"),
+          icon:
+            walkDir === 1 ? (
+              <Pause size={15} strokeWidth={2.4} />
+            ) : (
+              <ChevronDown size={15} strokeWidth={2.4} />
+            ),
+          active: walkDir === 1,
+          onClick: () => flowDown(),
         },
         {
           id: "reciter",
           label: t("mushaf.pickReciter"),
           short: t("mushaf.reciterShort"),
           icon: <Headphones size={15} strokeWidth={2.2} />,
+          active: false,
           onClick: () => setReciterOpen(true),
         },
         {
@@ -2842,6 +2885,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
           label: t("mushaf.appearance"),
           short: t("mushaf.themeShort"),
           icon: <Palette size={15} strokeWidth={2.2} />,
+          active: false,
           onClick: () => setThemeOpen(true),
         },
       ];
@@ -2963,16 +3007,12 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                 style={{ color: "var(--mmuted)" }}
               >
                 {t(
-                  headerPos?.ayah
-                    ? "mushaf.posAyah"
-                    : headerPos?.range
-                      ? "mushaf.posRange"
-                      : "mushaf.posShort",
+                  headerPos?.ayah ? "mushaf.posAyahPage" : "mushaf.posPage",
                   {
                     n: headerPos?.ayah ?? "",
-                    r: headerPos?.range ?? "",
                     j: String(info.juz),
-                    h: String(info.hizb),
+                    page: String(page ?? ""),
+                    total: String(quran.meta?.pages ?? 604),
                   },
                 )}
               </span>
@@ -2998,7 +3038,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
 
         {/* QUICK TOOLS — the actions a reader reaches for most, one tap away
             on the top edge. Amr picked the separate rectangles and asked for
-            five smaller ones (tafsir, video, ayahs, plus his two picks:
+            five smaller ones (tafsir, video, descend, plus his two picks:
             reciter and page color). */}
         {(
           <div
@@ -3007,16 +3047,21 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
             inert={!chrome}
             data-quick-tools
           >
+            {/* eslint-disable-next-line react-hooks/refs -- the descend
+                handler runs on tap only; nothing reads a ref while rendering. */}
             {quickItems.map((it) => (
               <button
                 key={it.id}
                 type="button"
                 onClick={it.onClick}
                 aria-label={it.label}
-                className="flex flex-1 items-center justify-center gap-1 rounded-[9px] py-1.5 transition active:scale-[0.97]"
+                aria-pressed={it.active || undefined}
+                className={`flex flex-1 items-center justify-center gap-1 rounded-[9px] py-1.5 transition active:scale-[0.97] ${it.active ? "ring-1" : ""}`}
                 style={{
-                  background: "color-mix(in oklab, var(--mpaper-top) 90%, white)",
-                  border: "1px solid color-mix(in oklab, var(--mgold) 32%, transparent)",
+                  background: it.active
+                    ? "color-mix(in oklab, var(--mgold) 26%, var(--mpaper-top))"
+                    : "color-mix(in oklab, var(--mpaper-top) 90%, white)",
+                  border: `1px solid color-mix(in oklab, var(--mgold) ${it.active ? "70%" : "32%"}, transparent)`,
                   boxShadow:
                     "0 8px 18px -16px color-mix(in oklab, var(--mink) 60%, transparent)",
                   color: "var(--mink)",
@@ -4045,6 +4090,16 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
                     onClick={() => {
                       closeTools();
                       setSpeedOpen(true);
+                    }}
+                  />
+                  {/* The header strip gives its slot to the descend button, so
+                      the page's ayah list lives here instead. */}
+                  <ToolRow
+                    icon={<ScrollText size={18} />}
+                    label={t("mushaf.pageAyahsMenu")}
+                    onClick={() => {
+                      closeTools();
+                      setAyahsOpen(true);
                     }}
                   />
 

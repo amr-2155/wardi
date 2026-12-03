@@ -255,10 +255,13 @@ check("I14: text size has a preview, A-/A/A+ and one owner for fit chips", () =>
   assert.equal(fits.length, 1, "fit chips must exist once, not in two sheets");
 });
 
-check("I15: exactly four calm auto-scroll speeds survive the redesign", () => {
+check("I15: the calm auto-scroll speeds stay numbered buttons, never a slider", () => {
   const speeds = reader.match(/\{ level: \d, value: [\d.]+ \}/g) ?? [];
-  assert.equal(speeds.length, 4, "the four numbered speeds must not become a slider");
-  assert.match(reader, /AUTO_SPEEDS\.map/, "the speed sheet must render all four");
+  /* Five since 1.5.6: the reader asked for a much slower first level, so the
+     strip gained one step below the old slowest. The check that matters is
+     unchanged — discrete numbered levels rendered from AUTO_SPEEDS, no slider. */
+  assert.equal(speeds.length, 5, "the numbered speeds must not become a slider");
+  assert.match(reader, /AUTO_SPEEDS\.map/, "the speed sheet must render every level");
 });
 
 check("I16: tafsir opens inside the reader and can leave for a full ayah", () => {

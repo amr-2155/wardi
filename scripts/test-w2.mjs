@@ -301,8 +301,12 @@ const FROZEN_HASHES = {
      Re-pinned 2026-12-03 (1.5.2): the bare header is clipped to its first row
      so its hidden tools row no longer covers the top lines of the page; the
      page box uses less paper halo and gap so the text is larger.
-     Re-pinned 2026-12-03 (1.5.4): no hairline or shadow under the bare header. */
-  "src/components/views/MushafReader.tsx": "e226d7155596fb8c",
+     Re-pinned 2026-12-03 (1.5.4): no hairline or shadow under the bare header.
+     Re-pinned 2026-12-03 (1.5.6): the position line drops the ayah range and
+     reads juz + page of 604; the header's ayahs card became a descend button
+     that starts the gradual walk, and the walk now moves by real elapsed time
+     on five speeds (1 is the slowest and the default). */
+  "src/components/views/MushafReader.tsx": "38d500665fcc1f24",
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for

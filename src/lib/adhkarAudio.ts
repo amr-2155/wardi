@@ -37,12 +37,25 @@ import { isOnline } from "@/lib/net/connectivity";
 
 /**
  * The reciters offered here are exactly the Quran.com ids we have verified to
- * serve a per-ayah file for every verse the adhkar reference. All five are
- * well-known murattal recitations; no name is added to this list unless its
- * recordings really exist. They apply to the Quran cards only: the hadith
- * recordings come from Hisn al-Muslim, whose reciter is fixed.
+ * serve a per-ayah file for every verse the adhkar reference: all 21 verses
+ * were downloaded from each one before it was listed. The list grew to nine in
+ * 1.5.6 so the reader can pick the calm one by ear — measured from slowest to
+ * fastest they are Al-Husary (12), AbdulBaset (2), Minshawi (9), Alafasy (7),
+ * Shatri (4), Rifai (5), Sudais (3), Shuraym (10). They apply to the Quran
+ * cards only: the hadith recordings come from Hisn al-Muslim, whose reciter
+ * is fixed.
  */
-export const ADHKAR_RECITER_IDS = ["7", "3", "4", "9", "5"] as const;
+export const ADHKAR_RECITER_IDS = [
+  "7",
+  "3",
+  "4",
+  "9",
+  "5",
+  "2",
+  "6",
+  "10",
+  "12",
+] as const;
 
 export type AdhkarReciterId = (typeof ADHKAR_RECITER_IDS)[number];
 

@@ -12,6 +12,7 @@ import {
   useAdhkarAudio,
 } from "@/lib/adhkarAudio";
 import { useLocale } from "@/lib/locale";
+import { usesArchiveVoice } from "@/lib/audio/hisnmuslim";
 
 /**
  * The adhkar player.
@@ -104,7 +105,9 @@ export function DhikrAudio({
       ? mine && audio.reciterId
         ? adhkarReciters(locale).find((r) => r.id === audio.reciterId)?.name ?? ""
         : adhkarReciters(locale).find((r) => r.id === reciter)?.name ?? ""
-      : t("adhkar.audioReciterHisn");
+      : usesArchiveVoice(item.hisnId as number)
+        ? t("adhkar.audioReciterArchive")
+        : t("adhkar.audioReciterHisn");
 
   return (
     <div className="mt-3 rounded-2xl border border-line bg-surface px-3 py-3">
@@ -135,7 +138,10 @@ export function DhikrAudio({
           </>
         ) : (
           <span className="flex-1 truncate text-[11px] font-bold text-muted">
-            {t("adhkar.audioReciterLabel")}: {t("adhkar.audioReciterHisn")}
+            {t("adhkar.audioReciterLabel")}:{" "}
+            {item.hisnId !== undefined && usesArchiveVoice(item.hisnId)
+              ? t("adhkar.audioReciterArchive")
+              : t("adhkar.audioReciterHisn")}
           </span>
         )}
         {button}
@@ -153,7 +159,11 @@ export function DhikrAudio({
       )}
 
       <p className="mt-1 text-[10px] text-muted">
-        {source === "quran" ? t("adhkar.audioCredit") : t("adhkar.audioCreditHisn")}
+        {source === "quran"
+          ? t("adhkar.audioCredit")
+          : item.hisnId !== undefined && usesArchiveVoice(item.hisnId)
+            ? t("adhkar.audioCreditArchive")
+            : t("adhkar.audioCreditHisn")}
       </p>
     </div>
   );

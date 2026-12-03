@@ -631,7 +631,13 @@ check("F3: only reciters that exist in the provider table can be offered", () =>
   const offered = AUDIO_LIB.match(/ADHKAR_RECITER_IDS = \[([^\]]+)\]/);
   assert.ok(offered, "the offered reciter list is missing");
   const offeredIds = [...offered[1].matchAll(/"(\d+)"/g)].map((m) => m[1]);
-  assert.deepEqual(offeredIds, ["7", "3", "4", "9", "5"], "the verified five must be exactly these");
+  /* Nine since 1.5.6: the reader asked to choose the calm voice by ear, and
+     every one of these was checked to serve all 21 adhkar verses. */
+  assert.deepEqual(
+    offeredIds,
+    ["7", "3", "4", "9", "5", "2", "6", "10", "12"],
+    "the verified nine must be exactly these",
+  );
   for (const id of offeredIds) {
     assert.ok(ids.includes(id), `reciter ${id} is offered but missing from RECITER_MAP`);
   }
@@ -651,7 +657,7 @@ check("F4: every recording is a real recitation — no synthesized voice anywher
   assert.match(AUDIO_LIB, /hisnAudioUrl\(/, "a hadith card must play its Hisn recording");
   assert.match(HISN_LIB, /hisnmuslim\.com\/audio\/ar\//, "the verified host must be the source");
   assert.match(HISN_LIB, /export function hisnAudioUrl/, "the URL must be a pure, testable builder");
-  assert.equal(hisnmuslim.hisnAudioUrl(79), "https://www.hisnmuslim.com/audio/ar/79.mp3",
+  assert.equal(hisnmuslim.hisnAudioUrl(79), "https://archive.org/download/hisnulmuslim_202010/sound79.mp3",
     "the builder must produce the exact file a card requests");
   /* A card with no verified recording offers no control at all. */
   assert.match(AUDIO_UI, /if \(!canPlayDhikr\(item\)\) return null;/,
@@ -797,9 +803,17 @@ check("F11: every hadith card either plays a verified recording or is explicitly
     recorded += 1;
     assert.ok(Number.isInteger(item.hisnId) && item.hisnId > 0 && item.hisnId < 300,
       `${item.id} has an implausible Hisn id: ${item.hisnId}`);
-    assert.equal(hisnmuslim.hisnAudioUrl(item.hisnId),
-      `https://www.hisnmuslim.com/audio/ar/${item.hisnId}.mp3`,
-      `${item.id} builds the wrong recording URL`);
+    /* The card plays from the uncredited archive set only for the ids whose
+       file was transcribed and matched word for word; everything else stays on
+       the credited hisnmuslim.com recording. */
+    const archive = hisnmuslim.usesArchiveVoice(item.hisnId);
+    assert.equal(
+      hisnmuslim.hisnAudioUrl(item.hisnId),
+      archive
+        ? `https://archive.org/download/hisnulmuslim_202010/sound${item.hisnId}.mp3`
+        : `https://www.hisnmuslim.com/audio/ar/${item.hisnId}.mp3`,
+      `${item.id} builds the wrong recording URL`,
+    );
   }
   assert.equal(recorded, hadith.length - HISN_UNAVAILABLE.length,
     "a recorded hadith card was lost");
