@@ -537,16 +537,15 @@ function PlayOrb({ size = 24 }: { size?: number }) {
       aria-hidden
       style={{
         overflow: "visible",
-        ["--orb" as string]: "color-mix(in srgb, var(--mgold) 45%, #ffb81c)",
-        filter:
-          "drop-shadow(0 0 4px var(--orb)) drop-shadow(0 0 12px var(--orb)) drop-shadow(0 0 24px var(--orb))",
+        ["--orb" as string]: "var(--mgold)",
+        filter: "drop-shadow(0 0 5px color-mix(in srgb, var(--orb) 45%, transparent))",
       }}
     >
       <defs>
         <radialGradient id="wardi-disc" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="color-mix(in srgb, var(--orb) 60%, #fff27a)" />
+          <stop offset="0" stopColor="color-mix(in srgb, var(--orb) 75%, #fff)" />
           <stop offset="0.75" stopColor="var(--orb)" />
-          <stop offset="1" stopColor="color-mix(in srgb, var(--orb) 88%, #fff)" />
+          <stop offset="1" stopColor="color-mix(in srgb, var(--orb) 92%, #000)" />
         </radialGradient>
       </defs>
       <circle cx="24" cy="24" r="22" fill="url(#wardi-disc)" />
@@ -1874,11 +1873,12 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
          lines while they show. */
       const hdr = headerRef.current;
       const firstRow = hdr?.firstElementChild as HTMLElement | null;
-      const top =
-        hdr && firstRow
-          ? parseFloat(getComputedStyle(hdr).paddingTop || "0") + firstRow.offsetHeight
-          : 0;
-      const bot = Math.min(footerRef.current?.offsetHeight ?? 0, 22);
+      /* Round 43 (Amr, 2026-12-05: no ayah may ever be covered by a bar): the
+         reservation is the bars' FULL height, whether they show or not, so the
+         page always sits between them and still never moves on a tap. */
+      void firstRow;
+      const top = hdr ? hdr.scrollHeight : 0;
+      const bot = footerRef.current?.offsetHeight ?? 0;
       shell.style.setProperty("--mushaf-bar-top-h", `${top}px`);
       shell.style.setProperty("--mushaf-bar-bot-h", `${bot}px`);
     };
@@ -3095,7 +3095,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             reciter and page color). */}
         {(
           <div
-            className={`mb-0.5 flex items-stretch gap-1 px-3 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+            className={`mb-0.5 grid grid-flow-col auto-cols-fr items-stretch gap-1 px-3 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
             aria-hidden={!chrome}
             inert={!chrome}
             data-quick-tools
@@ -3109,7 +3109,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                 onClick={it.onClick}
                 aria-label={it.label}
                 aria-pressed={it.active || undefined}
-                className={`flex flex-1 items-center justify-center gap-1 rounded-[9px] py-1 transition active:scale-[0.97] ${it.active ? "ring-1" : ""}`}
+                className={`flex h-7 min-w-0 items-center justify-center gap-1 rounded-[8px] px-1 transition active:scale-[0.97] ${it.active ? "ring-1" : ""}`}
                 style={{
                   background: it.active
                     ? "color-mix(in oklab, var(--mgold) 26%, var(--mpaper-top))"
@@ -3134,7 +3134,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
 
         {/* SCROLL SPEED — visible choices for the descend button (round 41) */}
         <div
-          className={`mb-0.5 flex items-stretch gap-1 px-3 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+          className={`mb-1 flex items-center gap-1 px-3 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
           aria-hidden={!chrome}
           inert={!chrome}
           data-speed-row
@@ -3154,7 +3154,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                 aria-pressed={on}
                 aria-label={`${t("mushaf.speedTitle")} ${level}`}
                 onClick={() => setSpeed(value)}
-                className="flex h-6 flex-1 items-center justify-center rounded-[8px] text-[12px] font-black leading-none transition active:scale-[0.97]"
+                className="flex h-6 flex-1 items-center justify-center rounded-[8px] text-[11px] font-black leading-none transition active:scale-[0.97]"
                 style={{
                   background: on
                     ? "color-mix(in oklab, var(--mgold) 26%, var(--mpaper-top))"
