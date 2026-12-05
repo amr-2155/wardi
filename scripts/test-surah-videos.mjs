@@ -99,13 +99,18 @@ check("V3: the watch URL is built from the id, not stored twice", () => {
 check("V4: both readers offer it, and it opens outside the app", () => {
   const reader = read("src/components/views/QuranReader.tsx");
   assert.ok(reader.includes("videoForSurah(chapterId)"), "the surah reader must look up its own video");
-  assert.ok(reader.includes("openExternal(watchUrl(chapterVideo))"), "it must open the link externally");
+  /* 1.5.22: the button opens a sheet with two choices: the YouTube app, or
+     YouTube's own embedded player. The external open lives in the sheet. */
+  assert.ok(reader.includes("SurahVideoSheet"), "the surah reader must offer the two-choice sheet");
   assert.ok(reader.includes('t("quran.surahVideo")'), "the button must be labelled");
-  assert.ok(reader.includes("videoFailed"), "a failed open must say so");
+  const sheet = read("src/components/SurahVideoSheet.tsx");
+  assert.ok(sheet.includes("openExternal(watchUrl(video))"), "the sheet must open the link externally");
+  assert.ok(sheet.includes("quran.videoFailed"), "a failed open must say so");
+  assert.ok(sheet.includes("youtube-nocookie.com/embed/"), "the in-app choice must use YouTube's own embed");
 
   const mushaf = read("src/components/views/MushafReader.tsx");
   assert.ok(mushaf.includes("videoForSurah(first.chapterId)"), "the mushaf must resolve the page's surah");
-  assert.ok(mushaf.includes("openExternal(watchUrl(pageSurahVideo))"));
+  assert.ok(mushaf.includes("SurahVideoSheet"), "the mushaf must offer the two-choice sheet");
 
   const link = read("src/lib/externalLink.ts");
   assert.ok(link.includes("openUrl({ url })"), "the native bridge must be used on device");

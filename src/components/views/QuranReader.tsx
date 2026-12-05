@@ -6,8 +6,8 @@ import { DatasetNotice } from "@/components/DatasetNotice";
 import { SurahBadge, VerseText } from "@/components/quran";
 import { AyahActionsSheet } from "@/components/views/AyahActionsSheet";
 import { useLocale } from "@/lib/locale";
-import { openExternal } from "@/lib/externalLink";
-import { videoForSurah, watchUrl } from "@/data/surahVideos";
+import { SurahVideoSheet } from "@/components/SurahVideoSheet";
+import { videoForSurah } from "@/data/surahVideos";
 import { PlayCircle } from "lucide-react";
 import type { QuranData } from "@/hooks/useQuran";
 
@@ -32,7 +32,7 @@ export function QuranReaderView({
   /* The verified explanation video for this surah, if one exists. No entry
      means no button: the app never sends him to a video it has not checked. */
   const chapterVideo = videoForSurah(chapterId);
-  const [videoFailed, setVideoFailed] = useState(false);
+  const [videoSheet, setVideoSheet] = useState(false);
   const highlightEl = useRef<HTMLDivElement | null>(null);
   /* Tapped verse awaiting its actions menu. The sheet (not immediate
      navigation) is the tap response, so quick actions stay one tap away
@@ -95,12 +95,7 @@ export function QuranReaderView({
         <>
           <button
             type="button"
-            onClick={() => {
-              setVideoFailed(false);
-              void openExternal(watchUrl(chapterVideo)).then((ok) => {
-                if (!ok) setVideoFailed(true);
-              });
-            }}
+            onClick={() => setVideoSheet(true)}
             className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 text-start shadow-sm transition active:scale-[0.98]"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ff0000]/10 text-[#ff0000]">
@@ -116,10 +111,8 @@ export function QuranReaderView({
               </span>
             </span>
           </button>
-          {videoFailed && (
-            <p className="mt-1.5 text-center text-[11px] font-bold text-danger">
-              {t("quran.videoFailed")}
-            </p>
+          {videoSheet && (
+            <SurahVideoSheet video={chapterVideo} onClose={() => setVideoSheet(false)} />
           )}
         </>
       )}

@@ -47,8 +47,8 @@ import {
   type MushafThemeId,
 } from "@/lib/quran/readerTheme";
 import { getGlobalId, resolveAyah } from "@/lib/quran/validate";
-import { openExternal } from "@/lib/externalLink";
-import { videoForSurah, watchUrl } from "@/data/surahVideos";
+import { SurahVideoSheet } from "@/components/SurahVideoSheet";
+import { videoForSurah } from "@/data/surahVideos";
 import { getGlobalIdOfRef } from "@/lib/quran/search";
 import { makeNormalizedIndex } from "@/lib/quran/normalize";
 import { highlightSegments } from "@/lib/quran/highlight";
@@ -243,6 +243,13 @@ function measureGlyphBox(origin: HTMLImageElement | HTMLCanvasElement): GlyphBox
   }
 }
 
+/* Paper halo kept around the glyph ink (page-image pixels), and the gap between
+   the gold frame and the ink: 2 mm (12.6 px at 6.3 px per mm). An Android WebView CSS pixel is 1/160 inch
+   (6.3 px per mm), so 2 mm is 12.6 px, the same on all four sides. */
+const GLYPH_HALO_X = 6;
+const GLYPH_HALO_Y = 5;
+const FRAME_GAP_PX = 10.6;
+
 function fitGlyph(
   area: { w: number; h: number },
   mode: MushafFitId,
@@ -258,8 +265,8 @@ function fitGlyph(
      whole, and the non-fill modes also keep the ink inside the gold frame
      (inset 10px) with a little air around it. "full" stays edge-to-edge — its
      documented trade — and the halo alone protects its glyphs. */
-  const HALO_X = 6;
-  const HALO_Y = 5;
+  const HALO_X = GLYPH_HALO_X;
+  const HALO_Y = GLYPH_HALO_Y;
   const l = whole ? 0 : Math.max(0, box.l - HALO_X);
   const r = whole ? PAGE_W : Math.min(PAGE_W, box.r + HALO_X);
   const tp = whole ? 0 : Math.max(0, box.t - HALO_Y);
@@ -724,6 +731,7 @@ export function MushafReaderView({
   const [toolsOpen, setToolsOpen] = useState(false);
   const [textSizeOpen, setTextSizeOpen] = useState(false);
   const [tafsirOpen, setTafsirOpen] = useState(false);
+  const [videoSheetOpen, setVideoSheetOpen] = useState(false);
   /* Round 31 added per-ayah tap; round 32 (Amr, 2026-12-03) moved that to the
      long-press: a single tap anywhere on the page toggles the tools bar, and
      holding a finger on an ayah opens that ayah alone. */
@@ -2926,7 +2934,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                 short: t("mushaf.videoShort"),
                 icon: <PlayCircle size={15} strokeWidth={2.2} />,
                 active: false,
-                onClick: () => void openExternal(watchUrl(pageSurahVideo)),
+                onClick: () => setVideoSheetOpen(true),
               },
             ]
           : []),
@@ -3150,7 +3158,9 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
           </div>
         )}
 
-        {/* SCROLL SPEED — visible choices for the descend button (round 41) */}
+        {/* SCROLL SPEED — visible choices for the descend button (round 41);
+            shown only while the descend walk is running (Amr, 1.5.22) */}
+        {walkDir === 1 && (
         <div
           className={`mb-1 flex items-center gap-1 px-3 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
           aria-hidden={!chrome}
@@ -3186,6 +3196,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             );
           })}
         </div>
+        )}
 
       </header>
 
@@ -3221,10 +3232,13 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             /* The gold frame hugs the page by about 3 mm on all four sides
                (Amr, 1.5.21), so it never reaches the ayahs. */
             style={
-              fit && mushafTheme !== "dark"
+              fit && glyph && mushafTheme !== "dark" && fitMode !== "page" && fitMode !== "full"
                 ? ({
-                    "--mframe-w": `${fit.w + 24}px`,
-                    "--mframe-h": `${fit.h + 24}px`,
+                    /* frame = ink box + 2 mm each side + its own 1px border;
+                       the halo the fit keeps around the ink is taken off so
+                       the gap is measured to the ink itself. */
+                    "--mframe-w": `${fit.w - 2 * GLYPH_HALO_X * (fit.imgW / PAGE_W) + 2 * FRAME_GAP_PX + 2}px`,
+                    "--mframe-h": `${fit.h - 2 * GLYPH_HALO_Y * (fit.imgH / PAGE_H) + 2 * FRAME_GAP_PX + 2}px`,
                   } as CSSProperties)
                 : undefined
             }
@@ -3881,6 +3895,10 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             />
           </div>
         </footer>
+      )}
+
+      {videoSheetOpen && pageSurahVideo && (
+        <SurahVideoSheet video={pageSurahVideo} onClose={() => setVideoSheetOpen(false)} />
       )}
 
       {/* PAGE INFO SHEET */}
