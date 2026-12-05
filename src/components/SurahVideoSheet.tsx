@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, PlayCircle, X } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
 import { videoForSurah, watchUrl } from "@/data/surahVideos";
@@ -10,15 +10,10 @@ import { useLocale } from "@/lib/locale";
 import { TafsirAudioPanel } from "@/components/TafsirAudioPanel";
 import { tafsirAudioAvailable } from "@/lib/tafsirAudio";
 
-/* The two ways to watch a surah explanation (Amr, 1.5.22): open it in the
-   YouTube app, or play it inside Wardi with YouTube's own embedded player.
-   Both go through YouTube itself: nothing is downloaded, copied or re-hosted,
-   so the video, its ads and its channel stay exactly as the owner published
-   them. */
-export function embedUrl(video: SurahVideo): string {
-  return `https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
-}
-
+/* The two ways to follow a surah explanation: open the video in the YouTube
+   app, or (Amr, 1.5.24) listen to the downloaded audio tafsir. The in-app
+   YouTube player was removed on his request. Nothing from YouTube is
+   downloaded, copied or re-hosted. */
 export function SurahVideoSheet({
   video,
   onClose,
@@ -28,7 +23,6 @@ export function SurahVideoSheet({
 }) {
   const { t } = useLocale();
   const ref = useRef<HTMLDivElement>(null);
-  const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   useDialogA11y(true, onClose, ref);
   const openBtn = (
@@ -74,51 +68,19 @@ export function SurahVideoSheet({
             <X size={16} />
           </button>
         </div>
-        {playing ? (
-          <div className="flex flex-col gap-2" data-video-playing>
-            <div
-              className="overflow-hidden rounded-2xl bg-black"
-              style={{ aspectRatio: "16 / 9" }}
-            >
-              <iframe
-                title={video.title}
-                src={embedUrl(video)}
-                className="h-full w-full border-0"
-                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                allowFullScreen
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-            </div>
-            {openBtn}
-            {failed && (
-              <p className="text-center text-[11px] font-bold text-danger">
-                {t("quran.videoFailed")}
-              </p>
-            )}
-          </div>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {openBtn}
-            <button
-              type="button"
-              onClick={() => setPlaying(true)}
-              className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 text-start font-black transition active:scale-[0.98]"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold-strong">
-                <PlayCircle size={18} />
-              </span>
-              <span className="text-xs">{t("quran.videoPlayHere")}</span>
-            </button>
-            {tafsirAudioAvailable(video.surah) && (
-              <TafsirAudioPanel surah={video.surah} />
-            )}
-            {failed && (
-              <p className="text-center text-[11px] font-bold text-danger">
-                {t("quran.videoFailed")}
-              </p>
-            )}
-          </div>
-        )}
+
+        <div className="flex flex-col gap-2">
+          {openBtn}
+
+          {tafsirAudioAvailable(video.surah) && (
+            <TafsirAudioPanel surah={video.surah} />
+          )}
+          {failed && (
+            <p className="text-center text-[11px] font-bold text-danger">
+              {t("quran.videoFailed")}
+            </p>
+          )}
+        </div>
         <p className="mt-2 truncate text-center text-[10px] font-bold text-muted">
           {t("quran.videoBy", { channel: video.channel, views: video.views })}
         </p>

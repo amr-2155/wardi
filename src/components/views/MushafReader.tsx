@@ -2997,7 +2997,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
            14 lost their top line under it). */
         style={{
           paddingTop: "max(0.15rem, var(--mushaf-safe-top))",
-          maxHeight: chrome ? "20rem" : "calc(max(0.15rem, var(--mushaf-safe-top)) + 3.6rem)",
+          maxHeight: chrome ? "20rem" : "calc(max(0.15rem, var(--mushaf-safe-top)) + 2.5rem)",
           overflow: "hidden",
           /* No hairline under the heading, and no shadow edge while bare. */
           borderBottom: 0,
@@ -3070,10 +3070,10 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             onClick={openInfo}
             data-position-pill
             aria-label={t(isQuranMode ? "mushaf.quranPageInfo" : "mushaf.info")}
-            className="mushaf-position-pill mx-auto flex min-w-0 max-w-[76%] flex-col items-center justify-center gap-0 rounded-full px-3.5 py-0.5 text-center transition active:scale-[0.99]"
+            className="mushaf-position-pill mx-auto flex min-w-0 max-w-[78%] flex-row items-baseline justify-center gap-2 rounded-full px-3 py-0.5 text-center transition active:scale-[0.99]"
           >
             <span
-              className="block w-full truncate font-quran text-[15px] leading-[1.5]"
+              className="block max-w-[55%] shrink-0 truncate font-quran text-[15px] leading-[1.5]"
               style={{ color: "var(--mink)" }}
             >
               {info
@@ -3082,7 +3082,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             </span>
             {info && (
               <span
-                className="block w-full truncate text-[10px] font-bold"
+                className="block min-w-0 truncate text-[10.5px] font-bold"
                 style={{ color: "var(--mmuted)" }}
               >
                 {t(
@@ -3752,7 +3752,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               ? "pointer-events-auto translate-y-0 opacity-100"
               : "pointer-events-none translate-y-3 opacity-0"
           }`}
-          style={{ paddingBottom: "max(0.3rem, var(--mushaf-safe-bottom))" }}
+          style={{ paddingBottom: "max(0.15rem, var(--mushaf-safe-bottom))" }}
         >
           {/* Every transport/guide row is gone: recitation, page turning and
               guided walking all live in the floating circular tools menu. The
@@ -3805,14 +3805,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             >
               {String(Math.round(donePct))}%
             </span>
-            <DockButton
-              icon={<Bookmark size={14} strokeWidth={2.6} fill={pageMarked ? "currentColor" : "none"} />}
-              label={t(pageMarked ? "mushaf.bookmarkRemove" : "mushaf.bookmark")}
-              marker
-              active={pageMarked}
-              disabled={page === null}
-              onClick={toggleBookmark}
-            />
+
           </div>
 
           {/* DONE LINE — only the completed state keeps a calm confirmation
@@ -3892,6 +3885,14 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               short={t("mushaf.nextShort")}
               disabled={!canNext}
               onClick={goNextP}
+            />
+            <DockButton
+              icon={<Bookmark size={14} strokeWidth={2.6} fill={pageMarked ? "currentColor" : "none"} />}
+              label={t(pageMarked ? "mushaf.bookmarkRemove" : "mushaf.bookmark")}
+              marker
+              active={pageMarked}
+              disabled={page === null}
+              onClick={toggleBookmark}
             />
           </div>
         </footer>

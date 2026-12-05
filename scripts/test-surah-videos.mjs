@@ -106,7 +106,9 @@ check("V4: both readers offer it, and it opens outside the app", () => {
   const sheet = read("src/components/SurahVideoSheet.tsx");
   assert.ok(sheet.includes("openExternal(watchUrl(video))"), "the sheet must open the link externally");
   assert.ok(sheet.includes("quran.videoFailed"), "a failed open must say so");
-  assert.ok(sheet.includes("youtube-nocookie.com/embed/"), "the in-app choice must use YouTube's own embed");
+  /* 1.5.25 (Amr): the in-app YouTube player is gone; the sheet offers YouTube and the audio tafsir. */
+  assert.ok(!sheet.includes("youtube-nocookie.com"), "the in-app YouTube player must stay removed");
+  assert.ok(!sheet.includes("<iframe"), "no embedded player in the sheet");
 
   const mushaf = read("src/components/views/MushafReader.tsx");
   assert.ok(mushaf.includes("videoForSurah(first.chapterId)"), "the mushaf must resolve the page's surah");
