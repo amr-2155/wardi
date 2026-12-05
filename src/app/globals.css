@@ -459,7 +459,7 @@ input[type=number]{appearance:textfield}
   background:color-mix(in oklab, var(--mpaper-top) 97%, transparent);
   box-shadow:0 10px 28px -30px color-mix(in oklab, var(--mink) 80%, transparent);
 }
-.mushaf-bar-top > div:first-child{height:2.5rem}
+.mushaf-bar-top > div:first-child{height:4.6rem}
 /* Round 33 (Amr: glyphs eaten): the title lines clip only sideways. Their
    tall Arabic marks (the dot under ج, hamza, ص ح) may use the free room above
    and below instead of being cut by the line box. */
@@ -1211,3 +1211,24 @@ input[type=number]{appearance:textfield}
   padding:0;
   text-align:center;
 }
+
+/* 1.5.27 (Amr): the position card. A rounded card across the top, the surah
+   name centred in the Quran face, page | juz | hizb under it, a bookmark on the
+   start edge. Colours come from the page theme so it suits every skin. */
+.mushaf-head-card{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;height:4.3rem;margin:0 .1rem;padding:.15rem 3.4rem;gap:.1rem;
+  border-radius:14px;
+  background:color-mix(in oklab, var(--mink) 16%, var(--mpaper-top));
+  border:1px solid color-mix(in oklab, var(--mink) 14%, transparent);
+  color:var(--mink);text-align:center;
+}
+.mushaf-head-name{font-size:26px;line-height:1.35;max-width:100%;white-space:nowrap;overflow:visible}
+.mushaf-head-meta{font-size:16px;line-height:1.35;color:color-mix(in oklab, var(--mink) 78%, transparent);white-space:nowrap}
+.mushaf-head-bookmark{
+  position:absolute;inset-block:0;margin-block:auto;inset-inline-start:1.1rem;
+  height:2.4rem;width:2.4rem;display:flex;align-items:center;justify-content:center;
+  color:color-mix(in oklab, var(--mink) 55%, transparent);
+}
+.mushaf-head-bookmark[aria-pressed=true]{color:var(--mgold)}
+.mushaf-reader[data-mushaf-theme=dark] .mushaf-head-card{background:#262626;border-color:#ffffff22}

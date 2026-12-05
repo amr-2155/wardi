@@ -707,6 +707,8 @@ export function MushafReaderView({
   initialAyah?: string | null;
 }) {
   const { t, locale } = useLocale();
+  const fmtN = (n: number | string) =>
+    locale === "ar" ? Number(n).toLocaleString("ar-EG", { useGrouping: false }) : String(n);
   /* An explicit target page (the memorisation plan's "open in the mushaf")
      starts the reader there instead of at the saved resume point. Seeded in the
      initializer rather than an effect, so the first paint is already right. */
@@ -2997,14 +2999,14 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
            14 lost their top line under it). */
         style={{
           paddingTop: "max(0.15rem, var(--mushaf-safe-top))",
-          maxHeight: chrome ? "20rem" : "calc(max(0.15rem, var(--mushaf-safe-top)) + 2.5rem)",
+          maxHeight: chrome ? "20rem" : "calc(max(0.15rem, var(--mushaf-safe-top)) + 5rem)",
           overflow: "hidden",
           /* No hairline under the heading, and no shadow edge while bare. */
           borderBottom: 0,
           boxShadow: chrome ? undefined : "none",
         }}
       >
-        <div className="relative flex h-11 items-center justify-center px-2">
+        <div className="relative flex items-center justify-center px-2">
           {/* BARE-STATE PROGRESS — a quiet corner ring at the head of the
               page while the tools are away, so the reader sees how far they
               are without any control on screen. It gives the corner back to
@@ -3012,7 +3014,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               skin gets it, not only reveal. */}
           {(
             <div
-              className={`pointer-events-none absolute inset-y-0 start-1.5 my-auto flex h-7 w-7 items-center justify-center transition-opacity duration-200 ${
+              className={`pointer-events-none absolute inset-y-0 end-3 my-auto flex h-7 w-7 items-center justify-center transition-opacity duration-200 ${
                 chrome ? "opacity-0" : "opacity-100"
               }`}
               aria-label={t(isQuranMode ? "mushaf.quranProgress" : "mushaf.wardProgress")}
@@ -3055,7 +3057,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             aria-hidden={!chrome}
             inert={!chrome}
             aria-label={t("ui.back")}
-            className={`mushaf-bar-btn absolute inset-y-0 start-1 my-auto flex h-9 w-9 items-center justify-center rounded-full transition-opacity duration-200 ${
+            className={`mushaf-bar-btn mushaf-head-back absolute inset-y-0 end-11 my-auto flex h-9 w-9 items-center justify-center rounded-full transition-opacity duration-200 ${
               chrome
                 ? "pointer-events-auto opacity-100"
                 : "pointer-events-none opacity-0"
@@ -3064,38 +3066,42 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             <ArrowLeft size={17} className="rtl:rotate-180" />
           </button>
 
-          {/* POSITION PILL — always legible; tapping it opens page info. */}
+          {/* POSITION CARD (Amr, 1.5.27): a rounded card across the top. The
+              surah name sits centred in the Quran face, with one line under
+              it: page | juz | hizb. Tapping it opens the page info. */}
           <button
             type="button"
             onClick={openInfo}
             data-position-pill
             aria-label={t(isQuranMode ? "mushaf.quranPageInfo" : "mushaf.info")}
-            className="mushaf-position-pill mx-auto flex min-w-0 max-w-[78%] flex-row items-baseline justify-center gap-2 rounded-full px-3 py-0.5 text-center transition active:scale-[0.99]"
+            className="mushaf-head-card"
           >
-            <span
-              className="block max-w-[55%] shrink-0 truncate font-quran text-[15px] leading-[1.5]"
-              style={{ color: "var(--mink)" }}
-            >
+            <span className="mushaf-head-name font-quran">
               {info
                 ? t("mushaf.surah", { name: headerPos?.name ?? info.surah })
                 : t(isQuranMode ? "mushaf.quranMode" : "mushaf.title")}
             </span>
             {info && (
-              <span
-                className="block min-w-0 truncate text-[10.5px] font-bold"
-                style={{ color: "var(--mmuted)" }}
-              >
-                {t(
-                  headerPos?.ayah ? "mushaf.posAyahPage" : "mushaf.posPage",
-                  {
-                    n: headerPos?.ayah ?? "",
-                    j: String(info.juz),
-                    page: String(page ?? ""),
-                    total: String(quran.meta?.pages ?? 604),
-                  },
-                )}
+              <span className="mushaf-head-meta font-quran">
+                {t("mushaf.headMeta", {
+                  page: fmtN(page ?? 0),
+                  j: fmtN(info.juz),
+                  h: fmtN(info.hizb),
+                })}
               </span>
             )}
+          </button>
+
+          {/* BOOKMARK — on the card's start edge. */}
+          <button
+            type="button"
+            onClick={toggleBookmark}
+            aria-label={t(pageMarked ? "mushaf.bookmarkRemove" : "mushaf.bookmark")}
+            aria-pressed={pageMarked}
+            data-head-bookmark
+            className="mushaf-head-bookmark"
+          >
+            <Bookmark size={22} strokeWidth={2} fill={pageMarked ? "currentColor" : "none"} />
           </button>
 
           {/* CLOSE — puts the tools away without leaving the reader. */}
@@ -3105,7 +3111,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             aria-hidden={!chrome}
             inert={!chrome}
             aria-label={t("ui.close")}
-            className={`mushaf-bar-btn absolute inset-y-0 end-1 my-auto flex h-9 w-9 items-center justify-center rounded-full transition-opacity duration-200 ${
+            className={`mushaf-bar-btn mushaf-head-close absolute inset-y-0 end-3 my-auto flex h-9 w-9 items-center justify-center rounded-full transition-opacity duration-200 ${
               chrome
                 ? "pointer-events-auto opacity-100"
                 : "pointer-events-none opacity-0"
