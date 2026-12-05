@@ -79,9 +79,15 @@ check("V1: every entry is a real video id for a real surah", () => {
 });
 
 check("V2: a surah without a verified video has no link, never a guess", () => {
-  assert.equal(videoForSurah(1), null, "Al-Fatiha has no entry yet, so no button");
+  assert.equal(videoForSurah(0), null, "an unknown surah has no entry, so no button");
+  assert.equal(videoForSurah(115), null, "an unknown surah has no entry, so no button");
   const first = SURAH_VIDEOS[0];
   assert.equal(videoForSurah(first.surah)?.videoId, first.videoId);
+});
+
+check("V2b: all 114 surahs have a video, each id used once", () => {
+  for (let n = 1; n <= 114; n++) assert.ok(videoForSurah(n), `surah ${n} has no video`);
+  assert.equal(SURAH_VIDEOS.length, 114);
 });
 
 check("V3: the watch URL is built from the id, not stored twice", () => {

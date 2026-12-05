@@ -31,7 +31,7 @@ import {
   PlayCircle,
 } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
 import { useLocale } from "@/lib/locale";
@@ -589,12 +589,30 @@ function DockButton({
   /** The small bookmark toggle in the progress row (round 28). */
   marker?: boolean;
 }) {
+  /* The finish check lights up when pressed (Amr, 1.5.21). The glow colour is
+     the theme's own gold, so it suits every page colour. */
+  const [lit, setLit] = useState(false);
+  const litTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (litTimer.current) clearTimeout(litTimer.current);
+    },
+    [],
+  );
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={() => {
+        if (finish) {
+          setLit(true);
+          if (litTimer.current) clearTimeout(litTimer.current);
+          litTimer.current = setTimeout(() => setLit(false), 900);
+        }
+        onClick();
+      }}
       disabled={disabled}
       aria-label={label}
+      data-lit={lit || undefined}
       data-finish={finish || undefined}
       data-marker={marker || undefined}
       aria-expanded={expanded}
@@ -3200,6 +3218,16 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             onTouchCancel={onTouchCancel}
             onWheel={onWheel}
             className="mushaf-stage relative flex min-h-0 min-w-0 flex-1 touch-none items-center justify-center overflow-hidden"
+            /* The gold frame hugs the page by about 3 mm on all four sides
+               (Amr, 1.5.21), so it never reaches the ayahs. */
+            style={
+              fit && mushafTheme !== "dark"
+                ? ({
+                    "--mframe-w": `${fit.w + 24}px`,
+                    "--mframe-h": `${fit.h + 24}px`,
+                  } as CSSProperties)
+                : undefined
+            }
           >
             {canPrev && (
               <Image
@@ -3324,7 +3352,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                   {highlightRects.map((r, i) => (
                     <span
                       key={i}
-                      className="absolute rounded-[3px] bg-gold/15 ring-1 ring-gold/30"
+                      className="absolute rounded-[2px] bg-gold/[0.12]"
                       style={{
                         left: `${r[0] * 100}%`,
                         top: `${r[1] * 100}%`,

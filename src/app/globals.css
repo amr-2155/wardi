@@ -722,7 +722,7 @@ input[type=number]{appearance:textfield}
 .mushaf-stage:before{
   content:"";
   position:absolute;
-  inset:10px;
+  inset:6px;
   border:1px solid color-mix(in oklab, var(--mgold) 40%, transparent);
   border-radius:10px;
   pointer-events:none;
@@ -1166,3 +1166,28 @@ input[type=number]{appearance:textfield}
 
 /* Amr, 1.5.5: no short rule under the surah title and juz line. */
 .mushaf-position-pill::after{display:none !important}
+
+/* 1.5.21 (Amr): the listen orb is the biggest control in the dock. It grows
+   upward and downward out of the row without making the row any taller. */
+.mushaf-dock .mushaf-dock-btn[data-primary]{margin-block:-.8rem -.1rem}
+/* 1.5.21 (Amr): the finish check lights up when pressed, in the theme's own
+   gold, so the glow suits every page colour. */
+.mushaf-dock .mushaf-dock-btn[data-finish]{transition:background-color .18s ease, box-shadow .18s ease, color .18s ease, transform .12s ease}
+.mushaf-dock .mushaf-dock-btn[data-finish]:active,
+.mushaf-dock .mushaf-dock-btn[data-finish][data-lit]{
+  background:color-mix(in oklab, var(--mgold) 55%, var(--mpaper-top)) !important;
+  color:var(--mpaper-top) !important;
+  box-shadow:0 0 0 3px color-mix(in oklab, var(--mgold) 30%, transparent), 0 0 16px 4px color-mix(in oklab, var(--mgold) 65%, transparent) !important;
+}
+
+/* 1.5.21 (Amr): the printed frame sits about 3 mm outside the ayahs on all four
+   sides: it is sized from the fitted page, centred in the stage. */
+.mushaf-stage[style*="--mframe-w"]:before{
+  inset:auto;
+  left:50%;
+  top:50%;
+  width:var(--mframe-w);
+  height:var(--mframe-h);
+  transform:translate(-50%,-50%);
+  box-sizing:border-box;
+}
