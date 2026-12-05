@@ -22,12 +22,12 @@ const amiriQuran = localFont({
   display: "swap",
 });
 
-/* Header card (Amr, 1.5.27): Aref Ruqaa Bold for the surah name (calligraphic
-   ruqaa, SIL OFL 1.1, github.com/alif-type/aref-ruqaa) and Amiri Regular
+/* Header card (Amr, 1.5.27): Lateef Bold for the surah name (Amr's pick, SIL OFL 1.1,
+   github.com/silnrsi/font-lateef) and Amiri Regular
    (Arabic subset, SIL OFL 1.1, github.com/aliftype/amiri) for the meta line.
    Licence texts sit next to the files. */
-const arefRuqaa = localFont({
-  src: "./fonts/ArefRuqaa-Bold.ttf",
+const lateefName = localFont({
+  src: "./fonts/Lateef-Bold.ttf",
   variable: "--font-ruqaa-var",
   weight: "700",
   display: "swap",
@@ -80,7 +80,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
-      className={`${cairo.variable} ${amiriQuran.variable} ${arefRuqaa.variable} ${amiriText.variable} h-full antialiased`}
+      className={`${cairo.variable} ${amiriQuran.variable} ${lateefName.variable} ${amiriText.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

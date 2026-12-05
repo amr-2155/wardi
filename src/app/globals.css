@@ -1213,7 +1213,7 @@ input[type=number]{appearance:textfield}
 }
 
 /* 1.5.27 (Amr): the position card. A rounded card across the top: the surah
-   name centred in Aref Ruqaa (calligraphic), a thin gold rule, then
+   name centred in Lateef Bold, a thin gold rule, then
    page | juz | hizb in Amiri with gold bars, and a bookmark on the start edge.
    Colours come from the page theme so it suits every skin. */
 .mushaf-head-card{
@@ -1226,8 +1226,8 @@ input[type=number]{appearance:textfield}
   color:var(--mink);text-align:center;
 }
 .mushaf-head-name{
-  font-family:var(--font-ruqaa-var),"Aref Ruqaa","Amiri Quran",serif;font-weight:700;
-  font-size:27px;line-height:1.45;white-space:nowrap;max-width:100%;overflow:visible;
+  font-family:var(--font-ruqaa-var),"Lateef","Amiri Quran",serif;font-weight:700;
+  font-size:32px;line-height:1.3;white-space:nowrap;max-width:100%;overflow:visible;
   color:color-mix(in oklab, var(--mink) 94%, var(--mgold));
 }
 .mushaf-head-rule{
