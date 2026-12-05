@@ -33,8 +33,15 @@ export function TafsirAudioPanel({ surah }: { surah: number }) {
       data-tafsir-audio
     >
       <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold-strong">
-          <Headphones size={18} />
+        <span
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm"
+          style={{
+            background:
+              "linear-gradient(145deg, var(--color-gold, #c9a24a), var(--color-gold-strong, #8a6a1f))",
+          }}
+          data-tafsir-icon
+        >
+          <Headphones size={20} strokeWidth={2.2} />
         </span>
         <span className="text-xs font-black">
           {t("quran.tafsirAudioTitle")}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useRef, useState } from "react";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
 import { videoForSurah, watchUrl } from "@/data/surahVideos";
@@ -14,6 +14,29 @@ import { tafsirAudioAvailable } from "@/lib/tafsirAudio";
    app, or (Amr, 1.5.24) listen to the downloaded audio tafsir. The in-app
    YouTube player was removed on his request. Nothing from YouTube is
    downloaded, copied or re-hosted. */
+/* The YouTube play mark, unaltered: red rounded rectangle, white triangle.
+   It is used only to say "this opens on YouTube", as YouTube's brand rules
+   allow for linking to their content. */
+function YouTubeMark() {
+  return (
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white ring-1 ring-line">
+      <svg
+        viewBox="0 0 24 24"
+        width="28"
+        height="28"
+        aria-hidden="true"
+        data-youtube-mark
+      >
+        <path
+          fill="#FF0000"
+          d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"
+        />
+        <path fill="#FFFFFF" d="M9.545 15.568V8.432L15.818 12z" />
+      </svg>
+    </span>
+  );
+}
+
 export function SurahVideoSheet({
   video,
   onClose,
@@ -37,9 +60,7 @@ export function SurahVideoSheet({
       }}
       className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 text-start font-black transition active:scale-[0.98]"
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ff0000]/10 text-[#ff0000]">
-        <ExternalLink size={18} />
-      </span>
+      <YouTubeMark />
       <span className="text-xs">{t("quran.videoOpenYoutube")}</span>
     </button>
   );
