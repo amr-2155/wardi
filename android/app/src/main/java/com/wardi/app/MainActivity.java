@@ -23,6 +23,7 @@ public class MainActivity extends BridgeActivity {
     // Backup files must land somewhere the user can find them: the WebView has
     // no download handler, so the export goes through this plugin instead.
     registerPlugin(WardiBackupPlugin.class);
+    registerPlugin(TafsirAudioPlugin.class);
     super.onCreate(savedInstanceState);
     // Draw the WebView edge-to-edge. The mushaf reader hides the system bars,
     // and the strip the status bar used to occupy stayed behind as a dark

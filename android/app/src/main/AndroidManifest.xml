@@ -87,6 +87,11 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- Tafsir audio playback (downloaded from mp3quran.net, played in the background). -->
+        <service
+            android:name=".TafsirAudioService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
     </application>
 
     <!-- Permissions -->
@@ -106,4 +111,9 @@
          is granted at install without a prompt; this APK is distributed
          directly, not via Play, so the alarm-app policy label does not apply. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Background playback of the downloaded tafsir audio. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 </manifest>

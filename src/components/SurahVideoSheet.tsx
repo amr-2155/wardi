@@ -7,6 +7,8 @@ import { videoForSurah, watchUrl } from "@/data/surahVideos";
 import type { SurahVideo } from "@/data/surahVideos";
 import { openExternal } from "@/lib/externalLink";
 import { useLocale } from "@/lib/locale";
+import { TafsirAudioPanel } from "@/components/TafsirAudioPanel";
+import { tafsirAudioAvailable } from "@/lib/tafsirAudio";
 
 /* The two ways to watch a surah explanation (Amr, 1.5.22): open it in the
    YouTube app, or play it inside Wardi with YouTube's own embedded player.
@@ -107,6 +109,9 @@ export function SurahVideoSheet({
               </span>
               <span className="text-xs">{t("quran.videoPlayHere")}</span>
             </button>
+            {tafsirAudioAvailable(video.surah) && (
+              <TafsirAudioPanel surah={video.surah} />
+            )}
             {failed && (
               <p className="text-center text-[11px] font-bold text-danger">
                 {t("quran.videoFailed")}
