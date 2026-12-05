@@ -2999,7 +2999,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
            14 lost their top line under it). */
         style={{
           paddingTop: "max(0.15rem, var(--mushaf-safe-top))",
-          maxHeight: chrome ? "20rem" : "calc(max(0.15rem, var(--mushaf-safe-top)) + 5rem)",
+          maxHeight: chrome ? "20rem" : "calc(max(0.15rem, var(--mushaf-safe-top)) + 5.4rem)",
           overflow: "hidden",
           /* No hairline under the heading, and no shadow edge while bare. */
           borderBottom: 0,
@@ -3076,19 +3076,29 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             aria-label={t(isQuranMode ? "mushaf.quranPageInfo" : "mushaf.info")}
             className="mushaf-head-card"
           >
-            <span className="mushaf-head-name font-quran">
+            <span className="mushaf-head-name">
               {info
                 ? t("mushaf.surah", { name: headerPos?.name ?? info.surah })
                 : t(isQuranMode ? "mushaf.quranMode" : "mushaf.title")}
             </span>
             {info && (
-              <span className="mushaf-head-meta font-quran">
-                {t("mushaf.headMeta", {
-                  page: fmtN(page ?? 0),
-                  j: fmtN(info.juz),
-                  h: fmtN(info.hizb),
-                })}
-              </span>
+              <>
+                <span className="mushaf-head-rule" aria-hidden />
+                <span className="mushaf-head-meta">
+                  {t("mushaf.headMeta", {
+                    page: fmtN(page ?? 0),
+                    j: fmtN(info.juz),
+                    h: fmtN(info.hizb),
+                  })
+                    .split(" | ")
+                    .map((part, i) => (
+                      <span key={i} className="mushaf-head-part">
+                        {i > 0 && <i className="mushaf-head-bar" aria-hidden />}
+                        {part}
+                      </span>
+                    ))}
+                </span>
+              </>
             )}
           </button>
 
