@@ -2999,14 +2999,14 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
            14 lost their top line under it). */
         style={{
           paddingTop: "max(0.15rem, var(--mushaf-safe-top))",
-          maxHeight: chrome ? "20rem" : "calc(max(0.15rem, var(--mushaf-safe-top)) + 5.4rem)",
+          maxHeight: chrome ? "20rem" : "calc(max(0.15rem, var(--mushaf-safe-top)) + 3.9rem)",
           overflow: "hidden",
           /* No hairline under the heading, and no shadow edge while bare. */
           borderBottom: 0,
           boxShadow: chrome ? undefined : "none",
         }}
       >
-        <div className="relative flex items-center justify-center px-2">
+        <div className="relative flex h-11 items-center justify-center px-2">
           {/* BARE-STATE PROGRESS — a quiet corner ring at the head of the
               page while the tools are away, so the reader sees how far they
               are without any control on screen. It gives the corner back to
@@ -3014,7 +3014,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               skin gets it, not only reveal. */}
           {(
             <div
-              className={`pointer-events-none absolute inset-y-0 end-3 my-auto flex h-7 w-7 items-center justify-center transition-opacity duration-200 ${
+              className={`pointer-events-none absolute inset-y-0 end-1.5 my-auto flex h-7 w-7 items-center justify-center transition-opacity duration-200 ${
                 chrome ? "opacity-0" : "opacity-100"
               }`}
               aria-label={t(isQuranMode ? "mushaf.quranProgress" : "mushaf.wardProgress")}
@@ -3057,7 +3057,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             aria-hidden={!chrome}
             inert={!chrome}
             aria-label={t("ui.back")}
-            className={`mushaf-bar-btn mushaf-head-back absolute inset-y-0 end-11 my-auto flex h-9 w-9 items-center justify-center rounded-full transition-opacity duration-200 ${
+            className={`mushaf-bar-btn absolute inset-y-0 start-1 my-auto flex h-9 w-9 items-center justify-center rounded-full transition-opacity duration-200 ${
               chrome
                 ? "pointer-events-auto opacity-100"
                 : "pointer-events-none opacity-0"
@@ -3066,15 +3066,13 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             <ArrowLeft size={17} className="rtl:rotate-180" />
           </button>
 
-          {/* POSITION CARD (Amr, 1.5.27): a rounded card across the top. The
-              surah name sits centred in the Quran face, with one line under
-              it: page | juz | hizb. Tapping it opens the page info. */}
+          {/* POSITION PILL — always legible; tapping it opens page info. */}
           <button
             type="button"
             onClick={openInfo}
             data-position-pill
             aria-label={t(isQuranMode ? "mushaf.quranPageInfo" : "mushaf.info")}
-            className="mushaf-head-card"
+            className="mushaf-position-pill mushaf-pill-2 mx-auto flex min-w-0 max-w-[78%] flex-col items-center justify-center text-center transition active:scale-[0.99]"
           >
             <span className="mushaf-head-name">
               {info
@@ -3082,36 +3080,39 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                 : t(isQuranMode ? "mushaf.quranMode" : "mushaf.title")}
             </span>
             {info && (
-              <>
-                <span className="mushaf-head-rule" aria-hidden />
-                <span className="mushaf-head-meta">
-                  {t("mushaf.headMeta", {
-                    page: fmtN(page ?? 0),
-                    j: fmtN(info.juz),
-                    h: fmtN(info.hizb),
-                  })
-                    .split(" | ")
-                    .map((part, i) => (
-                      <span key={i} className="mushaf-head-part">
-                        {i > 0 && <i className="mushaf-head-bar" aria-hidden />}
-                        {part}
-                      </span>
-                    ))}
-                </span>
-              </>
+              <span className="mushaf-head-meta">
+                {t("mushaf.headMeta", {
+                  page: fmtN(page ?? 0),
+                  j: fmtN(info.juz),
+                  h: fmtN(info.hizb),
+                })
+                  .split(" | ")
+                  .map((part, i) => (
+                    <span key={i} className="mushaf-head-part">
+                      {i > 0 && <i className="mushaf-head-bar" aria-hidden />}
+                      {part}
+                    </span>
+                  ))}
+              </span>
             )}
           </button>
 
-          {/* BOOKMARK — on the card's start edge. */}
+          {/* BOOKMARK — a stacked-bookmark mark at the start edge (Amr,
+              1.5.27). It sits just inside the back button while the tools
+              are up. */}
           <button
             type="button"
             onClick={toggleBookmark}
             aria-label={t(pageMarked ? "mushaf.bookmarkRemove" : "mushaf.bookmark")}
             aria-pressed={pageMarked}
             data-head-bookmark
+            data-chrome={chrome || undefined}
             className="mushaf-head-bookmark"
           >
-            <Bookmark size={22} strokeWidth={2} fill={pageMarked ? "currentColor" : "none"} />
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+              <path d="M8 3h9a2 2 0 0 1 2 2v13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" opacity="0.55" />
+              <path d="M5 6h9a2 2 0 0 1 2 2v13l-6.5-4L3 21V8a2 2 0 0 1 2-2z" fill="currentColor" fillOpacity={pageMarked ? 1 : 0.35} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+            </svg>
           </button>
 
           {/* CLOSE — puts the tools away without leaving the reader. */}
@@ -3121,7 +3122,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             aria-hidden={!chrome}
             inert={!chrome}
             aria-label={t("ui.close")}
-            className={`mushaf-bar-btn mushaf-head-close absolute inset-y-0 end-3 my-auto flex h-9 w-9 items-center justify-center rounded-full transition-opacity duration-200 ${
+            className={`mushaf-bar-btn absolute inset-y-0 end-1 my-auto flex h-9 w-9 items-center justify-center rounded-full transition-opacity duration-200 ${
               chrome
                 ? "pointer-events-auto opacity-100"
                 : "pointer-events-none opacity-0"
