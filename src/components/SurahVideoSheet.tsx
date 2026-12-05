@@ -29,6 +29,24 @@ export function SurahVideoSheet({
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   useDialogA11y(true, onClose, ref);
+  const openBtn = (
+    <button
+      type="button"
+      onClick={() => {
+        setFailed(false);
+        void openExternal(watchUrl(video)).then((ok) => {
+          if (ok) onClose();
+          else setFailed(true);
+        });
+      }}
+      className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 text-start font-black transition active:scale-[0.98]"
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ff0000]/10 text-[#ff0000]">
+        <ExternalLink size={18} />
+      </span>
+      <span className="text-xs">{t("quran.videoOpenYoutube")}</span>
+    </button>
+  );
   return (
     <div
       ref={ref}
@@ -55,34 +73,30 @@ export function SurahVideoSheet({
           </button>
         </div>
         {playing ? (
-          <div className="overflow-hidden rounded-2xl bg-black" style={{ aspectRatio: "16 / 9" }}>
-            <iframe
-              title={video.title}
-              src={embedUrl(video)}
-              className="h-full w-full border-0"
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
+          <div className="flex flex-col gap-2" data-video-playing>
+            <div
+              className="overflow-hidden rounded-2xl bg-black"
+              style={{ aspectRatio: "16 / 9" }}
+            >
+              <iframe
+                title={video.title}
+                src={embedUrl(video)}
+                className="h-full w-full border-0"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            </div>
+            {openBtn}
+            {failed && (
+              <p className="text-center text-[11px] font-bold text-danger">
+                {t("quran.videoFailed")}
+              </p>
+            )}
           </div>
         ) : (
           <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setFailed(false);
-                void openExternal(watchUrl(video)).then((ok) => {
-                  if (ok) onClose();
-                  else setFailed(true);
-                });
-              }}
-              className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 text-start font-black transition active:scale-[0.98]"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ff0000]/10 text-[#ff0000]">
-                <ExternalLink size={18} />
-              </span>
-              <span className="text-xs">{t("quran.videoOpenYoutube")}</span>
-            </button>
+            {openBtn}
             <button
               type="button"
               onClick={() => setPlaying(true)}
