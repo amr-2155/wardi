@@ -171,7 +171,11 @@ const FROZEN_HASHES = {
      mushaf glyph-box caches). They are listed in STALE_KEYS so delete-all
      removes them; they are not "user data" because no parser is left to prove
      a valid shape, and a backup omits them on purpose. Covered by test-w1. */
-  "src/lib/userData.ts": "7ed74d9ac234e370",
+  /* Re-pinned 2026-12-06 (audit): the registry gained
+     `ward:v2:prayer:method-fix-1`, the one-time flag that stops the
+     location-aware calculation-method default from re-running on every load.
+     Same category/format discipline as every other key; covered by test-w1. */
+  "src/lib/userData.ts": "88cea7ef7e32a312",
   /* Re-pinned 2026-11-17: import validation follows the registry's declared
      format instead of demanding JSON from every key. Corrupt JSON is still
      rejected; only the intentionally-bare string preferences are exempt from
