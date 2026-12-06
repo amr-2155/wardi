@@ -16,7 +16,11 @@
     </style>
 
 
+    <!-- Launch window: the splash video's own first frame, so the app never
+         flashes white or the old teal Capacitor placeholder before the video
+         starts. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <item name="android:background">@drawable/splash_launch</item>
+        <item name="android:windowBackground">@drawable/splash_launch</item>
     </style>
 </resources>

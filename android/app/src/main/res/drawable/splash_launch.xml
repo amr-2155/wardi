@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The window Android shows before the activity can draw: the exact colour of
+     the splash video's first frame (#06100D), so the hand-off to the video
+     surface has no white (or teal) frame in between. A bitmap cannot be used
+     here without stretching it on taller screens, and the video itself covers
+     the screen a few milliseconds later. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#06100D" />
+</shape>

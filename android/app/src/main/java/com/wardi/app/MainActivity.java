@@ -26,6 +26,10 @@ public class MainActivity extends BridgeActivity {
     controller.setSystemBarsBehavior(
         WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
     handleWidgetIntent(getIntent());
+    // Cold start only: the bundled splash video plays over the WebView, which
+    // loads behind it, and lifts when both are ready. It detaches itself on
+    // ON_DESTROY (BridgeActivity.onDestroy is final, so no override here).
+    SplashVideoOverlay.showOnce(this, savedInstanceState == null);
   }
 
   @Override
