@@ -181,7 +181,7 @@ export function PrayerBar() {
                   e.stopPropagation();
                   requestLocation();
                 }}
-                className="mb-2 flex w-full items-center gap-1.5 rounded-xl bg-surface-2 px-3 py-2 text-xs font-bold text-muted transition active:scale-[0.99]"
+                className="mb-2 flex min-h-12 w-full items-center gap-1.5 rounded-xl bg-surface-2 px-3 text-xs font-bold text-muted transition active:scale-[0.99]"
               >
                 <MapPin size={12} className="text-gold-strong" />
                 <span className="tabular-nums" dir="ltr">
@@ -270,7 +270,7 @@ export function PrayerBar() {
                     e.stopPropagation();
                     void testAdhan(next?.prayer ?? "fajr");
                   }}
-                  className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gold text-xs font-black text-primary-deep transition active:scale-[0.98]"
+                  className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gold text-xs font-black text-primary-deep transition active:scale-[0.98]"
                 >
                   <Volume2 size={14} />
                   {t("prayer.preview")}
@@ -282,7 +282,7 @@ export function PrayerBar() {
                     stopPlayback();
                   }}
                   disabled={!playing}
-                  className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-2 text-xs font-bold text-muted transition active:scale-[0.98] disabled:opacity-40"
+                  className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-2 text-xs font-bold text-muted transition active:scale-[0.98] disabled:opacity-40"
                 >
                   <VolumeX size={14} />
                   {t("prayer.stopSound")}
@@ -336,7 +336,7 @@ function AlertBanner({ alert, onClose }: { alert: PrayerAlert; onClose: () => vo
           type="button"
           onClick={onClose}
           aria-label={t("ui.close")}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-muted transition active:scale-95"
+          className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-muted transition before:absolute before:-inset-1.5 before:content-[''] active:scale-95"
         >
           <X size={16} />
         </button>

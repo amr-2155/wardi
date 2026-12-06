@@ -176,17 +176,31 @@ export function HomeView({
     [],
   );
 
-  const streakPill = (
-    <span className="flex items-center gap-1 rounded-2xl bg-gold-soft px-3 py-2 text-xs font-black text-gold-strong transition active:scale-95">
-      <IconFlame size={15} />
-      {numStr(data.streak)}
-      {data.shieldsLeft > 0 && (
-        <span className="ms-1 flex items-center gap-0.5 rounded-full bg-surface px-1.5 py-0.5 text-[10px] text-gold-strong">
-          <IconShield size={11} />
-          {numStr(data.shieldsLeft)}
-        </span>
-      )}
-    </span>
+  /* The streak and the statistics entry used to sit in the header as two
+     chips competing with the page title. They are one quiet line at the foot
+     of the ward card now: the streak reads as text, and statistics stays a
+     button with a full 48px tap area. */
+  const quietMeta = (
+    <div className="flex items-center justify-between gap-2 border-t border-white/10 text-[11px] font-bold text-white/55">
+      <span className="flex items-center gap-1.5 py-3">
+        <IconFlame size={13} className="text-gold" />
+        {numStr(data.streak)} {t("home.dayStreak")}
+        {data.shieldsLeft > 0 && (
+          <span className="ms-1 flex items-center gap-0.5 text-[10px]">
+            <IconShield size={11} />
+            {numStr(data.shieldsLeft)}
+          </span>
+        )}
+      </span>
+      <button
+        type="button"
+        onClick={() => onOpen("stats")}
+        className="-me-2 flex min-h-12 items-center gap-1.5 px-2 transition active:scale-95"
+      >
+        <IconStats size={14} />
+        {t("home.progress")}
+      </button>
+    </div>
   );
 
   return (
@@ -211,17 +225,6 @@ export function HomeView({
           </div>
           <h1 className="mt-0.5 text-[27px] font-black tracking-tight text-white">{t("nav.home")}</h1>
         </div>
-        <div className="flex items-center gap-2">
-          {streakPill}
-          <button
-            type="button"
-            onClick={() => onOpen("stats")}
-            aria-label={t("home.progress")}
-            className="wardi-glass flex h-10 w-10 items-center justify-center rounded-[14px] text-white/85 transition active:scale-95"
-          >
-            <IconStats size={19} />
-          </button>
-        </div>
       </header>
 
       {/* PRAYER BAR — the live next-prayer countdown and the in-app adhan /
@@ -242,7 +245,7 @@ export function HomeView({
               type="button"
               onClick={() => setWardSheet(true)}
               aria-label={t("home.editWard")}
-              className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-white/70 transition active:scale-95"
+              className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-white/70 transition before:absolute before:-inset-3 before:content-[''] active:scale-95"
             >
               <IconSliders size={11} />
             </button>
@@ -274,56 +277,18 @@ export function HomeView({
           />
         </div>
 
+        {/* One bar and one sentence. The 25-step dot strip answered a
+            question nobody asks first: how much is left, in words, is enough. */}
         <div className="relative mt-5">
-          {data.todayPages <= 40 ? (
-            /* One step per page of today's ward, so the track says how many
-               pages are left instead of a percentage of a range. */
+          <div className="h-2 overflow-hidden rounded-full bg-white/15">
             <div
-              className="flex gap-[3px]"
-              role="img"
-              aria-label={t("reading.progressOf", {
-                done: data.todayProgress,
-                total: data.todayPages,
-              })}
-            >
-              {Array.from({ length: data.todayPages }).map((_, i) => (
-                <span
-                  key={i}
-                  className={`h-[5px] flex-1 rounded-full ${
-                    i < data.todayProgress ? "bg-gold" : "bg-white/18"
-                  }`}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
-              <div
-                className="progress-animated-bar h-full rounded-full bg-gold"
-                style={{ width: `${todayPercent}%` }}
-              />
-            </div>
-          )}
-          <div className="mt-2 flex items-center justify-between text-[10px] font-bold text-white/60">
-            <span>
-              {t("reading.progressOf", {
-                done: data.todayProgress,
-                total: data.todayPages,
-              })}
-            </span>
-            <span>{t("home.remaining", { n: data.remainingPages })}</span>
+              className="progress-animated-bar h-full rounded-full bg-gold"
+              style={{ width: `${todayPercent}%` }}
+            />
           </div>
-          {/* The next day's ward is already decided (it starts at the page after
-              today's last one), so showing it up front answers "what comes
-              tomorrow?" without waiting for today to be completed. */}
-          {!data.isDone && (
-            <p className="mt-2 text-[10px] font-bold text-white/45">
-              {t("home.tomorrow", {
-                from: data.tomorrowStart,
-                to: data.tomorrowEnd,
-                n: data.tomorrowPages,
-              })}
-            </p>
-          )}
+          <p className="mt-2 text-[11px] font-bold text-white/65">
+            {t("home.remainingToday", { n: data.remainingPages })}
+          </p>
         </div>
 
         <div className="relative mt-5 space-y-2">
@@ -381,24 +346,20 @@ export function HomeView({
                   dotColor="var(--primary-deep)"
                 />
               </button>
+              {/* Today's ward pages are still one tap away, but as a quiet
+                  text link: one primary action, one alternative, nothing
+                  competing with the button above it. */}
               <button
                 type="button"
                 onClick={() => onOpen("mushaf", "ward")}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/10 text-xs font-bold text-white/85 transition active:scale-[0.98]"
+                className="mx-auto flex min-h-12 items-center justify-center gap-1.5 px-3 text-[11px] font-bold text-white/70 underline decoration-white/25 underline-offset-4 transition active:scale-95"
               >
-                <IconWardBook size={15} />
+                <IconWardBook size={13} />
                 {t("home.wardBtn")}
-                <ProgressRing
-                  percent={todayPercent}
-                  showDot
-                  size={20}
-                  stroke={2.2}
-                  track="rgba(255,255,255,0.18)"
-                  bar="var(--gold)"
-                />
               </button>
             </>
           )}
+          {quietMeta}
         </div>
       </section>
 
@@ -508,7 +469,7 @@ export function HomeView({
             <button
               type="button"
               onClick={() => dailyRef && onOpenAyah(dailyRef)}
-              className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-2xl bg-surface-2 text-[11px] font-bold text-ink ring-1 ring-line transition active:scale-95"
+              className="mt-2 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-2xl bg-surface-2 text-[11px] font-bold text-ink ring-1 ring-line transition active:scale-95"
             >
               <IconRead size={15} />
               {t("tadabbur.fullTafsir")}
