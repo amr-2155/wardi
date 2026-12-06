@@ -1,0 +1,98 @@
+name: Build Wardi debug APK (quran-page-redesign)
+
+on:
+  push:
+    branches: [quran-page-redesign]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Accept Android SDK licenses (runner image ships the SDK)
+        run: yes | sdkmanager --licenses > /dev/null || true
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Make sure sharp is available
+        run: node -e "import('sharp').then(()=>process.exit(0),()=>process.exit(1))" || npm install --no-save sharp
+
+      - name: Download the bundled notification adhan (res/raw/adhan.mp3)
+        run: node scripts/download-adhan.mjs
+
+      - name: Verify the adhan raw resource and web fallback are present
+        run: |
+          test -f android/app/src/main/res/raw/adhan.mp3
+          test $(stat -c%s android/app/src/main/res/raw/adhan.mp3) -gt 3500000
+          test -f public/audio/adhan-alafasy.mp3
+          test $(stat -c%s public/audio/adhan-alafasy.mp3) -gt 3500000
+
+      - name: Download the 604 Madani mushaf page images (WebP)
+        run: node scripts/download-pages.mjs
+
+      - name: Verify all 604 page images are present
+        run: |
+          count=$(find public/quran/pages -name '*.webp' | wc -l)
+          echo "page images: $count"
+          test "$count" -eq 604
+          find public/quran/pages -name '*.webp' -size -512c -print -quit | (! grep .)
+
+      - name: Build the web app
+        run: npm run build
+
+      - name: Verify pages are in the static export
+        run: |
+          count=$(find out/quran/pages -name '*.webp' | wc -l)
+          echo "exported page images: $count"
+          test "$count" -eq 604
+
+      - name: Sync Capacitor android project
+        run: npx cap sync android
+
+      - name: Verify pages are bundled in the android assets (offline mushaf)
+        run: |
+          count=$(find android/app/src/main/assets/public/quran/pages -name '*.webp' | wc -l)
+          echo "bundled page images: $count"
+          test "$count" -eq 604
+
+      - name: Assemble debug APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK with a friendly name
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk wardi-1.2.0-quran-redesign-preview.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wardi-1.2.0-quran-redesign-preview
+          path: wardi-1.2.0-quran-redesign-preview.apk
+
+      - name: Attach APK to a CI pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ci-quran-page-redesign
+          name: Wardi 1.2.0 - Quran redesign preview (debug, side-by-side)
+          body: "Automated debug build of the quran-page-redesign branch. Installs SIDE BY SIDE with the installed Wardi app (applicationId com.wardi.app.preview, label 'Wardi Preview') - no uninstall, the installed app and its data stay untouched. To move data into the preview - export a backup from Settings in the old app, then import it in the preview."
+
+          prerelease: true
+          files: wardi-1.2.0-quran-redesign-preview.apk
