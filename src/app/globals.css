@@ -1234,3 +1234,78 @@ input[type=number]{appearance:textfield}
 }
 .mushaf-head-bookmark[data-chrome]{inset-inline-start:2.7rem}
 .mushaf-head-bookmark[aria-pressed=true]{color:var(--mgold)}
+
+/* ==========================================================================
+   Home canvas — "نقش بعمق"
+
+   Home sits on its own deep-green canvas in both themes: the direction chosen
+   for this screen. The colour tokens are overridden on the wrapper, so every
+   bg-surface / text-ink / border-line already used inside Home resolves to the
+   dark set — no component below had to learn a second palette.
+
+   The pattern is an eight-point star tile drawn inline (two squares, one
+   rotated 45°, plus an inner octagon), repeated at two scales so the page has
+   a near plane and a far one instead of a single flat texture.
+   ========================================================================== */
+.wardi-home{
+  --bg:#07160f; --surface:#12211a; --surface-2:#182a21; --surface-3:#20362b;
+  --ink:#eef3ee; --ink-2:#c6d8cd; --muted:#9db1a6;
+  --line:rgba(238,243,238,0.10); --line-2:rgba(238,243,238,0.18);
+  --primary:#164a3a; --primary-deep:#0e3529; --primary-soft:#1b3a2d;
+  --primary-ink:#cfe6d8; --gold-soft:#241f12;
+  color:var(--ink);
+  background:
+    radial-gradient(92% 42% at 50% -6%, #17513e 0%, rgba(7,22,15,0) 62%),
+    linear-gradient(180deg, #0b2419 0%, #07160f 46%, #04100b 100%);
+}
+
+.wardi-canvas-pattern{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23EFE2BC' stroke-width='1.1'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:84px 84px;
+  opacity:.05;
+  -webkit-mask-image:radial-gradient(125% 70% at 50% 6%, #000 0%, rgba(0,0,0,.55) 44%, transparent 78%);
+  mask-image:radial-gradient(125% 70% at 50% 6%, #000 0%, rgba(0,0,0,.55) 44%, transparent 78%);
+}
+.wardi-canvas-pattern-fine{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23EFE2BC' stroke-width='1.1'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:52px 52px;
+  opacity:.035;
+  -webkit-mask-image:linear-gradient(180deg, #000 0%, transparent 42%);
+  mask-image:linear-gradient(180deg, #000 0%, transparent 42%);
+}
+.wardi-canvas-glow{
+  background:radial-gradient(circle, rgba(201,163,90,.16) 0%, transparent 68%);
+  filter:blur(10px);
+}
+
+/* Frosted panel used for the small controls and the today cards. */
+.wardi-glass{
+  background:rgba(255,255,255,.055);
+  border:1px solid rgba(255,255,255,.10);
+  box-shadow:0 18px 40px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+
+/* The ward panel: the one raised surface on the screen. */
+.wardi-hero{
+  background:linear-gradient(155deg, #1b5741 0%, #0f3627 52%, #0a281c 100%);
+  box-shadow:
+    0 34px 70px -36px rgba(0,0,0,.95),
+    inset 0 1px 0 rgba(255,255,255,.16),
+    inset 0 -30px 60px -50px rgba(0,0,0,.9);
+}
+.wardi-hero-pattern{
+  position:absolute; inset:0; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23EFE2BC' stroke-width='1.1'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:46px 46px;
+  opacity:.055;
+}
+.wardi-card-pattern{
+  position:absolute; inset-inline:0; top:0; height:44px; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23EFE2BC' stroke-width='1.1'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:34px 34px;
+  opacity:.10;
+  -webkit-mask-image:linear-gradient(180deg, #000, transparent);
+  mask-image:linear-gradient(180deg, #000, transparent);
+}

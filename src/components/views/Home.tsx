@@ -1,21 +1,21 @@
 "use client";
 
 import {
-  BarChart3,
-  BookCheck,
-  BookMarked,
-  BookOpen,
-  CalendarDays,
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  Clock3,
-  Flame,
-  MoonStar,
-  Shield,
-  SlidersHorizontal,
-  Sparkles,
-} from "lucide-react";
+  IconCalendar,
+  IconCheck,
+  IconChevronDown,
+  IconChevronLeft,
+  IconClock,
+  IconFlame,
+  IconHifz,
+  IconMoonStar,
+  IconRead,
+  IconShield,
+  IconSliders,
+  IconSparkle,
+  IconStats,
+  IconWardBook,
+} from "@/components/wardi-icons";
 import { useMemo, useState } from "react";
 import { ProgressRing } from "@/components/ProgressRing";
 import { DatasetNotice } from "@/components/DatasetNotice";
@@ -178,11 +178,11 @@ export function HomeView({
 
   const streakPill = (
     <span className="flex items-center gap-1 rounded-2xl bg-gold-soft px-3 py-2 text-xs font-black text-gold-strong transition active:scale-95">
-      <Flame size={15} />
+      <IconFlame size={15} />
       {numStr(data.streak)}
       {data.shieldsLeft > 0 && (
         <span className="ms-1 flex items-center gap-0.5 rounded-full bg-surface px-1.5 py-0.5 text-[10px] text-gold-strong">
-          <Shield size={11} />
+          <IconShield size={11} />
           {numStr(data.shieldsLeft)}
         </span>
       )}
@@ -190,15 +190,26 @@ export function HomeView({
   );
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-lg px-5 pb-32">
+    /* Home keeps its own deep-green canvas in both themes (the direction picked
+       for this screen). Decorative layers sit behind the content, never take a
+       tap, and the token overrides live in .wardi-home so every existing
+       bg-surface / text-ink / border-line below resolves to the dark set. */
+    <div className="wardi-home relative min-h-dvh w-full">
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="wardi-canvas-pattern absolute inset-0" />
+        <div className="wardi-canvas-pattern-fine absolute inset-0" />
+        <div className="wardi-canvas-glow absolute -start-24 top-56 h-72 w-72 rounded-full" />
+      </div>
+
+      <div className="relative mx-auto w-full max-w-lg px-5 pb-32">
       {/* HEADER */}
-      <header className="animate-rise-in flex items-center justify-between pb-5 pt-7">
+      <header className="animate-rise-in flex items-start justify-between pb-4 pt-7">
         <div>
-          <div className="flex items-center gap-1 text-[11px] text-muted">
-            <Sparkles size={12} className="text-gold-strong" />
+          <div className="flex items-center gap-1 text-[11px] text-white/55">
+            <IconSparkle size={12} className="text-gold" />
             {t("home.welcome")}
           </div>
-          <h1 className="mt-0.5 text-[26px] font-black tracking-tight">{t("nav.home")}</h1>
+          <h1 className="mt-0.5 text-[27px] font-black tracking-tight text-white">{t("nav.home")}</h1>
         </div>
         <div className="flex items-center gap-2">
           {streakPill}
@@ -206,9 +217,9 @@ export function HomeView({
             type="button"
             onClick={() => onOpen("stats")}
             aria-label={t("home.progress")}
-            className="flex h-10 w-10 items-center justify-center rounded-2xl bg-surface text-muted shadow-sm transition active:scale-95"
+            className="wardi-glass flex h-10 w-10 items-center justify-center rounded-[14px] text-white/85 transition active:scale-95"
           >
-            <BarChart3 size={19} />
+            <IconStats size={19} />
           </button>
         </div>
       </header>
@@ -220,9 +231,9 @@ export function HomeView({
       <PrayerBar />
 
       {/* HERO */}
-      <section className="animate-rise-in relative overflow-hidden rounded-[30px] bg-primary p-5 text-white shadow-[0_28px_70px_-32px_rgba(14,43,33,0.95)]">
-        <div className="pointer-events-none absolute -end-20 -top-20 h-56 w-56 animate-hero-drift rounded-full bg-gold/25 blur-3xl" />
-        <div className="pointer-events-none absolute -start-16 bottom-0 h-44 w-44 rounded-full bg-white/10 blur-3xl" />
+      <section className="wardi-hero animate-rise-in relative overflow-hidden rounded-[30px] p-5 text-white">
+        <div aria-hidden className="wardi-hero-pattern" />
+        <div className="pointer-events-none absolute -end-20 -top-24 h-56 w-56 animate-hero-drift rounded-full bg-gold/20 blur-3xl" />
 
         <div className="relative flex items-center justify-between">
           <div className="flex items-center gap-1.5">
@@ -233,7 +244,7 @@ export function HomeView({
               aria-label={t("home.editWard")}
               className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-white/70 transition active:scale-95"
             >
-              <SlidersHorizontal size={11} />
+              <IconSliders size={11} />
             </button>
           </div>
           <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-black">
@@ -241,13 +252,14 @@ export function HomeView({
           </span>
         </div>
 
-        <div className="relative mt-6 flex items-end justify-between gap-4">
-          <div>
+        <div className="relative mt-4 flex items-center gap-3">
+          <div className="min-w-0 flex-1">
             <p className="text-[11px] text-white/55">{t("mushaf.wardFrom")}</p>
-            <p className="text-[44px] font-black leading-none">{numStr(data.startPage)}</p>
-            <p className="mt-1 text-[11px] text-white/55">
-              {t("home.to", { n: numStr(data.endPage) })}
-            </p>
+            <div className="mt-1 flex items-baseline gap-2">
+              <span className="text-[40px] font-black leading-none">{numStr(data.startPage)}</span>
+              <span aria-hidden className="text-[15px] leading-none text-gold">←</span>
+              <span className="text-[40px] font-black leading-none text-white/35">{numStr(data.endPage)}</span>
+            </div>
           </div>
           <ProgressRing
             percent={todayPercent}
@@ -263,12 +275,34 @@ export function HomeView({
         </div>
 
         <div className="relative mt-5">
-          <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
+          {data.todayPages <= 40 ? (
+            /* One step per page of today's ward, so the track says how many
+               pages are left instead of a percentage of a range. */
             <div
-              className="progress-animated-bar h-full rounded-full bg-gold"
-              style={{ width: `${todayPercent}%` }}
-            />
-          </div>
+              className="flex gap-[3px]"
+              role="img"
+              aria-label={t("reading.progressOf", {
+                done: data.todayProgress,
+                total: data.todayPages,
+              })}
+            >
+              {Array.from({ length: data.todayPages }).map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-[5px] flex-1 rounded-full ${
+                    i < data.todayProgress ? "bg-gold" : "bg-white/18"
+                  }`}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
+              <div
+                className="progress-animated-bar h-full rounded-full bg-gold"
+                style={{ width: `${todayPercent}%` }}
+              />
+            </div>
+          )}
           <div className="mt-2 flex items-center justify-between text-[10px] font-bold text-white/60">
             <span>
               {t("reading.progressOf", {
@@ -297,7 +331,7 @@ export function HomeView({
             <>
               <div className="animate-scale-in-soft flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-3.5">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-primary-deep">
-                  <Check size={20} strokeWidth={3} />
+                  <IconCheck size={20} strokeWidth={3} />
                 </div>
                 <div>
                   <p className="text-sm font-black">{t("home.doneMsg")}</p>
@@ -310,7 +344,7 @@ export function HomeView({
                   </p>
                   {milestoneKey && (
                     <p className="animate-check-pop mt-1.5 inline-flex items-center gap-1 rounded-full bg-gold/30 px-2.5 py-1 text-[10px] font-black text-white">
-                      <Flame size={11} />
+                      <IconFlame size={11} />
                       {t(milestoneKey)}
                     </p>
                   )}
@@ -321,7 +355,7 @@ export function HomeView({
                 onClick={() => onOpen("mushaf", "ward")}
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/10 text-sm font-black transition active:scale-[0.98]"
               >
-                <BookOpen size={17} />
+                <IconRead size={17} />
                 {t("home.reviewToday")}
               </button>
             </>
@@ -335,7 +369,7 @@ export function HomeView({
                 className="relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gold text-base font-black text-primary-deep shadow-[0_18px_44px_-18px_rgba(177,138,62,0.85)] transition active:scale-[0.98]"
               >
                 <span className="pointer-events-none absolute inset-y-0 -start-24 w-40 -skew-x-12 bg-white/30 blur-[6px]" style={{ animation: "shimmer-sweep 4.2s ease-in-out infinite" }} />
-                <BookOpen size={20} />
+                <IconRead size={20} />
                 {t("home.readNow")}
                 <ProgressRing
                   percent={todayPercent}
@@ -352,7 +386,7 @@ export function HomeView({
                 onClick={() => onOpen("mushaf", "ward")}
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/10 text-xs font-bold text-white/85 transition active:scale-[0.98]"
               >
-                <BookMarked size={15} />
+                <IconWardBook size={15} />
                 {t("home.wardBtn")}
                 <ProgressRing
                   percent={todayPercent}
@@ -373,7 +407,7 @@ export function HomeView({
         <section className="animate-rise-in mt-4 overflow-hidden rounded-[26px] bg-gradient-to-l from-[#0e2b21] to-[#1e5240] p-4 text-white shadow-md">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gold text-primary-deep">
-              <MoonStar size={20} />
+              <IconMoonStar size={20} />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-black">{t("home.ramadanTitle")}</p>
@@ -401,13 +435,14 @@ export function HomeView({
         <section className="animate-rise-in mt-4">
           <div className="mb-2 flex items-center justify-between px-1">
             <div className="flex items-center gap-1.5 text-[11px] font-bold text-muted">
-              <Sparkles size={12} className="text-gold-strong" />
+              <IconSparkle size={12} className="text-gold-strong" />
               {t("library.dailyVerse")}
             </div>
             <WardSteps wardDay={wardDay} />
           </div>
 
-          <div className="rounded-[28px] border border-gold/40 bg-surface p-5 shadow-sm">
+          <div className="relative overflow-hidden rounded-[26px] border border-white/10 bg-surface p-5 shadow-[0_26px_54px_-32px_rgba(0,0,0,0.85)]">
+            <div aria-hidden className="wardi-card-pattern" />
             <div className="text-center">
               <div className="mb-3 flex justify-center">
                 {/* Badge number is the ayah, matching the verseOf caption
@@ -448,12 +483,12 @@ export function HomeView({
               >
                 {wardDay.tadabburDone ? (
                   <>
-                    <Check size={16} strokeWidth={3} />
+                    <IconCheck size={16} strokeWidth={3} />
                     {t("home.reflectAgain")}
                   </>
                 ) : (
                   <>
-                    <Sparkles size={15} />
+                    <IconSparkle size={15} />
                     {t("tadabbur.reflectCta")}
                   </>
                 )}
@@ -464,7 +499,7 @@ export function HomeView({
                   onClick={quran.deferTadabbur}
                   className="flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface-2 text-xs font-bold text-ink transition active:scale-95"
                 >
-                  <Clock3 size={15} />
+                  <IconClock size={15} />
                   {t("tadabbur.defer")}
                 </button>
               )}
@@ -475,7 +510,7 @@ export function HomeView({
               onClick={() => dailyRef && onOpenAyah(dailyRef)}
               className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-2xl bg-surface-2 text-[11px] font-bold text-ink ring-1 ring-line transition active:scale-95"
             >
-              <BookOpen size={15} />
+              <IconRead size={15} />
               {t("tadabbur.fullTafsir")}
             </button>
           </div>
@@ -487,10 +522,10 @@ export function HomeView({
         <button
           type="button"
           onClick={() => onOpen("plan")}
-          className="flex flex-col items-start gap-2.5 rounded-[22px] border border-line bg-surface p-4 text-start shadow-sm transition active:scale-[0.97]"
+          className="wardi-glass flex flex-col items-start gap-2.5 rounded-[20px] p-4 text-start transition active:scale-[0.97]"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gold-soft text-gold-strong">
-            <CalendarDays size={19} />
+            <IconCalendar size={19} />
           </span>
           <span>
             <span className="block text-[11px] text-muted">{t("home.nextTomorrow")}</span>
@@ -519,10 +554,10 @@ export function HomeView({
         <button
           type="button"
           onClick={() => onOpen("plan")}
-          className="flex flex-col items-start justify-between gap-2.5 rounded-[22px] border border-line bg-surface p-4 text-start shadow-sm transition active:scale-[0.97]"
+          className="wardi-glass flex flex-col items-start justify-between gap-2.5 rounded-[20px] p-4 text-start transition active:scale-[0.97]"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-100 text-orange-500 dark:bg-orange-500/15">
-            <Flame size={20} />
+            <IconFlame size={20} />
           </span>
           <span>
             <span className="block text-lg font-black">
@@ -546,10 +581,10 @@ export function HomeView({
       <button
         type="button"
         onClick={() => onOpen("hifz")}
-        className="mt-3 flex w-full items-center gap-3 rounded-[22px] border border-line bg-surface p-3.5 text-start shadow-sm transition active:scale-[0.98]"
+        className="wardi-glass mt-3 flex w-full items-center gap-3 rounded-[20px] p-3.5 text-start transition active:scale-[0.98]"
       >
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-gold-strong">
-          <BookCheck size={19} />
+          <IconHifz size={19} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-xs font-black">{t("hifz.homeTitle")}</span>
@@ -572,7 +607,7 @@ export function HomeView({
       <button
         type="button"
         onClick={() => onOpen("stats")}
-        className="mt-3 flex w-full items-center gap-3 rounded-[22px] border border-line bg-surface p-3.5 text-start shadow-sm transition active:scale-[0.98]"
+        className="wardi-glass mt-3 flex w-full items-center gap-3 rounded-[20px] p-3.5 text-start transition active:scale-[0.98]"
       >
         <ProgressRing
           percent={data.khatmaPercent}
@@ -590,13 +625,13 @@ export function HomeView({
             {t("home.khatmaSub")}
           </span>
         </span>
-        <ChevronLeft size={18} className="text-gold-strong" />
+        <IconChevronLeft size={18} className="text-gold-strong" />
       </button>
 
       {/* MANUAL OVERRIDE BANNER */}
       {hasOverride && (
         <div className="mt-3 flex animate-fade-up items-center gap-3 rounded-2xl border border-gold/40 bg-gold-soft p-3">
-          <SlidersHorizontal size={18} className="shrink-0 text-gold-strong" />
+          <IconSliders size={18} className="shrink-0 text-gold-strong" />
           <div className="flex-1 text-[11px] font-bold">
             {t("home.overrideTo", { n: override?.pages })}
             <span className="mt-0.5 block font-normal text-muted">
@@ -618,7 +653,7 @@ export function HomeView({
       {data.carryover.all.length > 0 && (
         <div className="mt-3 animate-fade-up rounded-[22px] border border-primary/30 bg-primary/5 p-3.5">
           <div className="flex items-center gap-2">
-            <CalendarDays size={18} className="shrink-0 text-primary-ink" />
+            <IconCalendar size={18} className="shrink-0 text-primary-ink" />
             <span className="text-xs font-black">{t("home.carryoverTitle")}</span>
           </div>
 
@@ -701,7 +736,7 @@ export function HomeView({
                 className="flex w-full items-center justify-between text-[10px] font-black text-muted"
               >
                 <span>{t("home.carryoverReview")}</span>
-                <ChevronDown
+                <IconChevronDown
                   size={14}
                   className={`transition ${carryoverReviewOpen ? "rotate-180" : ""}`}
                 />
@@ -779,11 +814,12 @@ export function HomeView({
             }}
             className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gold text-sm font-black text-primary-deep shadow-lg transition active:scale-[0.98]"
           >
-            <Check size={18} strokeWidth={3} />
+            <IconCheck size={18} strokeWidth={3} />
             {t("home.finishToday")}
           </button>
         )}
       </Sheet>
+    </div>
     </div>
   );
 }
@@ -806,7 +842,7 @@ function WardSteps({ wardDay }: { wardDay: WardDay }) {
               step.done ? "bg-success/15 text-success" : "bg-surface-2 text-muted"
             }`}
           >
-            {step.done && <Check size={9} strokeWidth={3} />}
+            {step.done && <IconCheck size={9} strokeWidth={3} />}
             {step.label}
           </span>
         </div>

@@ -245,7 +245,7 @@ export default function Page() {
             {/* The mini player follows playback across the tab screens; it
                 hides itself while the full player is on screen. */}
             {view === null && quranRoute === null && <MiniPlayer />}
-            <BottomNav active={tab} onChange={setTab} />
+            <BottomNav active={tab} onChange={setTab} onDark={tab === "home"} />
             <TadabburSheet
               open={showTadabbur}
               onClose={() => setShowTadabbur(false)}
