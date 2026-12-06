@@ -336,15 +336,6 @@ export function HomeView({
                 <span className="pointer-events-none absolute inset-y-0 -start-24 w-40 -skew-x-12 bg-white/30 blur-[6px]" style={{ animation: "shimmer-sweep 4.2s ease-in-out infinite" }} />
                 <IconRead size={20} />
                 {t("home.readNow")}
-                <ProgressRing
-                  percent={todayPercent}
-                  showDot
-                  size={22}
-                  stroke={2.5}
-                  track="rgba(14,43,33,0.18)"
-                  bar="var(--primary-deep)"
-                  dotColor="var(--primary-deep)"
-                />
               </button>
               {/* Today's ward pages are still one tap away, but as a quiet
                   text link: one primary action, one alternative, nothing
