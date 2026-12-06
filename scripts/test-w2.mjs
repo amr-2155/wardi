@@ -218,8 +218,16 @@ const FROZEN_HASHES = {
       resume page from one storage authority and both Continue surfaces use the
       same target, so remounts (including tafsir Back) keep the saved page.
       Ward-mode counting/completion/reflection semantics are unchanged, and the
-      new quran-restore harness pins the behaviour. */
-  "src/components/views/MushafReader.tsx": "bef8ca218e1fb5e6",
+      new quran-restore harness pins the behaviour.
+
+      Re-pinned 2026-12-06 (audit fix): on the last page of the ward the dock's
+      forward arrow used to sit disabled while the only way to close the ward
+      was the finish button buried in the tools panel, so a reader who reached
+      page 25 of 25 could not finish. The dock now swaps that arrow for the
+      gold finish action once there is nowhere forward to go. It calls the same
+      finishPage, so recording, completion and reflection are untouched; only
+      the way in changed. */
+  "src/components/views/MushafReader.tsx": "9640ddfbdc592257",
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for

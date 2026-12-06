@@ -167,7 +167,6 @@ check("I12: the footer is a shallow reading dock, not a second toolbar", () => {
   const footer = reader.slice(reader.indexOf("<footer"), reader.indexOf("</footer>"));
   for (const token of [
     "skipVerse",
-    "finishPage",
     "jumpTo",
     "flowDown",
     "flowUp",
@@ -181,6 +180,12 @@ check("I12: the footer is a shallow reading dock, not a second toolbar", () => {
   assert.match(footer, /mushaf-dock flex/, "the dock must be one shallow row");
   assert.match(footer, /mushaf\.prevShort/, "page back must be in the dock");
   assert.match(footer, /mushaf\.nextShort/, "page forward must be in the dock");
+  /* Audit fix 2026-12-06: on the last page of the range the forward arrow used
+     to sit disabled while the only way to close the ward was the finish button
+     inside the tools panel. The dock now owns that same finishPage there, so
+     the ward can actually be finished from the screen the reader is on. */
+  assert.match(footer, /!canNext && !wardDone/, "the last page must offer finish, not a dead arrow");
+  assert.match(footer, /mushaf\.finishShort/, "the dock's last-page action must be the finish button");
   assert.match(footer, /handleListen/, "the gold action must start recitation");
   assert.match(footer, /mushaf\.textSize/, "text size must be reachable from the dock");
   assert.match(footer, /toolsTrigger/, "the dock must own the tools trigger");

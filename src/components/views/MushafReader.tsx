@@ -3010,12 +3010,25 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? 0.15, 0.1, 1),
               label={t("mushaf.textSize")}
               onClick={() => setTextSizeOpen(true)}
             />
-            <DockButton
-              icon={<ChevronRight size={17} className="rtl:-scale-x-100" />}
-              label={t("mushaf.nextShort")}
-              disabled={!canNext}
-              onClick={goNextP}
-            />
+            {/* On the last page of the range there is nowhere forward to go,
+                and the finish button lives inside the tools panel where nobody
+                looks for it. The dock itself closes the ward instead: the same
+                finishPage the panel runs, behind an obvious gold action. */}
+            {page !== null && !canNext && !wardDone ? (
+              <DockButton
+                icon={<Check size={17} />}
+                label={t("mushaf.finishShort")}
+                primary
+                onClick={finishPage}
+              />
+            ) : (
+              <DockButton
+                icon={<ChevronRight size={17} className="rtl:-scale-x-100" />}
+                label={t("mushaf.nextShort")}
+                disabled={!canNext}
+                onClick={goNextP}
+              />
+            )}
           </div>
         </footer>
       )}
