@@ -39,6 +39,9 @@ public class MainActivity extends BridgeActivity {
     controller.setSystemBarsBehavior(
         WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
     handleWidgetIntent(getIntent());
+    // The start-up animation, over the WebView while it loads. Only a cold
+    // start shows it; a warm resume goes straight to the app.
+    SplashVideoOverlay.showOnce(this, savedInstanceState == null);
   }
 
   @Override

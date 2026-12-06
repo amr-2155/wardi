@@ -17,7 +17,7 @@ import {
   IconStats,
   IconWardBook,
 } from "@/components/wardi-icons";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ProgressRing } from "@/components/ProgressRing";
 import { DatasetNotice } from "@/components/DatasetNotice";
 import { PrayerBar } from "@/components/PrayerBar";
@@ -73,6 +73,43 @@ export function HomeView({
   }, [quran.dataset]);
   const [wardSheet, setWardSheet] = useState(false);
   const [carryoverReviewOpen, setCarryoverReviewOpen] = useState(false);
+  /* The card opens by itself once a day, the first time the shortfall is on
+     screen, and remembers whether he closed it: after that it stays one line
+     until he taps it again. */
+  const [carryoverOpen, setCarryoverOpen] = useState(false);
+  const carryoverPendingNow = data.carryover.pending.length > 0;
+  const carryoverDayKey = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  };
+  useEffect(() => {
+    if (!carryoverPendingNow) return;
+    const today = carryoverDayKey();
+    try {
+      const raw = localStorage.getItem("ward:v2:carryover-card:v1");
+      const saved = raw ? (JSON.parse(raw) as { day?: string; open?: boolean }) : null;
+      if (saved && saved.day === today) {
+        setCarryoverOpen(!!saved.open);
+      } else {
+        setCarryoverOpen(true);
+        localStorage.setItem("ward:v2:carryover-card:v1", JSON.stringify({ day: today, open: true }));
+      }
+    } catch {
+      setCarryoverOpen(true);
+    }
+  }, [carryoverPendingNow]);
+  const toggleCarryover = () => {
+    const next = !carryoverOpen;
+    setCarryoverOpen(next);
+    try {
+      localStorage.setItem(
+        "ward:v2:carryover-card:v1",
+        JSON.stringify({ day: carryoverDayKey(), open: next }),
+      );
+    } catch {
+      /* storage disabled: the card still toggles for this session */
+    }
+  };
   /* The ward is a RANGE (from → to), matching how it is written in the mushaf:
      "from page 1 to page 25". The count is derived, never typed, so the sheet
      cannot describe a range the reader will not actually open. */
@@ -181,14 +218,14 @@ export function HomeView({
      The sentence picks its own wording instead of printing a bare numeral
      followed by the singular noun. */
   const carryoverCount = data.carryover.pending.length;
-  const carryoverIntroKey =
+  const carryoverFromKey =
     carryoverCount === 1
-      ? "home.carryoverIntroOne"
+      ? "home.carryoverFromOne"
       : carryoverCount === 2
-        ? "home.carryoverIntroTwo"
+        ? "home.carryoverFromTwo"
         : carryoverCount <= 10
-          ? "home.carryoverIntroFew"
-          : "home.carryoverIntroMany";
+          ? "home.carryoverFromFew"
+          : "home.carryoverFromMany";
 
   /* The streak and the statistics entry used to sit in the header as two
      chips competing with the page title. They are one quiet line at the foot
@@ -256,88 +293,120 @@ export function HomeView({
           is still visible every day, without shouting. */}
       {data.carryover.all.length > 0 &&
         (data.carryover.pending.length > 0 ? (
-          <div className="animate-fade-up mt-3 rounded-[26px] border border-gold/45 bg-gold/12 p-4">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gold/25 text-gold">
-                <IconAlert size={18} />
+          <section
+            aria-label={t("home.carryoverTitle")}
+            className="animate-fade-up wardi-glass relative mt-3 overflow-hidden rounded-[24px] border-gold/25 px-4 pb-1 pt-1"
+          >
+            <span aria-hidden className="absolute inset-y-3 start-0 w-[3px] rounded-full bg-gold" />
+
+            {/* One line when closed, and the line always carries the number, so
+                the shortfall is readable without opening anything. */}
+            <button
+              type="button"
+              onClick={toggleCarryover}
+              aria-expanded={carryoverOpen}
+              aria-controls="carryover-body"
+              className="flex min-h-12 w-full items-center gap-2 text-start"
+            >
+              <IconAlert size={14} className="shrink-0 text-gold" />
+              <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5">
+                <span
+                  className={`font-black leading-tight text-white transition-[font-size] duration-300 ${
+                    carryoverOpen ? "text-[21px]" : "text-[13px]"
+                  }`}
+                >
+                  {t("home.carryoverRemaining", { n: data.carryover.pendingRemaining })}
+                </span>
+                <span className="text-[11.5px] font-bold text-white/60">
+                  · {t(carryoverFromKey, { n: carryoverCount })}
+                </span>
               </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-black text-white">{t("home.carryoverTitle")}</p>
-                <p className="mt-0.5 flex items-center gap-1.5 text-[10px] font-black text-gold">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-70" />
-                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-gold" />
-                  </span>
-                  {t("home.carryoverAlert")}
+              <IconChevronDown
+                size={18}
+                className={`shrink-0 text-gold transition-transform duration-300 ${
+                  carryoverOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            <div
+              id="carryover-body"
+              aria-hidden={!carryoverOpen}
+              className={`grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-out ${
+                carryoverOpen ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0"
+              }`}
+            >
+              <div className="min-h-0 overflow-hidden">
+                <ul className="space-y-1 pb-1">
+                  {data.carryover.pending.slice(0, 3).map((w) => (
+                    <li
+                      key={w.id}
+                      className="flex items-start gap-2 text-[11px] leading-relaxed text-white/55"
+                    >
+                      <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-white/35" />
+                      {t("home.carryoverDay", {
+                        date: formatLocaleDate(locale, w.date),
+                        read: w.pagesRead,
+                        planned: w.plannedPages,
+                        remaining: w.remaining,
+                      })}
+                    </li>
+                  ))}
+                  {data.carryover.pending.length > 3 && (
+                    <li className="ps-3 text-[11px] text-white/40">
+                      +{data.carryover.pending.length - 3}
+                    </li>
+                  )}
+                </ul>
+
+                {/* The choices: one clear action, two quiet rows. Nothing here
+                    is shaped like a modal button. */}
+                <div className="pb-1 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleCarryover("continue")}
+                    className="flex min-h-12 w-full flex-col justify-center rounded-2xl bg-gold px-4 py-2 text-start transition active:scale-[0.98]"
+                  >
+                    <span className="block text-[13px] font-black text-primary-deep">
+                      {t("home.carryoverContinue")}
+                    </span>
+                    <span className="mt-0.5 block text-[10.5px] font-bold leading-snug text-primary-deep/75">
+                      {t("home.carryoverContinueHint")}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCarryover("add")}
+                    className="mt-1 flex min-h-12 w-full flex-col justify-center border-t border-white/10 px-1 py-2 text-start transition active:opacity-70"
+                  >
+                    <span className="block text-[12.5px] font-black text-white/90">
+                      {t("home.carryoverAdd")}
+                    </span>
+                    <span className="mt-0.5 block text-[10.5px] leading-snug text-white/50">
+                      {t("home.carryoverAddHint", {
+                        base: data.dailyPages,
+                        extra: data.carryover.pendingRemaining,
+                        total: data.dailyPages + data.carryover.pendingRemaining,
+                      })}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCarryover("postpone")}
+                    className="flex min-h-12 w-full flex-col justify-center border-t border-white/10 px-1 py-2 text-start transition active:opacity-70"
+                  >
+                    <span className="block text-[12.5px] font-black text-white/90">
+                      {t("home.carryoverPostpone")}
+                    </span>
+                    <span className="mt-0.5 block text-[10.5px] leading-snug text-white/50">
+                      {t("home.carryoverPostponeHint")}
+                    </span>
+                  </button>
+                </div>
+
+                <p className="border-t border-white/10 py-2.5 text-[10.5px] leading-relaxed text-white/40">
+                  {t("home.carryoverCharity")}
                 </p>
-              </div>
-            </div>
-
-            <p className="mt-3 text-[11px] font-bold leading-relaxed text-white/75">
-              {t(carryoverIntroKey, { n: carryoverCount, m: data.carryover.pendingRemaining })}
-            </p>
-            <div className="mt-2 space-y-1">
-              {data.carryover.pending.slice(0, 4).map((w) => (
-                <p key={w.id} className="rounded-xl bg-black/25 px-3 py-2 text-[10px] leading-relaxed text-white/65">
-                  {t("home.carryoverDay", {
-                    date: formatLocaleDate(locale, w.date),
-                    read: w.pagesRead,
-                    planned: w.plannedPages,
-                    remaining: w.remaining,
-                  })}
-                </p>
-              ))}
-              {data.carryover.pending.length > 4 && (
-                <p className="text-[10px] text-white/50">+{data.carryover.pending.length - 4}</p>
-              )}
-            </div>
-
-            <div className="mt-3 space-y-2">
-              <button
-                type="button"
-                onClick={() => handleCarryover("continue")}
-                className="w-full rounded-2xl bg-gold px-3.5 py-3 text-start transition active:scale-[0.98]"
-              >
-                <span className="block text-xs font-black text-primary-deep">
-                  {t("home.carryoverContinue")}
-                </span>
-                <span className="mt-0.5 block text-[10px] font-bold text-primary-deep/80">
-                  {t("home.carryoverContinueHint")}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleCarryover("add")}
-                className="w-full rounded-2xl border border-white/15 bg-black/25 px-3.5 py-3 text-start transition active:scale-[0.98]"
-              >
-                <span className="block text-xs font-black text-white">
-                  {t("home.carryoverAdd")}
-                </span>
-                <span className="mt-0.5 block text-[10px] font-bold text-white/60">
-                  {t("home.carryoverAddHint", {
-                    base: data.dailyPages,
-                    extra: data.carryover.pendingRemaining,
-                    total: data.dailyPages + data.carryover.pendingRemaining,
-                  })}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleCarryover("postpone")}
-                className="w-full rounded-2xl border border-white/15 px-3.5 py-3 text-start transition active:scale-[0.98]"
-              >
-                <span className="block text-xs font-black text-white/75">
-                  {t("home.carryoverPostpone")}
-                </span>
-                <span className="mt-0.5 block text-[10px] font-bold text-white/45">
-                  {t("home.carryoverPostponeHint")}
-                </span>
-              </button>
-            </div>
-
-            <p className="mt-3 rounded-xl bg-white/5 px-3 py-2 text-[10px] leading-relaxed text-white/50">
-              {t("home.carryoverCharity")}
-            </p>
 
             {(data.carryover.postponed.length > 0 || data.carryover.resolved.length > 0) && (
               <div className="mt-3 border-t border-white/10 pt-1">
@@ -373,7 +442,9 @@ export function HomeView({
                 )}
               </div>
             )}
-          </div>
+            </div>
+            </div>
+          </section>
         ) : (
           <div className="animate-fade-up wardi-glass mt-3 rounded-[20px] border-white/12">
             <button

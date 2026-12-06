@@ -188,7 +188,7 @@ const FROZEN_HASHES = {
      `ward:v2:prayer:method-fix-1`, the one-time flag that stops the
      location-aware calculation-method default from re-running on every load.
      Same category/format discipline as every other key; covered by test-w1. */
-  "src/lib/userData.ts": "2f2d24bcc66c1664",
+  "src/lib/userData.ts": "8eb61e3a4b9e8343", // re-pinned 2026-12-06 (registered the carry-over card open-state key as regenerable)
   /* Re-pinned 2026-11-17: import validation follows the registry's declared
      format instead of demanding JSON from every key. Corrupt JSON is still
      rejected; only the intentionally-bare string preferences are exempt from
