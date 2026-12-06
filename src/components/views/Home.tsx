@@ -177,6 +177,19 @@ export function HomeView({
     [],
   );
 
+  /* Arabic counts read differently for one, for two, for a few and for many.
+     The sentence picks its own wording instead of printing a bare numeral
+     followed by the singular noun. */
+  const carryoverCount = data.carryover.pending.length;
+  const carryoverIntroKey =
+    carryoverCount === 1
+      ? "home.carryoverIntroOne"
+      : carryoverCount === 2
+        ? "home.carryoverIntroTwo"
+        : carryoverCount <= 10
+          ? "home.carryoverIntroFew"
+          : "home.carryoverIntroMany";
+
   /* The streak and the statistics entry used to sit in the header as two
      chips competing with the page title. They are one quiet line at the foot
      of the ward card now: the streak reads as text, and statistics stays a
@@ -261,10 +274,7 @@ export function HomeView({
             </div>
 
             <p className="mt-3 text-[11px] font-bold leading-relaxed text-white/75">
-              {t("home.carryoverIntro", {
-                n: data.carryover.pending.length,
-                m: data.carryover.pendingRemaining,
-              })}
+              {t(carryoverIntroKey, { n: carryoverCount, m: data.carryover.pendingRemaining })}
             </p>
             <div className="mt-2 space-y-1">
               {data.carryover.pending.slice(0, 4).map((w) => (
