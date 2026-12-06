@@ -554,7 +554,7 @@ export function HomeView({
         <button
           type="button"
           onClick={() => onOpen("plan")}
-          className="wardi-glass flex flex-col items-start justify-between gap-2.5 rounded-[20px] p-4 text-start transition active:scale-[0.97]"
+          className="wardi-glass flex flex-col items-start justify-center gap-3 rounded-[20px] p-4 text-start transition active:scale-[0.97]"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-100 text-orange-500 dark:bg-orange-500/15">
             <IconFlame size={20} />
