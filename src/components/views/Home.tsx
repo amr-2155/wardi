@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  IconAlert,
   IconCalendar,
   IconCheck,
   IconChevronDown,
@@ -232,6 +233,177 @@ export function HomeView({
          the provider produced them, but nothing displayed them. Renders nothing
          when prayer times are switched off. */}
       <PrayerBar />
+
+      {/* CARRYOVER ALERT — an unfinished previous ward is the only thing on
+          this screen that is already late. It sits at the very top, above the
+          ward itself, in its own alert treatment, and it keeps coming back
+          every day until the user makes an explicit choice. Nothing is merged,
+          deleted or double-counted before that choice. Once the user has
+          postponed or handled it, the same block stays as one quiet line so it
+          is still visible every day, without shouting. */}
+      {data.carryover.all.length > 0 &&
+        (data.carryover.pending.length > 0 ? (
+          <div className="animate-fade-up mt-3 rounded-[26px] border border-gold/45 bg-gold/12 p-4">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gold/25 text-gold">
+                <IconAlert size={18} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-black text-white">{t("home.carryoverTitle")}</p>
+                <p className="mt-0.5 flex items-center gap-1.5 text-[10px] font-black text-gold">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-70" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-gold" />
+                  </span>
+                  {t("home.carryoverAlert")}
+                </p>
+              </div>
+            </div>
+
+            <p className="mt-3 text-[11px] font-bold leading-relaxed text-white/75">
+              {t("home.carryoverIntro", {
+                n: data.carryover.pending.length,
+                m: data.carryover.pendingRemaining,
+              })}
+            </p>
+            <div className="mt-2 space-y-1">
+              {data.carryover.pending.slice(0, 4).map((w) => (
+                <p key={w.id} className="rounded-xl bg-black/25 px-3 py-2 text-[10px] leading-relaxed text-white/65">
+                  {t("home.carryoverDay", {
+                    date: formatLocaleDate(locale, w.date),
+                    read: w.pagesRead,
+                    planned: w.plannedPages,
+                    remaining: w.remaining,
+                  })}
+                </p>
+              ))}
+              {data.carryover.pending.length > 4 && (
+                <p className="text-[10px] text-white/50">+{data.carryover.pending.length - 4}</p>
+              )}
+            </div>
+
+            <div className="mt-3 space-y-2">
+              <button
+                type="button"
+                onClick={() => handleCarryover("continue")}
+                className="w-full rounded-2xl bg-gold px-3.5 py-3 text-start transition active:scale-[0.98]"
+              >
+                <span className="block text-xs font-black text-primary-deep">
+                  {t("home.carryoverContinue")}
+                </span>
+                <span className="mt-0.5 block text-[10px] font-bold text-primary-deep/80">
+                  {t("home.carryoverContinueHint")}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCarryover("add")}
+                className="w-full rounded-2xl border border-white/15 bg-black/25 px-3.5 py-3 text-start transition active:scale-[0.98]"
+              >
+                <span className="block text-xs font-black text-white">
+                  {t("home.carryoverAdd")}
+                </span>
+                <span className="mt-0.5 block text-[10px] font-bold text-white/60">
+                  {t("home.carryoverAddHint", {
+                    base: data.dailyPages,
+                    extra: data.carryover.pendingRemaining,
+                    total: data.dailyPages + data.carryover.pendingRemaining,
+                  })}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCarryover("postpone")}
+                className="w-full rounded-2xl border border-white/15 px-3.5 py-3 text-start transition active:scale-[0.98]"
+              >
+                <span className="block text-xs font-black text-white/75">
+                  {t("home.carryoverPostpone")}
+                </span>
+                <span className="mt-0.5 block text-[10px] font-bold text-white/45">
+                  {t("home.carryoverPostponeHint")}
+                </span>
+              </button>
+            </div>
+
+            <p className="mt-3 rounded-xl bg-white/5 px-3 py-2 text-[10px] leading-relaxed text-white/50">
+              {t("home.carryoverCharity")}
+            </p>
+
+            {(data.carryover.postponed.length > 0 || data.carryover.resolved.length > 0) && (
+              <div className="mt-3 border-t border-white/10 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setCarryoverReviewOpen((v) => !v)}
+                  className="flex min-h-12 w-full items-center justify-between text-[10px] font-black text-white/55"
+                >
+                  <span>{t("home.carryoverReview")}</span>
+                  <IconChevronDown
+                    size={14}
+                    className={`transition ${carryoverReviewOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {carryoverReviewOpen && (
+                  <div className="mt-1 space-y-1 pb-1">
+                    {[...data.carryover.postponed, ...data.carryover.resolved].map((w) => (
+                      <div
+                        key={w.id}
+                        className="flex items-center justify-between gap-2 rounded-lg bg-white/5 px-2 py-1.5 text-[10px]"
+                      >
+                        <span className="min-w-0 flex-1 truncate text-white/55">
+                          {formatLocaleDate(locale, w.date)} — {w.remaining}
+                        </span>
+                        <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 font-bold text-white/70">
+                          {w.decision === "postpone"
+                            ? t("home.carryoverPostponedTag")
+                            : t("home.carryoverResolvedTag")}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="animate-fade-up wardi-glass mt-3 rounded-[20px] border-white/12">
+            <button
+              type="button"
+              onClick={() => setCarryoverReviewOpen((v) => !v)}
+              className="flex min-h-12 w-full items-center gap-2.5 px-4 text-start"
+            >
+              <IconAlert size={16} className="shrink-0 text-white/45" />
+              <span className="min-w-0 flex-1 truncate text-[11px] font-black text-white/70">
+                {t("home.carryoverTitle")}
+              </span>
+              <span className="shrink-0 text-[10px] font-bold text-white/45">
+                {t("home.carryoverReview")}
+              </span>
+              <IconChevronDown
+                size={14}
+                className={`shrink-0 text-white/45 transition ${carryoverReviewOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+            {carryoverReviewOpen && (
+              <div className="space-y-1 px-4 pb-3">
+                {[...data.carryover.postponed, ...data.carryover.resolved].map((w) => (
+                  <div
+                    key={w.id}
+                    className="flex items-center justify-between gap-2 rounded-lg bg-white/5 px-2 py-1.5 text-[10px]"
+                  >
+                    <span className="min-w-0 flex-1 truncate text-white/55">
+                      {formatLocaleDate(locale, w.date)} — {w.remaining}
+                    </span>
+                    <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 font-bold text-white/70">
+                      {w.decision === "postpone"
+                        ? t("home.carryoverPostponedTag")
+                        : t("home.carryoverResolvedTag")}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
 
       {/* HERO */}
       <section className="wardi-hero animate-rise-in relative overflow-hidden rounded-[30px] p-5 text-white">
@@ -597,123 +769,6 @@ export function HomeView({
           >
             {t("ui.cancel")}
           </button>
-        </div>
-      )}
-
-      {/* CARRYOVER CARD — an unfinished previous ward needs an EXPLICIT choice.
-          Nothing is merged, deleted or double-counted until the user decides. */}
-      {data.carryover.all.length > 0 && (
-        <div className="mt-3 animate-fade-up rounded-[22px] border border-primary/30 bg-primary/5 p-3.5">
-          <div className="flex items-center gap-2">
-            <IconCalendar size={18} className="shrink-0 text-primary-ink" />
-            <span className="text-xs font-black">{t("home.carryoverTitle")}</span>
-          </div>
-
-          {data.carryover.pending.length > 0 && (
-            <>
-              <p className="mt-2 text-[11px] font-bold leading-relaxed">
-                {t("home.carryoverIntro", {
-                  n: data.carryover.pending.length,
-                  m: data.carryover.pendingRemaining,
-                })}
-              </p>
-              <div className="mt-2 space-y-1">
-                {data.carryover.pending.slice(0, 4).map((w) => (
-                  <p key={w.id} className="text-[10px] leading-relaxed text-muted">
-                    {t("home.carryoverDay", {
-                      date: formatLocaleDate(locale, w.date),
-                      read: w.pagesRead,
-                      planned: w.plannedPages,
-                      remaining: w.remaining,
-                    })}
-                  </p>
-                ))}
-                {data.carryover.pending.length > 4 && (
-                  <p className="text-[10px] text-muted">+{data.carryover.pending.length - 4}</p>
-                )}
-              </div>
-
-              <div className="mt-3 space-y-2">
-                <button
-                  type="button"
-                  onClick={() => handleCarryover("continue")}
-                  className="w-full rounded-2xl bg-primary px-3 py-2.5 text-start transition active:scale-[0.98]"
-                >
-                  <span className="block text-xs font-black text-white">
-                    {t("home.carryoverContinue")}
-                  </span>
-                  <span className="mt-0.5 block text-[10px] font-bold text-white/80">
-                    {t("home.carryoverContinueHint")}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleCarryover("add")}
-                  className="w-full rounded-2xl bg-gold px-3 py-2.5 text-start transition active:scale-[0.98]"
-                >
-                  <span className="block text-xs font-black text-primary-deep">
-                    {t("home.carryoverAdd")}
-                  </span>
-                  <span className="mt-0.5 block text-[10px] font-bold text-primary-deep/80">
-                    {t("home.carryoverAddHint", {
-                      base: data.dailyPages,
-                      extra: data.carryover.pendingRemaining,
-                      total: data.dailyPages + data.carryover.pendingRemaining,
-                    })}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleCarryover("postpone")}
-                  className="w-full rounded-2xl bg-surface px-3 py-2.5 text-start shadow-sm transition active:scale-[0.98]"
-                >
-                  <span className="block text-xs font-black">{t("home.carryoverPostpone")}</span>
-                  <span className="mt-0.5 block text-[10px] font-bold text-muted">
-                    {t("home.carryoverPostponeHint")}
-                  </span>
-                </button>
-              </div>
-
-              <p className="mt-3 rounded-xl bg-surface px-3 py-2 text-[10px] leading-relaxed text-muted">
-                {t("home.carryoverCharity")}
-              </p>
-            </>
-          )}
-
-          {(data.carryover.postponed.length > 0 || data.carryover.resolved.length > 0) && (
-            <div className="mt-3 border-t border-line pt-2">
-              <button
-                type="button"
-                onClick={() => setCarryoverReviewOpen((v) => !v)}
-                className="flex w-full items-center justify-between text-[10px] font-black text-muted"
-              >
-                <span>{t("home.carryoverReview")}</span>
-                <IconChevronDown
-                  size={14}
-                  className={`transition ${carryoverReviewOpen ? "rotate-180" : ""}`}
-                />
-              </button>
-              {carryoverReviewOpen && (
-                <div className="mt-2 space-y-1">
-                  {[...data.carryover.postponed, ...data.carryover.resolved].map((w) => (
-                    <div
-                      key={w.id}
-                      className="flex items-center justify-between gap-2 rounded-lg bg-surface px-2 py-1.5 text-[10px]"
-                    >
-                      <span className="min-w-0 flex-1 truncate text-muted">
-                        {formatLocaleDate(locale, w.date)} — {w.remaining}
-                      </span>
-                      <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 font-bold text-primary-ink">
-                        {w.decision === "postpone"
-                          ? t("home.carryoverPostponedTag")
-                          : t("home.carryoverResolvedTag")}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
         </div>
       )}
 

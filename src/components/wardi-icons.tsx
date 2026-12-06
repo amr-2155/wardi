@@ -85,6 +85,16 @@ export function IconSettings(p: IconProps) {
   );
 }
 
+/* Alert tab — a bell with a clear clapper, used to mark what is already late. */
+export function IconAlert(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M12 4.6a4.9 4.9 0 0 0-4.9 4.9c0 3.6-1.1 5.2-1.6 5.8-.2.3 0 .7.4.7h12.2c.4 0 .6-.4.4-.7-.5-.6-1.6-2.2-1.6-5.8A4.9 4.9 0 0 0 12 4.6Z" />
+      <path d="M10.3 18.6a1.9 1.9 0 0 0 3.4 0" />
+    </Icon>
+  );
+}
+
 /* ── Home screen ─────────────────────────────────────────────────────────── */
 
 /* Streak — flame with an inner flame. */
