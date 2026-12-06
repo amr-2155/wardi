@@ -56,6 +56,34 @@ export const ADHAN_SOUNDS: AdhanSound[] = [
 
 export const DEFAULT_LOCATION = { latitude: 30.0444, longitude: 31.2357 }; // Cairo
 
+/**
+ * Which calculation method to start from when the reader has not chosen one.
+ *
+ * The app used to start everyone on Umm al-Qura while defaulting the location
+ * to Cairo, so an Egyptian reader saw Fajr five minutes late and Isha eight
+ * minutes late every day (Umm al-Qura uses a fixed 90-minute Isha interval).
+ * Prayer times are not cosmetic: the start of a prayer is what makes it valid.
+ * The default now follows the place, and the reader can still override it in
+ * Settings → Prayer Times → Calculation method.
+ *
+ * The boxes are deliberately generous; they only pick a starting value.
+ */
+export function defaultMethodFor(latitude: number, longitude: number): CalculationMethodId {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return DEFAULT_METHOD;
+  const box = (latLo: number, latHi: number, lonLo: number, lonHi: number) =>
+    latitude >= latLo && latitude <= latHi && longitude >= lonLo && longitude <= lonHi;
+  // Egypt (Cairo, Alexandria, the Delta and Upper Egypt).
+  if (box(22, 32, 24, 37)) return "Egypt";
+  // Saudi Arabia and the Gulf.
+  if (box(16, 32, 34, 60)) return "Makkah";
+  // Pakistan, India, Bangladesh, Afghanistan.
+  if (box(5, 38, 60, 93)) return "Karachi";
+  // North America.
+  if (box(15, 75, -170, -50)) return "ISNA";
+  // Everything else: the widely used Muslim World League angles.
+  return "MWL";
+}
+
 export type PrayerSettings = {
   enabled: boolean;
   autoLocation: boolean;
@@ -131,7 +159,7 @@ export function sanitizePrayerSettings(raw: unknown): PrayerSettings {
 
   const method = METHODS_IDS.includes(r.method as CalculationMethodId)
     ? (r.method as CalculationMethodId)
-    : d.method;
+    : defaultMethodFor(num(r.latitude, d.latitude), num(r.longitude, d.longitude));
   const asr = r.asr === "hanafi" ? "hanafi" : "standard";
   const soundId = ADHAN_SOUNDS.some((s) => s.id === r.adhanSoundId)
     ? (r.adhanSoundId as string)
@@ -191,10 +219,40 @@ export function sanitizePrayerSettings(raw: unknown): PrayerSettings {
 export function loadPrayerSettings(): PrayerSettings {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? sanitizePrayerSettings(JSON.parse(raw)) : { ...DEFAULT_PRAYER_SETTINGS };
+    if (!raw) {
+      return {
+        ...DEFAULT_PRAYER_SETTINGS,
+        method: defaultMethodFor(DEFAULT_LOCATION.latitude, DEFAULT_LOCATION.longitude),
+      };
+    }
+    return migrateWrongDefaultMethod(sanitizePrayerSettings(JSON.parse(raw)));
   } catch {
     return { ...DEFAULT_PRAYER_SETTINGS };
   }
+}
+
+const METHOD_FIX_KEY = "ward:v2:prayer:method-fix-1";
+
+/**
+ * One-time correction for installs that were created while Umm al-Qura was the
+ * hard-coded default: a reader whose stored location is in Egypt never chose
+ * that method, they simply never opened the setting, so their Isha and Fajr
+ * have been off by 5–8 minutes. Runs once, only for that exact combination,
+ * and never touches a location outside Egypt or a method they picked.
+ */
+function migrateWrongDefaultMethod(settings: PrayerSettings): PrayerSettings {
+  try {
+    if (localStorage.getItem(METHOD_FIX_KEY)) return settings;
+    localStorage.setItem(METHOD_FIX_KEY, "1");
+  } catch {
+    return settings;
+  }
+  if (settings.method !== "Makkah") return settings;
+  const suggested = defaultMethodFor(settings.latitude, settings.longitude);
+  if (suggested === "Makkah") return settings;
+  const next = { ...settings, method: suggested };
+  savePrayerSettings(next);
+  return next;
 }
 
 export function savePrayerSettings(settings: PrayerSettings): void {

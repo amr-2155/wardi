@@ -97,6 +97,7 @@ export const USER_DATA_KEYS: readonly UserDataKey[] = [
   // --- Prayer (lib/prayerSettings.ts) ---
   { key: "ward:v2:prayer", category: "prayer", format: "json" },
   { key: "ward:v2:prayer:fired", category: "prayer", format: "json" },
+  { key: "ward:v2:prayer:method-fix-1", category: "prayer", format: "string" },
 
   // --- Adhkar + niyyah (lib/adhkarStore.ts) ---
   { key: "ward:v2:adhkar-counts", category: "adhkar", format: "json" },

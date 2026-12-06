@@ -184,7 +184,11 @@ const FROZEN_HASHES = {
      exported with every other category — a review schedule built over months is
      exactly what a backup must not lose. Covered by the A1/A2 checks and by
      scripts/test-hifz.mjs (H9). */
-  "src/lib/userData.ts": "549bddaea5ae0904",
+  /* Re-pinned 2026-12-06 (audit): the registry gained
+     `ward:v2:prayer:method-fix-1`, the one-time flag that stops the
+     location-aware calculation-method default from re-running on every load.
+     Same category/format discipline as every other key; covered by test-w1. */
+  "src/lib/userData.ts": "2f2d24bcc66c1664",
   /* Re-pinned 2026-11-17: import validation follows the registry's declared
      format instead of demanding JSON from every key. Corrupt JSON is still
      rejected; only the intentionally-bare string preferences are exempt from

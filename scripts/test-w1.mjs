@@ -234,6 +234,7 @@ const SEED = {
   "ward:v2:dhikr-voice:v1": "ar-SA-language",
   "ward:v2:prayer": JSON.stringify({ enabled: true }),
   "ward:v2:prayer:fired": JSON.stringify({ "2026-01-01:fajr:adhan": true }),
+  "ward:v2:prayer:method-fix-1": "1",
   "ward:v2:adhkar-counts": JSON.stringify({ a: 3 }),
   "ward:v2:adhkar-favorites": JSON.stringify(["a"]),
   "ward:v2:niyyah": JSON.stringify({ text: "n" }),
@@ -267,7 +268,7 @@ check("A2: the registry covers every user-data category that deletion targets", 
     "ward:v2:accent:v1", "ward:v2:onboarding:v1", "ward:v2:dhikr-feedback:v1",
     "ward:v2:freezes:v1", "ward:v2:after-prayer:v1", "ward:v2:dedications:v1",
     "ward:v2:dhikr-voice:v1", "ward:v2:adhkar-reciter:v1",
-    "ward:v2:prayer", "ward:v2:prayer:fired", "ward:v2:adhkar-counts",
+    "ward:v2:prayer", "ward:v2:prayer:fired", "ward:v2:prayer:method-fix-1", "ward:v2:adhkar-counts",
     "ward:v2:adhkar-favorites", "ward:v2:niyyah", "ward-settings", "ward-history",
   ]) {
     assert.ok(names.includes(required), `registry is missing ${required}`);
