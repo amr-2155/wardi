@@ -42,12 +42,16 @@ jobs:
       - name: Download the bundled notification adhan (res/raw/adhan.mp3)
         run: node scripts/download-adhan.mjs
 
-      - name: Verify the adhan raw resource and web fallback are present
+      - name: Verify the adhan resources are present
+        # scripts/download-adhan.mjs already refuses to finish unless each file
+        # sits in its own size window (adhan 1.2-2.6 MB, alert 120-400 kB); this
+        # only proves the four outputs it wrote are the ones the app bundles.
         run: |
           test -f android/app/src/main/res/raw/adhan.mp3
-          test $(stat -c%s android/app/src/main/res/raw/adhan.mp3) -gt 3500000
-          test -f public/audio/adhan-alafasy.mp3
-          test $(stat -c%s public/audio/adhan-alafasy.mp3) -gt 3500000
+          test -f android/app/src/main/res/raw/alert.mp3
+          test -f public/audio/adhan-sheikh.mp3
+          test -f public/audio/alert-sheikh.mp3
+          ls -l android/app/src/main/res/raw/adhan.mp3 public/audio/adhan-sheikh.mp3
 
       - name: Download the 604 Madani mushaf page images (WebP)
         run: node scripts/download-pages.mjs
