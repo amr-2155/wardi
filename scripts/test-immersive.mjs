@@ -62,16 +62,18 @@ check("I3: a tap on the page toggles the tools", () => {
   assert.match(fn, /else showChrome\(\);/, "a tap must open closed tools");
 });
 
-check("I4: the page number lives in the header line, not a second mark at the foot", () => {
-  /* Amr (1.2.0 round): the circle at the foot duplicated the page number in
-     the top line, so it is gone and the header line is the one place the page
-     number is printed. */
-  assert.doesNotMatch(reader, /className="mushaf-page-number /,
-    "the foot folio tab must be gone");
-  assert.doesNotMatch(reader, /data-page-number/,
-    "no foot page-number element left to drift out of date");
+check("I4: the page number shows at the foot and in the header line", () => {
+  /* Amr (1.2.0, second round: "رجّعها"): the folio tab at the foot of the page
+     is back, and the header line still prints the page number. */
+  assert.match(reader, /\{page !== null && !celebration && \(/,
+    "the folio tab must render on the reading surface");
+  assert.match(reader, /className="mushaf-page-number /,
+    "the foot mark must be the styled folio tab");
+  assert.match(reader, /data-page-number/, "the foot mark keeps its hook");
+  const css = read("src/app/globals.css");
+  assert.match(css, /\.mushaf-page-number\{/, "the folio tab needs a real style rule");
   assert.match(reader, /t\("mushaf\.headMeta"/,
-    "the header line is the single place the page number is printed");
+    "the header line still prints the page number");
 });
 
 /* ---- overlays, not layout ---- */

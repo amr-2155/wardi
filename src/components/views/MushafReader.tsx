@@ -3489,6 +3489,39 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
           </div>
         )}
 
+        {/* PAGE NUMBER — the calm printed-mushaf mark at the foot of the sheet.
+            Always visible (the reader no longer hides it behind the footer):
+            while the tools are up it sits just above the measured footer band,
+            while they are away it rests in the safe bottom margin. Tapping it
+            opens the jump sheet. The framed pill keeps it legible on every
+            theme and it can never cover a verse. */}
+        {page !== null && !celebration && (
+          <div
+            className={`pointer-events-none absolute inset-x-0 z-20 flex justify-center transition-opacity duration-200 ${
+              chrome ? "opacity-0" : "opacity-100"
+            }`}
+            style={{
+              bottom: chrome
+                ? "calc(var(--mushaf-bar-bot-h, 0px) + 0.35rem)"
+                : "max(1.5rem, calc(var(--mushaf-safe-bottom, 0px) + 1.1rem))",
+            }}
+          >
+            <button
+              type="button"
+              key={page}
+              onClick={() => {
+                setJumpValue(String(page));
+                setJumpOpen(true);
+              }}
+              data-page-number
+              aria-label={t("mushaf.pageNumber", { page: String(page) })}
+              className="mushaf-page-number animate-scale-in pointer-events-auto font-quran text-[14px] font-bold tabular-nums"
+            >
+              {String(page)}
+            </button>
+          </div>
+        )}
+
         {/* A paused auto-scroll needs one calm way back. This is a single small
             pill in the reserved foot band — not a second transport row — and it
             only appears while a scroll is explicitly paused. */}
