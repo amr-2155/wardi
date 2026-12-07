@@ -1944,6 +1944,13 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
       const bot = footerRef.current?.offsetHeight ?? 0;
       shell.style.setProperty("--mushaf-bar-top-h", `${top}px`);
       shell.style.setProperty("--mushaf-bar-bot-h", `${bot}px`);
+      /* 1.2.0 (Amr: the empty band should sit evenly above and below the
+         page): the header's bare height - its first row plus its top padding,
+         the same whether the tools are up or not - so the page can be centred
+         between the header's edge and the foot of the screen. */
+      const padTopPx = hdr ? parseFloat(getComputedStyle(hdr).paddingTop || "0") : 0;
+      const rowH = (hdr?.firstElementChild as HTMLElement | null)?.getBoundingClientRect().height ?? 0;
+      shell.style.setProperty("--mushaf-head-h", `${Math.round(rowH + padTopPx)}px`);
     };
     apply();
     const ro = new ResizeObserver(apply);
@@ -3214,7 +3221,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
       <main
         className="relative flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain"
         style={{
-          paddingTop: "var(--mushaf-bar-top-h, 0px)",
+          paddingTop: "calc(var(--mushaf-head-h, 0px) + var(--mushaf-bar-bot-h, 0px))",
           paddingBottom: "var(--mushaf-bar-bot-h, 0px)",
           transition: "padding 0.25s ease",
         }}
@@ -3479,39 +3486,6 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
         {doneFlash && !celebration && (
           <div className="pointer-events-none absolute left-1/2 top-16 z-20 -translate-x-1/2 text-gold">
             <Check size={30} strokeWidth={3} className="animate-float-up" />
-          </div>
-        )}
-
-        {/* PAGE NUMBER — the calm printed-mushaf mark at the foot of the sheet.
-            Always visible (the reader no longer hides it behind the footer):
-            while the tools are up it sits just above the measured footer band,
-            while they are away it rests in the safe bottom margin. Tapping it
-            opens the jump sheet. The framed pill keeps it legible on every
-            theme and it can never cover a verse. */}
-        {page !== null && !celebration && (
-          <div
-            className={`pointer-events-none absolute inset-x-0 z-20 flex justify-center transition-opacity duration-200 ${
-              chrome ? "opacity-0" : "opacity-100"
-            }`}
-            style={{
-              bottom: chrome
-                ? "calc(var(--mushaf-bar-bot-h, 0px) + 0.35rem)"
-                : "max(1.5rem, calc(var(--mushaf-safe-bottom, 0px) + 1.1rem))",
-            }}
-          >
-            <button
-              type="button"
-              key={page}
-              onClick={() => {
-                setJumpValue(String(page));
-                setJumpOpen(true);
-              }}
-              data-page-number
-              aria-label={t("mushaf.pageNumber", { page: String(page) })}
-              className="mushaf-page-number animate-scale-in pointer-events-auto font-quran text-[14px] font-bold tabular-nums"
-            >
-              {String(page)}
-            </button>
           </div>
         )}
 
