@@ -36,6 +36,9 @@ jobs:
       - name: Make sure sharp is available
         run: node -e "import('sharp').then(()=>process.exit(0),()=>process.exit(1))" || npm install --no-save sharp
 
+      - name: Install ffmpeg (the adhan pipeline normalises and converts audio)
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+
       - name: Download the bundled notification adhan (res/raw/adhan.mp3)
         run: node scripts/download-adhan.mjs
 
