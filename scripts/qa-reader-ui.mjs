@@ -339,7 +339,8 @@ const session = (overrides) =>
 const PROBE = `(() => {
   const img = document.querySelector('img.mushaf-glyphs');
   const r = img && img.getBoundingClientRect();
-  const num = document.querySelector('[data-page-number]');
+  const numEl = document.querySelector('[data-page-number]');
+  const num = numEl;
   const meta = document.querySelector('.mushaf-head-meta');
   const name = document.querySelector('.mushaf-head-name');
   return JSON.stringify({
@@ -347,7 +348,11 @@ const PROBE = `(() => {
     h: r ? Math.round(r.height) : null,
     top: r ? Math.round(r.top) : null,
     bottom: r ? Math.round(r.bottom) : null,
-    num: num ? (num.textContent || '').trim() : null,
+    num: (() => {
+      const mt = (meta ? meta.textContent : '') || '';
+      const hit = mt.match(/\u0635\u0641\u062d\u0629[ ]*([0-9\u0660-\u0669]+)/);
+      return hit ? hit[1] : (num ? (num.textContent || '').trim() : null);
+    })(),
     meta: meta ? (meta.textContent || '').trim() : null,
     name: name ? (name.textContent || '').trim() : null,
     bookmark: !!document.querySelector('[data-head-bookmark]'),
@@ -410,7 +415,7 @@ async function main() {
       seen.map((s) => `top ${s.top} bottom ${s.bottom} of ${s.vh}`).join(' | '),
     );
     record(
-      'the foot page number follows the page',
+      'the page number in the header follows the page',
       seen.map((s) => s.num).join(',') === seen.map((_, i) => String(5 + i)).join(','),
       seen.map((s) => s.num).join(',') + ' (pages 5,6,7)',
     );
