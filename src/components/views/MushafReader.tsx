@@ -818,10 +818,6 @@ export function MushafReaderView({
   const [chrome, setChrome] = useState(false);
   const chromeTimer = useRef<number | null>(null);
   const [doneFlash, setDoneFlash] = useState(false);
-  const [showResume, setShowResume] = useState(false);
-  /* Snapshot of the stopped-at page for the resume card: captured once when
-     the card is shown, so render never reads sessionRef (compiler-pure). */
-  const [resumeLast, setResumeLast] = useState<number | null>(null);
   const [, setView] = useState<ViewState>(ZERO);
   const [area, setArea] = useState<{ w: number; h: number } | null>(null);
   const [, setPill] = useState<{
@@ -886,16 +882,28 @@ export function MushafReaderView({
     return data.wardRange;
   }, [customRange, isQuranMode, quran.meta, data.wardRange]);
   const rangeTotal = range.end - range.start + 1;
+  /* The stored session as it was when the reader mounted, and whether it
+     belongs to this exact ward range. Both are captured once: the landing
+     decision still needs them after the session state has been re-based on the
+     current range, where "the same ward reopened" and "a new ward" would
+     otherwise look identical. */
+  const [mountSeed] = useState(() => {
+    const stored = isQuranMode ? loadQuranSession() : loadSession();
+    return {
+      stored,
+      sameWard:
+        !isQuranMode &&
+        stored != null &&
+        stored.startPage === range.start &&
+        stored.endPage === range.end,
+    };
+  });
   const [session, setSession] = useState<MushafSession>(() => {
-    const prev = isQuranMode ? loadQuranSession() : loadSession();
+    const prev = mountSeed.stored;
     /* A new ward range (different start/end) must not inherit the previous
        ward's progress or completion — otherwise an already-finished previous
        ward makes the new one appear completed on first open. */
-    const sameWard =
-      !isQuranMode &&
-      prev != null &&
-      prev.startPage === range.start &&
-      prev.endPage === range.end;
+    const sameWard = mountSeed.sameWard;
     return defaultSession({
       ...(prev ?? {}),
       source: sessionSeed?.source ?? prev?.source ?? "standalone",
@@ -1156,8 +1164,6 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
       setReaderMode(next);
       setPage(null); // triggers the initial-page effect with the new session
       setGlyph(null);
-      setResumeLast(null);
-      setShowResume(false);
       setCelebration(false);
       setDoneFlash(false);
       setSpeedOpen(false);
@@ -1332,25 +1338,20 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
     const saved = isQuranMode
       ? resolveQuranResumePage(range.end, s.lastReadPage)
       : loadLastPage();
-    const todayK = new Date().toISOString().slice(0, 10);
-    const fresh =
-      !isQuranMode &&
-      !customRange &&
-      (!s.sessionStartTime ||
-        s.sessionStartTime.slice(0, 10) !== todayK ||
-        s.startPage !== range.start ||
-        s.endPage !== range.end);
+    /* A new ward range opens on its first page and starts empty. The same ward
+       reopened always resumes on the page he stopped at: the reader must never
+       push him back to the ward's first page just because the app restarted. */
+    const fresh = !isQuranMode && !customRange && !mountSeed.sameWard;
     let target: number;
     if (isQuranMode) {
       // The full mushaf has one fixed range. Restore the persisted page directly:
-      // the ward-style "land on start, offer a resume card" path would overwrite
-      // quran-page with the start page on every remount (including tafsir Back).
+      // the ward-style "land on start" path would overwrite quran-page with the
+      // start page on every remount (including tafsir Back).
       target = saved;
     } else if (fresh) {
-      // New ward day (or the app's range moved): open at the start page only
+      // New ward (or the app's range moved): open at the start page only
       // and reset this session's page-based progress.
       target = range.start;
-      setAutoPaused(false);
       patchSession({
         lastReadPage: range.start,
         highestPageReached: range.start,
@@ -1365,12 +1366,9 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
       });
     } else if (s.readAgain) {
       target = s.startPage;
-    } else if (s.lastReadPage > range.start && !s.resumeDismissed && !isDone) {
-      // Same-day reopen mid-ward: land on the start page and offer the resume card.
-      target = range.start;
-      setShowResume(true);
-      setResumeLast(s.lastReadPage);
     } else if (s.lastReadPage >= range.start && s.lastReadPage <= range.end) {
+      // Reopen of the same ward: land on the page he stopped at, in ward mode
+      // and in the full mushaf alike.
       target = s.lastReadPage;
     } else if (saved >= range.start && saved <= range.end) {
       target = saved;
@@ -1381,7 +1379,18 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
     setPage(target);
     setGlyph(precomputedGlyph(target) ?? glyphCache.get(target) ?? null);
     patchSession({ lastReadPage: target });
-  }, [page, range.start, range.end, isQuranMode, isDone, patchSession, glyphCache, customRange, data.loaded]);
+  }, [
+    page,
+    range.start,
+    range.end,
+    isQuranMode,
+    isDone,
+    patchSession,
+    glyphCache,
+    customRange,
+    data.loaded,
+    mountSeed.sameWard,
+  ]);
 
   useEffect(() => {
     if (page === null) return;
@@ -2373,18 +2382,6 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
     endWalk,
   ]);
 
-  const resumeContinue = useCallback(() => {
-    setShowResume(false);
-    patchSession({ resumeDismissed: true });
-    goTo(lastPageTarget());
-  }, [patchSession, goTo, lastPageTarget]);
-
-  const resumeStartOver = useCallback(() => {
-    setShowResume(false);
-    patchSession({ resumeDismissed: true, readAgain: false });
-    goTo(range.start);
-  }, [range.start, patchSession, goTo]);
-
   const readAgain = useCallback(() => {
     setAutoPaused(true);
     setCelebration(false);
@@ -2902,20 +2899,6 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
   const canNext = page !== null && page < range.end;
 
   const preload = (p: number) => `/quran/pages/${clampPage(p, 1, 604)}.webp`;
-
-  /* Stopped-at page for the resume card (snapshot state — render-pure). */
-  const resumePage = clampPage(resumeLast ?? range.start, range.start, range.end);
-
-  /* The exact ayah saved with the resume point, when it sits on that page.
-     The resume card then names the verse instead of only its page. */
-  const resumeAyah = useMemo(() => {
-    const ref = session.lastAyah;
-    if (!ref || session.lastAyahPage === null || !quran.dataset) return null;
-    if (session.lastAyahPage !== resumePage) return null;
-    const found = resolveAyah(ref, quran.dataset);
-    if (!found) return null;
-    return { chapter: found.chapter.name, ayah: found.verse.number };
-  }, [session.lastAyah, session.lastAyahPage, quran.dataset, resumePage]);
 
       /* The quick-tools strip above the page: Amr picked the three separate
          rectangles out of four candidates, so the other shapes are gone. */
@@ -3568,85 +3551,6 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
           onPrev={canStepPrev ? () => stepAyah(-1) : undefined}
           onNext={canStepNext ? () => stepAyah(1) : undefined}
         />
-
-        {/* resume card */}
-        {showResume && !celebration && page !== null && info && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0c1f17]/70 p-4 backdrop-blur-[2px]">
-            <div className="animate-scale-in-soft w-full max-w-xs rounded-3xl border border-gold/40 bg-surface p-5 text-center shadow-2xl">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gold-soft text-gold-strong">
-                {isQuranMode ? <Library size={24} /> : <BookOpen size={24} />}
-              </div>
-              {isQuranMode ? (
-                <>
-                  <p className="mt-3 text-lg font-black">{t("mushaf.quranResumeTitle")}</p>
-                  <p className="mt-1.5 text-xs leading-5 text-muted">
-                    {t("mushaf.quranStoppedAt")}{" "}
-                    <span className="font-black text-ink">
-                      {String(resumePage)}
-                    </span>
-                  </p>
-                  {info && (
-                    <p className="mt-0.5 text-xs font-bold text-gold-strong">
-                      {t("mushaf.surah", { name: info.surah })} •{" "}
-                      {t("mushaf.nowReading", {
-                        name: info.surah,
-                        page: String(resumePage),
-                      })}
-                    </p>
-                  )}
-                  <p className="mt-0.5 text-xs font-bold text-gold-strong">
-                    {t("mushaf.quranResumePages", {
-                      done: String(Math.max(0, resumePage - range.start)),
-                      total: String(rangeTotal),
-                    })}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="mt-3 text-lg font-black">{t("mushaf.resumeTitle")}</p>
-                  <p className="mt-1.5 text-xs leading-5 text-muted">
-                    {t("mushaf.stoppedAt")}{" "}
-                    <span className="font-black text-ink">
-                      {t("mushaf.surah", { name: info.surah })}
-                    </span>{" "}
-                    •{" "}
-                    {t("mushaf.pageNumber", {
-                      page: String(resumePage),
-                    })}
-                  </p>
-                  <p className="mt-0.5 text-xs font-bold text-gold-strong">
-                    {t("mushaf.wardShort", {
-                      done: String(wardReached),
-                      total: String(rangeTotal),
-                    })}
-                  </p>
-                </>
-              )}
-              {resumeAyah && (
-                <p className="mt-1 text-xs font-bold text-ink/80">
-                  {t("mushaf.resumeAyah", {
-                    surah: resumeAyah.chapter,
-                    ayah: String(resumeAyah.ayah),
-                  })}
-                </p>
-              )}
-              <button
-                type="button"
-                onClick={resumeContinue}
-                className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gold text-sm font-black text-primary-deep shadow-[0_16px_40px_-16px_rgba(177,138,62,0.7)] transition active:scale-[0.98]"
-              >
-                {t(isQuranMode ? "mushaf.quranResume" : "mushaf.resume")}
-              </button>
-              <button
-                type="button"
-                onClick={resumeStartOver}
-                className="mt-2.5 h-11 w-full rounded-2xl bg-surface text-sm font-black text-muted ring-1 ring-line transition active:scale-[0.98]"
-              >
-                {t(isQuranMode ? "mushaf.quranStartOver" : "mushaf.startOver")}
-              </button>
-            </div>
-          </div>
-        )}
 
         {/* completion screen — covers the whole reader, bars included, so the
             moment of finishing reads as one screen and not a card floating
