@@ -334,10 +334,16 @@ check("M18: the resume point is the exact ayah, not just its page", () => {
     /session\.lastAyahPage === page \? session\.lastAyah : null/,
     "reopening that page must highlight the saved ayah"
   );
-  assert.match(
+  /* The resume card that used to name the verse is gone (Amr, 2026-12-07:
+     the reader must open on the page he stopped at, not on the ward's first
+     page behind a card). The ayah itself is still the resume point: it is
+     written with its page and highlighted again when that page reopens, which
+     the two assertions above cover. What this one pins is that the start-page
+     card never comes back. */
+  assert.doesNotMatch(
     reader,
-    /t\("mushaf\.resumeAyah", \{\s*surah: resumeAyah\.chapter,\s*ayah: String\(resumeAyah\.ayah\),/,
-    "the resume card must name the verse"
+    /setShowResume\(true\)/,
+    "the reader must never fall back to a start-page resume card"
   );
   const session = read("src/lib/quran/mushafSession.ts");
   assert.match(session, /lastAyah: string \| null;/, "the session type must carry the ayah");
