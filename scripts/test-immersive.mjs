@@ -62,17 +62,16 @@ check("I3: a tap on the page toggles the tools", () => {
   assert.match(fn, /else showChrome\(\);/, "a tap must open closed tools");
 });
 
-check("I4: the framed page number stays visible on the reading surface", () => {
-  /* The header carries surah + juz/hizb; the printed-mushaf number is a calm
-     paper tab at the foot of the page. It no longer disappears with the chrome
-     (or reappears as a second floating pill) — there is exactly one mark. */
-  assert.match(reader, /\{page !== null && !celebration && \(/,
-    "the page number must not depend on the chrome being hidden");
-  assert.match(reader, /className="mushaf-page-number /,
-    "the page mark must be the styled folio tab");
-  const css = read("src/app/globals.css");
-  assert.match(css, /\.mushaf-page-number\{/, "the folio tab needs a real style rule");
-  assert.doesNotMatch(reader, /\{pill && !chrome/, "no second, competing page pill");
+check("I4: the page number lives in the header line, not a second mark at the foot", () => {
+  /* Amr (1.2.0 round): the circle at the foot duplicated the page number in
+     the top line, so it is gone and the header line is the one place the page
+     number is printed. */
+  assert.doesNotMatch(reader, /className="mushaf-page-number /,
+    "the foot folio tab must be gone");
+  assert.doesNotMatch(reader, /data-page-number/,
+    "no foot page-number element left to drift out of date");
+  assert.match(reader, /t\("mushaf\.headMeta"/,
+    "the header line is the single place the page number is printed");
 });
 
 /* ---- overlays, not layout ---- */
@@ -116,7 +115,8 @@ check("I7: the bar band is measured, not hardcoded", () => {
   assert.match(reader, /new ResizeObserver\(apply\)/, "bar heights must be measured");
   assert.match(reader, /"--mushaf-bar-top-h"/, "top band var");
   assert.match(reader, /"--mushaf-bar-bot-h"/, "bottom band var");
-  assert.match(reader, /paddingTop: "var\(--mushaf-bar-top-h, 0px\)"/, "main must reserve the top band");
+  assert.match(reader, /"--mushaf-head-h"/, "bare header height var");
+  assert.match(reader, /paddingTop: "calc\(var\(--mushaf-head-h, 0px\) \+ var\(--mushaf-bar-bot-h, 0px\)\)"/, "main must reserve the header's bare band plus the foot band, so the page centres evenly");
   assert.match(reader, /paddingBottom: "var\(--mushaf-bar-bot-h, 0px\)"/, "main must reserve the bottom band");
   assert.match(reader, /\[celebration, chrome\]\)/, "the band must be re-measured when the footer unmounts or the tools toggle (round 26: the reservation follows the chrome state)");
 });
