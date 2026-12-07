@@ -459,7 +459,9 @@ input[type=number]{appearance:textfield}
   background:color-mix(in oklab, var(--mpaper-top) 97%, transparent);
   box-shadow:0 10px 28px -30px color-mix(in oklab, var(--mink) 80%, transparent);
 }
-.mushaf-bar-top > div:first-child{height:3.7rem}
+/* 1.2.0 (Amr: header up, mushaf bigger): the title row lost ~9px of
+   height, and the page area gets every pixel back. */
+.mushaf-bar-top > div:first-child{height:3.15rem}
 /* Round 33 (Amr: glyphs eaten): the title lines clip only sideways. Their
    tall Arabic marks (the dot under ج, hamza, ص ح) may use the free room above
    and below instead of being cut by the line box. */
@@ -508,7 +510,7 @@ input[type=number]{appearance:textfield}
 .mushaf-position-pill{
   gap:0;
   min-width:0;
-  padding:.15rem .5rem;
+  padding:.05rem .5rem;
   background:transparent;
   border:0;
   box-shadow:none;
@@ -516,12 +518,12 @@ input[type=number]{appearance:textfield}
   backdrop-filter:none;
 }
 .mushaf-position-pill > span:first-child{
-  font-size:19px;
+  font-size:17.5px;
   /* Amiri has no bold cut: a synthesized 600 smeared the fine strokes while
      the tight tracking and line box clipped the descenders (dots/tails), so
      «سورة البقرة» read as «سورة الفقة». The face stays Amiri at its natural
      weight with room for its descenders. */
-  line-height:1.6;
+  line-height:1.45;
   font-weight:400;
   letter-spacing:normal;
 }
@@ -530,8 +532,8 @@ input[type=number]{appearance:textfield}
   padding:0;
   border-radius:0;
   background:none;
-  font-size:11px;
-  line-height:1.7;
+  font-size:10.5px;
+  line-height:1.5;
   font-weight:700;
   letter-spacing:.04em;
 }

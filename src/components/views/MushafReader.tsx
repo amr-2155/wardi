@@ -95,6 +95,25 @@ const GLYPH_KEY = "ward:v2:mushaf:glyph-box-v3";
 
 type GlyphBox = { l: number; t: number; r: number; b: number };
 
+/* Every page fits this same box, so the sheet never changes size between
+   pages (Amr, 1.2.0: "every mushaf page must be exactly the same size, with
+   nothing clipped"). It is the union of the 604 precomputed ink boxes, so it
+   contains every page's ink - nothing can be cropped - while still cropping
+   the scan's outer margin, so the text stays as large as before. */
+const UNIFORM_GLYPH_BOX: GlyphBox = (() => {
+  let l = 1024;
+  let t = 1656;
+  let r = 0;
+  let b = 0;
+  for (const box of Object.values(GLYPH_BOXES)) {
+    if (box[0] < l) l = box[0];
+    if (box[1] < t) t = box[1];
+    if (box[2] > r) r = box[2];
+    if (box[3] > b) b = box[3];
+  }
+  return { l, t, r, b };
+})();
+
 /* Radical fix: per-page boxes measured ONCE offline (scripts/build-glyph-boxes.mjs)
    with an adaptive paper-tone threshold. Exact ink bounds for all 604 pages —
    no runtime canvas cost, no fragile guards, maximal width-fill, zero clipping. */
@@ -282,10 +301,9 @@ function fitGlyph(
   let bw = Math.min(aw, ah * ratio);
   let bh = bw / ratio;
   if (mode === "full") {
-    // Full-bleed crop: the page fills the whole stage edge-to-edge (like the
-    // Tarteel reader). Slightly crops the text margins — that's the trade of
-    // a filled screen; choose "width"/"cozy" to keep every glyph visible.
-    const s = Math.max(aw / cw, ah / ch);
+    // 1.2.0 (Amr): nothing may be clipped on any page, so "full" is now the
+    // largest size that still shows the whole box instead of a cover-crop.
+    const s = Math.min(aw / cw, ah / ch);
     bw = cw * s;
     bh = ch * s;
   } else if (mode === "width") {
@@ -707,8 +725,9 @@ export function MushafReaderView({
   initialAyah?: string | null;
 }) {
   const { t, locale } = useLocale();
-  const fmtN = (n: number | string) =>
-    locale === "ar" ? Number(n).toLocaleString("ar-EG", { useGrouping: false }) : String(n);
+  /* Page, juz and hizb read in Latin digits in every locale (Amr, 1.2.0:
+     "5 | 1 | 1", never "\u0665 | \u0661 | \u0661"). */
+  const fmtN = (n: number | string) => String(n);
   /* An explicit target page (the memorisation plan's "open in the mushaf")
      starts the reader there instead of at the saved resume point. Seeded in the
      initializer rather than an effect, so the first paint is already right. */
@@ -1582,7 +1601,14 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
 
   /* The dark theme has no drawn frame, so its fit keeps no frame gap: the
      page uses the full stage width (the halo still protects edge glyphs). */
-  const fit = area ? fitGlyph(area, fitMode, glyph, mushafTheme === "dark" ? 0 : 1) : null;
+  const fit = area
+    ? fitGlyph(
+        area,
+        fitMode,
+        fitMode === "page" ? null : UNIFORM_GLYPH_BOX,
+        mushafTheme === "dark" ? 0 : 1,
+      )
+    : null;
 
   const showPill = useCallback((p: number, done: number, total: number) => {
     if (pillTimer.current !== null) window.clearTimeout(pillTimer.current);
@@ -2981,8 +3007,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
            empty band sat on top of the first lines of the page (page 7 and
            14 lost their top line under it). */
         style={{
-          paddingTop: "max(0.15rem, var(--mushaf-safe-top))",
-          maxHeight: chrome ? "20rem" : "calc(max(0.15rem, var(--mushaf-safe-top)) + 3.9rem)",
+          paddingTop: "max(0.05rem, var(--mushaf-safe-top))",
+          maxHeight: chrome ? "20rem" : "calc(max(0.05rem, var(--mushaf-safe-top)) + 3.35rem)",
           overflow: "hidden",
           /* No hairline under the heading, and no shadow edge while bare. */
           borderBottom: 0,
@@ -3078,24 +3104,6 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                   ))}
               </span>
             )}
-          </button>
-
-          {/* BOOKMARK — a stacked-bookmark mark at the start edge (Amr,
-              1.5.27). It sits just inside the back button while the tools
-              are up. */}
-          <button
-            type="button"
-            onClick={toggleBookmark}
-            aria-label={t(pageMarked ? "mushaf.bookmarkRemove" : "mushaf.bookmark")}
-            aria-pressed={pageMarked}
-            data-head-bookmark
-            data-chrome={chrome || undefined}
-            className="mushaf-head-bookmark"
-          >
-            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-              <path d="M8 3h9a2 2 0 0 1 2 2v13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" opacity="0.55" />
-              <path d="M5 6h9a2 2 0 0 1 2 2v13l-6.5-4L3 21V8a2 2 0 0 1 2-2z" fill="currentColor" fillOpacity={pageMarked ? 1 : 0.35} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-            </svg>
           </button>
 
           {/* CLOSE — puts the tools away without leaving the reader. */}
