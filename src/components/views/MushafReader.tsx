@@ -3013,9 +3013,13 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
            hidden tools row used to keep the full opaque height, and that
            empty band sat on top of the first lines of the page (page 7 and
            14 lost their top line under it). */
+        /* 1.2.0 round 3 (Amr: the title felt glued to the top edge): a little breathing
+           room above the title, on top of the device's safe-area inset. The
+           bare max-height carries the same extra pad, so the first row is
+           never clipped. */
         style={{
-          paddingTop: "max(0.05rem, var(--mushaf-safe-top))",
-          maxHeight: chrome ? "20rem" : "calc(max(0.05rem, var(--mushaf-safe-top)) + 3.35rem)",
+          paddingTop: "calc(max(0.05rem, var(--mushaf-safe-top)) + 0.6rem)",
+          maxHeight: chrome ? "20rem" : "calc(max(0.05rem, var(--mushaf-safe-top)) + 0.6rem + 3.35rem)",
           overflow: "hidden",
           /* No hairline under the heading, and no shadow edge while bare. */
           borderBottom: 0,
