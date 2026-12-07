@@ -34,6 +34,24 @@ import { TAFSIR } from "@/data/quran";
 import { isLastTenNights, isRamadan, todayHijri, upcomingOccasions } from "@/lib/hijri";
 import { dayKey, loadHifz, todayView, type HifzChapter } from "@/lib/hifz";
 
+/** The carryover card's saved state, with the local day it belongs to. */
+function readCarryoverCard(): { day: string; open: boolean } | null {
+  try {
+    const raw = localStorage.getItem("ward:v2:carryover-card:v1");
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { day?: unknown; open?: unknown };
+    return typeof parsed.day === "string" ? { day: parsed.day, open: parsed.open === true } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The local calendar day the card's state is remembered against. */
+function carryoverDayKey(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
 export function HomeView({
   data,
   quran,
@@ -76,40 +94,30 @@ export function HomeView({
   /* The card opens by itself once a day, the first time the shortfall is on
      screen, and remembers whether he closed it: after that it stays one line
      until he taps it again. */
-  const [carryoverOpen, setCarryoverOpen] = useState(false);
   const carryoverPendingNow = data.carryover.pending.length > 0;
-  const carryoverDayKey = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-  };
+  /* The card opens by itself on the first view of the day and remembers
+     whether he closed it. Its state is read once, when the view mounts, so no
+     effect has to set state after paint: the same day restores what he left,
+     a new day starts open again. */
+  const [carryoverOpen, setCarryoverOpen] = useState(() => {
+    if (!carryoverPendingNow) return false;
+    const saved = readCarryoverCard();
+    return saved && saved.day === carryoverDayKey() ? saved.open : true;
+  });
+  /* Mirror that state into storage (an external system) whenever it changes,
+     so a restart shows the card the same way. */
   useEffect(() => {
     if (!carryoverPendingNow) return;
-    const today = carryoverDayKey();
-    try {
-      const raw = localStorage.getItem("ward:v2:carryover-card:v1");
-      const saved = raw ? (JSON.parse(raw) as { day?: string; open?: boolean }) : null;
-      if (saved && saved.day === today) {
-        setCarryoverOpen(!!saved.open);
-      } else {
-        setCarryoverOpen(true);
-        localStorage.setItem("ward:v2:carryover-card:v1", JSON.stringify({ day: today, open: true }));
-      }
-    } catch {
-      setCarryoverOpen(true);
-    }
-  }, [carryoverPendingNow]);
-  const toggleCarryover = () => {
-    const next = !carryoverOpen;
-    setCarryoverOpen(next);
     try {
       localStorage.setItem(
         "ward:v2:carryover-card:v1",
-        JSON.stringify({ day: carryoverDayKey(), open: next }),
+        JSON.stringify({ day: carryoverDayKey(), open: carryoverOpen }),
       );
     } catch {
       /* storage disabled: the card still toggles for this session */
     }
-  };
+  }, [carryoverPendingNow, carryoverOpen]);
+  const toggleCarryover = () => setCarryoverOpen((open) => !open);
   /* The ward is a RANGE (from → to), matching how it is written in the mushaf:
      "from page 1 to page 25". The count is derived, never typed, so the sheet
      cannot describe a range the reader will not actually open. */
