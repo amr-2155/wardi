@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "preview = side-by-side debug build; rollback = signed 1.1.7 build at versionCode 11, installs over 1.2.0"
+        description: "preview = side-by-side debug build; inplace = signed 1.1.8 build (versionCode 12) over com.wardi.app; rollback = signed 1.1.7 build at versionCode 11"
         required: true
         default: preview
         type: choice
-        options: [preview, rollback]
+        options: [preview, inplace, rollback]
 
 permissions:
   contents: write
@@ -104,6 +104,130 @@ jobs:
 
           prerelease: true
           files: wardi-1.2.0-quran-redesign-preview.apk
+
+  inplace:
+    if: ${{ inputs.mode == 'inplace' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Accept Android SDK licenses (runner image ships the SDK)
+        run: yes | sdkmanager --licenses > /dev/null || true
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Make sure sharp is available
+        run: node -e "import('sharp').then(()=>process.exit(0),()=>process.exit(1))" || npm install --no-save sharp
+
+      - name: Install ffmpeg (the adhan pipeline normalises and converts audio)
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+
+      - name: Download the bundled notification adhan (res/raw/adhan.mp3)
+        run: node scripts/download-adhan.mjs
+
+      - name: Verify the adhan resources are present
+        run: |
+          test -f android/app/src/main/res/raw/adhan.mp3
+          test -f android/app/src/main/res/raw/alert.mp3
+          test -f public/audio/adhan-sheikh.mp3
+          test -f public/audio/alert-sheikh.mp3
+
+      - name: Download the 604 Madani mushaf page images (WebP)
+        run: node scripts/download-pages.mjs
+
+      - name: Verify all 604 page images are present
+        run: |
+          count=$(find public/quran/pages -name '*.webp' | wc -l)
+          echo "page images: $count"
+          test "$count" -eq 604
+
+      - name: Build the web app
+        run: npm run build
+
+      - name: Verify pages are in the static export
+        run: |
+          count=$(find out/quran/pages -name '*.webp' | wc -l)
+          echo "exported page images: $count"
+          test "$count" -eq 604
+
+      - name: Sync Capacitor android project
+        run: npx cap sync android
+
+      - name: Verify pages are bundled in the android assets (offline mushaf)
+        run: |
+          count=$(find android/app/src/main/assets/public/quran/pages -name '*.webp' | wc -l)
+          echo "bundled page images: $count"
+          test "$count" -eq 604
+
+      - name: Restore the permanent signing keystore
+        env:
+          WARDI_KEYSTORE_B64: ${{ secrets.WARDI_KEYSTORE_B64 }}
+          WARDI_STORE_PASSWORD: ${{ secrets.WARDI_STORE_PASSWORD }}
+        run: |
+          printf '%s' "$WARDI_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/wardi-upload.p12"
+          ls -l "$RUNNER_TEMP/wardi-upload.p12"
+          keytool -list -keystore "$RUNNER_TEMP/wardi-upload.p12" -storetype PKCS12 \
+            -storepass "$WARDI_STORE_PASSWORD" | tail -3
+
+      - name: Assemble the signed release APK
+        working-directory: android
+        env:
+          WARDI_KEYSTORE: ${{ runner.temp }}/wardi-upload.p12
+          WARDI_STORE_PASSWORD: ${{ secrets.WARDI_STORE_PASSWORD }}
+          WARDI_KEY_ALIAS: ${{ secrets.WARDI_KEY_ALIAS }}
+          WARDI_KEY_PASSWORD: ${{ secrets.WARDI_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease -x lintVitalRelease --no-daemon
+
+      - name: Prove the APK is the main package, versionName 1.1.8, versionCode 12, signed with the permanent key
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          ls -l "$APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "build-tools: $BT"
+          if [ -x "$BT/aapt" ]; then
+            "$BT/aapt" dump badging "$APK" | head -2 | tee /tmp/badging.txt
+          else
+            "$BT/aapt2" dump badging "$APK" | head -2 | tee /tmp/badging.txt
+          fi
+          "$BT/apksigner" verify --print-certs "$APK" | tee /tmp/certs.txt
+          grep -q "versionCode='12'" /tmp/badging.txt
+          grep -q "versionName='1.1.8'" /tmp/badging.txt
+          grep -q "package: name='com.wardi.app'" /tmp/badging.txt
+          grep -qi "01449671b7e9dc6cd701d6260e2fd9749725d19a445c31646ae4bd237029f756" /tmp/certs.txt
+
+      - name: Rename the APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk wardi-1.1.8-inplace.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wardi-1.1.8-inplace
+          path: wardi-1.1.8-inplace.apk
+
+      - name: Attach the APK to its own CI pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: inplace-1.1.8
+          name: Wardi 1.1.8 in-place update (com.wardi.app, versionCode 12)
+          body: "Signed with the Wardi release key. Same package as the installed Wardi (com.wardi.app), versionCode 12 over the installed 9, so it updates the app in place and keeps its data. If Android refuses the install (signature mismatch), the installed app is untouched. This build is the 1.1.7 tree plus the reader resume fix only, so the mushaf look he chose on Dec 7 stays exactly as it is. Going back to 1.1.7 needs an uninstall and a backup restore, because the versionCode cannot go down."
+          prerelease: true
+          files: wardi-1.1.8-inplace.apk
 
   rollback:
     if: ${{ inputs.mode == 'rollback' }}
