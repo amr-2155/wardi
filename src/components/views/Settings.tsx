@@ -318,6 +318,39 @@ export function SettingsView({ data }: { data: WardData }) {
       >
 <SettingsGroup title={t("settings.secWard")} icon={<BookOpen size={15} strokeWidth={2.4} />}>
       <Card className="space-y-4 p-4">
+        {/* Khatma length: pick 30 or 60 days and the daily pages follow. The
+            custom case is the daily-pages field right below. */}
+        <div>
+          <p className="mb-1 text-[11px] font-bold text-muted">{t("settings.khatmaLength")}</p>
+          <div className="grid grid-cols-3 gap-2">
+            {[30, 60].map((days) => {
+              const remaining = Math.max(1, data.settings.totalPages - data.settings.currentPage + 1);
+              const pages = Math.max(1, Math.ceil(remaining / days));
+              const active =
+                data.settings.baseDailyPages === pages &&
+                Math.ceil(remaining / data.settings.baseDailyPages) === days;
+              return (
+                <button
+                  key={days}
+                  type="button"
+                  onClick={() => {
+                    data.updateSetting("baseDailyPages", pages);
+                    data.updateSetting("dailyPages", pages);
+                  }}
+                  aria-pressed={active}
+                  className={"rounded-xl px-2 py-2 text-[11px] font-black transition active:scale-95 " + (active ? "bg-primary text-primary-ink" : "bg-surface-2 text-muted")}
+                >
+                  {t("settings.khatmaDays", { n: days })}
+                </button>
+              );
+            })}
+            <span className="rounded-xl bg-surface-2 px-2 py-2 text-center text-[11px] font-black text-muted">
+              {t("settings.khatmaCustom")}
+            </span>
+          </div>
+          <p className="mt-1 text-[10px] text-muted">{t("settings.khatmaLengthHint")}</p>
+        </div>
+
         <NumberField
           label={t("settings.lastPage")}
           value={data.settings.currentPage}
