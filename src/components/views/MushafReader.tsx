@@ -1583,6 +1583,12 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
   /* The dark theme has no drawn frame, so its fit keeps no frame gap: the
      page uses the full stage width (the halo still protects edge glyphs). */
   const fit = area ? fitGlyph(area, fitMode, glyph, mushafTheme === "dark" ? 0 : 1) : null;
+  /* A page with few lines (page 2 of al-Baqarah, the surah openers, the last
+     pages) has an ink box far shorter than the stage. Centred, it reads as an
+     island floating in blank paper. It is anchored to the top instead, so the
+     blank falls below it exactly like the printed page. Amr, 2026-12-18. */
+  const PAGE_TOP_PAD = 6;
+  const pageIsShort = !!fit && !!area && fit.h < area.h * 0.82;
 
   const showPill = useCallback((p: number, done: number, total: number) => {
     if (pillTimer.current !== null) window.clearTimeout(pillTimer.current);
@@ -3243,6 +3249,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             onTouchCancel={onTouchCancel}
             onWheel={onWheel}
             className="mushaf-stage relative flex min-h-0 min-w-0 flex-1 touch-none items-center justify-center overflow-hidden"
+            data-page-top={pageIsShort ? "" : undefined}
             /* The gold frame hugs the page by about 3 mm on all four sides
                (Amr, 1.5.21), so it never reaches the ayahs. */
             style={
@@ -3253,6 +3260,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                        the gap is measured to the ink itself. */
                     "--mframe-w": `${fit.w - 2 * GLYPH_HALO_X * (fit.imgW / PAGE_W) + 2 * FRAME_GAP_PX + 2}px`,
                     "--mframe-h": `${fit.h - 2 * GLYPH_HALO_Y * (fit.imgH / PAGE_H) + 2 * FRAME_GAP_PX + 2}px`,
+                    ...(pageIsShort ? { "--mframe-top": `${PAGE_TOP_PAD + fit.h / 2}px` } : null),
                   } as CSSProperties)
                 : undefined
             }
@@ -3310,6 +3318,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                       maxHeight: "100%",
                     }),
                 willChange: "transform",
+                ...(pageIsShort ? { alignSelf: "flex-start", marginTop: PAGE_TOP_PAD } : null),
               }}
             >
               {imgError ? (

@@ -1231,6 +1231,12 @@ input[type=number]{appearance:textfield}
   box-sizing:border-box;
 }
 
+/* A short page is anchored to the top of the stage, so its frame moves with
+   it instead of staying centred in the blank paper. */
+.mushaf-stage[data-page-top]:before{
+  top:var(--mframe-top,50%);
+}
+
 /* 1.5.22 (Amr): the word on the finish button sits exactly in the middle of its
    rectangle, both ways. The small check above the word is dropped so nothing
    pulls the word off-centre. */
