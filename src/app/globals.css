@@ -1751,3 +1751,132 @@ body{
 @media (prefers-reduced-motion:reduce){
   .btn-paper,.felt-card{transition:none}
 }
+
+/* ==========================================================================
+   «مادة ممسوكة ٢» — the material goes one notch further, and the same design
+   is offered in two colour ways: A «وردي أعمق وأدفأ» (the current identity,
+   warmed and deepened) and B «زيتوني غامق» (quiet, masculine). Layout, type,
+   edges and the single gold accent are identical in both; only the token set
+   and the canvas underneath Home change.
+   ========================================================================== */
+
+/* ---- A: the rose, deeper and warmer -------------------------------------- */
+:root{
+  --edge-light:rgba(255,255,255,.72);
+  --edge-dark:rgba(51,21,29,.20);
+  --grain-strong:url("/textures/felt-grain.webp");
+}
+.wardi-home{
+  --bg:#eccfc9; --surface:#fdf7ee; --surface-2:#ead2cc; --surface-3:#dfc0ba;
+  --ink:#2e1119; --ink-2:#4d1f2a; --muted:#6a404a;
+  --line:rgba(46,17,25,.14); --line-2:rgba(46,17,25,.24);
+  --primary:#78263f; --primary-deep:#591a30; --primary-soft:#f2d7de;
+  --primary-ink:#591a30;
+  background-image:var(--grain-strong), var(--grain-strong), var(--grain-strong),
+    radial-gradient(92% 42% at 50% -6%, #fdf3ef 0%, rgba(250,235,232,0) 58%),
+    linear-gradient(180deg, #f6e5e3 0%, #f0d6d4 48%, #e8c8c7 100%);
+  background-size:120px 120px, 300px 300px, 640px 640px, auto, auto;
+  background-repeat:repeat, repeat, repeat, no-repeat, no-repeat;
+  background-blend-mode:soft-light, soft-light, overlay, normal, normal;
+}
+
+/* ---- B: deep olive — same material, same gold ---------------------------- */
+:root[data-palette="olive"]{
+  --bg:#d9dcc7; --surface:#f7f5e8; --surface-2:#e8e8d5; --surface-3:#dbdbc6;
+  --ink:#1f2718; --ink-2:#3a4529; --muted:#5c6849;
+  --line:rgba(31,39,24,.13); --line-2:rgba(31,39,24,.22);
+  --primary:#3c4a29; --primary-deep:#2b371c; --primary-soft:#e5e8d6;
+  --primary-hover:#34411f; --primary-ink:#2b371c;
+  --gold:#c9a253; --gold-strong:#6f6432; --gold-soft:#f2eeda; --gold-hover:#d8b46a;
+}
+:root[data-palette="olive"] .wardi-home{
+  --bg:#dfe1cd; --surface:#f8f6ea; --surface-2:#e6e7d3; --surface-3:#d6d8c1;
+  --ink:#1c2416; --ink-2:#37422a; --muted:#586349;
+  --line:rgba(28,36,22,.14); --line-2:rgba(28,36,22,.24);
+  --primary:#384628; --primary-deep:#26311a; --primary-soft:#e3e7d3;
+  --primary-ink:#26311a;
+  background-image:var(--grain-strong), var(--grain-strong), var(--grain-strong),
+    radial-gradient(92% 42% at 50% -6%, #f6f6ec 0%, rgba(238,240,224,0) 58%),
+    linear-gradient(180deg, #e9ead8 0%, #dfe1cd 48%, #d3d6bf 100%);
+  background-size:120px 120px, 300px 300px, 640px 640px, auto, auto;
+  background-repeat:repeat, repeat, repeat, no-repeat, no-repeat;
+  background-blend-mode:soft-light, soft-light, overlay, normal, normal;
+}
+/* The tile follows the palette's ink instead of staying rose. */
+:root[data-palette="olive"] .wardi-canvas-pattern,
+:root[data-palette="olive"] .wardi-canvas-pattern-fine,
+:root[data-palette="olive"] .wardi-hero-pattern,
+:root[data-palette="olive"] .wardi-card-pattern{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%233B4A2A' stroke-width='1.05'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+}
+:root[data-palette="olive"] .wardi-app-pattern{
+  background-image:var(--grain-strong), var(--grain-strong),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%233B4A2A' stroke-width='1.05'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---- the notch: more grain, deeper cut, longer shadow -------------------- */
+.wardi-app-pattern{
+  background-image:var(--grain-strong), var(--grain-strong), var(--grain-strong),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%238C3F55' stroke-width='1.05'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:120px 120px, 300px 300px, 640px 640px, 96px 96px;
+  background-repeat:repeat, repeat, repeat, repeat;
+  background-blend-mode:soft-light, soft-light, overlay, normal;
+  opacity:.08;
+}
+.wardi-canvas-pattern,
+.wardi-canvas-pattern-fine,
+.wardi-hero-pattern,
+.wardi-card-pattern{
+  filter:drop-shadow(0.9px 1.5px 0 rgba(255,255,255,.68)) drop-shadow(-0.6px -0.9px 0 rgba(0,0,0,.10));
+}
+.dark .wardi-canvas-pattern,
+.dark .wardi-canvas-pattern-fine,
+.dark .wardi-hero-pattern,
+.dark .wardi-card-pattern{
+  filter:drop-shadow(0.9px 1.5px 0 rgba(255,255,255,.16)) drop-shadow(-0.6px -0.9px 0 rgba(0,0,0,.35));
+}
+.felt-card,
+.wardi-hero{
+  box-shadow:
+    inset 0 1.5px 0 var(--edge-light),
+    inset 0 -1.5px 0 var(--edge-dark),
+    inset 0 -26px 34px -30px color-mix(in oklab, var(--ink) 40%, transparent),
+    0 2px 2px -1px color-mix(in oklab, var(--ink) 26%, transparent),
+    0 22px 38px -24px color-mix(in oklab, var(--ink) 62%, transparent);
+}
+.btn-paper{
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.34),
+    inset 0 -2.5px 0 rgba(0,0,0,.26),
+    0 2px 2px -1px color-mix(in oklab, var(--ink) 45%, transparent),
+    0 20px 34px -20px color-mix(in oklab, var(--primary-deep) 85%, transparent);
+}
+.btn-paper:active{
+  transform:translateY(2px) scale(.99);
+  box-shadow:
+    inset 0 3px 6px rgba(0,0,0,.32),
+    inset 0 -1px 0 rgba(255,255,255,.14),
+    0 4px 8px -8px color-mix(in oklab, var(--primary-deep) 65%, transparent);
+}
+/* Rings read as a groove cut into the sheet. */
+.ring-inset{filter:drop-shadow(0 1px 0 rgba(255,255,255,.65)) drop-shadow(0 -1px 0 rgba(0,0,0,.10))}
+.dark .ring-inset{filter:drop-shadow(0 1px 0 rgba(255,255,255,.16))}
+.track-inset{
+  box-shadow:
+    inset 0 3px 6px color-mix(in oklab, var(--ink) 30%, transparent),
+    inset 0 -1px 0 rgba(255,255,255,.55);
+}
+
+/* B carries the same materials, so the hero card and the corner motif change
+   ink with the palette instead of staying rose. */
+:root[data-palette="olive"] .wardi-hero{
+  background:linear-gradient(155deg, #fbf9ee 0%, #f5f3e5 52%, #e9e7d6 100%);
+  border-color:rgba(28,36,22,.22);
+}
+:root[data-palette="olive"] .wardi-hero-pattern{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%233B4A2A' stroke-width='1.05'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+}
+:root[data-palette="olive"] .wardi-canvas-rose{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%233B4A2A' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='100' cy='86' r='30'/%3E%3Cpath d='M100 56c14 0 24 12 24 30s-10 30-24 30-24-12-24-30 10-30 24-30z'/%3E%3Cpath d='M76 86c0-18 10-30 24-30M124 86c0 18-10 30-24 30'/%3E%3Cpath d='M70 118c-18 2-30 12-34 30 20 2 32-8 34-30z'/%3E%3Cpath d='M130 118c18 2 30 12 34 30-20 2-32-8-34-30z'/%3E%3Cpath d='M96 120c-10 14-8 30 4 44 12-14 14-30-4-44z'/%3E%3C/g%3E%3C/svg%3E");
+  opacity:.34;
+}

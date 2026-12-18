@@ -550,7 +550,8 @@ export function HomeView({
               <span className="text-[40px] font-black leading-none text-ink/80">{numStr(data.endPage)}</span>
             </div>
           </div>
-          <ProgressRing
+<div className="ring-inset">
+                      <ProgressRing
             percent={todayPercent}
             animated
             showDot
@@ -561,6 +562,7 @@ export function HomeView({
             className="shrink-0"
             label={<span className="text-lg font-black text-ink">{todayPercent}%</span>}
           />
+          </div>
         </div>
 
         {/* One bar and one sentence. The 25-step dot strip answered a
