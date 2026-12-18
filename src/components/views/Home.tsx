@@ -34,6 +34,7 @@ import { defaultSession, saveLastPage, saveSession } from "@/lib/quran/mushafSes
 import { TAFSIR } from "@/data/quran";
 import { isLastTenNights, isRamadan, todayHijri, upcomingOccasions } from "@/lib/hijri";
 import { dayKey, loadHifz, todayView, type HifzChapter } from "@/lib/hifz";
+import { bedtimeDue, dismissBedtime } from "@/lib/bedtime";
 
 /** The carryover card's saved state, with the local day it belongs to. */
 function readCarryoverCard(): { day: string; open: boolean } | null {
@@ -91,6 +92,29 @@ export function HomeView({
     return { portion, reviews: today.due.length, done: today.newDone };
   }, [quran.dataset]);
   const [wardSheet, setWardSheet] = useState(false);
+  /* The pre-sleep nudge. Re-evaluated every minute so the card appears when the
+     late-reminder time passes while the app is open, and never twice in a day. */
+  const [bedtimeTick, setBedtimeTick] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setBedtimeTick((v) => v + 1), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  const bedtime = useMemo(
+    () =>
+      bedtimeDue({
+        enabled: data.settings.lateReminderEnabled && data.settings.notificationsEnabled,
+        time: data.settings.lateReminderTime,
+        remaining: data.remainingPages,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      bedtimeTick,
+      data.settings.lateReminderEnabled,
+      data.settings.notificationsEnabled,
+      data.settings.lateReminderTime,
+      data.remainingPages,
+    ],
+  );
   /* Everything that is not one of the three daily actions lives behind this. */
   const [moreOpen, setMoreOpen] = useState(false);
   /* The colour wheel hangs under the title while it is open. Home opens a gap
@@ -318,6 +342,50 @@ export function HomeView({
          the provider produced them, but nothing displayed them. Renders nothing
          when prayer times are switched off. */}
       <PrayerBar />
+
+      {/* BEDTIME NUDGE — appears after the late-reminder time only while
+          today's ward is still open, once a day, and goes away for good the
+          moment he dismisses it or finishes the ward. */}
+      {bedtime && (
+        <section
+          aria-label={t("bedtime.title")}
+          className="wardi-glass animate-fade-up mt-3 rounded-[22px] border-gold/30 p-4"
+        >
+          <div className="flex items-start gap-3">
+            <span className="icon-well flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-gold-strong">
+              <IconMoonStar size={19} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13.5px] font-black leading-tight text-ink">
+                {t("bedtime.title")}
+              </p>
+              <p className="mt-0.5 text-[11.5px] font-bold text-muted">
+                {t("bedtime.body", { n: numStr(data.remainingPages) })}
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onOpen("mushaf", "ward")}
+              className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-primary text-[12.5px] font-black text-white transition active:scale-[0.98]"
+            >
+              <IconRead size={15} />
+              {t("bedtime.read")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                dismissBedtime();
+                setBedtimeTick((v) => v + 1);
+              }}
+              className="flex h-10 items-center justify-center rounded-2xl border border-line-2 px-3 text-[12px] font-black text-ink/70 transition active:scale-95"
+            >
+              {t("bedtime.dismiss")}
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* CARRYOVER ALERT — an unfinished previous ward is the only thing on
           this screen that is already late. It sits at the very top, above the
