@@ -18,6 +18,8 @@ const AR: Record<string, string> = {
   "nav.settings": "الإعدادات",
 
   "home.welcome": "أهلًا بك",
+  "home.actPlan": "الخطة والختمة",
+  "home.actPlanSub": "جدول التقدم وتغيير الورد",
   "home.actRead": "اقرأ",
   "home.actReadSub": "وردك اليوم",
   "home.actAdhkar": "أذكار",
@@ -1065,6 +1067,8 @@ const EN: Record<string, string> = {
   "nav.settings": "Settings",
 
   "home.welcome": "Welcome",
+  "home.actPlan": "Plan and khatma",
+  "home.actPlanSub": "Progress timeline and ward size",
   "home.actRead": "Read",
   "home.actReadSub": "Today's ward",
   "home.actAdhkar": "Adhkar",

@@ -497,31 +497,26 @@ export function HomeView({
           </div>
         ))}
 
-      {/* TODAY — three actions, nothing else competing with them. */}
-      <section className="animate-rise-in mt-4 grid grid-cols-2 gap-2.5">
-        <button
-          type="button"
-          onClick={() => onOpen("mushaf", "ward")}
-          className="wardi-glass flex flex-col items-center gap-2 rounded-[22px] px-2 py-4 text-center transition active:scale-[0.97]"
-        >
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-ink">
-            <IconWardBook size={20} />
+      {/* THE PLAN — one quiet row. The ward card below is the hero, so this
+          does not repeat its "read now" action; it opens the plan and khatma. */}
+      <button
+        type="button"
+        onClick={() => onOpen("plan")}
+        className="mt-4 flex w-full items-center gap-3 rounded-[22px] border border-primary/15 bg-primary-soft/70 p-3.5 text-start transition active:scale-[0.98]"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-ink">
+          <IconCalendar size={19} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs font-black text-primary-ink">{t("home.actPlan")}</span>
+          <span className="mt-0.5 block truncate text-[11px] font-bold text-muted">
+            {t("home.actPlanSub")}
           </span>
-          <span className="text-[12px] font-black">{t("home.actRead")}</span>
-          <span className="text-[10px] font-bold text-muted">{t("home.actReadSub")}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => onOpen("plan")}
-          className="wardi-glass flex flex-col items-center gap-2 rounded-[22px] px-2 py-4 text-center transition active:scale-[0.97]"
-        >
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink">
-            <IconCalendar size={20} />
-          </span>
-          <span className="text-[12px] font-black">{t("home.actWard")}</span>
-          <span className="text-[10px] font-bold text-muted">{t("home.actWardSub")}</span>
-        </button>
-      </section>
+        </span>
+        <span className="shrink-0 text-muted">
+          <IconChevronLeft size={16} />
+        </span>
+      </button>
 
       {/* HERO */}
       <section className="wardi-hero animate-rise-in relative overflow-hidden rounded-[30px] p-5 text-ink">
