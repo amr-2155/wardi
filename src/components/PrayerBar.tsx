@@ -64,6 +64,11 @@ export function PrayerBar() {
 
   const parts = next ? splitDuration(next.secondsTo) : null;
   const includeSec = !parts || (parts.days === 0 && parts.hours === 0);
+  // The next adhan after today (Isha passed) belongs to tomorrow.
+  const nextIsAnotherDay = next
+    ? new Date(next.time).toDateString() !== new Date().toDateString()
+    : false;
+
   const countdownLabel = next && parts ? humanizeDuration(parts, locale, includeSec) : "";
   const morning = next?.prayer === "dhuhr" || next?.prayer === "asr";
 
@@ -126,6 +131,15 @@ export function PrayerBar() {
                   className="block truncate text-lg font-black leading-tight text-ink animate-fade-up"
                 >
                   {t(PRAYER_LABELS[next.prayer])}
+                  {nextIsAnotherDay ? " " : ""}
+                  {/* The card counts down to the next adhan, which after Isha is
+                      tomorrow's Fajr: saying so keeps it from reading as a
+                      contradiction with today's list right below. */}
+                  {nextIsAnotherDay && (
+                    <span className="ms-1.5 align-middle text-[10px] font-bold text-muted">
+                      {t("prayer.tomorrow")}
+                    </span>
+                  )}
                 </span>
                 <span className="block text-[11px] font-bold tabular-nums text-muted">
                   {countdownLabel}
