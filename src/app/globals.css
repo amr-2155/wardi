@@ -2002,3 +2002,36 @@ svg.wardi-icon{
     drop-shadow(0 -1px 0 color-mix(in oklab, var(--gold) 70%, transparent))
     drop-shadow(0 1px 1px rgba(0,0,0,.45)) !important;
 }
+
+/* The same two states, everywhere else in the app: a control that is on is
+   cut out and carries the one gold glint; a control that is off stays
+   engraved. These selectors are the ones the app already uses to say "this is
+   the selected one", so no screen needed touching by hand. */
+[aria-pressed="true"] svg.lucide,
+[aria-pressed="true"] svg.wardi-icon,
+[aria-current="page"] svg.lucide,
+[aria-current="page"] svg.wardi-icon,
+[aria-selected="true"] svg.lucide,
+[aria-selected="true"] svg.wardi-icon,
+[data-state="on"] svg.lucide,
+[data-state="on"] svg.wardi-icon{
+  filter:
+    drop-shadow(0 -1px 0 color-mix(in oklab, var(--gold-strong) 82%, transparent))
+    drop-shadow(0 1.5px 1px var(--edge-dark));
+}
+[aria-pressed="false"] svg.lucide,
+[aria-pressed="false"] svg.wardi-icon{
+  filter:drop-shadow(0 1px 0 var(--edge-light));
+}
+.dark [aria-pressed="true"] svg.lucide,
+.dark [aria-pressed="true"] svg.wardi-icon,
+.dark [aria-current="page"] svg.lucide,
+.dark [aria-current="page"] svg.wardi-icon,
+.dark [aria-selected="true"] svg.lucide,
+.dark [aria-selected="true"] svg.wardi-icon,
+.dark [data-state="on"] svg.lucide,
+.dark [data-state="on"] svg.wardi-icon{
+  filter:
+    drop-shadow(0 -1px 0 color-mix(in oklab, var(--gold) 68%, transparent))
+    drop-shadow(0 1px 1px rgba(0,0,0,.45));
+}
