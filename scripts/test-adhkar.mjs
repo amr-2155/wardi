@@ -663,7 +663,11 @@ check("F4: every recording is a real recitation — no synthesized voice anywher
   assert.match(AUDIO_UI, /if \(!canPlayDhikr\(item\)\) return null;/,
     "no verified recording must mean no control — not a dead button and not a machine voice");
   assert.match(AUDIO_LIB, /export function canPlayDhikr/, "the playability rule must be one exported function");
-  assert.match(AUDIO_UI, /adhkar\.audioCreditHisn/, "the Hisn credit must be rendered beside a Hisn recording");
+  /* A hadith card now plays a clip cut from a chapter recording, so the credit
+     must name the reciter of the clip it actually plays. */
+  assert.match(AUDIO_UI, /ADHKAR_CLIP_RECITERS/, "the credit must name the clip's reciter");
+  assert.match(AUDIO_UI, /adhkar\.audioCreditAlafasy/, "an Alafasy clip must carry the Alafasy credit");
+  assert.match(AUDIO_UI, /adhkar\.audioCreditShuwayir/, "a Shuway'ir clip must carry the Shuway'ir credit");
 });
 
 check("F5: swipe decides next/prev exactly, and never mistakes a tap or a scroll", () => {
