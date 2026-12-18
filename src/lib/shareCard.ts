@@ -189,14 +189,20 @@ async function render(
   const WIDTH = box.w;
   const HEIGHT = box.h;
 
-  const PAD = 96;
+  /* A story is read at arm's length on a phone, so it carries a tighter side
+     margin than the square: the extra width is what lets a short ayah grow to
+     three big lines instead of four small ones. */
+  const PAD = input.size === "story" ? 72 : 96;
   const inner = WIDTH - PAD * 2;
-  const LINE_GAP = 1.65;
-  /* Bands the verse may not enter: eyebrow + rule above, reference + app name
-     below. Everything between them belongs to the verse, centred. */
-  const TOP = input.eyebrow ? 330 : 270;
-  const BOTTOM = 250;
-  const avail = HEIGHT - TOP - BOTTOM;
+  const LINE_GAP = 1.45;
+  /* Bands: eyebrow + rule above, the app name below. The verse and its
+     reference travel together as one group, centred in what is left, so a
+     short ayah fills the frame instead of floating in the middle of it. */
+  const BAND_TOP = input.eyebrow ? 270 : 200;
+  const BAND_BOTTOM = HEIGHT - 170;
+  const BAND_H = BAND_BOTTOM - BAND_TOP;
+  const REF_GAP = 72;
+  const REF_H = 40;
 
   const measure = document.createElement("canvas").getContext("2d");
   let fontSize = 56;
@@ -205,18 +211,18 @@ async function render(
 
   if (measure) {
     measure.direction = "rtl";
-    /* Largest size first, so a short ayah fills the frame instead of floating
-       small in the middle of it; the story card has more height to fill, so it
-       may start bigger. */
+    /* Largest size that still fits, so a short ayah takes most of the frame:
+       on a story that means the verse alone fills ~60-70% of the height. */
     const ladder =
       input.size === "story"
-        ? [132, 120, 112, 104, 96, 88, 80, 72, 64, 56, 48, 40, 34, 28]
-        : [104, 96, 88, 80, 72, 66, 60, 54, 48, 42, 36, 30];
+        ? [380, 360, 340, 310, 280, 250, 220, 195, 170, 150, 132, 116, 100, 88, 76, 64, 54, 44, 36, 30]
+        : [220, 200, 180, 162, 146, 132, 120, 110, 100, 90, 82, 74, 66, 58, 50, 44, 38, 32, 28];
     for (const candidate of ladder) {
       measure.font = `400 ${candidate}px ${palettes.quran}`;
       const wrapped = wrapLines(measure, input.text, inner);
       const lh = candidate * LINE_GAP;
-      if (lh * wrapped.length <= avail || candidate === ladder[ladder.length - 1]) {
+      const need = lh * wrapped.length + REF_GAP + REF_H;
+      if (need <= BAND_H || candidate === ladder[ladder.length - 1]) {
         fontSize = candidate;
         lines = wrapped;
         lineHeight = lh;
@@ -273,20 +279,20 @@ async function render(
   g.lineTo(WIDTH / 2 + 70, y - 24);
   g.stroke();
 
-  // The verse, centred in the band between the rule and the reference.
+  // The verse and its reference, centred together.
   const block = lineHeight * lines.length;
-  const startY = TOP + Math.max(0, (avail - block) / 2);
+  const group = block + REF_GAP + REF_H;
+  const startY = BAND_TOP + Math.max(0, (BAND_H - group) / 2);
   g.font = `400 ${fontSize}px ${palettes.quran}`;
   g.fillStyle = p.verse;
   lines.forEach((line, i) => {
-    g.fillText(line, WIDTH / 2, startY + lineHeight * (i + 1) - lineHeight * 0.35);
+    g.fillText(line, WIDTH / 2, startY + lineHeight * (i + 1) - lineHeight * 0.3);
   });
 
-  // Reference: surah name and ayah number.
-  const refY = HEIGHT - BOTTOM + 40;
-  g.font = `800 34px ${palettes.ui}`;
+  // Reference: surah name and ayah number, right under the verse.
+  g.font = `800 38px ${palettes.ui}`;
   g.fillStyle = p.reference;
-  g.fillText(input.reference, WIDTH / 2, refY);
+  g.fillText(input.reference, WIDTH / 2, startY + block + REF_GAP);
 
   // Footer.
   g.font = `700 26px ${palettes.ui}`;
@@ -315,6 +321,28 @@ export async function createVerseCard(input: VerseCardInput): Promise<File | nul
     if (!blob) return null;
     const safeRef = input.reference.replace(/[^\w؀-ۿ -]/g, "").trim().replace(/\s+/g, "-");
     return new File([blob], `wardi-${safeRef || "verse"}.png`, { type: "image/png" });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The same card as a data URL, for the picker's live preview.
+ *
+ * The picker shows the real card, not a placeholder: what the reader sees in
+ * the box is exactly what gets shared, in the palette and with the type size
+ * the card will use.
+ */
+export async function createVerseCardUrl(input: VerseCardInput): Promise<string | null> {
+  if (typeof document === "undefined") return null;
+  const quran = resolveFontFamily("--font-quran-var");
+  const ui = resolveFontFamily("--font-cairo");
+  await ensureFontsLoaded([quran, ui]);
+  try {
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx) return null;
+    const canvas = await render(ctx, input, { quran, ui });
+    return canvas.toDataURL("image/png");
   } catch {
     return null;
   }
