@@ -178,10 +178,21 @@ function roundRect(
   ctx.closePath();
 }
 
+/**
+ * The face the verse is set in on the card.
+ *
+ * The screen uses the bundled Amiri Quran face, and it stays the screen's. On
+ * a canvas, Chrome rotates the glyphs of that face once the size passes a few
+ * dozen pixels — the words come out stacked and turned on their side, which is
+ * what a short ayah needs to fill the frame. Measured on this build: fine at
+ * 60px, rotated at 160px and at 380px, with both Amiri faces; the bundled
+ * Lateef (SIL, made for Quranic Arabic, already used for surah names) draws the
+ * same verse upright and sharp at any size. So the card is set in Lateef.
+ */
 async function render(
   ctx: CanvasRenderingContext2D,
   input: VerseCardInput,
-  palettes: { quran: string; ui: string }
+  palettes: { quran: string; ui: string; verse: string }
 ): Promise<HTMLCanvasElement> {
   const dark = input.theme === "dark";
   const p = themePalette(dark ? DARK : LIGHT);
@@ -218,7 +229,7 @@ async function render(
         ? [380, 360, 340, 310, 280, 250, 220, 195, 170, 150, 132, 116, 100, 88, 76, 64, 54, 44, 36, 30]
         : [220, 200, 180, 162, 146, 132, 120, 110, 100, 90, 82, 74, 66, 58, 50, 44, 38, 32, 28];
     for (const candidate of ladder) {
-      measure.font = `400 ${candidate}px ${palettes.quran}`;
+      measure.font = `400 ${candidate}px ${palettes.verse}`;
       const wrapped = wrapLines(measure, input.text, inner);
       const lh = candidate * LINE_GAP;
       const need = lh * wrapped.length + REF_GAP + REF_H;
@@ -230,7 +241,7 @@ async function render(
       }
     }
     if (!lines.length) {
-      measure.font = `400 ${fontSize}px ${palettes.quran}`;
+      measure.font = `400 ${fontSize}px ${palettes.verse}`;
       lines = wrapLines(measure, input.text, inner);
       lineHeight = fontSize * LINE_GAP;
     }
@@ -283,7 +294,7 @@ async function render(
   const block = lineHeight * lines.length;
   const group = block + REF_GAP + REF_H;
   const startY = BAND_TOP + Math.max(0, (BAND_H - group) / 2);
-  g.font = `400 ${fontSize}px ${palettes.quran}`;
+  g.font = `400 ${fontSize}px ${palettes.verse}`;
   g.fillStyle = p.verse;
   lines.forEach((line, i) => {
     g.fillText(line, WIDTH / 2, startY + lineHeight * (i + 1) - lineHeight * 0.3);
@@ -309,12 +320,13 @@ async function render(
 export async function createVerseCard(input: VerseCardInput): Promise<File | null> {
   if (typeof document === "undefined") return null;
   const quran = resolveFontFamily("--font-quran-var");
+  const verse = resolveFontFamily("--font-ruqaa-var");
   const ui = resolveFontFamily("--font-cairo");
-  await ensureFontsLoaded([quran, ui]);
+  await ensureFontsLoaded([quran, verse, ui]);
   try {
     const ctx = document.createElement("canvas").getContext("2d");
     if (!ctx) return null;
-    const canvas = await render(ctx, input, { quran, ui });
+    const canvas = await render(ctx, input, { quran, verse, ui });
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob((b) => resolve(b), "image/png")
     );
@@ -336,12 +348,13 @@ export async function createVerseCard(input: VerseCardInput): Promise<File | nul
 export async function createVerseCardUrl(input: VerseCardInput): Promise<string | null> {
   if (typeof document === "undefined") return null;
   const quran = resolveFontFamily("--font-quran-var");
+  const verse = resolveFontFamily("--font-ruqaa-var");
   const ui = resolveFontFamily("--font-cairo");
-  await ensureFontsLoaded([quran, ui]);
+  await ensureFontsLoaded([quran, verse, ui]);
   try {
     const ctx = document.createElement("canvas").getContext("2d");
     if (!ctx) return null;
-    const canvas = await render(ctx, input, { quran, ui });
+    const canvas = await render(ctx, input, { quran, verse, ui });
     return canvas.toDataURL("image/png");
   } catch {
     return null;
