@@ -35,8 +35,20 @@ const HOLD_MS = 200;
 const SNAP_MS = 220;
 
 const SIZE = 110; // wheel diameter, px
-const DOT = 20;
-const RADIUS = 40;
+const RADIUS = 40; // arc centre line
+const ARC_W = 15; // arc thickness
+const ARC_GAP = 12; // degrees left empty between two colours
+
+/** One arc of the wheel: from `from` degrees clockwise for `sweep` degrees. */
+function arcPath(cx: number, cy: number, r: number, from: number, sweep: number): string {
+  const at = (deg: number) => {
+    const t = (deg * Math.PI) / 180;
+    return [cx + r * Math.sin(t), cy - r * Math.cos(t)];
+  };
+  const [x0, y0] = at(from);
+  const [x1, y1] = at(from + sweep);
+  return `M ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1}`;
+}
 
 type Theme = "dark" | "light";
 
@@ -317,29 +329,43 @@ export function PaletteSwitcher({
             className="absolute inset-0"
             style={{ transform: `rotate(${angleRef.current}deg)`, willChange: "transform" }}
           >
-            {[...ACCENTS.map((id) => SWATCH[id]), NIGHT].map((colour, i) => {
-              const theta = (i * STEP * Math.PI) / 180;
-              const x = SIZE / 2 + RADIUS * Math.sin(theta) - DOT / 2;
-              const y = SIZE / 2 - RADIUS * Math.cos(theta) - DOT / 2;
-              return (
-                <span
-                  key={colour}
-                  aria-hidden
-                  className="absolute rounded-full"
-                  style={{
-                    width: DOT,
-                    height: DOT,
-                    left: x,
-                    top: y,
-                    background: colour,
-                    boxShadow:
-                      active === i
-                        ? "inset 0 -1px 0 rgba(0,0,0,.3), 0 0 0 3px var(--surface), 0 0 0 5px var(--ink)"
-                        : "inset 0 -1px 0 rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.3)",
-                  }}
-                />
-              );
-            })}
+            {/* The wheel itself: four colour arcs on one ring, one per theme.
+                Drawn as SVG strokes so the ring reads as a continuous colour
+                band rather than a row of separate swatches, and so the gap
+                between colours stays even while it turns. */}
+            <svg
+              aria-hidden
+              width={SIZE}
+              height={SIZE}
+              viewBox={`0 0 ${SIZE} ${SIZE}`}
+              className="absolute inset-0"
+            >
+              {[...ACCENTS.map((id) => SWATCH[id]), NIGHT].map((colour, i) => {
+                const arc = arcPath(SIZE / 2, SIZE / 2, RADIUS, i * STEP, STEP - ARC_GAP);
+                const on = active === i;
+                return (
+                  <g key={colour}>
+                    {on && (
+                      <path
+                        d={arc}
+                        fill="none"
+                        stroke="var(--ink)"
+                        strokeWidth={ARC_W + 5}
+                        strokeLinecap="round"
+                        opacity={0.55}
+                      />
+                    )}
+                    <path
+                      d={arc}
+                      fill="none"
+                      stroke={colour}
+                      strokeWidth={ARC_W}
+                      strokeLinecap="round"
+                    />
+                  </g>
+                );
+              })}
+            </svg>
           </div>
         </div>
       )}
