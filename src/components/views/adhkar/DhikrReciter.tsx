@@ -321,7 +321,9 @@ export function DhikrReciter({
                 i: digits.format(audio.wardIndex),
                 n: digits.format(audio.wardTotal ?? 0),
               })
-            : t("adhkar.playWardHint")}
+            : audio.wardFinished
+              ? t("adhkar.wardDone")
+              : t("adhkar.playWardHint")}
         </span>
       </div>
 

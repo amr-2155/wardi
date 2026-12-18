@@ -133,6 +133,9 @@ export type AdhkarAudioState = {
    *  the number of cards in the run. Null when no ward run is active. */
   wardIndex: number | null;
   wardTotal: number | null;
+  /** True once a ward run reached its last card, so the screen can say it
+   *  finished instead of silently going quiet. */
+  wardFinished: boolean;
 };
 
 const IDLE: AdhkarAudioState = {
@@ -147,6 +150,7 @@ const IDLE: AdhkarAudioState = {
   duration: 0,
   wardIndex: null,
   wardTotal: null,
+  wardFinished: false,
 };
 
 let state: AdhkarAudioState = IDLE;
@@ -303,7 +307,7 @@ function advanceWard(): boolean {
   if (!wardItems) return false;
   if (wardAt + 1 >= wardItems.length) {
     wardItems = null;
-    publish({ wardIndex: null, wardTotal: null });
+    publish({ wardIndex: null, wardTotal: null, wardFinished: true });
     return false;
   }
   wardAt += 1;
@@ -468,13 +472,13 @@ export function startWardAudio(items: DhikrItem[]): void {
   if (playable.length === 0) return;
   wardItems = playable;
   wardAt = 0;
-  publish({ wardIndex: 1, wardTotal: playable.length });
+  publish({ wardIndex: 1, wardTotal: playable.length, wardFinished: false });
   void start(playable[0], false);
 }
 
 export function stopWardAudio(): void {
   wardItems = null;
-  publish({ wardIndex: null, wardTotal: null });
+  publish({ wardIndex: null, wardTotal: null, wardFinished: false });
   stopAdhkarAudio();
 }
 
