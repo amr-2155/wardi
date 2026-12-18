@@ -265,7 +265,13 @@ export function DhikrReciter({
   /* Off-by-one: the old expression showed (n-1)/n on the final card and never
      reached 100%, while the counter beside it read n/n. */
   const pct = ((index + 1) / items.length) * 100;
-  const counter = t("adhkar.progress", { current: digits.format(index + 1), total: digits.format(items.length) });
+  /* Named, not a bare "2 / 27": the ward bar below counts only the cards that
+     have a recording, so two numbers with different denominators must not look
+     like the same thing. */
+  const counter = t("adhkar.pageCounter", {
+    i: digits.format(index + 1),
+    n: digits.format(items.length),
+  });
 
   return (
     <div className="mt-2 animate-fade-up">
