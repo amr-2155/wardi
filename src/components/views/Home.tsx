@@ -278,6 +278,16 @@ export function HomeView({
         <div className="wardi-canvas-rose" />
       </div>
 
+      {/* Colour switch: tap opens the wheel, a long press spins it live. It
+          lives above the screen content (not inside the animated header) so
+          the wheel is never hidden behind the cards under it. */}
+      <div className="absolute left-1/2 top-5 z-50 -translate-x-1/2">
+        <PaletteSwitcher
+          night={data.settings.theme === "dark"}
+          onTheme={(theme) => data.updateSetting("theme", theme)}
+        />
+      </div>
+
       <div className="relative mx-auto w-full max-w-lg px-5 pb-32">
       {/* HEADER */}
       <header className="animate-rise-in flex items-start justify-between pb-4 pt-7">
@@ -289,13 +299,6 @@ export function HomeView({
           <h1 className="mt-0.5 text-[27px] font-black tracking-tight text-ink">{t("nav.home")}</h1>
           <span aria-hidden className="wardi-rule-gold mt-2" />
         </div>
-        {/* Colour switch: tap opens the dots, a long press walks them live. */}
-        <PaletteSwitcher
-          night={data.settings.theme === "dark"}
-          onNightToggle={() =>
-            data.updateSetting("theme", data.settings.theme === "dark" ? "light" : "dark")
-          }
-        />
       </header>
 
       {/* PRAYER BAR — the live next-prayer countdown and the in-app adhan /

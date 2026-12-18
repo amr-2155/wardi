@@ -5,15 +5,19 @@ import { ACCENTS, applyAccentClass, loadAccent, type AccentId } from "@/lib/acce
 import { useLocale } from "@/lib/locale";
 
 /**
- * The colour switch on Home: one small round button wearing the theme's own
- * colour. A tap opens the row of dots; a long press walks the colours one by
- * one while the finger stays down, and lifting the finger keeps whichever
- * colour the screen is showing at that moment.
+ * The colour wheel on Home.
+ *
+ * One small round button wearing the current colour. A tap opens a real wheel:
+ * the four colours sit on a ring around the button, a fixed pointer hangs at
+ * the top, and the ring turns. A long press spins the ring on its own (one
+ * turn every two seconds, eased, never stepping); dragging the ring with the
+ * finger turns it too. The theme changes live as colours pass under the
+ * pointer, and lifting the finger snaps the nearest colour to the pointer,
+ * applies it and remembers it.
  *
  * The palette itself is still `data-palette` on <html> (src/lib/accent.ts), so
- * every screen follows immediately and nothing else had to learn a second
- * colour system. Night mode is not a palette but the dark theme, so its
- * dot asks the caller to flip the theme instead.
+ * every screen follows at once. Night mode is the dark theme, not a palette,
+ * so its dot flips the theme instead.
  */
 
 const SWATCH: Record<AccentId, string> = {
@@ -24,165 +28,305 @@ const SWATCH: Record<AccentId, string> = {
 
 const NIGHT = "#242d43";
 const KEY = "ward:v2:accent:v1";
-const HOLD_MS = 320;
-const STEP_MS = 200;
+const COUNT = ACCENTS.length + 1; // + night
+const STEP = 360 / COUNT;
+const SPIN_DEG_PER_SEC = 360 / 2; // one turn in two seconds
+const HOLD_MS = 200;
+const SNAP_MS = 220;
+
+const SIZE = 152; // wheel diameter, px
+const DOT = 28;
+const RADIUS = 56;
+
+type Theme = "dark" | "light";
 
 export function PaletteSwitcher({
   night,
-  onNightToggle,
+  onTheme,
 }: {
   night: boolean;
-  onNightToggle: () => void;
+  onTheme: (theme: Theme) => void;
 }) {
   const { t } = useLocale();
   const [accent, setAccent] = useState<AccentId>("rose");
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+
+  const ringRef = useRef<HTMLDivElement | null>(null);
+  const angleRef = useRef(0);
   const accentRef = useRef<AccentId>("rose");
-  const holdTimer = useRef<number | null>(null);
-  const stepTimer = useRef<number | null>(null);
-  const walked = useRef(false);
+  const activeRef = useRef(0);
+  const rafRef = useRef<number | null>(null);
+  const holdRef = useRef<number | null>(null);
+  const lastTsRef = useRef(0);
+  const modeRef = useRef<"idle" | "spin" | "drag" | "snap">("idle");
+  const dragRef = useRef<{ startAngle: number; base: number } | null>(null);
+  const movedRef = useRef(false);
+
+  const paint = useCallback((deg: number) => {
+    angleRef.current = deg;
+    if (ringRef.current) ringRef.current.style.transform = `rotate(${deg}deg)`;
+  }, []);
+
+  /** Which dot is under the pointer for this ring angle. */
+  const indexAt = useCallback((deg: number) => {
+    const raw = Math.round(((360 - deg) % 360) / STEP);
+    return ((raw % COUNT) + COUNT) % COUNT;
+  }, []);
+
+  const applyIndex = useCallback((i: number) => {
+    if (i === activeRef.current) return;
+    activeRef.current = i;
+    setActive(i);
+    /* Night is committed on release, never mid-spin: flipping the whole app to
+       dark each time the ring sweeps past it would read as a flash. */
+    if (i === COUNT - 1) return;
+    const id = ACCENTS[i];
+    accentRef.current = id;
+    applyAccentClass(id);
+    setAccent(id);
+  }, []);
+
+  const persist = useCallback((i: number) => {
+    if (i === COUNT - 1) {
+      onTheme("dark");
+      return;
+    }
+    onTheme("light");
+    const id = ACCENTS[i];
+    try {
+      localStorage.setItem(KEY, JSON.stringify(id));
+    } catch {
+      /* private mode: the choice will not survive a restart */
+    }
+  }, [onTheme]);
+
+  const stop = useCallback(() => {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+    if (holdRef.current !== null) window.clearTimeout(holdRef.current);
+    holdRef.current = null;
+    modeRef.current = "idle";
+  }, []);
+
+  /** Smoothly settle the nearest colour under the pointer, then keep it. */
+  const snapAndCommit = useCallback(() => {
+    const target = indexAt(angleRef.current);
+    const want = -target * STEP;
+    let delta = ((want - angleRef.current) % 360 + 540) % 360 - 180;
+    const from = angleRef.current;
+    const start = performance.now();
+    modeRef.current = "snap";
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / SNAP_MS);
+      const eased = 1 - Math.pow(1 - k, 3);
+      paint(from + delta * eased);
+      if (k < 1) {
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        rafRef.current = null;
+        modeRef.current = "idle";
+        applyIndex(target);
+        persist(target);
+      }
+    };
+    rafRef.current = requestAnimationFrame(tick);
+  }, [applyIndex, indexAt, paint, persist]);
+
+  const spin = useCallback(() => {
+    modeRef.current = "spin";
+    lastTsRef.current = performance.now();
+    const tick = (now: number) => {
+      if (modeRef.current !== "spin") return;
+      const dt = Math.min(64, now - lastTsRef.current);
+      lastTsRef.current = now;
+      paint(angleRef.current + (SPIN_DEG_PER_SEC * dt) / 1000);
+      applyIndex(indexAt(angleRef.current));
+      rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+  }, [applyIndex, indexAt, paint]);
 
   useEffect(() => {
-    /* Apply the stored palette at boot: nothing else paints it until the
-       settings screen mounts, so without this a restart came back rose. */
     const saved = loadAccent();
     accentRef.current = saved;
     setAccent(saved);
     applyAccentClass(saved);
-  }, []);
-
-  const preview = useCallback((id: AccentId) => {
-    accentRef.current = id;
-    setAccent(id);
-    applyAccentClass(id);
-  }, []);
-
-  const persist = useCallback((id: AccentId) => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(id));
-    } catch {
-      /* private mode: the choice simply will not survive a restart */
+    const i = ACCENTS.indexOf(saved);
+    if (i >= 0) {
+      activeRef.current = i;
+      setActive(i);
+      paint(-i * STEP);
     }
-  }, []);
+  }, [paint]);
 
-  const clearTimers = useCallback(() => {
-    if (holdTimer.current !== null) window.clearTimeout(holdTimer.current);
-    if (stepTimer.current !== null) window.clearInterval(stepTimer.current);
-    holdTimer.current = null;
-    stepTimer.current = null;
-  }, []);
+  useEffect(() => stop, [stop]);
 
-  useEffect(() => clearTimers, [clearTimers]);
-
-  const startHold = useCallback(() => {
-    walked.current = false;
-    clearTimers();
-    holdTimer.current = window.setTimeout(() => {
-      walked.current = true;
+  /* ── the button ─────────────────────────────────────────────────────── */
+  const onButtonDown = useCallback(() => {
+    movedRef.current = false;
+    if (holdRef.current !== null) window.clearTimeout(holdRef.current);
+    holdRef.current = window.setTimeout(() => {
+      holdRef.current = null;
       setOpen(true);
-      stepTimer.current = window.setInterval(() => {
-        const i = ACCENTS.indexOf(accentRef.current);
-        preview(ACCENTS[(i + 1) % ACCENTS.length]);
-      }, STEP_MS);
+      spin();
     }, HOLD_MS);
-  }, [clearTimers, preview]);
+  }, [spin]);
 
-  const endHold = useCallback(() => {
-    const wasWalking = walked.current;
-    clearTimers();
-    if (wasWalking) {
-      /* Keep the colour the screen is showing right now. */
-      persist(accentRef.current);
-      walked.current = false;
+  const onButtonUp = useCallback(() => {
+    const wasSpinning = modeRef.current === "spin";
+    if (holdRef.current !== null) {
+      window.clearTimeout(holdRef.current);
+      holdRef.current = null;
     }
-  }, [clearTimers, persist]);
-
-  const onPointerDown = useCallback(
-    (event: React.PointerEvent<HTMLButtonElement>) => {
-      if (event.pointerType === "mouse" && event.button !== 0) return;
-      startHold();
-    },
-    [startHold]
-  );
-
-  const onClick = useCallback(() => {
-    /* A long press already did its work; do not also open the row. */
-    if (walked.current) {
-      walked.current = false;
-      return;
+    if (wasSpinning) {
+      snapAndCommit();
+      return true;
     }
+    return false;
+  }, [snapAndCommit]);
+
+  const onButtonClick = useCallback(() => {
+    if (modeRef.current === "spin" || modeRef.current === "snap") return;
     setOpen((v) => !v);
   }, []);
 
-  const choose = useCallback(
-    (id: AccentId) => {
-      preview(id);
-      persist(id);
-      setOpen(false);
+  /* ── dragging the ring ──────────────────────────────────────────────── */
+  const angleFromPointer = useCallback((event: React.PointerEvent) => {
+    const el = ringRef.current?.parentElement;
+    if (!el) return 0;
+    const r = el.getBoundingClientRect();
+    const dx = event.clientX - (r.left + r.width / 2);
+    const dy = event.clientY - (r.top + r.height / 2);
+    return (Math.atan2(dx, -dy) * 180) / Math.PI;
+  }, []);
+
+  const onWheelDown = useCallback(
+    (event: React.PointerEvent) => {
+      if (modeRef.current === "snap") return;
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+      dragRef.current = { startAngle: angleFromPointer(event), base: angleRef.current };
+      modeRef.current = "drag";
+      (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
     },
-    [persist, preview]
+    [angleFromPointer]
   );
+
+  const onWheelMove = useCallback(
+    (event: React.PointerEvent) => {
+      if (modeRef.current !== "drag" || !dragRef.current) return;
+      let delta = angleFromPointer(event) - dragRef.current.startAngle;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      if (Math.abs(delta) > 4) movedRef.current = true;
+      paint(dragRef.current.base + delta);
+      applyIndex(indexAt(angleRef.current));
+    },
+    [angleFromPointer, applyIndex, indexAt, paint]
+  );
+
+  const onWheelUp = useCallback(() => {
+    if (modeRef.current !== "drag") return;
+    snapAndCommit();
+  }, [snapAndCommit]);
 
   const current = night ? NIGHT : SWATCH[accent];
 
   return (
-    <div className="relative flex flex-col items-end gap-2">
+    /* The button sits a little inside the screen edge so the wheel around it
+       fits: a 176px ring centred on a button 40px from the edge would be cut
+       off by the viewport. */
+    <div className="relative flex flex-col items-end">
       <button
         type="button"
         aria-label={t("settings.palette")}
         aria-expanded={open}
         aria-haspopup="true"
-        onPointerDown={onPointerDown}
-        onPointerUp={endHold}
-        onPointerLeave={endHold}
-        onPointerCancel={endHold}
-        onClick={onClick}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-line-2 bg-surface shadow-[inset_0_1.5px_0_rgba(255,255,255,.65),0_6px_14px_-10px_rgba(0,0,0,.5)] transition active:translate-y-px active:shadow-[inset_0_2px_4px_rgba(0,0,0,.25)]"
+        onPointerDown={onButtonDown}
+        onPointerUp={() => {
+          onButtonUp();
+        }}
+        onPointerLeave={() => {
+          onButtonUp();
+        }}
+        onPointerCancel={() => {
+          onButtonUp();
+        }}
+        onClick={onButtonClick}
+        className="relative z-50 flex h-10 w-10 items-center justify-center rounded-full border border-line-2 bg-surface shadow-[inset_0_1.5px_0_rgba(255,255,255,.7),0_8px_16px_-10px_rgba(0,0,0,.55)] transition active:translate-y-px active:shadow-[inset_0_2px_5px_rgba(0,0,0,.28)]"
         style={{ touchAction: "manipulation" }}
       >
         <span
           aria-hidden
-          className="h-6 w-6 rounded-full shadow-[inset_0_-1px_0_rgba(0,0,0,.25),inset_0_1px_0_rgba(255,255,255,.35)]"
+          className="h-6 w-6 rounded-full shadow-[inset_0_-1px_0_rgba(0,0,0,.28),inset_0_1px_0_rgba(255,255,255,.35)]"
           style={{ background: current }}
         />
       </button>
 
       {open && (
         <div
-          role="radiogroup"
+          role="group"
           aria-label={t("settings.palette")}
-          className="animate-fade-up flex items-center gap-1.5 rounded-full border border-line-2 bg-surface/95 px-2 py-1.5 shadow-[0_14px_26px_-18px_rgba(0,0,0,.6)]"
+          className="animate-fade-up absolute z-40 touch-none select-none"
+          style={{
+            width: SIZE,
+            height: SIZE,
+            /* centred on the button, then nudged inside the screen edge */
+            left: 20 - SIZE / 2,
+            /* hangs just under the button so the whole ring and its pointer
+               stay on screen: the header sits too close to the top edge for a
+               152px ring to be centred on it. */
+            top: 42,
+          }}
+          onPointerDown={onWheelDown}
+          onPointerMove={onWheelMove}
+          onPointerUp={onWheelUp}
+          onPointerCancel={onWheelUp}
         >
-          {ACCENTS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={!night && accent === id}
-              aria-label={t(`settings.palette${id.charAt(0).toUpperCase()}${id.slice(1)}`)}
-              onClick={() => choose(id)}
-              className={`h-7 w-7 rounded-full transition active:scale-95 ${
-                !night && accent === id
-                  ? "ring-2 ring-offset-2 ring-offset-surface ring-ink/40"
-                  : "ring-1 ring-ink/15"
-              }`}
-              style={{ background: SWATCH[id] }}
-            />
-          ))}
-          <button
-            type="button"
-            role="radio"
-            aria-checked={night}
-            aria-label={t("settings.paletteNight")}
-            onClick={() => {
-              onNightToggle();
-              setOpen(false);
+          {/* the pressed groove the wheel turns in */}
+          <div className="absolute inset-0 rounded-full border border-line-2 bg-surface/85 shadow-[inset_0_3px_7px_rgba(0,0,0,.18),inset_0_-1px_0_rgba(255,255,255,.7),0_18px_30px_-22px_rgba(0,0,0,.7)]" />
+          {/* the fixed pointer at the top */}
+          <div
+            aria-hidden
+            className="absolute left-1/2 top-1 h-0 w-0 -translate-x-1/2"
+            style={{
+              borderLeft: "6px solid transparent",
+              borderRight: "6px solid transparent",
+              borderTop: "9px solid var(--ink)",
+              opacity: 0.55,
             }}
-            className={`h-7 w-7 rounded-full transition active:scale-95 ${
-              night ? "ring-2 ring-offset-2 ring-offset-surface ring-ink/40" : "ring-1 ring-ink/15"
-            }`}
-            style={{ background: NIGHT }}
           />
+          <div
+            ref={ringRef}
+            className="absolute inset-0"
+            style={{ transform: `rotate(${angleRef.current}deg)`, willChange: "transform" }}
+          >
+            {[...ACCENTS.map((id) => SWATCH[id]), NIGHT].map((colour, i) => {
+              const theta = (i * STEP * Math.PI) / 180;
+              const x = SIZE / 2 + RADIUS * Math.sin(theta) - DOT / 2;
+              const y = SIZE / 2 - RADIUS * Math.cos(theta) - DOT / 2;
+              return (
+                <span
+                  key={colour}
+                  aria-hidden
+                  className="absolute rounded-full"
+                  style={{
+                    width: DOT,
+                    height: DOT,
+                    left: x,
+                    top: y,
+                    background: colour,
+                    boxShadow:
+                      active === i
+                        ? "inset 0 -1px 0 rgba(0,0,0,.3), 0 0 0 3px var(--surface), 0 0 0 5px var(--ink)"
+                        : "inset 0 -1px 0 rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.3)",
+                  }}
+                />
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
