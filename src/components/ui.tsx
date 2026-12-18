@@ -353,7 +353,8 @@ subtitle?: string;
       </button>
       <div>
         <h2 className="text-xl font-black">{title}</h2>
-        {subtitle && <p className="text-[11px] text-muted">{subtitle}</p>}
+        <span aria-hidden className="wardi-rule-gold mt-1.5" />
+        {subtitle && <p className="mt-1.5 text-[11px] text-muted">{subtitle}</p>}
       </div>
     </header>
   );

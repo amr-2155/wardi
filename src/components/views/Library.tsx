@@ -187,6 +187,7 @@ export function LibraryView({
           <BookOpen size={22} className="text-gold-strong" />
           <div>
             <h1 className="display-md text-ink">{t("library.title")}</h1>
+            <span aria-hidden className="wardi-rule-gold mt-2" />
             <p className="text-[11px] text-muted">{t("library.subtitle")}</p>
           </div>
         </div>

@@ -242,7 +242,7 @@ export function HomeView({
      of the ward card now: the streak reads as text, and statistics stays a
      button with a full 48px tap area. */
   const quietMeta = (
-    <div className="flex items-center justify-between gap-2 border-t border-line text-[11px] font-bold text-ink/65">
+    <div className="flex items-center justify-between gap-2 border-t border-line text-[11px] font-bold text-ink/78">
       <span className="flex items-center gap-1.5 py-3">
         <IconFlame size={13} className="text-primary" />
         {numStr(data.streak)} {t("home.dayStreak")}
@@ -281,11 +281,12 @@ export function HomeView({
       {/* HEADER */}
       <header className="animate-rise-in flex items-start justify-between pb-4 pt-7">
         <div>
-          <div className="flex items-center gap-1 text-[11px] text-ink/65">
+          <div className="flex items-center gap-1 text-[11px] text-ink/78">
             <IconSparkle size={12} className="text-primary" />
             {t("home.welcome")}
           </div>
           <h1 className="mt-0.5 text-[27px] font-black tracking-tight text-ink">{t("nav.home")}</h1>
+          <span aria-hidden className="wardi-rule-gold mt-2" />
         </div>
       </header>
 
@@ -328,7 +329,7 @@ export function HomeView({
                 >
                   {t("home.carryoverRemaining", { n: data.carryover.pendingRemaining })}
                 </span>
-                <span className="text-[11.5px] font-bold text-ink/70">
+                <span className="text-[11.5px] font-bold text-ink/80">
                   · {t(carryoverFromKey, { n: carryoverCount })}
                 </span>
               </span>
@@ -352,7 +353,7 @@ export function HomeView({
                   {data.carryover.pending.slice(0, 3).map((w) => (
                     <li
                       key={w.id}
-                      className="flex items-start gap-2 text-[11px] leading-relaxed text-ink/65"
+                      className="flex items-start gap-2 text-[11px] leading-relaxed text-ink/78"
                     >
                       <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-ink/35" />
                       {t("home.carryoverDay", {
@@ -364,7 +365,7 @@ export function HomeView({
                     </li>
                   ))}
                   {data.carryover.pending.length > 3 && (
-                    <li className="ps-3 text-[11px] text-ink/55">
+                    <li className="ps-3 text-[11px] text-ink/68">
                       +{data.carryover.pending.length - 3}
                     </li>
                   )}
@@ -393,7 +394,7 @@ export function HomeView({
                     <span className="block text-[12.5px] font-black text-ink/90">
                       {t("home.carryoverAdd")}
                     </span>
-                    <span className="mt-0.5 block text-[10.5px] leading-snug text-ink/60">
+                    <span className="mt-0.5 block text-[10.5px] leading-snug text-ink/72">
                       {t("home.carryoverAddHint", {
                         base: data.dailyPages,
                         extra: data.carryover.pendingRemaining,
@@ -409,13 +410,13 @@ export function HomeView({
                     <span className="block text-[12.5px] font-black text-ink/90">
                       {t("home.carryoverPostpone")}
                     </span>
-                    <span className="mt-0.5 block text-[10.5px] leading-snug text-ink/60">
+                    <span className="mt-0.5 block text-[10.5px] leading-snug text-ink/72">
                       {t("home.carryoverPostponeHint")}
                     </span>
                   </button>
                 </div>
 
-                <p className="border-t border-line py-2.5 text-[10.5px] leading-relaxed text-ink/55">
+                <p className="border-t border-line py-2.5 text-[10.5px] leading-relaxed text-ink/68">
                   {t("home.carryoverCharity")}
                 </p>
 
@@ -424,7 +425,7 @@ export function HomeView({
                 <button
                   type="button"
                   onClick={() => setCarryoverReviewOpen((v) => !v)}
-                  className="flex min-h-12 w-full items-center justify-between text-[10px] font-black text-ink/65"
+                  className="flex min-h-12 w-full items-center justify-between text-[10px] font-black text-ink/78"
                 >
                   <span>{t("home.carryoverReview")}</span>
                   <IconChevronDown
@@ -439,7 +440,7 @@ export function HomeView({
                         key={w.id}
                         className="flex items-center justify-between gap-2 rounded-lg bg-ink/5 px-2 py-1.5 text-[10px]"
                       >
-                        <span className="min-w-0 flex-1 truncate text-ink/65">
+                        <span className="min-w-0 flex-1 truncate text-ink/78">
                           {formatLocaleDate(locale, w.date)} — {w.remaining}
                         </span>
                         <span className="shrink-0 rounded-full bg-ink/10 px-2 py-0.5 font-bold text-ink/75">
@@ -463,16 +464,16 @@ export function HomeView({
               onClick={() => setCarryoverReviewOpen((v) => !v)}
               className="flex min-h-12 w-full items-center gap-2.5 px-4 text-start"
             >
-              <IconAlert size={16} className="shrink-0 text-ink/60" />
+              <IconAlert size={16} className="shrink-0 text-ink/72" />
               <span className="min-w-0 flex-1 truncate text-[11px] font-black text-ink/75">
                 {t("home.carryoverTitle")}
               </span>
-              <span className="shrink-0 text-[10px] font-bold text-ink/60">
+              <span className="shrink-0 text-[10px] font-bold text-ink/72">
                 {t("home.carryoverReview")}
               </span>
               <IconChevronDown
                 size={14}
-                className={`shrink-0 text-ink/60 transition ${carryoverReviewOpen ? "rotate-180" : ""}`}
+                className={`shrink-0 text-ink/72 transition ${carryoverReviewOpen ? "rotate-180" : ""}`}
               />
             </button>
             {carryoverReviewOpen && (
@@ -482,7 +483,7 @@ export function HomeView({
                     key={w.id}
                     className="flex items-center justify-between gap-2 rounded-lg bg-ink/5 px-2 py-1.5 text-[10px]"
                   >
-                    <span className="min-w-0 flex-1 truncate text-ink/65">
+                    <span className="min-w-0 flex-1 truncate text-ink/78">
                       {formatLocaleDate(locale, w.date)} — {w.remaining}
                     </span>
                     <span className="shrink-0 rounded-full bg-ink/10 px-2 py-0.5 font-bold text-ink/75">
@@ -525,7 +526,7 @@ export function HomeView({
 
         <div className="relative flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            <p className="text-[11px] font-bold text-ink/70">{t("home.ward")}</p>
+            <p className="text-[11px] font-bold text-ink/80">{t("home.ward")}</p>
             <button
               type="button"
               onClick={() => setWardSheet(true)}
@@ -542,11 +543,11 @@ export function HomeView({
 
         <div className="relative mt-4 flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] text-ink/65">{t("mushaf.wardFrom")}</p>
+            <p className="text-[11px] text-ink/78">{t("mushaf.wardFrom")}</p>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-[40px] font-black leading-none">{numStr(data.startPage)}</span>
               <span aria-hidden className="text-[15px] leading-none text-primary">←</span>
-              <span className="text-[40px] font-black leading-none text-ink/50">{numStr(data.endPage)}</span>
+              <span className="text-[40px] font-black leading-none text-ink/80">{numStr(data.endPage)}</span>
             </div>
           </div>
           <ProgressRing
@@ -555,7 +556,7 @@ export function HomeView({
             showDot
             size={106}
             stroke={8}
-            track="rgba(255,255,255,0.14)"
+            track="color-mix(in oklab, var(--ink) 14%, transparent)"
             bar="var(--gold)"
             className="shrink-0"
             label={<span className="text-lg font-black text-ink">{todayPercent}%</span>}
@@ -571,7 +572,7 @@ export function HomeView({
               style={{ width: `${todayPercent}%` }}
             />
           </div>
-          <p className="mt-2 text-[11px] font-bold text-ink/70">
+          <p className="mt-2 text-[11px] font-bold text-ink/80">
             {t("home.remainingToday", { n: data.remainingPages })}
           </p>
         </div>

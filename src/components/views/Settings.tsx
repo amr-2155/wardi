@@ -221,6 +221,7 @@ export function SettingsView({ data }: { data: WardData }) {
   return (
     <div className="mx-auto min-h-dvh w-full max-w-lg px-5 pb-32 pt-6">
       <h2 className="text-2xl font-black">{t("settings.title")}</h2>
+      <span aria-hidden className="wardi-rule-gold mt-2" />
 
       <SettingsSection
         title={t("settings.secAudio")}

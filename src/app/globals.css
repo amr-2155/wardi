@@ -51,7 +51,7 @@
   --space-3xl: var(--space-3xl);
 }
 
-:root{--bg:#f6f4ee;--surface:#fff;--surface-2:#efece2;--surface-3:#e8e3d5;--ink:#17382d;--ink-2:#325445;--muted:#5f6b64;--line:#17382d14;--line-2:#17382d24;--primary:#123b30;--primary-deep:#0c2b23;--primary-soft:#e3ede7;--primary-hover:#0e3025;--primary-ink:#123b30;--gold:#d9b366;--gold-strong:#8a6523;--gold-soft:#f5efe0;--gold-hover:#e0c98a;--danger:#c0392b;--danger-soft:#fbeae7;--success:#2e7d4f;--success-soft:#e6f2ea;--info:#3a8fb7;--info-soft:#e6f0f6;--radius-sm:8px;--radius-md:12px;--radius-lg:20px;--radius-xl:28px;--radius-2xl:32px;--radius-full:9999px;--space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:32px;--space-2xl:48px;--space-3xl:64px}
+:root{--bg:#f3efe6;--surface:#fff;--surface-2:#ebe7db;--surface-3:#e2ddcd;--ink:#0f2a21;--ink-2:#28473a;--muted:#4d5a52;--line:#0f2a2118;--line-2:#0f2a2129;--primary:#0d3128;--primary-deep:#08221b;--primary-soft:#dfeae3;--primary-hover:#0a271f;--primary-ink:#0d3128;--gold:#c69a4e;--gold-strong:#7a5718;--gold-soft:#f3ecdc;--gold-hover:#d6ae6a;--danger:#c0392b;--danger-soft:#fbeae7;--success:#2e7d4f;--success-soft:#e6f2ea;--info:#3a8fb7;--info-soft:#e6f0f6;--radius-sm:8px;--radius-md:12px;--radius-lg:20px;--radius-xl:28px;--radius-2xl:32px;--radius-full:9999px;--space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:32px;--space-2xl:48px;--space-3xl:64px}
 
 /* Night («ليلي»): a navy canvas, cool and quiet, with the palette accent on
    top. Same token names as the light sets, so nothing below had to change.
@@ -1335,7 +1335,7 @@ input[type=number]{appearance:textfield}
     inset 0 -30px 60px -50px rgba(0,0,0,.9);
 }
 .wardi-hero-pattern{
-  position:absolute; inset:0; pointer-events:none; opacity:.07;
+  position:absolute; inset:0; pointer-events:none; opacity:.05;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23EFE2BC' stroke-width='1.1'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
   background-size:46px 46px;
   opacity:.055;
@@ -1358,15 +1358,15 @@ input[type=number]{appearance:textfield}
    the same shapes on the navy canvas.
    ========================================================================== */
 .wardi-home{
-  --bg:#f4deda; --surface:#faf3ea; --surface-2:#f0dcd6; --surface-3:#e6cbc6;
-  --ink:#46232c; --ink-2:#6b3a45; --muted:#8f6169;
-  --line:rgba(70,35,44,.10); --line-2:rgba(70,35,44,.18);
-  --primary:#8c3a55; --primary-deep:#6f2740; --primary-soft:#f6dfe4;
-  --primary-ink:#6f2740; --gold-soft:#fbeade;
+  --bg:#eed3cf; --surface:#fcf6ee; --surface-2:#ecd6d1; --surface-3:#e0c4bf;
+  --ink:#33151d; --ink-2:#52242f; --muted:#6e4650;
+  --line:rgba(51,21,29,.13); --line-2:rgba(51,21,29,.22);
+  --primary:#7b2c48; --primary-deep:#5d1e35; --primary-soft:#f2dae0;
+  --primary-ink:#5d1e35; --gold-soft:#f7ecdc;
   color:var(--ink);
   background:
-    radial-gradient(92% 42% at 50% -6%, #fffaf7 0%, rgba(251,238,240,0) 62%),
-    linear-gradient(180deg, #fdf1f2 0%, #fbe9ec 46%, #f8e2e6 100%);
+    radial-gradient(92% 42% at 50% -6%, #fdf6f4 0%, rgba(250,235,236,0) 60%),
+    linear-gradient(180deg, #f8e8e9 0%, #f3dcdd 48%, #ecd0d3 100%);
 }
 .dark .wardi-home{
   --bg:#242d43; --surface:#323d55; --surface-2:#3d4863; --surface-3:#475270;
@@ -1382,10 +1382,10 @@ input[type=number]{appearance:textfield}
 .wardi-canvas-pattern-fine,
 .wardi-hero-pattern,
 .wardi-card-pattern{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23B0486A' stroke-width='1.1'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%238C3F55' stroke-width='1.05'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
 }
-.wardi-canvas-pattern{opacity:.07}
-.wardi-canvas-pattern-fine{opacity:.05}
+.wardi-canvas-pattern{opacity:.038}
+.wardi-canvas-pattern-fine{opacity:.022}
 .dark .wardi-canvas-pattern,
 .dark .wardi-canvas-pattern-fine,
 .dark .wardi-hero-pattern,
@@ -1394,6 +1394,30 @@ input[type=number]{appearance:textfield}
 }
 .wardi-canvas-glow{background:radial-gradient(circle, rgba(176,72,106,.18) 0%, transparent 68%)}
 .dark .wardi-canvas-glow{background:radial-gradient(circle, rgba(143,166,232,.16) 0%, transparent 68%)}
+
+/* The one gold accent of the identity: a short hairline under a screen
+   title. Nothing else on a screen carries gold, so it stays a signature
+   rather than a second colour. */
+.wardi-rule-gold{
+  display:block; width:34px; height:2px; border-radius:9999px;
+  background:linear-gradient(90deg, var(--gold) 0%, var(--gold-strong) 100%);
+  opacity:.9;
+}
+.dark .wardi-rule-gold{background:linear-gradient(90deg, var(--gold) 0%, var(--gold-hover) 100%);opacity:.8}
+
+/* The same star tile, at a whisper, behind the tab screens that are not Home,
+   so the whole app reads as one material instead of one textured screen. */
+.wardi-app-pattern{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%238C3F55' stroke-width='1.05'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:96px 96px;
+  opacity:.035;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.5) 38%,transparent 72%);
+  mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.5) 38%,transparent 72%);
+}
+.dark .wardi-app-pattern{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23C9D3F0' stroke-width='1.05'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+  opacity:.04;
+}
 
 /* One rose with four leaves, drawn inline, parked in the header's empty
    corner. It never sits under a line of text: the header is a single column
@@ -1424,11 +1448,12 @@ input[type=number]{appearance:textfield}
   box-shadow:0 18px 40px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06);
 }
 .wardi-hero{
-  background:linear-gradient(155deg, #fdf7f1 0%, #faf3ea 52%, #f5e7dd 100%);
+  background:linear-gradient(155deg, #fffaf4 0%, #fbf4ec 52%, #f6e9df 100%);
+  border:1px solid var(--line-2);
   box-shadow:
     0 1px 0 rgba(255,255,255,.95) inset,
-    0 22px 44px -32px rgba(74,31,48,.55),
-    0 2px 8px -6px rgba(74,31,48,.25);
+    0 30px 58px -34px rgba(74,31,48,.62),
+    0 2px 10px -7px rgba(74,31,48,.32);
 }
 .dark .wardi-hero{
   background:linear-gradient(155deg, #39445f 0%, #323d55 52%, #2b3448 100%);

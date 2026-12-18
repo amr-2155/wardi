@@ -195,7 +195,14 @@ export default function Page() {
         const routed = renderQuranRoute();
         if (routed) return routed;
         return (
-          <div key={`${tab}-${view ?? ""}`} className="screen-enter bg-bg text-ink">
+          <div key={`${tab}-${view ?? ""}`} className="screen-enter relative bg-bg text-ink">
+            {/* The same star tile Home wears, at a whisper, so every tab reads
+                as one material. Home draws its own, richer, canvas. */}
+            {tab !== "home" && (
+              <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+                <div className="wardi-app-pattern absolute inset-0" />
+              </div>
+            )}
             {tab === "home" && (
               <HomeView
                 data={data}
