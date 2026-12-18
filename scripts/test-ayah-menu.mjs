@@ -102,7 +102,16 @@ check("M5: bookmark, copy and share reuse the AyahView handlers", () => {
   assert.match(src, /quran\.toggleBookmark\(ayahRef\)/, "bookmark must hit the real store");
   assert.match(src, /quran\.isBookmarked\(ayahRef\)/, "bookmark state must read the real store");
   assert.match(src, /navigator\.clipboard\.writeText\(resolved\.verse\.text\)/, "copy must take the resolved text");
-  assert.match(src, /shareVerseCard\(/, "share must use the card ladder with text fallback");
+  /* 2026-12-18: the share now opens a shape picker (story 9:16 / square 1:1)
+     before drawing. The card ladder and the text fallback still run -- they
+     live in ShareVerseSheet, which receives `shareAsText` as its fallback --
+     so the contract is "share goes through the card ladder", not "the call is
+     literally in this file". */
+  assert.match(
+    src,
+    /shareVerseCard\(|ShareVerseSheet/,
+    "share must use the card ladder with text fallback"
+  );
 });
 
 check("M6: tafsir prefers reviewed, then published, with the honest empty state", () => {
