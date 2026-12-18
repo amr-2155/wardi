@@ -54,9 +54,16 @@ const CLIPS: Record<string, { base: string; file: string; reciter: AdhkarClipRec
   "day-salli-10": { base: ALAFASY_BASE, file: "day-salli-10.mp3", reciter: "alafasy" },
   "day-amsaytu-ashhiduka": { base: ALAFASY_BASE, file: "day-amsaytu-ashhiduka.mp3", reciter: "alafasy" },
   "day-ma-amsa": { base: ALAFASY_BASE, file: "day-ma-amsa.mp3", reciter: "alafasy" },
+  "day-asbahna": { base: SHUWAYIR_BASE, file: "day-asbahna.mp3", reciter: "shuwayir" },
+  "day-fatir": { base: SHUWAYIR_BASE, file: "day-fatir.mp3", reciter: "shuwayir" },
+  "day-raditu": { base: SHUWAYIR_BASE, file: "day-raditu.mp3", reciter: "shuwayir" },
+  "day-fitrah-asbahna": { base: SHUWAYIR_BASE, file: "day-fitrah-asbahna.mp3", reciter: "shuwayir" },
+  "day-subhanallah100": { base: SHUWAYIR_BASE, file: "day-subhanallah100.mp3", reciter: "shuwayir" },
+  "day-awdhu-kalimat": { base: SHUWAYIR_BASE, file: "day-awdhu-kalimat.mp3", reciter: "shuwayir" },
   "sleep-bismika": { base: SHUWAYIR_BASE, file: "sleep-bismika.mp3", reciter: "shuwayir" },
   "sleep-aslamtu": { base: SHUWAYIR_BASE, file: "sleep-aslamtu.mp3", reciter: "shuwayir" },
 };
+
 
 export function adhkarClip(dhikrId: string): { url: string; reciter: AdhkarClipReciter } | null {
   const c = CLIPS[dhikrId];
