@@ -242,6 +242,11 @@ export default function Page() {
                   setView(v);
                 }}
                 onOpenAyah={(ayahId) => setQuranRoute({ mode: "ayah", ayahId })}
+                onOpenAyahPage={(page, ref) => {
+                  setMushafMode("quran");
+                  setMushafTarget({ page, ref });
+                  setView("mushaf");
+                }}
                 onOpenDaily={() =>
                   quran.daily && setQuranRoute({ mode: "ayah", ayahId: quran.daily.ref })
                 }

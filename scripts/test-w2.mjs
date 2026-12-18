@@ -156,7 +156,12 @@ const W2_FILES = W2_VIEWS.map((rel) => {
    ID, inexact scheduling and cancel path are untouched, and the reminder
    harness (scripts/test-reminders.mjs) still passes 38/38. */
 const FROZEN_HASHES = {
-  "src/lib/quran/search.ts": "F3884270DDC7F6FF",
+  /* Re-pinned 2026-12-18 (item 2 of the 9-item list): search now compares a
+     folded form of both sides, so diacritics, the standalone hamza, the
+     alefs and the Uthmani word-final وه stop hiding verses a reader types
+     normally. Matching rules only; no index or result shape changed, and
+     searchQuran/searchWithIndex stay byte-identical to each other. */
+  "src/lib/quran/search.ts": "38bded118751aeaf",
   /* Re-pinned 2026-11-28 (round 13): wardReminder's smallIcon pointed at
      ic_stat_icon_config_sample, a resource that does not exist in res/;
      the notification fell back to a generic system icon. Now points at the

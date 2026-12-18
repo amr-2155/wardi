@@ -14,6 +14,7 @@ import type { QuranData } from "@/hooks/useQuran";
 import type { Chapter, Verse, QuranSearchResult } from "@/lib/quran/types";
 import { fromArabicIndic, pageInfo } from "@/lib/quran/mushaf";
 import { refFromGlobalId } from "@/lib/quran/progress";
+import { getGlobalId } from "@/lib/quran/validate";
 import {
   MUSHAF_QURAN_LAST_PAGE_KEY,
   loadQuranSession,
@@ -33,6 +34,7 @@ export function LibraryView({
   quran,
   data,
   onOpenAyah,
+  onOpenAyahPage,
   onOpenDaily,
   onOpen,
   openAudioSignal,
@@ -40,6 +42,9 @@ export function LibraryView({
   quran: QuranData;
   data: WardData;
   onOpenAyah: (ayahId: string) => void;
+  /* A search hit opens where the ayah is printed, not on its own card: the
+     reader asked for a verse and lands in the mushaf with it lit. */
+  onOpenAyahPage: (page: number, ref: string) => void;
   onOpenDaily: () => void;
   onOpen: (view: FullViewId, mode?: ReaderMode) => void;
   /* Bumped each time the MiniPlayer asks to open the audio screen; the
@@ -100,6 +105,24 @@ export function LibraryView({
     const topic = selectedTopic ? topics.find((tp) => tp.name === selectedTopic) : null;
     return topic ? topic.ayahs : [];
   }, [selectedTopic]);
+
+  /** Printed page of a ref, so a search hit opens the mushaf on that page. */
+  const openOnPage = (ref: string) => {
+    const ds = quran.dataset;
+    const meta = quran.meta;
+    const m = /^(\d{1,3}):(\d{1,3})$/.exec(ref);
+    if (!ds || !meta || !m) {
+      onOpenAyah(ref);
+      return;
+    }
+    const gid = getGlobalId(Number(m[1]), Number(m[2]), ds.chapters);
+    const page = gid === null ? undefined : meta.pageByAyah[gid - 1];
+    if (page === undefined) {
+      onOpenAyah(ref);
+      return;
+    }
+    onOpenAyahPage(page, ref);
+  };
 
   const dailyAyah = quran.getAyah(quran.daily?.ref ?? "");
   const dailyVisible = quran.dailyReady && dailyAyah;
@@ -437,7 +460,7 @@ export function LibraryView({
                         key={ref}
                         resolved={resolved}
                         match={match}
-                        onClick={() => onOpenAyah(ref)}
+                        onClick={() => openOnPage(ref)}
                         delay={i * 60}
                       />
                     );

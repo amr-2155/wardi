@@ -1,16 +1,40 @@
 import type { QuranDataset, QuranSearchResult, Topic } from "./types";
-import { makeNormalizedIndex } from "./normalize";
+import { makeLooseIndex, makeNormalizedIndex } from "./normalize";
 import { getGlobalId } from "./validate";
 
 /** Separator used when a verse belongs to more than one topic. Must match the
     join used by searchQuran so both paths produce byte-identical payloads. */
 const TOPIC_JOIN = "، ";
 
+/**
+ * The form a verse and a query are compared in.
+ *
+ * The Uthmani text spells the hamza of القرءان as its own letter, so a reader
+ * who types القران — the way it is written everywhere else — found almost
+ * nothing. Dropping the standalone hamza from both sides fixes that. Very short
+ * queries keep their hamza, because stripping it would leave one letter and
+ * match half the book.
+ */
+function searchForm(text: string): string {
+  const normalized = makeNormalizedIndex(text);
+  if (normalized.length < 3) return normalized;
+  return normalized
+    .replace(/\u0621/g, "")
+    /* The Uthmani rasm writes the tied taa of الصلاة with a waw (الصلوة). Fold a
+       word-final وه back to اه so الصلاة and الصلوة reach the same verses, while
+       وهو and its like keep their waw. */
+    .replace(/وه(?=\s|$)/g, "اه")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export type SearchIndex = {
   ref: string;
   chapterId: number;
   /** Pre-normalized verse text: the only field a substring match needs. */
   normalized: string;
+  /** Same text with every alef dropped, so الرحمن and الرحمان both hit. */
+  loose: string;
   /** Raw verse text, kept to rebuild the result payload. */
   text: string;
   /** Raw joined topic names for this verse, kept for topic matching + payload. */
@@ -39,7 +63,8 @@ export function buildSearchIndex(dataset: QuranDataset, topics: Topic[]): Search
       index.push({
         ref,
         chapterId: chapter.id,
-        normalized: makeNormalizedIndex(verse.text),
+        normalized: searchForm(verse.text),
+        loose: makeLooseIndex(searchForm(verse.text)),
         text: verse.text,
         ...(matchedTopic === undefined ? {} : { matchedTopic }),
       });
@@ -58,12 +83,17 @@ export function searchWithIndex(
   query: string,
   limit = 40
 ): QuranSearchResult[] {
-  const q = makeNormalizedIndex(query);
+  const q = searchForm(query);
   if (q.length === 0) return [];
+  const loose = q.length >= 4 ? makeLooseIndex(q) : "";
 
   const results: QuranSearchResult[] = [];
   for (const entry of index) {
-    if (entry.normalized.includes(q) || (entry.matchedTopic && entry.matchedTopic.includes(q))) {
+    if (
+      entry.normalized.includes(q) ||
+      (loose.length >= 3 && entry.loose.includes(loose)) ||
+      (entry.matchedTopic && entry.matchedTopic.includes(q))
+    ) {
       const matchedTopic = entry.matchedTopic;
       results.push({
         ref: entry.ref as `${number}:${number}`,
@@ -83,8 +113,9 @@ export function searchQuran(
   topics: Topic[],
   limit = 40
 ): QuranSearchResult[] {
-  const q = makeNormalizedIndex(query);
+  const q = searchForm(query);
   if (q.length === 0) return [];
+  const loose = q.length >= 4 ? makeLooseIndex(q) : "";
 
   const topicToRefs = new Map<string, string[]>();
   for (const topic of topics) {
@@ -95,10 +126,14 @@ export function searchQuran(
   for (const chapter of dataset.chapters) {
     for (const verse of chapter.verses) {
       const ref = `${chapter.id}:${verse.number}` as `${number}:${number}`;
-      const normalized = makeNormalizedIndex(verse.text);
+      const normalized = searchForm(verse.text);
       const matchedTopic = topicToRefs.get(ref)?.join(TOPIC_JOIN);
       const text = matchedTopic ? `${verse.text} · ${matchedTopic}` : verse.text;
-      if (normalized.includes(q) || (matchedTopic && matchedTopic.includes(q))) {
+      if (
+        normalized.includes(q) ||
+        (loose.length >= 3 && makeLooseIndex(normalized).includes(loose)) ||
+        (matchedTopic && matchedTopic.includes(q))
+      ) {
         results.push({ ref, chapterId: chapter.id, text, matchedTopic });
         if (results.length >= limit) return results;
       }
