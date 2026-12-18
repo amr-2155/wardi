@@ -284,7 +284,7 @@ export function HomeView({
       {/* Colour switch: tap opens the wheel, a long press spins it live. It
           lives above the screen content (not inside the animated header) so
           the wheel is never hidden behind the cards under it. */}
-      <div className="absolute left-1/2 top-5 z-50 -translate-x-1/2">
+      <div className="absolute left-10 top-5 z-50">
         <PaletteSwitcher
           night={data.settings.theme === "dark"}
           onTheme={(theme) => data.updateSetting("theme", theme)}
@@ -310,7 +310,7 @@ export function HomeView({
       <div
         aria-hidden
         className="transition-[height] duration-200 ease-out"
-        style={{ height: wheelOpen ? 78 : 0 }}
+        style={{ height: wheelOpen ? 62 : 0 }}
       />
 
       {/* PRAYER BAR — the live next-prayer countdown and the in-app adhan /

@@ -34,9 +34,9 @@ const SPIN_DEG_PER_SEC = 360 / 2; // one turn in two seconds
 const HOLD_MS = 200;
 const SNAP_MS = 220;
 
-const SIZE = 130; // wheel diameter, px
-const DOT = 24;
-const RADIUS = 48;
+const SIZE = 110; // wheel diameter, px
+const DOT = 20;
+const RADIUS = 40;
 
 type Theme = "dark" | "light";
 
@@ -292,7 +292,7 @@ export function PaletteSwitcher({
             /* hangs just under the button so the whole ring and its pointer
                stay on screen: the header sits too close to the top edge for a
                152px ring to be centred on it. */
-            top: 52,
+            top: 40,
           }}
           onPointerDown={onWheelDown}
           onPointerMove={onWheelMove}
