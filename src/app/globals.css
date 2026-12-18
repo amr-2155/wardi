@@ -57,7 +57,7 @@
    top. Same token names as the light sets, so nothing below had to change.
    `html.dark[data-palette]` is deliberately more specific than the palette
    blocks above: without that, a light palette kept winning in night mode. */
-html.dark[data-palette]{--bg:#0f1626;--surface:#172137;--surface-2:#1e2a44;--surface-3:#26344f;--ink:#e9eefb;--ink-2:#c3cde6;--muted:#93a0bd;--line:#e9eefb1a;--line-2:#e9eefb29;--primary:#3a5aa8;--primary-deep:#2b4482;--primary-soft:#1e2a44;--primary-hover:#345090;--primary-ink:#a8bdf2;--gold:#8fa6e8;--gold-strong:#b3c4f4;--gold-soft:#1d2740;--gold-hover:#a3b7ee;--danger:#e06052;--danger-soft:#3a211e;--success:#4d9e70;--success-soft:#1c352a;--info:#5fa3d9;--info-soft:#212f42}
+html.dark[data-palette]{--bg:#242d43;--surface:#323d55;--surface-2:#3d4863;--surface-3:#475270;--ink:#eef1fa;--ink-2:#c6cee2;--muted:#98a3bf;--line:#eef1fa1a;--line-2:#eef1fa29;--primary:#4a5f96;--primary-deep:#39496f;--primary-soft:#2c3a57;--primary-hover:#43578b;--primary-ink:#aebde8;--gold:#91a7e5;--gold-strong:#b9c8f2;--gold-soft:#2a3450;--gold-hover:#a5b7ea;--danger:#e06052;--danger-soft:#3a211e;--success:#4d9e70;--success-soft:#1c352a;--info:#5fa3d9;--info-soft:#212f42}
 
 html{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;scroll-behavior:smooth}
 
@@ -70,40 +70,40 @@ html{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;scrol
    below, a navy canvas rather than the old deep green.
    ========================================================================== */
 :root[data-palette="rose"]{
-  --bg:#fbeef0;--surface:#fdf7f1;--surface-2:#f8e6e4;--surface-3:#f1d8d4;
-  --ink:#4a1f30;--ink-2:#6b3446;--muted:#9a6f7b;
-  --line:rgba(74,31,48,.10);--line-2:rgba(74,31,48,.18);
-  --primary:#a63a5f;--primary-deep:#83294a;--primary-soft:#fbe3ea;
-  --primary-hover:#93324f;--primary-ink:#83294a;
-  --gold:#efc9b4;--gold-strong:#b06a5c;--gold-soft:#fbeae4;--gold-hover:#e5b9a2;
+  --bg:#f4deda;--surface:#faf3ea;--surface-2:#f0dcd6;--surface-3:#e6cbc6;
+  --ink:#46232c;--ink-2:#6b3a45;--muted:#8f6169;
+  --line:rgba(70,35,44,.10);--line-2:rgba(70,35,44,.18);
+  --primary:#8c3a55;--primary-deep:#6f2740;--primary-soft:#f6dfe4;
+  --primary-hover:#7d3249;--primary-ink:#6f2740;
+  --gold:#f0cdb6;--gold-strong:#a9714f;--gold-soft:#fbeade;--gold-hover:#e7bfa5;
   --danger:#b8384a;--danger-soft:#fbe5e8;--success:#3d7a52;--success-soft:#e8f2ea;
   --info:#4a7fa8;--info-soft:#e8f0f7;
 }
 :root[data-palette="mauve"]{
-  --bg:#f2f1fb;--surface:#fdfcff;--surface-2:#eae7f8;--surface-3:#ded9f2;
-  --ink:#2f2a45;--ink-2:#4b4468;--muted:#7f7a99;
-  --line:rgba(47,42,69,.10);--line-2:rgba(47,42,69,.18);
-  --primary:#6f5bb8;--primary-deep:#55449a;--primary-soft:#eae4fa;
-  --primary-hover:#6150a8;--primary-ink:#55449a;
-  --gold:#c8d3f2;--gold-strong:#6a7cc4;--gold-soft:#eaf0fd;--gold-hover:#d7dff7;
+  --bg:#cbd1e8;--surface:#f1eef8;--surface-2:#e4e2f2;--surface-3:#d8d6ea;
+  --ink:#2f2743;--ink-2:#4b4463;--muted:#6f6889;
+  --line:rgba(47,39,67,.10);--line-2:rgba(47,39,67,.18);
+  --primary:#5b4b96;--primary-deep:#463a78;--primary-soft:#e6e1f6;
+  --primary-hover:#51428a;--primary-ink:#463a78;
+  --gold:#ceddf6;--gold-strong:#6a7cb8;--gold-soft:#eef3fd;--gold-hover:#dbe6f9;
   --danger:#b8384a;--danger-soft:#fbe5e8;--success:#3d7a52;--success-soft:#e8f2ea;
   --info:#4a7fa8;--info-soft:#e8f0f7;
 }
 :root[data-palette="olive"]{
-  --bg:#f6f5ea;--surface:#fefdf7;--surface-2:#efeee0;--surface-3:#e4e2d0;
-  --ink:#2f3524;--ink-2:#4b533a;--muted:#7d846d;
-  --line:rgba(47,53,36,.10);--line-2:rgba(47,53,36,.18);
-  --primary:#5f6f3e;--primary-deep:#4a5730;--primary-soft:#eef0e2;
-  --primary-hover:#55633a;--primary-ink:#4a5730;
-  --gold:#ddd6a8;--gold-strong:#857c48;--gold-soft:#f6f3e2;--gold-hover:#e6e0ba;
+  --bg:#d3d8c0;--surface:#f5f3e7;--surface-2:#e9e8d8;--surface-3:#deddc9;
+  --ink:#2c3524;--ink-2:#4a5338;--muted:#6f7a5c;
+  --line:rgba(44,53,36,.10);--line-2:rgba(44,53,36,.18);
+  --primary:#4c5a33;--primary-deep:#3a4626;--primary-soft:#e9ecdb;
+  --primary-hover:#435029;--primary-ink:#3a4626;
+  --gold:#f2e6c4;--gold-strong:#8b7f45;--gold-soft:#f7f2e0;--gold-hover:#e8d9ae;
   --danger:#b8384a;--danger-soft:#fbe5e8;--success:#3d7a52;--success-soft:#e8f2ea;
   --info:#4a7fa8;--info-soft:#e8f0f7;
 }
 /* Night mode keeps the palette's own accent so «ليلي» still answers to the
    theme the reader picked. */
-html.dark[data-palette="rose"]{--gold:#d99a86;--gold-strong:#e8b6a6;--gold-soft:#2a1d24;--gold-hover:#e3b3a4;--primary-ink:#efb9c8}
-html.dark[data-palette="mauve"]{--gold:#a9b8e8;--gold-strong:#c3cff5;--gold-soft:#1c2238;--gold-hover:#bcc9f0;--primary-ink:#bcc2f2}
-html.dark[data-palette="olive"]{--gold:#c6bd82;--gold-strong:#ded6a4;--gold-soft:#242619;--gold-hover:#d3ca94;--primary-ink:#d5dcb4}
+html.dark[data-palette="rose"]{--gold:#f0cdb6;--gold-strong:#f3d8c6;--gold-soft:#2b2530;--gold-hover:#e7bfa5;--primary-ink:#e7b6c6}
+html.dark[data-palette="mauve"]{--gold:#ceddf6;--gold-strong:#dfe8fb;--gold-soft:#232c46;--gold-hover:#dbe6f9;--primary-ink:#c4cdf2}
+html.dark[data-palette="olive"]{--gold:#f2e6c4;--gold-strong:#f6eed6;--gold-soft:#2a2d20;--gold-hover:#e8d9ae;--primary-ink:#d7dfbe}
 
 html.dark{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}
 
@@ -1358,25 +1358,25 @@ input[type=number]{appearance:textfield}
    the same shapes on the navy canvas.
    ========================================================================== */
 .wardi-home{
-  --bg:#fbeef0; --surface:#fdf7f1; --surface-2:#f8e6e4; --surface-3:#f1d8d4;
-  --ink:#4a1f30; --ink-2:#6b3446; --muted:#9a6f7b;
-  --line:rgba(74,31,48,.10); --line-2:rgba(74,31,48,.18);
-  --primary:#a63a5f; --primary-deep:#83294a; --primary-soft:#fbe3ea;
-  --primary-ink:#83294a; --gold-soft:#fbeae4;
+  --bg:#f4deda; --surface:#faf3ea; --surface-2:#f0dcd6; --surface-3:#e6cbc6;
+  --ink:#46232c; --ink-2:#6b3a45; --muted:#8f6169;
+  --line:rgba(70,35,44,.10); --line-2:rgba(70,35,44,.18);
+  --primary:#8c3a55; --primary-deep:#6f2740; --primary-soft:#f6dfe4;
+  --primary-ink:#6f2740; --gold-soft:#fbeade;
   color:var(--ink);
   background:
     radial-gradient(92% 42% at 50% -6%, #fffaf7 0%, rgba(251,238,240,0) 62%),
     linear-gradient(180deg, #fdf1f2 0%, #fbe9ec 46%, #f8e2e6 100%);
 }
 .dark .wardi-home{
-  --bg:#0f1626; --surface:#172137; --surface-2:#1e2a44; --surface-3:#26344f;
-  --ink:#e9eefb; --ink-2:#c3cde6; --muted:#93a0bd;
-  --line:rgba(233,238,251,.10); --line-2:rgba(233,238,251,.18);
-  --primary:#3a5aa8; --primary-deep:#2b4482; --primary-soft:#1e2a44;
-  --primary-ink:#a8bdf2; --gold-soft:#1d2740;
+  --bg:#242d43; --surface:#323d55; --surface-2:#3d4863; --surface-3:#475270;
+  --ink:#eef1fa; --ink-2:#c6cee2; --muted:#98a3bf;
+  --line:rgba(238,241,250,.10); --line-2:rgba(238,241,250,.18);
+  --primary:#4a5f96; --primary-deep:#39496f; --primary-soft:#2c3a57;
+  --primary-ink:#aebde8; --gold-soft:#2a3450;
   background:
-    radial-gradient(92% 42% at 50% -6%, #1c2942 0%, rgba(15,22,38,0) 62%),
-    linear-gradient(180deg, #131c30 0%, #0f1626 46%, #0b1120 100%);
+    radial-gradient(92% 42% at 50% -6%, #2d3954 0%, rgba(36,45,67,0) 62%),
+    linear-gradient(180deg, #28324a 0%, #242d43 46%, #1e2638 100%);
 }
 .wardi-canvas-pattern,
 .wardi-canvas-pattern-fine,
@@ -1424,14 +1424,14 @@ input[type=number]{appearance:textfield}
   box-shadow:0 18px 40px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06);
 }
 .wardi-hero{
-  background:linear-gradient(155deg, #fffaf4 0%, #fdf2ec 52%, #f9e6df 100%);
+  background:linear-gradient(155deg, #fdf7f1 0%, #faf3ea 52%, #f5e7dd 100%);
   box-shadow:
     0 1px 0 rgba(255,255,255,.95) inset,
     0 22px 44px -32px rgba(74,31,48,.55),
     0 2px 8px -6px rgba(74,31,48,.25);
 }
 .dark .wardi-hero{
-  background:linear-gradient(155deg, #1d2942 0%, #172137 52%, #121a2c 100%);
+  background:linear-gradient(155deg, #39445f 0%, #323d55 52%, #2b3448 100%);
   box-shadow:
     0 1px 0 rgba(255,255,255,.10) inset,
     0 26px 56px -34px rgba(0,0,0,.95);
@@ -1476,16 +1476,16 @@ input[type=number]{appearance:textfield}
 /* Screen canvas: felt first, then the palette's own lighting on top. */
 .wardi-home{
   background-image:var(--felt),
-    radial-gradient(92% 42% at 50% -6%, #fffaf7 0%, rgba(251,238,240,0) 62%),
-    linear-gradient(180deg, #fdf1f2 0%, #fbe9ec 46%, #f8e2e6 100%);
+    radial-gradient(92% 42% at 50% -6%, #f9e7e3 0%, rgba(244,222,218,0) 62%),
+    linear-gradient(180deg, #f6e2de 0%, #f4deda 46%, #eed3cf 100%);
   background-size:var(--felt-size), auto, auto;
   background-repeat:repeat, no-repeat, no-repeat;
   background-blend-mode:soft-light, normal, normal;
 }
 .dark .wardi-home{
   background-image:var(--felt),
-    radial-gradient(92% 42% at 50% -6%, #1c2942 0%, rgba(15,22,38,0) 62%),
-    linear-gradient(180deg, #131c30 0%, #0f1626 46%, #0b1120 100%);
+    radial-gradient(92% 42% at 50% -6%, #2d3954 0%, rgba(36,45,67,0) 62%),
+    linear-gradient(180deg, #28324a 0%, #242d43 46%, #1e2638 100%);
 }
 
 /* Cards: cream felt, stitched edge, pressed-in top highlight, warm shadow. */
@@ -1511,14 +1511,14 @@ input[type=number]{appearance:textfield}
 .dark .wardi-glass{background-color:rgba(255,255,255,.055)}
 .wardi-hero{
   background-image:var(--felt),
-    linear-gradient(155deg, #fffaf4 0%, #fdf2ec 52%, #f9e6df 100%);
+    linear-gradient(155deg, #fdf7f1 0%, #faf3ea 52%, #f5e7dd 100%);
   background-size:150px 150px, auto;
   background-repeat:repeat, no-repeat;
   background-blend-mode:soft-light, normal;
 }
 .dark .wardi-hero{
   background-image:var(--felt),
-    linear-gradient(155deg, #1d2942 0%, #172137 52%, #121a2c 100%);
+    linear-gradient(155deg, #39445f 0%, #323d55 52%, #2b3448 100%);
 }
 
 /* The tab bar sits on the same felt so it does not read as a flat slab. */
