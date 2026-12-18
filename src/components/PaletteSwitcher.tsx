@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ACCENTS, applyAccentClass, loadAccent, type AccentId } from "@/lib/accent";
+import { useLocale } from "@/lib/locale";
 
 /**
  * The colour switch on Home: one small round button wearing the theme's own
@@ -11,7 +12,7 @@ import { ACCENTS, applyAccentClass, loadAccent, type AccentId } from "@/lib/acce
  *
  * The palette itself is still `data-palette` on <html> (src/lib/accent.ts), so
  * every screen follows immediately and nothing else had to learn a second
- * colour system. Night («ليلي») is not a palette but the dark theme, so its
+ * colour system. Night mode is not a palette but the dark theme, so its
  * dot asks the caller to flip the theme instead.
  */
 
@@ -33,6 +34,7 @@ export function PaletteSwitcher({
   night: boolean;
   onNightToggle: () => void;
 }) {
+  const { t } = useLocale();
   const [accent, setAccent] = useState<AccentId>("rose");
   const [open, setOpen] = useState(false);
   const accentRef = useRef<AccentId>("rose");
@@ -127,7 +129,7 @@ export function PaletteSwitcher({
     <div className="relative flex flex-col items-end gap-2">
       <button
         type="button"
-        aria-label="لون التطبيق"
+        aria-label={t("settings.palette")}
         aria-expanded={open}
         aria-haspopup="true"
         onPointerDown={onPointerDown}
@@ -148,7 +150,7 @@ export function PaletteSwitcher({
       {open && (
         <div
           role="radiogroup"
-          aria-label="لون التطبيق"
+          aria-label={t("settings.palette")}
           className="animate-fade-up flex items-center gap-1.5 rounded-full border border-line-2 bg-surface/95 px-2 py-1.5 shadow-[0_14px_26px_-18px_rgba(0,0,0,.6)]"
         >
           {ACCENTS.map((id) => (
@@ -157,7 +159,7 @@ export function PaletteSwitcher({
               type="button"
               role="radio"
               aria-checked={!night && accent === id}
-              aria-label={id}
+              aria-label={t(`settings.palette${id.charAt(0).toUpperCase()}${id.slice(1)}`)}
               onClick={() => choose(id)}
               className={`h-7 w-7 rounded-full transition active:scale-95 ${
                 !night && accent === id
@@ -171,7 +173,7 @@ export function PaletteSwitcher({
             type="button"
             role="radio"
             aria-checked={night}
-            aria-label="night"
+            aria-label={t("settings.paletteNight")}
             onClick={() => {
               onNightToggle();
               setOpen(false);
