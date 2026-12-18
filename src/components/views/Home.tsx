@@ -90,6 +90,8 @@ export function HomeView({
     return { portion, reviews: today.due.length, done: today.newDone };
   }, [quran.dataset]);
   const [wardSheet, setWardSheet] = useState(false);
+  /* Everything that is not one of the three daily actions lives behind this. */
+  const [moreOpen, setMoreOpen] = useState(false);
   const [carryoverReviewOpen, setCarryoverReviewOpen] = useState(false);
   /* The card opens by itself once a day, the first time the shortfall is on
      screen, and remembers whether he closed it: after that it stays one line
@@ -495,6 +497,32 @@ export function HomeView({
           </div>
         ))}
 
+      {/* TODAY — three actions, nothing else competing with them. */}
+      <section className="animate-rise-in mt-4 grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onClick={() => onOpen("mushaf", "ward")}
+          className="wardi-glass flex flex-col items-center gap-2 rounded-[22px] px-2 py-4 text-center transition active:scale-[0.97]"
+        >
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-ink">
+            <IconWardBook size={20} />
+          </span>
+          <span className="text-[12px] font-black">{t("home.actRead")}</span>
+          <span className="text-[10px] font-bold text-muted">{t("home.actReadSub")}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpen("plan")}
+          className="wardi-glass flex flex-col items-center gap-2 rounded-[22px] px-2 py-4 text-center transition active:scale-[0.97]"
+        >
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink">
+            <IconCalendar size={20} />
+          </span>
+          <span className="text-[12px] font-black">{t("home.actWard")}</span>
+          <span className="text-[10px] font-bold text-muted">{t("home.actWardSub")}</span>
+        </button>
+      </section>
+
       {/* HERO */}
       <section className="wardi-hero animate-rise-in relative overflow-hidden rounded-[30px] p-5 text-ink">
         <div aria-hidden className="wardi-hero-pattern" />
@@ -731,6 +759,21 @@ export function HomeView({
         </section>
       )}
 
+      {/* EVERYTHING ELSE — one quiet row opens the rest. */}
+      <button
+        type="button"
+        onClick={() => setMoreOpen((v) => !v)}
+        aria-expanded={moreOpen}
+        className="mt-4 flex w-full items-center justify-between rounded-2xl px-1 py-2 text-start transition active:scale-[0.99]"
+      >
+        <span className="text-[11px] font-black text-muted">{t("home.more")}</span>
+        <IconChevronDown
+          size={16}
+          className={"text-muted transition-transform duration-200 " + (moreOpen ? "rotate-180" : "")}
+        />
+      </button>
+      {moreOpen && (
+        <div className="animate-fade-up">
       {/* TODAY — tomorrow plan + streak */}
       <div className="mt-4 grid grid-cols-2 gap-3">
         <button
@@ -841,6 +884,9 @@ export function HomeView({
         </span>
         <IconChevronLeft size={18} className="text-gold-strong" />
       </button>
+
+        </div>
+      )}
 
       {/* MANUAL OVERRIDE BANNER */}
       {hasOverride && (
