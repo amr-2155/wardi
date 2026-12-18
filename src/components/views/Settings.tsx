@@ -139,7 +139,12 @@ export function SettingsView({
   const planAnchorRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (planFocusSignal <= 0) return;
-    planAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    /* A frame later: the section this anchor sits in opens on the same render,
+       so scrolling before it has been laid out would measure the folded page. */
+    const id = window.setTimeout(() => {
+      planAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+    return () => window.clearTimeout(id);
   }, [planFocusSignal]);
   const [clearedAudio, setClearedAudio] = useState(false);
   /** Where the last export landed, or a failure flag. The Android WebView has
