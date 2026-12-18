@@ -58,12 +58,16 @@ export function HomeView({
   data,
   quran,
   onOpen,
+  onOpenLibrary,
   onOpenTadabbur,
   onOpenAyah,
 }: {
   data: WardData;
   quran: QuranData;
   onOpen: (view: FullViewId, mushafMode?: ReaderMode) => void;
+  /* Home keeps four cards; the plan, the khatma and the statistics moved into
+     the Library, and this one link is how a reader still finds them. */
+  onOpenLibrary: () => void;
   onOpenTadabbur: () => void;
   onOpenAyah: (ayahId: string) => void;
 }) {
@@ -120,8 +124,6 @@ export function HomeView({
       data.remainingPages,
     ],
   );
-  /* Everything that is not one of the three daily actions lives behind this. */
-  const [moreOpen, setMoreOpen] = useState(false);
   /* The colour wheel hangs under the title while it is open. Home opens a gap
      for it so the wheel never sits on top of the next-prayer card. */
   const [wheelOpen, setWheelOpen] = useState(false);
@@ -594,27 +596,6 @@ export function HomeView({
           </div>
         ))}
 
-      {/* THE PLAN — one quiet row. The ward card below is the hero, so this
-          does not repeat its "read now" action; it opens the plan and khatma. */}
-      <button
-        type="button"
-        onClick={() => onOpen("plan")}
-        className="mt-4 flex w-full items-center gap-3 rounded-[22px] border border-primary/15 bg-primary-soft/70 p-3.5 text-start transition active:scale-[0.98]"
-      >
-        <span className="icon-well flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-ink">
-          <IconCalendar size={19} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-xs font-black text-primary-ink">{t("home.actPlan")}</span>
-          <span className="mt-0.5 block truncate text-[11px] font-bold text-muted">
-            {t("home.actPlanSub")}
-          </span>
-        </span>
-        <span className="shrink-0 text-muted">
-          <IconChevronLeft size={16} />
-        </span>
-      </button>
-
       {/* HERO */}
       <section className="wardi-hero animate-rise-in relative overflow-hidden rounded-[30px] p-5 text-ink">
         <div aria-hidden className="wardi-hero-pattern" />
@@ -853,83 +834,6 @@ export function HomeView({
         </section>
       )}
 
-      {/* EVERYTHING ELSE — one quiet row opens the rest. */}
-      <button
-        type="button"
-        onClick={() => setMoreOpen((v) => !v)}
-        aria-expanded={moreOpen}
-        className="mt-4 flex w-full items-center justify-between rounded-2xl px-1 py-2 text-start transition active:scale-[0.99]"
-      >
-        <span className="text-[11px] font-black text-muted">{t("home.more")}</span>
-        <IconChevronDown
-          size={16}
-          className={"text-muted transition-transform duration-200 " + (moreOpen ? "rotate-180" : "")}
-        />
-      </button>
-      {moreOpen && (
-        <div className="animate-fade-up">
-      {/* TODAY — tomorrow plan + streak */}
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={() => onOpen("plan")}
-          className="wardi-glass flex flex-col items-start gap-2.5 rounded-[20px] p-4 text-start transition active:scale-[0.97]"
-        >
-          <span className="icon-well flex h-10 w-10 items-center justify-center rounded-2xl bg-gold-soft text-gold-strong">
-            <IconCalendar size={19} />
-          </span>
-          <span>
-            <span className="block text-[11px] text-muted">{t("home.nextTomorrow")}</span>
-            <span className="block text-lg font-black">
-              {data.tomorrowStart} ← {data.tomorrowEnd}
-            </span>
-            <span className="mt-0.5 block text-[10px] font-bold text-muted">
-              {t("home.tomorrowPlan", { n: data.tomorrowPages })}
-            </span>
-            {data.increaseInfo && data.increaseInfo.daysLeft === 0 && (
-              <span className="mt-1.5 block">
-                <Chip>{t("home.increasesToday")}</Chip>
-              </span>
-            )}
-          </span>
-          {data.settings.autoIncrease && data.increaseInfo && data.increaseInfo.daysLeft > 0 && (
-            <span className="text-[10px] text-muted">
-              {t("home.nextIncreaseLine", {
-                date: formatLocaleDate(locale, data.increaseInfo.date),
-                n: data.increaseInfo.nextPages,
-              })}
-            </span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onOpen("plan")}
-          className="wardi-glass flex flex-col items-start justify-center gap-3 rounded-[20px] p-4 text-start transition active:scale-[0.97]"
-        >
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-100 text-orange-500 dark:bg-orange-500/15">
-            <IconFlame size={20} />
-          </span>
-          <span>
-            <span className="block text-[10px] font-bold text-muted">
-              {t("home.readStreakLabel")}
-            </span>
-            <span className="block text-lg font-black">
-              {numStr(data.streak)}
-              <span className="ms-1 text-[11px] font-bold text-muted">{t("home.dayStreak")}</span>
-            </span>
-            <span className="mt-0.5 block text-[10px] font-bold text-muted">
-              {t("home.bestStreak", { n: data.bestStreak })} ·{" "}
-              {data.todayReading ? (
-                <span className="text-success">{t("home.doneTodayShort")}</span>
-              ) : (
-                t("home.leftToday")
-              )}
-            </span>
-          </span>
-        </button>
-      </div>
-
       {/* MEMORISATION — the other half of the daily work: what to memorise,
           and what is due for review today. */}
       <button
@@ -972,33 +876,17 @@ export function HomeView({
         </span>
       </button>
 
-      {/* KHATMA PROGRESS */}
+      {/* EVERYTHING ELSE — the plan, the khatma and the statistics live in
+          the Library now, so Home stays four things: the prayer, the ward, the
+          ayah and today's memorisation. */}
       <button
         type="button"
-        onClick={() => onOpen("stats")}
-        className="wardi-glass mt-3 flex w-full items-center gap-3 rounded-[20px] p-3.5 text-start transition active:scale-[0.98]"
+        onClick={onOpenLibrary}
+        className="mt-4 flex w-full items-center justify-between rounded-2xl px-1 py-2 text-start transition active:scale-[0.99]"
       >
-        <ProgressRing
-          percent={data.khatmaPercent}
-          size={46}
-          stroke={5}
-          label={
-            <span className="text-[10px] font-black text-primary-ink">{numStr(data.khatmaPercent)}%</span>
-          }
-        />
-        <span className="flex-1">
-          <span className="block text-xs font-black">
-            {t("home.khatmaProgress", { n: numStr(data.settings.khatmaNumber) })}
-          </span>
-          <span className="mt-0.5 block text-[10px] font-bold text-muted">
-            {t("home.khatmaSub")}
-          </span>
-        </span>
-        <IconChevronLeft size={18} className="text-gold-strong" />
+        <span className="text-[11px] font-black text-muted">{t("home.restInLibrary")}</span>
+        <IconChevronLeft size={16} className="text-muted" />
       </button>
-
-        </div>
-      )}
 
       {/* MANUAL OVERRIDE BANNER */}
       {hasOverride && (

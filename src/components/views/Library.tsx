@@ -254,6 +254,22 @@ export function LibraryView({
             }
             onPress={() => onOpen("niyyah")}
           />
+          {/* The plan, the khatma and the statistics moved here when Home was
+              cut to four cards. */}
+          <FeatureRow
+            icon={<History size={19} />}
+            tone="deep"
+            title={t("home.featurePlanTitle")}
+            subtitle={t("home.featurePlanSub")}
+            onPress={() => onOpen("plan")}
+          />
+          <FeatureRow
+            icon={<Target size={19} />}
+            tone="teal"
+            title={t("home.featureKhatmaTitle")}
+            subtitle={t("home.featureKhatmaSub")}
+            onPress={() => onOpen("stats")}
+          />
           <FeatureRow
             icon={<ScrollText size={19} />}
             tone="solid"

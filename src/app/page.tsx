@@ -224,6 +224,7 @@ export default function Page() {
                   }
                   setView(v);
                 }}
+                onOpenLibrary={() => setTab("library")}
                 onOpenTadabbur={() => setShowTadabbur(true)}
                 onOpenAyah={(ayahId) => setQuranRoute({ mode: "ayah", ayahId })}
               />
@@ -235,6 +236,16 @@ export default function Page() {
                 quran={quran}
                 data={data}
                 onOpen={(v, mode) => {
+                  /* The plan and the statistics are tabs, not screens: the
+                     Library rows for them land where Home's used to. */
+                  if (v === "stats") {
+                    setTab("progress");
+                    return;
+                  }
+                  if (v === "plan") {
+                    setTab("settings");
+                    return;
+                  }
                   if (v === "mushaf") {
                     setMushafTarget(null);
                     if (mode) setMushafMode(mode);

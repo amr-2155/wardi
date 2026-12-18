@@ -112,6 +112,11 @@ const AR: Record<string, string> = {
   "home.featureIndexSub": "سور القرآن وأجزاؤه",
   "home.featureOccTitle": "المناسبات",
   "home.featureOccSub": "التقويم الهجري والمناسبات القادمة",
+  "home.featurePlanTitle": "الخطة والختمة",
+  "home.featurePlanSub": "جدول التقدم وتغيير الورد",
+  "home.featureKhatmaTitle": "تقدم الختمة",
+  "home.featureKhatmaSub": "إحصائياتك واستمرارية القراءة",
+  "home.restInLibrary": "باقي حاجاتك في المكتبة",
 
   "home.duaTitle": "دعاء اليوم",
   "home.duaOpen": "افتح الأذكار",
@@ -1199,6 +1204,11 @@ const EN: Record<string, string> = {
   "home.featureIndexSub": "Surahs and juz of the Quran",
   "home.featureOccTitle": "Occasions",
   "home.featureOccSub": "Hijri calendar and upcoming occasions",
+  "home.featurePlanTitle": "Plan and khatma",
+  "home.featurePlanSub": "Your progress plan and today's ward",
+  "home.featureKhatmaTitle": "Khatma progress",
+  "home.featureKhatmaSub": "Your statistics and reading streak",
+  "home.restInLibrary": "Everything else is in the Library",
 
   "home.duaTitle": "Dua of the day",
   "home.duaOpen": "Open adhkar",
