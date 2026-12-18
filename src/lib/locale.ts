@@ -412,6 +412,13 @@ const AR: Record<string, string> = {
   "settings.deleteAll": "حذف جميع البيانات",
   "settings.about": "وردي — مساعدك لمتابعة وردك اليومي وقراءة القرآن",
   "settings.creditMaadi": "أذان المعادي: AhmadAiuby · رخصة CC BY 4.0 · freesound.org/s/645045",
+  "share.title": "مشاركة الآية كصورة",
+  "share.subtitle": "الصورة بتتولد بألوان الثيم اللي شغّال دلوقتي",
+  "share.story": "ستوري ٩:١٦",
+  "share.storyHint": "ستوري إنستجرام أو واتساب",
+  "share.square": "مربع ١:١",
+  "share.squareHint": "بوست فيسبوك أو تويتر",
+  "share.generating": "بيتجهّز…",
   "settings.language": "اللغة",
 
   /* W2: reminder status surfaced by the OS scheduler. Each branch is a
@@ -1474,6 +1481,13 @@ const EN: Record<string, string> = {
   "settings.deleteAll": "Delete All Data",
   "settings.about": "Wardi — Your companion for daily Quran reading and ward tracking",
   "settings.creditMaadi": "Maadi adhan: AhmadAiuby · CC BY 4.0 · freesound.org/s/645045",
+  "share.title": "Share the verse as an image",
+  "share.subtitle": "The card is drawn in the colours the app is showing now",
+  "share.story": "Story 9:16",
+  "share.storyHint": "Instagram or WhatsApp story",
+  "share.square": "Square 1:1",
+  "share.squareHint": "Facebook or X post",
+  "share.generating": "Preparing…",
   "settings.language": "Language",
 
   /* W2: reminder status surfaced by the OS scheduler. Each branch is a

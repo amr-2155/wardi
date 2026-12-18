@@ -18,6 +18,14 @@
 
 export type ShareCardTheme = "light" | "dark";
 
+/** The two shapes the app offers: a 9:16 story and a 1:1 square post. */
+export type VerseCardSize = "story" | "square";
+
+const CARD_SIZES: Record<VerseCardSize, { w: number; h: number }> = {
+  story: { w: 1080, h: 1920 },
+  square: { w: 1080, h: 1080 },
+};
+
 export type VerseCardInput = {
   /** Uthmani verse text. */
   text: string;
@@ -28,6 +36,8 @@ export type VerseCardInput = {
   /** Bottom-left caption, typically the app name. */
   appName: string;
   theme?: ShareCardTheme;
+  /** Story (9:16) or square (1:1). Square when omitted. */
+  size?: VerseCardSize;
 };
 
 const WIDTH = 1080;
@@ -63,6 +73,34 @@ const DARK: Palette = {
   reference: "#a9b8b0",
   appName: "#c8ab72",
 };
+
+/**
+ * The card wears the palette the app is showing right now, not a fixed cream.
+ *
+ * The tokens live on :root[data-palette], so they can be read straight off the
+ * document: whatever accent the reader picked (rose, mauve, olive, night) and
+ * whichever mode is on, the shared image matches the screen it came from. The
+ * hard-coded palettes below stay as the fallback for a browser that reports
+ * nothing.
+ */
+function themePalette(fallback: Palette): Palette {
+  if (typeof document === "undefined") return fallback;
+  try {
+    const cs = getComputedStyle(document.documentElement);
+    const v = (name: string, fb: string) => cs.getPropertyValue(name).trim() || fb;
+    return {
+      bg: v("--surface", fallback.bg),
+      bgEdge: v("--surface-2", fallback.bgEdge),
+      frame: v("--gold-strong", fallback.frame),
+      eyebrow: v("--primary", fallback.eyebrow),
+      verse: v("--ink", fallback.verse),
+      reference: v("--muted", fallback.reference),
+      appName: v("--gold-strong", fallback.appName),
+    };
+  } catch {
+    return fallback;
+  }
+}
 
 /**
  * Resolve a `--font-*` variable to a concrete font-family list.
@@ -145,29 +183,40 @@ async function render(
   input: VerseCardInput,
   palettes: { quran: string; ui: string }
 ): Promise<HTMLCanvasElement> {
-  const p = input.theme === "dark" ? DARK : LIGHT;
+  const dark = input.theme === "dark";
+  const p = themePalette(dark ? DARK : LIGHT);
+  const box = CARD_SIZES[input.size ?? "square"];
+  const WIDTH = box.w;
+  const HEIGHT = box.h;
 
-  // Two passes: measure at a fixed canvas height to pick the verse font size,
-  // then lay out for real. Sizing by content avoids a card that is mostly
-  // empty for a short ayah or one that overflows for a long one.
-  const measure = document.createElement("canvas").getContext("2d");
   const PAD = 96;
   const inner = WIDTH - PAD * 2;
   const LINE_GAP = 1.65;
+  /* Bands the verse may not enter: eyebrow + rule above, reference + app name
+     below. Everything between them belongs to the verse, centred. */
+  const TOP = input.eyebrow ? 330 : 270;
+  const BOTTOM = 250;
+  const avail = HEIGHT - TOP - BOTTOM;
 
+  const measure = document.createElement("canvas").getContext("2d");
   let fontSize = 56;
   let lines: string[] = [];
   let lineHeight = 0;
 
   if (measure) {
     measure.direction = "rtl";
-    for (const candidate of [58, 54, 50, 46, 42, 38, 34, 30]) {
+    /* Largest size first, so a short ayah fills the frame instead of floating
+       small in the middle of it; the story card has more height to fill, so it
+       may start bigger. */
+    const ladder =
+      input.size === "story"
+        ? [132, 120, 112, 104, 96, 88, 80, 72, 64, 56, 48, 40, 34, 28]
+        : [104, 96, 88, 80, 72, 66, 60, 54, 48, 42, 36, 30];
+    for (const candidate of ladder) {
       measure.font = `400 ${candidate}px ${palettes.quran}`;
       const wrapped = wrapLines(measure, input.text, inner);
       const lh = candidate * LINE_GAP;
-      const total = lh * wrapped.length;
-      const height = 300 + total + 190;
-      if (height <= MAX_HEIGHT || candidate === 30) {
+      if (lh * wrapped.length <= avail || candidate === ladder[ladder.length - 1]) {
         fontSize = candidate;
         lines = wrapped;
         lineHeight = lh;
@@ -181,31 +230,27 @@ async function render(
     }
   }
 
-  const verseBlock = lineHeight * lines.length;
-  // Sized by content: a short ayah gets a compact card instead of a tall
-  // frame with a dead band under the reference line.
-  const height = Math.min(MAX_HEIGHT, Math.max(700, 300 + verseBlock + 190));
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
-  canvas.height = height;
+  canvas.height = HEIGHT;
 
   const g = canvas.getContext("2d");
   if (!g) throw new Error("canvas 2d unavailable");
 
   // Background wash.
-  const bg = g.createLinearGradient(0, 0, WIDTH, height);
+  const bg = g.createLinearGradient(0, 0, WIDTH, HEIGHT);
   bg.addColorStop(0, p.bg);
   bg.addColorStop(1, p.bgEdge);
   g.fillStyle = bg;
-  g.fillRect(0, 0, WIDTH, height);
+  g.fillRect(0, 0, WIDTH, HEIGHT);
 
   // Inner frame.
   g.strokeStyle = p.frame;
   g.lineWidth = 3;
-  roundRect(g, 44, 44, WIDTH - 88, height - 88, 28);
+  roundRect(g, 44, 44, WIDTH - 88, HEIGHT - 88, 28);
   g.stroke();
   g.globalAlpha = 0.35;
-  roundRect(g, 58, 58, WIDTH - 116, height - 116, 20);
+  roundRect(g, 58, 58, WIDTH - 116, HEIGHT - 116, 20);
   g.stroke();
   g.globalAlpha = 1;
 
@@ -213,40 +258,40 @@ async function render(
   g.direction = "rtl";
 
   let y = 150;
-
   if (input.eyebrow) {
-    g.font = `700 24px ${palettes.ui}`;
+    g.font = `700 26px ${palettes.ui}`;
     g.fillStyle = p.eyebrow;
     g.fillText(input.eyebrow, WIDTH / 2, y);
-    y += 56;
+    y += 60;
   }
 
   // Decorative rule.
   g.strokeStyle = p.frame;
   g.lineWidth = 2;
   g.beginPath();
-  g.moveTo(WIDTH / 2 - 60, y - 24);
-  g.lineTo(WIDTH / 2 + 60, y - 24);
+  g.moveTo(WIDTH / 2 - 70, y - 24);
+  g.lineTo(WIDTH / 2 + 70, y - 24);
   g.stroke();
-  y += 44;
 
+  // The verse, centred in the band between the rule and the reference.
+  const block = lineHeight * lines.length;
+  const startY = TOP + Math.max(0, (avail - block) / 2);
   g.font = `400 ${fontSize}px ${palettes.quran}`;
   g.fillStyle = p.verse;
-  for (const line of lines) {
-    y += lineHeight;
-    g.fillText(line, WIDTH / 2, y);
-  }
+  lines.forEach((line, i) => {
+    g.fillText(line, WIDTH / 2, startY + lineHeight * (i + 1) - lineHeight * 0.35);
+  });
 
-  // Reference.
-  y += 76;
-  g.font = `800 30px ${palettes.ui}`;
+  // Reference: surah name and ayah number.
+  const refY = HEIGHT - BOTTOM + 40;
+  g.font = `800 34px ${palettes.ui}`;
   g.fillStyle = p.reference;
-  g.fillText(input.reference, WIDTH / 2, y);
+  g.fillText(input.reference, WIDTH / 2, refY);
 
   // Footer.
-  g.font = `700 24px ${palettes.ui}`;
+  g.font = `700 26px ${palettes.ui}`;
   g.fillStyle = p.appName;
-  g.fillText(input.appName, WIDTH / 2, height - 96);
+  g.fillText(input.appName, WIDTH / 2, HEIGHT - 96);
 
   return canvas;
 }

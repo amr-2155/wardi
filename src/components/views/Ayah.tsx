@@ -17,7 +17,7 @@ import { usePublishedTafsirSource } from "@/hooks/usePublishedTafsirSource";
 import { useTafsirGeneration } from "@/hooks/useTafsirGeneration";
 import type { QuranData } from "@/hooks/useQuran";
 import { getGlobalId, parseAyahRef, sha256Text } from "@/lib/quran/validate";
-import { shareVerseCard } from "@/lib/shareCard";
+import { ShareVerseSheet } from "@/components/ShareVerseSheet";
 
 /** The app's own name is a brand, but it is spelled per language in the share text. */
 const APP_NAME: Record<Locale, string> = { ar: "وردي", en: "Wardi" };
@@ -38,6 +38,7 @@ export function AyahView({
   const { t, locale } = useLocale();
   const audio = useAudioPlayer();
   const [copied, setCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [reciterOpen, setReciterOpen] = useState(false);
   const [startingFor, setStartingFor] = useState<string | null>(null);
   const resolved = quran.getAyah(ayahId);
@@ -155,20 +156,9 @@ export function AyahView({
     setTimeout(() => setCopied(false), 1600);
   };
 
-  const handleShare = async () => {
-    await shareVerseCard(
-      {
-        text: verse.text,
-        reference: `${chapter.name} · ${verse.number}`,
-        appName: APP_NAME[locale],
-        /* Read the live class rather than threading theme state through: the
-           card is only built at share time, so this is always current even if
-           the OS flipped the theme while this screen was open. */
-        theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
-      },
-      shareAsText
-    );
-  };
+  /* The shape picker decides between a 9:16 story and a 1:1 square; the card
+     itself is drawn at share time, in whatever palette the app is showing. */
+  const handleShare = () => setShareOpen(true);
 
   const handleVerify = async () => {
     const gid = getGlobalId(parsed!.surah, parsed!.ayah, quran.dataset!.chapters);
@@ -370,6 +360,13 @@ export function AyahView({
       )}
 
       <ReciterSheet open={reciterOpen} onClose={() => setReciterOpen(false)} />
+      <ShareVerseSheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        text={verse.text}
+        reference={`${chapter.name} · ${verse.number}`}
+        onFallback={shareAsText}
+      />
     </div>
   );
 }

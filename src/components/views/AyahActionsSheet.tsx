@@ -13,7 +13,7 @@ import { buildTafsirModel, isTafsirAIEnabled } from "@/lib/tafsir";
 import { usePublishedTafsirSource } from "@/hooks/usePublishedTafsirSource";
 import { useTafsirGeneration } from "@/hooks/useTafsirGeneration";
 import type { QuranData } from "@/hooks/useQuran";
-import { shareVerseCard } from "@/lib/shareCard";
+import { ShareVerseSheet } from "@/components/ShareVerseSheet";
 
 /**
  * Bottom-sheet actions menu for a tapped ayah (text-based readers only).
@@ -50,6 +50,7 @@ export function AyahActionsSheet({
   const { t } = useLocale();
   const audio = useAudioPlayer();
   const [reciterOpen, setReciterOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [starting, setStarting] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -97,17 +98,11 @@ export function AyahActionsSheet({
     setTimeout(() => setCopied(false), 1600);
   };
 
-  const handleShare = async () => {
+  /* Sharing opens the shape picker (story or square); the card is drawn only
+     after the reader chooses, in the palette on screen at that moment. */
+  const handleShare = () => {
     if (!resolved) return;
-    await shareVerseCard(
-      {
-        text: resolved.verse.text,
-        reference: `${resolved.chapter.name} · ${resolved.verse.number}`,
-        appName: t("app.name"),
-        theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
-      },
-      shareAsText
-    );
+    setShareOpen(true);
   };
 
   const publishedSource = usePublishedTafsirSource(Boolean(ayahRef), ayahRef);
@@ -313,6 +308,13 @@ export function AyahActionsSheet({
         )}
       </Sheet>
       <ReciterSheet open={reciterOpen} onClose={() => setReciterOpen(false)} />
+      <ShareVerseSheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        text={resolved?.verse.text ?? ""}
+        reference={resolved ? `${resolved.chapter.name} · ${resolved.verse.number}` : ""}
+        onFallback={shareAsText}
+      />
     </>
   );
 }
