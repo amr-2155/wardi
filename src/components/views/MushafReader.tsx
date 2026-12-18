@@ -3389,7 +3389,12 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                   {highlightRects.map((r, i) => (
                     <span
                       key={i}
-                      className="absolute rounded-[2px] bg-gold/[0.12]"
+                      /* A search hit or the recited ayah must be findable by
+                         eye on a scanned page: a 12% wash disappeared into the
+                         paper, so the mark is a warmer fill plus a hairline
+                         edge that reads on every theme without hiding the
+                         letters. */
+                      className="absolute rounded-[3px] bg-gold/25 ring-1 ring-gold/45"
                       style={{
                         left: `${r[0] * 100}%`,
                         top: `${r[1] * 100}%`,
