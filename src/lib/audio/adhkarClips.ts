@@ -52,6 +52,7 @@ const CLIPS: Record<string, { base: string; file: string; reciter: AdhkarClipRec
   "day-ilman-nafian": { base: ALAFASY_BASE, file: "day-ilman-nafian.mp3", reciter: "alafasy" },
   "day-astaghfiru-100": { base: ALAFASY_BASE, file: "day-astaghfiru-100.mp3", reciter: "alafasy" },
   "day-salli-10": { base: ALAFASY_BASE, file: "day-salli-10.mp3", reciter: "alafasy" },
+  "day-amsayna": { base: ALAFASY_BASE, file: "day-amsayna.mp3", reciter: "alafasy" },
   "day-amsaytu-ashhiduka": { base: ALAFASY_BASE, file: "day-amsaytu-ashhiduka.mp3", reciter: "alafasy" },
   "day-ma-amsa": { base: ALAFASY_BASE, file: "day-ma-amsa.mp3", reciter: "alafasy" },
   "day-asbahna": { base: SHUWAYIR_BASE, file: "day-asbahna.mp3", reciter: "shuwayir" },
@@ -63,6 +64,7 @@ const CLIPS: Record<string, { base: string; file: string; reciter: AdhkarClipRec
   "sleep-bismika": { base: SHUWAYIR_BASE, file: "sleep-bismika.mp3", reciter: "shuwayir" },
   "sleep-aslamtu": { base: SHUWAYIR_BASE, file: "sleep-aslamtu.mp3", reciter: "shuwayir" },
 };
+
 
 
 export function adhkarClip(dhikrId: string): { url: string; reciter: AdhkarClipReciter } | null {
