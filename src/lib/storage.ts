@@ -39,6 +39,10 @@ export function sanitizeSettings(raw: unknown): WardSettings {
   const currentPage = Math.min(totalPages, Math.max(1, Math.floor(num(r.currentPage, d.currentPage))));
   const theme = r.theme === "light" || r.theme === "dark" || r.theme === "system" ? r.theme : d.theme;
   const reminderTime = typeof r.reminderTime === "string" ? r.reminderTime : d.reminderTime;
+  const lateReminderTime =
+    typeof r.lateReminderTime === "string" && /^\d{2}:\d{2}$/.test(r.lateReminderTime)
+      ? r.lateReminderTime
+      : d.lateReminderTime;
 
   let manualOverride: ManualOverride | null = null;
   if (r.manualOverride && typeof r.manualOverride === "object") {
@@ -65,6 +69,9 @@ export function sanitizeSettings(raw: unknown): WardSettings {
     notificationsEnabled:
       typeof r.notificationsEnabled === "boolean" ? r.notificationsEnabled : d.notificationsEnabled,
     reminderTime,
+    lateReminderEnabled:
+      typeof r.lateReminderEnabled === "boolean" ? r.lateReminderEnabled : d.lateReminderEnabled,
+    lateReminderTime,
     manualOverride,
   };
 }

@@ -22,6 +22,9 @@ export type WardSettings = {
   theme: ThemeMode;
   notificationsEnabled: boolean;
   reminderTime: string;
+  /** A second nudge, only while today's ward is still open. */
+  lateReminderEnabled: boolean;
+  lateReminderTime: string;
   manualOverride: ManualOverride | null;
 };
 
@@ -116,5 +119,7 @@ export const DEFAULT_SETTINGS: WardSettings = {
   theme: "system",
   notificationsEnabled: false,
   reminderTime: "20:00",
+  lateReminderEnabled: false,
+  lateReminderTime: "22:30",
   manualOverride: null,
 };

@@ -93,6 +93,25 @@ export function RemindersSettingsPanel({ data }: { data: WardData }) {
                 className="w-full rounded-2xl bg-surface-2 px-4 py-3 text-sm font-bold outline-none transition focus:ring-2 focus:ring-primary/40"
               />
             </label>
+            <Toggle
+              checked={data.settings.lateReminderEnabled}
+              onChange={(v) => data.updateSetting("lateReminderEnabled", v)}
+              label={t("settings.lateReminder")}
+              description={t("settings.lateReminderDesc")}
+            />
+            {data.settings.lateReminderEnabled && (
+              <label className="block">
+                <span className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-muted">
+                  <Bell size={13} /> {t("settings.lateReminderTime")}
+                </span>
+                <input
+                  type="time"
+                  value={data.settings.lateReminderTime}
+                  onChange={(e) => data.updateSetting("lateReminderTime", e.target.value)}
+                  className="w-full rounded-2xl bg-surface-2 px-4 py-3 text-sm font-bold outline-none transition focus:ring-2 focus:ring-primary/40"
+                />
+              </label>
+            )}
             {data.reminderStatus === "scheduled" && (
               <p className="text-[10px] font-bold text-success">
                 {t("settings.reminderStatus.scheduled")}

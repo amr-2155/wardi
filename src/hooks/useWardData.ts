@@ -9,6 +9,7 @@ import {
   ensureReminderForToday,
   type ReminderStatus,
 } from "@/lib/wardReminder";
+import { scheduleLateWardReminder } from "@/lib/wardLateReminder";
 import {
   applyBackup,
   createBackup,
@@ -537,14 +538,16 @@ export function useWardData(): WardData {
 
   const applyReminder = useCallback(
     async (force = false) => {
-      const signature = reminderSignature({
-        enabled: settings.notificationsEnabled,
-        time: settings.reminderTime,
-        pages: todayPages,
-        fromPage: startPage,
-        toPage: endPage,
-        doneToday: isDone,
-      });
+      const lateEnabled = settings.lateReminderEnabled && settings.notificationsEnabled;
+      const signature =
+        reminderSignature({
+          enabled: settings.notificationsEnabled,
+          time: settings.reminderTime,
+          pages: todayPages,
+          fromPage: startPage,
+          toPage: endPage,
+          doneToday: isDone,
+        }) + `|late:${lateEnabled}:${settings.lateReminderTime}`;
       if (!force && appliedSignature.current === signature) return;
       appliedSignature.current = signature;
       const result = await scheduleWardReminder({
@@ -556,8 +559,27 @@ export function useWardData(): WardData {
         doneToday: isDone,
       });
       setReminderStatus(result.status);
+      /* The "ward is still open" nudge is a separate alarm that only exists
+         while the ward is unfinished, so finishing cancels it. */
+      await scheduleLateWardReminder({
+        enabled: settings.notificationsEnabled && settings.lateReminderEnabled,
+        time: settings.lateReminderTime,
+        pages: todayPages,
+        fromPage: startPage,
+        toPage: endPage,
+        doneToday: isDone,
+      });
     },
-    [settings.notificationsEnabled, settings.reminderTime, todayPages, startPage, endPage, isDone]
+    [
+      settings.notificationsEnabled,
+      settings.reminderTime,
+      settings.lateReminderEnabled,
+      settings.lateReminderTime,
+      todayPages,
+      startPage,
+      endPage,
+      isDone,
+    ]
   );
 
   useEffect(() => {
