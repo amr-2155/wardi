@@ -15,10 +15,16 @@ import { ensureReminderPermission, isNativePlatform, type ReminderResult } from 
  */
 const ID_WARD_LATE = 5002;
 const CH_WARD_LATE = "wardi_ward_late";
+/* Same split as the daily reminder: a channel's sound cannot be changed after
+   creation, so the audible nudge is its own channel. */
+const CH_WARD_LATE_SOUND = "wardi_ward_late_sound_v1";
+const WARD_CHIME = "ward_chime";
 
 export type LateWardReminderInput = {
   /** The user turned the "ward is still open" nudge on. */
   enabled: boolean;
+  /** Play the nudge chime (settings.reminderSoundEnabled). */
+  sound?: boolean;
   /** Local "HH:MM" the nudge should arrive at. */
   time: string;
   pages: number;
@@ -56,12 +62,24 @@ export async function scheduleLateWardReminder(
   if (!granted) return { status: "permission-denied", native: false };
 
   try {
+    const loud = input.sound === true;
     await LocalNotifications.createChannel({
       id: CH_WARD_LATE,
       name: translate(locale, "reminder.channelName"),
       description: translate(locale, "reminder.channelDescription"),
       importance: 3, // DEFAULT: a nudge, not an alarm
     });
+    if (loud) {
+      await LocalNotifications.createChannel({
+        id: CH_WARD_LATE_SOUND,
+        name: translate(locale, "reminder.channelNameSound"),
+        description: translate(locale, "reminder.channelDescriptionSound"),
+        importance: 4,
+        sound: WARD_CHIME,
+        vibration: true,
+        visibility: 1,
+      });
+    }
     await LocalNotifications.schedule({
       notifications: [
         {
@@ -75,7 +93,8 @@ export async function scheduleLateWardReminder(
           schedule: { at, allowWhileIdle: true },
           // MUST stay false, same reason as the daily reminder.
           isExactNotification: false,
-          channelId: CH_WARD_LATE,
+          channelId: loud ? CH_WARD_LATE_SOUND : CH_WARD_LATE,
+          ...(loud ? { sound: WARD_CHIME } : {}),
           extra: { kind: "wardLateReminder" },
           smallIcon: "ic_stat_wardi",
         },

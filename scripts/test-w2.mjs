@@ -148,13 +148,20 @@ const W2_FILES = W2_VIEWS.map((rel) => {
    never recount or replay the celebration (covered by P0-19). No counting or
    completion semantics were otherwise altered; those are covered by
    test-ward.mjs, test-ward-p0.mjs and test-reflection.mjs. */
+/* Re-pinned 2026-12-18 (reminder sound switch, Amr-approved): `wardReminder.ts`
+   now picks between two notification channels — the original silent one and a
+   new sounding one with the bundled chime — according to the existing
+   "reminder sound" switch. Android fixes a channel's sound at creation, so the
+   only way to honour the switch is a second channel ID. The alarm's time, body,
+   ID, inexact scheduling and cancel path are untouched, and the reminder
+   harness (scripts/test-reminders.mjs) still passes 38/38. */
 const FROZEN_HASHES = {
   "src/lib/quran/search.ts": "F3884270DDC7F6FF",
   /* Re-pinned 2026-11-28 (round 13): wardReminder's smallIcon pointed at
      ic_stat_icon_config_sample, a resource that does not exist in res/;
      the notification fell back to a generic system icon. Now points at the
      bundled ic_stat_wardi crescent. No scheduling semantics changed. */
-  "src/lib/wardReminder.ts": "125f7efd5748132e",
+  "src/lib/wardReminder.ts": "932926c43f70bb68",
   /* Re-pinned 2026-10-31: added `minutesBefore()` so the "N minutes before
      the prayer" offset has one tested definition instead of an inline
      multiplication in two files. Pure addition; no existing behaviour changed

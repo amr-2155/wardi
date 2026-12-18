@@ -34,22 +34,36 @@ const SPIN_DEG_PER_SEC = 360 / 2; // one turn in two seconds
 const HOLD_MS = 200;
 const SNAP_MS = 220;
 
-const SIZE = 152; // wheel diameter, px
-const DOT = 28;
-const RADIUS = 56;
+const SIZE = 130; // wheel diameter, px
+const DOT = 24;
+const RADIUS = 48;
 
 type Theme = "dark" | "light";
 
 export function PaletteSwitcher({
   night,
   onTheme,
+  onOpenChange,
 }: {
   night: boolean;
   onTheme: (theme: Theme) => void;
+  /** Lets Home open a gap under the title while the wheel is out, so the
+   *  wheel never covers the next-prayer card. */
+  onOpenChange?: (open: boolean) => void;
 }) {
   const { t } = useLocale();
   const [accent, setAccent] = useState<AccentId>("rose");
   const [open, setOpen] = useState(false);
+  const openRef = useRef(false);
+
+  const setOpenState = useCallback(
+    (next: boolean) => {
+      openRef.current = next;
+      setOpen(next);
+      onOpenChange?.(next);
+    },
+    [onOpenChange]
+  );
   const [active, setActive] = useState(0);
 
   const ringRef = useRef<HTMLDivElement | null>(null);
@@ -169,10 +183,10 @@ export function PaletteSwitcher({
     if (holdRef.current !== null) window.clearTimeout(holdRef.current);
     holdRef.current = window.setTimeout(() => {
       holdRef.current = null;
-      setOpen(true);
+      if (!openRef.current) setOpenState(true);
       spin();
     }, HOLD_MS);
-  }, [spin]);
+  }, [setOpenState, spin]);
 
   const onButtonUp = useCallback(() => {
     const wasSpinning = modeRef.current === "spin";
@@ -189,8 +203,8 @@ export function PaletteSwitcher({
 
   const onButtonClick = useCallback(() => {
     if (modeRef.current === "spin" || modeRef.current === "snap") return;
-    setOpen((v) => !v);
-  }, []);
+    setOpenState(!openRef.current);
+  }, [setOpenState]);
 
   /* ── dragging the ring ──────────────────────────────────────────────── */
   const angleFromPointer = useCallback((event: React.PointerEvent) => {
@@ -278,7 +292,7 @@ export function PaletteSwitcher({
             /* hangs just under the button so the whole ring and its pointer
                stay on screen: the header sits too close to the top edge for a
                152px ring to be centred on it. */
-            top: 42,
+            top: 52,
           }}
           onPointerDown={onWheelDown}
           onPointerMove={onWheelMove}

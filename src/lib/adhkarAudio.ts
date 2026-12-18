@@ -23,13 +23,14 @@
  * the list and the recite page always show the same player state.
  */
 
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { useSyncExternalStore } from "react";
 import type { DhikrAyahRef, DhikrItem } from "@/data/adhkar";
 import { hisnAudioUrl } from "@/lib/audio/hisnmuslim";
 import { adhkarClip } from "@/lib/audio/adhkarClips";
 import { getReciterInfo, quranComProvider } from "@/lib/audio/quran-com";
 import type { AudioTrackQueue } from "@/lib/audio/types";
-import type { Locale } from "@/lib/locale";
+import { getLocaleFromStorage, t as translate, type Locale } from "@/lib/locale";
 import { isOnline } from "@/lib/net/connectivity";
 
 /* ------------------------------------------------------------------ */
@@ -157,6 +158,124 @@ function subscribe(listener: () => void): () => void {
 
 export function useAdhkarAudio(): AdhkarAudioState {
   return useSyncExternalStore(subscribe, () => state, () => IDLE);
+}
+
+/* ------------------------------------------------------------------ */
+/* Background playback (Android)                                       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A page's <audio> element stops the moment Android suspends the WebView, so
+ * the morning/evening adhkar went quiet as soon as the screen locked. Inside
+ * the app the same recordings are handed to the native media service the
+ * tafsir player already uses: a foreground service with a MediaSession, which
+ * keeps playing through a locked screen and offers lock-screen controls.
+ *
+ * The service reports its own state back, and `sura: 0` marks an adhkar
+ * session, so a tafsir surah playing at the same time is never mistaken for
+ * this one. On the web the bridge is absent and the element path below runs
+ * exactly as before.
+ */
+type NativePlaybackEvent = {
+  sura: number;
+  index: number;
+  count: number;
+  state: string;
+  message: string;
+};
+type NativePositionEvent = { sura: number; position: number; duration: number };
+
+type AdhkarNativeBridge = {
+  playUrls: (o: {
+    urls: string[];
+    title: string;
+    source: string;
+    loop: boolean;
+    index: number;
+  }) => Promise<void>;
+  control: (o: { action: "pause" | "resume" | "stop" }) => Promise<void>;
+  playbackState: () => Promise<{
+    sura: number;
+    index: number;
+    count: number;
+    state: string;
+  }>;
+  addListener: (
+    name: string,
+    cb: (event: never) => void
+  ) => Promise<{ remove: () => void | Promise<void> }>;
+};
+
+const nativePlugin = registerPlugin<AdhkarNativeBridge>("TafsirAudio");
+
+function nativeBridge(): AdhkarNativeBridge | null {
+  try {
+    return Capacitor.isNativePlatform() ? nativePlugin : null;
+  } catch {
+    return null;
+  }
+}
+
+let nativeWired = false;
+/** Last progress percent published, so a clip costs ~100 renders. */
+let nativePct = -1;
+
+function wireNative(b: AdhkarNativeBridge): void {
+  if (nativeWired) return;
+  nativeWired = true;
+  void b
+    .addListener("tafsirPlayback", (raw) => {
+      const e = raw as unknown as NativePlaybackEvent;
+      if (e.sura !== 0) return;
+      if (e.state === "playing") {
+        if (e.message === "repeat") {
+          publish({ repetitions: state.repetitions + 1 });
+        }
+        publish({ status: "playing", error: null });
+      } else if (e.state === "paused") {
+        publish({ status: "paused" });
+      } else if (e.state === "error") {
+        publish({ status: "error", error: "failed" });
+      } else if (state.status !== "idle") {
+        publish({ status: "idle" });
+      }
+    })
+    .catch(() => {
+      nativeWired = false;
+    });
+  void b
+    .addListener("tafsirPosition", (raw) => {
+      const e = raw as unknown as NativePositionEvent;
+      if (e.sura !== 0 || e.duration <= 0) return;
+      const pct = Math.round((e.position / e.duration) * 100);
+      if (pct === nativePct) return;
+      nativePct = pct;
+      publish({ position: e.position / 1000, duration: e.duration / 1000 });
+    })
+    .catch(() => {});
+  /* Coming back to the page: the service may have moved on while the WebView
+     was suspended, so read the real state instead of trusting the last event. */
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible" || !nativeWired) return;
+      void b
+        .playbackState()
+        .then((ps) => {
+          if (ps.sura !== 0) return;
+          if (ps.state === "playing" && state.status !== "playing") {
+            publish({ status: "playing", error: null });
+          } else if (ps.state === "paused" && state.status === "playing") {
+            publish({ status: "paused" });
+          } else if (
+            (ps.state === "stopped" || ps.state === "ended" || ps.state === "error") &&
+            state.status !== "idle"
+          ) {
+            publish({ status: ps.state === "error" ? "error" : "idle" });
+          }
+        })
+        .catch(() => {});
+    });
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -308,6 +427,8 @@ async function resolveAyahUrls(
 export function stopAdhkarAudio(): void {
   session += 1;
   silenceElement();
+  const b = nativeBridge();
+  if (b) void b.control({ action: "stop" }).catch(() => {});
   state = IDLE;
   for (const listener of listeners) listener();
 }
@@ -321,13 +442,24 @@ export function toggleDhikrAudio(item: DhikrItem, repeat = false): void {
 
   const sameDhikr = state.dhikrId === item.id;
 
+  const b = nativeBridge();
+
   if (sameDhikr && state.status === "playing") {
-    audio?.pause();
+    if (b) {
+      void b.control({ action: "pause" }).catch(() => {});
+    } else {
+      audio?.pause();
+    }
     publish({ status: "paused" });
     return;
   }
 
   if (sameDhikr && state.status === "paused" && state.error === null) {
+    if (b) {
+      publish({ status: "playing" });
+      void b.control({ action: "resume" }).catch(() => publish({ status: "paused" }));
+      return;
+    }
     publish({ status: "playing" });
     void element()
       .play()
@@ -386,6 +518,27 @@ async function start(item: DhikrItem, repeat = false): Promise<void> {
   if (token !== session) return;
   if (urls.length === 0) {
     publish({ status: "error", error: "failed" });
+    return;
+  }
+
+  const b = nativeBridge();
+  if (b) {
+    wireNative(b);
+    nativePct = -1;
+    queue = [];
+    queueIndex = 0;
+    try {
+      await b.playUrls({
+        urls,
+        title: item.title || translate(getLocaleFromStorage(), "adhkar.title"),
+        source:
+          (reciterId !== null && getReciterInfo(reciterId)?.name) || "",
+        loop: repeat,
+        index: 0,
+      });
+    } catch {
+      if (token === session) publish({ status: "error", error: "failed" });
+    }
     return;
   }
 

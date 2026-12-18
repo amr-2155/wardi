@@ -329,7 +329,13 @@ export function RemindersSettingsPanel({ data }: { data: WardData }) {
       <Card className="space-y-3 p-4">
         <Toggle
           checked={settings.reminderSoundEnabled}
-          onChange={(v) => updateSettings({ reminderSoundEnabled: v })}
+          onChange={(v) => {
+            updateSettings({ reminderSoundEnabled: v });
+            /* The ward alarm is a separate channel per state, so the switch
+               has to re-arm it; otherwise it keeps its old silent channel
+               until the next unrelated reschedule. */
+            data.rescheduleReminder();
+          }}
           label={t("settings.reminderSound")}
           description={t("settings.reminderSoundDesc")}
         />

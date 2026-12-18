@@ -785,6 +785,11 @@ export function SettingsView({ data }: { data: WardData }) {
         <BookOpen size={12} className="text-gold-strong" />
         {t("settings.about")}
       </p>
+      {/* Licence line, kept small and out of the way: the Maadi adhan recording
+          is CC BY 4.0, which requires naming its author wherever it ships. */}
+      <p className="mt-2 px-4 text-center text-[9px] leading-4 text-muted/80">
+        {t("settings.creditMaadi")}
+      </p>
     </div>
   );
 }

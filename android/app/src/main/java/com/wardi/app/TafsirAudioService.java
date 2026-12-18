@@ -17,7 +17,9 @@ import android.media.MediaPlayer;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
 
 import java.io.File;
@@ -25,15 +27,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Plays a downloaded tafsir surah (an ordered list of local mp3 files) as a
- * foreground media service: it keeps playing when the app is left or the phone
- * is locked, and shows notification + lock-screen controls through a
- * MediaSession. It only ever plays files the user downloaded into the app's
- * private storage.
+ * Plays an ordered list of tracks as a foreground media service: it keeps
+ * playing when the app is left or the phone is locked, and shows notification
+ * + lock-screen controls through a MediaSession.
+ *
+ * Two callers share it. The tafsir player passes local mp3 files the user
+ * downloaded; the adhkar player passes the https URLs of the recordings it
+ * streams. A track is told apart by its prefix, so one service covers both and
+ * only one thing is ever heard at a time.
  */
 public class TafsirAudioService extends Service {
   public interface Listener {
     void onState(int sura, int index, int count, String state, String message);
+    /** Playback position, published twice a second while a track plays. */
+    default void onPosition(int sura, int positionMs, int durationMs) {}
   }
 
   public static final String ACTION_PLAY = "com.wardi.app.tafsir.PLAY";
@@ -52,8 +59,16 @@ public class TafsirAudioService extends Service {
   public static volatile int curCount = 0;
   public static volatile String curState = "stopped";
 
-  private final List<File> files = new ArrayList<>();
+  /** File paths or https URLs, in play order. */
+  private final List<String> tracks = new ArrayList<>();
   private String title = "";
+  /** Shown in the notification under the title; who is being recited. */
+  private String source = "";
+  /** Restart the queue when the last track ends (adhkar repetition). */
+  private boolean loop = false;
+  /** Set when a track started because the queue wrapped, so the state event
+      can tell the page a repetition just finished. */
+  private boolean wrapped = false;
   private int sura = 0;
   private int index = 0;
   private MediaPlayer player;
@@ -64,6 +79,21 @@ public class TafsirAudioService extends Service {
   private boolean wantPlaying = false;
   private boolean pausedByFocus = false;
   private boolean noisyRegistered = false;
+  private final Handler ticker = new Handler(Looper.getMainLooper());
+  private final Runnable tick = new Runnable() {
+    @Override public void run() {
+      MediaPlayer p = player;
+      if (p != null && wantPlaying) {
+        try {
+          int pos = p.getCurrentPosition();
+          int dur = p.getDuration();
+          Listener l = listener;
+          if (l != null) l.onPosition(sura, pos, dur);
+        } catch (Exception ignored) { }
+        ticker.postDelayed(this, 500);
+      }
+    }
+  };
 
   private final BroadcastReceiver noisy = new BroadcastReceiver() {
     @Override
@@ -106,7 +136,7 @@ public class TafsirAudioService extends Service {
     session.setActive(true);
     NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
     if (Build.VERSION.SDK_INT >= 26) {
-      NotificationChannel ch = new NotificationChannel(CHANNEL, "Tafsir audio", NotificationManager.IMPORTANCE_LOW);
+      NotificationChannel ch = new NotificationChannel(CHANNEL, "Audio playback", NotificationManager.IMPORTANCE_LOW);
       ch.setShowBadge(false);
       nm.createNotificationChannel(ch);
     }
@@ -118,16 +148,21 @@ public class TafsirAudioService extends Service {
     if (ACTION_PLAY.equals(action)) {
       sura = intent.getIntExtra("sura", 0);
       title = intent.getStringExtra("title") == null ? "" : intent.getStringExtra("title");
+      source = intent.getStringExtra("source") == null ? "" : intent.getStringExtra("source");
+      loop = intent.getBooleanExtra("loop", false);
+      wrapped = false;
       String[] paths = intent.getStringArrayExtra("paths");
-      files.clear();
-      if (paths != null) for (String p : paths) files.add(new File(p));
-      index = Math.max(0, Math.min(intent.getIntExtra("index", 0), files.size() - 1));
+      String[] urls = intent.getStringArrayExtra("urls");
+      tracks.clear();
+      if (paths != null) for (String p : paths) tracks.add(p);
+      if (urls != null) for (String u : urls) tracks.add(u);
+      index = Math.max(0, Math.min(intent.getIntExtra("index", 0), tracks.size() - 1));
       curSura = sura;
-      curCount = files.size();
+      curCount = tracks.size();
       // A foreground service must call startForeground promptly after start.
       showNotification(false);
-      if (files.isEmpty()) {
-        stopAll("error", "no files");
+      if (tracks.isEmpty()) {
+        stopAll("error", "no tracks");
       } else {
         startTrack();
       }
@@ -143,7 +178,7 @@ public class TafsirAudioService extends Service {
       step(-1);
     } else if (ACTION_STOP.equals(action)) {
       stopAll("stopped", "");
-    } else if (files.isEmpty()) {
+    } else if (tracks.isEmpty()) {
       // Restarted by the system with nothing to play.
       stopSelf();
     }
@@ -168,14 +203,18 @@ public class TafsirAudioService extends Service {
 
   private void startTrack() {
     releasePlayer();
-    if (index < 0 || index >= files.size()) {
+    if (index < 0 || index >= tracks.size()) {
       stopAll("ended", "");
       return;
     }
-    File f = files.get(index);
-    if (!f.exists() || f.length() == 0) {
-      stopAll("error", "missing file " + f.getName());
-      return;
+    String track = tracks.get(index);
+    boolean remote = track.startsWith("http://") || track.startsWith("https://");
+    if (!remote) {
+      File f = new File(track);
+      if (!f.exists() || f.length() == 0) {
+        stopAll("error", "missing file " + f.getName());
+        return;
+      }
     }
     try {
       player = new MediaPlayer();
@@ -184,36 +223,56 @@ public class TafsirAudioService extends Service {
           .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
           .build());
       player.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
-      player.setDataSource(f.getAbsolutePath());
-      player.setOnCompletionListener(mp -> {
-        if (index + 1 < files.size()) {
-          index++;
-          startTrack();
-        } else {
-          stopAll("ended", "");
-        }
-      });
+      player.setDataSource(remote ? track : new File(track).getAbsolutePath());
+      player.setOnCompletionListener(mp -> onTrackDone());
       player.setOnErrorListener((mp, what, extra) -> {
         stopAll("error", "playback error " + what);
         return true;
       });
-      player.prepare();
-      if (!requestFocus()) {
-        stopAll("error", "audio focus denied");
-        return;
-      }
-      player.start();
-      wantPlaying = true;
-      pausedByFocus = false;
-      if (!wake.isHeld()) wake.acquire(6 * 60 * 60 * 1000L);
-      if (!noisyRegistered) {
-        registerReceiver(noisy, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
-        noisyRegistered = true;
-      }
-      publish("playing", "");
+      player.setOnPreparedListener(mp -> {
+        if (!requestFocus()) {
+          stopAll("error", "audio focus denied");
+          return;
+        }
+        try {
+          mp.start();
+        } catch (Exception e) {
+          stopAll("error", String.valueOf(e.getMessage()));
+          return;
+        }
+        wantPlaying = true;
+        pausedByFocus = false;
+        if (!wake.isHeld()) wake.acquire(6 * 60 * 60 * 1000L);
+        if (!noisyRegistered) {
+          registerReceiver(noisy, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+          noisyRegistered = true;
+        }
+        publish("playing", wrapped ? "repeat" : "");
+        wrapped = false;
+        ticker.removeCallbacks(tick);
+        ticker.post(tick);
+      });
+      if (remote) player.prepareAsync();
+      else player.prepare();
     } catch (Exception e) {
       stopAll("error", String.valueOf(e.getMessage()));
     }
+  }
+
+  /** One track finished: advance, wrap when looping, or stop. */
+  private void onTrackDone() {
+    if (index + 1 < tracks.size()) {
+      index++;
+      startTrack();
+      return;
+    }
+    if (loop && !tracks.isEmpty()) {
+      index = 0;
+      wrapped = true;
+      startTrack();
+      return;
+    }
+    stopAll("ended", "");
   }
 
   private void pause() {
@@ -232,6 +291,8 @@ public class TafsirAudioService extends Service {
       player.start();
       wantPlaying = true;
       publish("playing", "");
+      ticker.removeCallbacks(tick);
+      ticker.post(tick);
     } catch (Exception e) {
       stopAll("error", String.valueOf(e.getMessage()));
     }
@@ -239,12 +300,13 @@ public class TafsirAudioService extends Service {
 
   private void step(int delta) {
     int next = index + delta;
-    if (next < 0 || next >= files.size()) return;
+    if (next < 0 || next >= tracks.size()) return;
     index = next;
     startTrack();
   }
 
   private void releasePlayer() {
+    ticker.removeCallbacks(tick);
     if (player != null) {
       try { player.release(); } catch (Exception ignored) { }
       player = null;
@@ -263,7 +325,7 @@ public class TafsirAudioService extends Service {
     else audio.abandonAudioFocus(focusListener);
     curState = state;
     Listener l = listener;
-    if (l != null) l.onState(sura, index, files.size(), state, message);
+    if (l != null) l.onState(sura, index, tracks.size(), state, message);
     stopForeground(true);
     stopSelf();
   }
@@ -271,7 +333,7 @@ public class TafsirAudioService extends Service {
   private void publish(String state, String message) {
     curSura = sura;
     curIndex = index;
-    curCount = files.size();
+    curCount = tracks.size();
     curState = state;
     boolean playing = "playing".equals(state);
     PlaybackState.Builder pb = new PlaybackState.Builder()
@@ -282,7 +344,7 @@ public class TafsirAudioService extends Service {
     session.setPlaybackState(pb.build());
     showNotification(playing);
     Listener l = listener;
-    if (l != null) l.onState(sura, index, files.size(), state, message);
+    if (l != null) l.onState(sura, index, tracks.size(), state, message);
   }
 
   private PendingIntent actionIntent(String action, int req) {
@@ -296,7 +358,8 @@ public class TafsirAudioService extends Service {
     Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
     b.setSmallIcon(R.drawable.ic_stat_wardi)
         .setContentTitle(title)
-        .setContentText((files.size() > 1 ? (index + 1) + " / " + files.size() + " · " : "") + "mp3quran.net")
+        .setContentText((tracks.size() > 1 ? (index + 1) + " / " + tracks.size() + " · " : "")
+            + (source.isEmpty() ? "mp3quran.net" : source))
         .setContentIntent(content)
         .setOnlyAlertOnce(true)
         .setOngoing(playing)

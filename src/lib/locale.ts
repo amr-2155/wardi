@@ -411,6 +411,7 @@ const AR: Record<string, string> = {
   "settings.dangerZone": "منطقة الخطر",
   "settings.deleteAll": "حذف جميع البيانات",
   "settings.about": "وردي — مساعدك لمتابعة وردك اليومي وقراءة القرآن",
+  "settings.creditMaadi": "أذان المعادي: AhmadAiuby · رخصة CC BY 4.0 · freesound.org/s/645045",
   "settings.language": "اللغة",
 
   /* W2: reminder status surfaced by the OS scheduler. Each branch is a
@@ -493,6 +494,8 @@ const AR: Record<string, string> = {
   "wardLate.body": "لسه فاضل ورد النهارده: {{n}} صفحة من {{from}} إلى {{to}}",
   "reminder.channelName": "تذكير الورد",
   "reminder.channelDescription": "تنبيه يومي بورد القراءة",
+  "reminder.channelNameSound": "تذكير الورد — بصوت",
+  "reminder.channelDescriptionSound": "تنبيه يومي بورد القراءة مع نغمة",
 
   "whiteDays.title": "الأيام البيض",
   "whiteDays.channelName": "تذكير الأيام البيض",
@@ -1470,6 +1473,7 @@ const EN: Record<string, string> = {
   "settings.dangerZone": "Danger Zone",
   "settings.deleteAll": "Delete All Data",
   "settings.about": "Wardi — Your companion for daily Quran reading and ward tracking",
+  "settings.creditMaadi": "Maadi adhan: AhmadAiuby · CC BY 4.0 · freesound.org/s/645045",
   "settings.language": "Language",
 
   /* W2: reminder status surfaced by the OS scheduler. Each branch is a
@@ -1549,6 +1553,8 @@ const EN: Record<string, string> = {
   "wardLate.body": "Today's ward is still unfinished: {{n}} pages, {{from}} to {{to}}",
   "reminder.channelName": "Ward reminder",
   "reminder.channelDescription": "Daily reminder to read your ward",
+  "reminder.channelNameSound": "Ward reminder (with sound)",
+  "reminder.channelDescriptionSound": "Daily ward reminder with a chime",
 
   "whiteDays.title": "White Days",
   "whiteDays.channelName": "White Days reminder",

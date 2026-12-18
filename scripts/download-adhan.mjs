@@ -47,6 +47,11 @@ const MAADI_RAW = { path: join(RAW_DIR, "adhan_maadi.mp3"), min: 600_000, max: 1
 const MAADI_WEB = { path: join(WEB_DIR, "adhan-maadi.mp3"), min: 600_000, max: 1_400_000 };
 const MAADI_TMP = join(RAW_DIR, "_maadi-source.mp3");
 
+// Third sound: the ward reminder chime, synthesised here rather than
+// downloaded so it carries no licence at all. Two soft bell tones (A5 + E6),
+// 1.8 s, mono -- it is a nudge to read, not a voice.
+const CHIME = { path: join(RAW_DIR, "ward_chime.mp3"), min: 8_000, max: 40_000 };
+
 mkdirSync(RAW_DIR, { recursive: true });
 mkdirSync(WEB_DIR, { recursive: true });
 
@@ -79,6 +84,16 @@ if (!ok(MAADI_RAW) || !ok(MAADI_WEB)) {
   copyFileSync(MAADI_RAW.path, MAADI_WEB.path);
 }
 
+if (!ok(CHIME)) {
+  ffmpeg(["-f", "lavfi", "-i", "sine=frequency=880:duration=1.5",
+    "-f", "lavfi", "-i", "sine=frequency=1318.5:duration=1.5",
+    "-filter_complex",
+    "[0:a]volume=0.20,afade=t=out:st=0.05:d=1.45[a0];"
+      + "[1:a]volume=0.18,adelay=300|300,afade=t=out:st=0.05:d=1.45[a1];"
+      + "[a0][a1]amix=inputs=2:normalize=0,afade=t=in:st=0:d=0.01",
+    "-c:a", "libmp3lame", "-b:a", "64k", "-ac", "1", CHIME.path]);
+}
+
 if (!ok(FULL) || !ok(ALERT) || !ok(WEB_FULL) || !ok(WEB_ALERT)) {
   if (!existsSync(SRC_OGG) || statSync(SRC_OGG).size < 500_000) {
     console.log("downloading the CC0 adhan from Wikimedia Commons");
@@ -97,7 +112,7 @@ if (!ok(FULL) || !ok(ALERT) || !ok(WEB_FULL) || !ok(WEB_ALERT)) {
   }
 }
 
-for (const f of [FULL, ALERT, WEB_FULL, WEB_ALERT, MAADI_RAW, MAADI_WEB]) {
+for (const f of [FULL, ALERT, WEB_FULL, WEB_ALERT, MAADI_RAW, MAADI_WEB, CHIME]) {
   if (!ok(f)) throw new Error(`missing or wrong-sized audio: ${f.path}`);
 }
 console.log(`adhan.mp3 ${statSync(FULL.path).size} B, alert.mp3 ${statSync(ALERT.path).size} B`);

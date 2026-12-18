@@ -41,14 +41,28 @@ public class TafsirAudioPlugin extends Plugin {
   @Override
   public void load() {
     super.load();
-    TafsirAudioService.listener = (sura, index, count, state, message) -> {
-      JSObject o = new JSObject();
-      o.put("sura", sura);
-      o.put("index", index);
-      o.put("count", count);
-      o.put("state", state);
-      o.put("message", message);
-      notifyListeners("tafsirPlayback", o);
+    TafsirAudioService.listener = new TafsirAudioService.Listener() {
+      @Override
+      public void onState(int sura, int index, int count, String state, String message) {
+        JSObject o = new JSObject();
+        o.put("sura", sura);
+        o.put("index", index);
+        o.put("count", count);
+        o.put("state", state);
+        o.put("message", message);
+        notifyListeners("tafsirPlayback", o);
+      }
+
+      /* Position is what drives the adhkar progress bar. The tafsir player
+         ignores it; only a sura it is showing is reported. */
+      @Override
+      public void onPosition(int sura, int positionMs, int durationMs) {
+        JSObject o = new JSObject();
+        o.put("sura", sura);
+        o.put("position", positionMs);
+        o.put("duration", durationMs);
+        notifyListeners("tafsirPosition", o);
+      }
     };
   }
 
@@ -246,6 +260,43 @@ public class TafsirAudioPlugin extends Plugin {
       i.putExtra("sura", sura);
       i.putExtra("title", call.getString("title", ""));
       i.putExtra("paths", paths);
+      i.putExtra("index", call.getInt("index", 0));
+      sendToService(TafsirAudioService.ACTION_PLAY, i);
+      call.resolve();
+    } catch (Exception e) {
+      call.reject(String.valueOf(e.getMessage()));
+    }
+  }
+
+  /**
+   * Play a list of https recordings (the adhkar player). Same service as the
+   * downloaded tafsir files, so background playback, the lock-screen controls
+   * and the notification all come for free. `sura` is 0 here: that is how the
+   * page tells an adhkar session apart from a tafsir surah.
+   */
+  @PluginMethod
+  public void playUrls(PluginCall call) {
+    try {
+      JSArray urls = call.getArray("urls");
+      if (urls == null || urls.length() == 0) {
+        call.reject("no urls");
+        return;
+      }
+      String[] list = new String[urls.length()];
+      for (int i = 0; i < list.length; i++) {
+        String u = urls.getString(i);
+        if (u == null || !u.startsWith("https://")) {
+          call.reject("bad url");
+          return;
+        }
+        list[i] = u;
+      }
+      Intent i = new Intent();
+      i.putExtra("sura", 0);
+      i.putExtra("title", call.getString("title", ""));
+      i.putExtra("source", call.getString("source", ""));
+      i.putExtra("urls", list);
+      i.putExtra("loop", Boolean.TRUE.equals(call.getBoolean("loop", false)));
       i.putExtra("index", call.getInt("index", 0));
       sendToService(TafsirAudioService.ACTION_PLAY, i);
       call.resolve();

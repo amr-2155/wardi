@@ -93,6 +93,9 @@ export function HomeView({
   const [wardSheet, setWardSheet] = useState(false);
   /* Everything that is not one of the three daily actions lives behind this. */
   const [moreOpen, setMoreOpen] = useState(false);
+  /* The colour wheel hangs under the title while it is open. Home opens a gap
+     for it so the wheel never sits on top of the next-prayer card. */
+  const [wheelOpen, setWheelOpen] = useState(false);
   const [carryoverReviewOpen, setCarryoverReviewOpen] = useState(false);
   /* The card opens by itself once a day, the first time the shortfall is on
      screen, and remembers whether he closed it: after that it stays one line
@@ -285,6 +288,7 @@ export function HomeView({
         <PaletteSwitcher
           night={data.settings.theme === "dark"}
           onTheme={(theme) => data.updateSetting("theme", theme)}
+          onOpenChange={setWheelOpen}
         />
       </div>
 
@@ -300,6 +304,14 @@ export function HomeView({
           <span aria-hidden className="wardi-rule-gold mt-2" />
         </div>
       </header>
+
+      {/* The gap the open colour wheel occupies. Animated so the card slides
+         down out from under it instead of jumping. */}
+      <div
+        aria-hidden
+        className="transition-[height] duration-200 ease-out"
+        style={{ height: wheelOpen ? 78 : 0 }}
+      />
 
       {/* PRAYER BAR — the live next-prayer countdown and the in-app adhan /
          iqama banners. Mounted here so those alerts have somewhere to render:

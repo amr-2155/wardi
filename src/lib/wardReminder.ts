@@ -35,6 +35,12 @@ export {
 /** Fixed ID so a reschedule can cancel exactly our notification. */
 const ID_WARD_REMINDER = 5001;
 const CH_WARD = "wardi_ward_reminder";
+/* A channel's sound is fixed the moment it is created, and the plain channel
+   above was created silent -- so turning the reminder sound on can never make
+   it audible. The switch therefore picks between two channels: the old silent
+   one, and this one, created with the bundled chime. New ID on purpose. */
+const CH_WARD_SOUND = "wardi_ward_reminder_sound_v1";
+const WARD_CHIME = "ward_chime";
 
 export type ReminderStatus =
   | "scheduled"
@@ -55,6 +61,8 @@ export type WardReminderInput = {
   enabled: boolean;
   /** "HH:MM" in 24h local time, as stored in settings. */
   time: string;
+  /** Play the reminder chime (settings.reminderSoundEnabled). */
+  sound?: boolean;
   /** Pages in today's ward, for the notification body. */
   pages: number;
   fromPage: number;
@@ -167,12 +175,24 @@ export async function scheduleWardReminder(
      * revoked, and a once-a-day reading reminder tolerates the batching that
      * Android may apply under Doze. Delivery is NOT made worse in any way the
      * user can perceive beyond what the OS already did silently. */
+    const loud = input.sound === true;
     await LocalNotifications.createChannel({
       id: CH_WARD,
       name: translate(locale, "reminder.channelName"),
       description: translate(locale, "reminder.channelDescription"),
       importance: 3, // DEFAULT: a reading reminder, not an alarm
     });
+    if (loud) {
+      await LocalNotifications.createChannel({
+        id: CH_WARD_SOUND,
+        name: translate(locale, "reminder.channelNameSound"),
+        description: translate(locale, "reminder.channelDescriptionSound"),
+        importance: 4, // HIGH: the user asked to hear it
+        sound: WARD_CHIME,
+        vibration: true,
+        visibility: 1,
+      });
+    }
 
     await LocalNotifications.schedule({
       notifications: [
@@ -185,7 +205,8 @@ export async function scheduleWardReminder(
           // thing standing between ordinary reading and Android's system
           // "Alarms & reminders" settings screen.
           isExactNotification: false,
-          channelId: CH_WARD,
+          channelId: loud ? CH_WARD_SOUND : CH_WARD,
+          ...(loud ? { sound: WARD_CHIME } : {}),
           extra: { kind: "wardReminder" },
           smallIcon: "ic_stat_wardi",
         },

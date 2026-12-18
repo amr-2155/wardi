@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { addDays, msUntilNextMidnight, todayKey } from "@/lib/dates";
 import { clearAllData, loadData, saveData } from "@/lib/storage";
 import { reminderSignature } from "@/lib/reminderTime";
+import { loadPrayerSettings } from "@/lib/prayerSettings";
 import {
   scheduleWardReminder,
   ensureReminderForToday,
@@ -54,6 +55,19 @@ import {
   type CompensationPlan,
   type WardRolloverInfo,
 } from "@/lib/quran/progress";
+
+/**
+ * The reminder-sound switch lives in the prayer settings, but the ward
+ * reminder is scheduled from here. Read it at the moment of scheduling rather
+ * than copying it into the ward settings: one switch, one stored value.
+ */
+function reminderSoundOn(): boolean {
+  try {
+    return loadPrayerSettings().reminderSoundEnabled !== false;
+  } catch {
+    return true;
+  }
+}
 
 function applyThemeClass(theme: ThemeMode): void {
   const dark =
@@ -273,6 +287,7 @@ export function useWardData(): WardData {
       const to = pageRange(from, pages, settings.totalPages).end;
       void ensureReminderForToday({
         enabled: settings.notificationsEnabled,
+        sound: reminderSoundOn(),
         time: settings.reminderTime,
         pages,
         fromPage: from,
@@ -547,11 +562,12 @@ export function useWardData(): WardData {
           fromPage: startPage,
           toPage: endPage,
           doneToday: isDone,
-        }) + `|late:${lateEnabled}:${settings.lateReminderTime}`;
+        }) + `|late:${lateEnabled}:${settings.lateReminderTime}` + `|sound:${reminderSoundOn()}`;
       if (!force && appliedSignature.current === signature) return;
       appliedSignature.current = signature;
       const result = await scheduleWardReminder({
         enabled: settings.notificationsEnabled,
+        sound: reminderSoundOn(),
         time: settings.reminderTime,
         pages: todayPages,
         fromPage: startPage,
@@ -563,6 +579,7 @@ export function useWardData(): WardData {
          while the ward is unfinished, so finishing cancels it. */
       await scheduleLateWardReminder({
         enabled: settings.notificationsEnabled && settings.lateReminderEnabled,
+        sound: reminderSoundOn(),
         time: settings.lateReminderTime,
         pages: todayPages,
         fromPage: startPage,
