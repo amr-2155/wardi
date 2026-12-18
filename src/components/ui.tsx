@@ -17,7 +17,7 @@ export function Card({
   style?: CSSProperties;
 }) {
   return (
-    <div className={`rounded-3xl border border-line bg-surface shadow-sm ${className}`} style={style}>
+    <div className={`felt-card rounded-3xl ${className}`} style={style}>
       {children}
     </div>
   );

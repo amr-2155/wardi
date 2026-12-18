@@ -240,7 +240,7 @@ export function HomeView({
      of the ward card now: the streak reads as text, and statistics stays a
      button with a full 48px tap area. */
   const quietMeta = (
-    <div className="flex items-center justify-between gap-2 border-t border-white/10 text-[11px] font-bold text-white/55">
+    <div className="flex items-center justify-between gap-2 border-t border-line text-[11px] font-bold text-ink/65">
       <span className="flex items-center gap-1.5 py-3">
         <IconFlame size={13} className="text-gold" />
         {numStr(data.streak)} {t("home.dayStreak")}
@@ -272,17 +272,18 @@ export function HomeView({
         <div className="wardi-canvas-pattern absolute inset-0" />
         <div className="wardi-canvas-pattern-fine absolute inset-0" />
         <div className="wardi-canvas-glow absolute -start-24 top-56 h-72 w-72 rounded-full" />
+        <div className="wardi-canvas-rose" />
       </div>
 
       <div className="relative mx-auto w-full max-w-lg px-5 pb-32">
       {/* HEADER */}
       <header className="animate-rise-in flex items-start justify-between pb-4 pt-7">
         <div>
-          <div className="flex items-center gap-1 text-[11px] text-white/55">
+          <div className="flex items-center gap-1 text-[11px] text-ink/65">
             <IconSparkle size={12} className="text-gold" />
             {t("home.welcome")}
           </div>
-          <h1 className="mt-0.5 text-[27px] font-black tracking-tight text-white">{t("nav.home")}</h1>
+          <h1 className="mt-0.5 text-[27px] font-black tracking-tight text-ink">{t("nav.home")}</h1>
         </div>
       </header>
 
@@ -319,13 +320,13 @@ export function HomeView({
               <IconAlert size={14} className="shrink-0 text-gold" />
               <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5">
                 <span
-                  className={`font-black leading-tight text-white transition-[font-size] duration-300 ${
+                  className={`font-black leading-tight text-ink transition-[font-size] duration-300 ${
                     carryoverOpen ? "text-[21px]" : "text-[13px]"
                   }`}
                 >
                   {t("home.carryoverRemaining", { n: data.carryover.pendingRemaining })}
                 </span>
-                <span className="text-[11.5px] font-bold text-white/60">
+                <span className="text-[11.5px] font-bold text-ink/70">
                   · {t(carryoverFromKey, { n: carryoverCount })}
                 </span>
               </span>
@@ -349,9 +350,9 @@ export function HomeView({
                   {data.carryover.pending.slice(0, 3).map((w) => (
                     <li
                       key={w.id}
-                      className="flex items-start gap-2 text-[11px] leading-relaxed text-white/55"
+                      className="flex items-start gap-2 text-[11px] leading-relaxed text-ink/65"
                     >
-                      <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-white/35" />
+                      <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-ink/35" />
                       {t("home.carryoverDay", {
                         date: formatLocaleDate(locale, w.date),
                         read: w.pagesRead,
@@ -361,7 +362,7 @@ export function HomeView({
                     </li>
                   ))}
                   {data.carryover.pending.length > 3 && (
-                    <li className="ps-3 text-[11px] text-white/40">
+                    <li className="ps-3 text-[11px] text-ink/55">
                       +{data.carryover.pending.length - 3}
                     </li>
                   )}
@@ -385,12 +386,12 @@ export function HomeView({
                   <button
                     type="button"
                     onClick={() => handleCarryover("add")}
-                    className="mt-1 flex min-h-12 w-full flex-col justify-center border-t border-white/10 px-1 py-2 text-start transition active:opacity-70"
+                    className="mt-1 flex min-h-12 w-full flex-col justify-center border-t border-line px-1 py-2 text-start transition active:opacity-70"
                   >
-                    <span className="block text-[12.5px] font-black text-white/90">
+                    <span className="block text-[12.5px] font-black text-ink/90">
                       {t("home.carryoverAdd")}
                     </span>
-                    <span className="mt-0.5 block text-[10.5px] leading-snug text-white/50">
+                    <span className="mt-0.5 block text-[10.5px] leading-snug text-ink/60">
                       {t("home.carryoverAddHint", {
                         base: data.dailyPages,
                         extra: data.carryover.pendingRemaining,
@@ -401,27 +402,27 @@ export function HomeView({
                   <button
                     type="button"
                     onClick={() => handleCarryover("postpone")}
-                    className="flex min-h-12 w-full flex-col justify-center border-t border-white/10 px-1 py-2 text-start transition active:opacity-70"
+                    className="flex min-h-12 w-full flex-col justify-center border-t border-line px-1 py-2 text-start transition active:opacity-70"
                   >
-                    <span className="block text-[12.5px] font-black text-white/90">
+                    <span className="block text-[12.5px] font-black text-ink/90">
                       {t("home.carryoverPostpone")}
                     </span>
-                    <span className="mt-0.5 block text-[10.5px] leading-snug text-white/50">
+                    <span className="mt-0.5 block text-[10.5px] leading-snug text-ink/60">
                       {t("home.carryoverPostponeHint")}
                     </span>
                   </button>
                 </div>
 
-                <p className="border-t border-white/10 py-2.5 text-[10.5px] leading-relaxed text-white/40">
+                <p className="border-t border-line py-2.5 text-[10.5px] leading-relaxed text-ink/55">
                   {t("home.carryoverCharity")}
                 </p>
 
             {(data.carryover.postponed.length > 0 || data.carryover.resolved.length > 0) && (
-              <div className="mt-3 border-t border-white/10 pt-1">
+              <div className="mt-3 border-t border-line pt-1">
                 <button
                   type="button"
                   onClick={() => setCarryoverReviewOpen((v) => !v)}
-                  className="flex min-h-12 w-full items-center justify-between text-[10px] font-black text-white/55"
+                  className="flex min-h-12 w-full items-center justify-between text-[10px] font-black text-ink/65"
                 >
                   <span>{t("home.carryoverReview")}</span>
                   <IconChevronDown
@@ -434,12 +435,12 @@ export function HomeView({
                     {[...data.carryover.postponed, ...data.carryover.resolved].map((w) => (
                       <div
                         key={w.id}
-                        className="flex items-center justify-between gap-2 rounded-lg bg-white/5 px-2 py-1.5 text-[10px]"
+                        className="flex items-center justify-between gap-2 rounded-lg bg-ink/5 px-2 py-1.5 text-[10px]"
                       >
-                        <span className="min-w-0 flex-1 truncate text-white/55">
+                        <span className="min-w-0 flex-1 truncate text-ink/65">
                           {formatLocaleDate(locale, w.date)} — {w.remaining}
                         </span>
-                        <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 font-bold text-white/70">
+                        <span className="shrink-0 rounded-full bg-ink/10 px-2 py-0.5 font-bold text-ink/75">
                           {w.decision === "postpone"
                             ? t("home.carryoverPostponedTag")
                             : t("home.carryoverResolvedTag")}
@@ -454,22 +455,22 @@ export function HomeView({
             </div>
           </section>
         ) : (
-          <div className="animate-fade-up wardi-glass mt-3 rounded-[20px] border-white/12">
+          <div className="animate-fade-up wardi-glass mt-3 rounded-[20px] border-line-2">
             <button
               type="button"
               onClick={() => setCarryoverReviewOpen((v) => !v)}
               className="flex min-h-12 w-full items-center gap-2.5 px-4 text-start"
             >
-              <IconAlert size={16} className="shrink-0 text-white/45" />
-              <span className="min-w-0 flex-1 truncate text-[11px] font-black text-white/70">
+              <IconAlert size={16} className="shrink-0 text-ink/60" />
+              <span className="min-w-0 flex-1 truncate text-[11px] font-black text-ink/75">
                 {t("home.carryoverTitle")}
               </span>
-              <span className="shrink-0 text-[10px] font-bold text-white/45">
+              <span className="shrink-0 text-[10px] font-bold text-ink/60">
                 {t("home.carryoverReview")}
               </span>
               <IconChevronDown
                 size={14}
-                className={`shrink-0 text-white/45 transition ${carryoverReviewOpen ? "rotate-180" : ""}`}
+                className={`shrink-0 text-ink/60 transition ${carryoverReviewOpen ? "rotate-180" : ""}`}
               />
             </button>
             {carryoverReviewOpen && (
@@ -477,12 +478,12 @@ export function HomeView({
                 {[...data.carryover.postponed, ...data.carryover.resolved].map((w) => (
                   <div
                     key={w.id}
-                    className="flex items-center justify-between gap-2 rounded-lg bg-white/5 px-2 py-1.5 text-[10px]"
+                    className="flex items-center justify-between gap-2 rounded-lg bg-ink/5 px-2 py-1.5 text-[10px]"
                   >
-                    <span className="min-w-0 flex-1 truncate text-white/55">
+                    <span className="min-w-0 flex-1 truncate text-ink/65">
                       {formatLocaleDate(locale, w.date)} — {w.remaining}
                     </span>
-                    <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 font-bold text-white/70">
+                    <span className="shrink-0 rounded-full bg-ink/10 px-2 py-0.5 font-bold text-ink/75">
                       {w.decision === "postpone"
                         ? t("home.carryoverPostponedTag")
                         : t("home.carryoverResolvedTag")}
@@ -495,34 +496,34 @@ export function HomeView({
         ))}
 
       {/* HERO */}
-      <section className="wardi-hero animate-rise-in relative overflow-hidden rounded-[30px] p-5 text-white">
+      <section className="wardi-hero animate-rise-in relative overflow-hidden rounded-[30px] p-5 text-ink">
         <div aria-hidden className="wardi-hero-pattern" />
         <div className="pointer-events-none absolute -end-20 -top-24 h-56 w-56 animate-hero-drift rounded-full bg-gold/20 blur-3xl" />
 
         <div className="relative flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            <p className="text-[11px] font-bold text-white/60">{t("home.ward")}</p>
+            <p className="text-[11px] font-bold text-ink/70">{t("home.ward")}</p>
             <button
               type="button"
               onClick={() => setWardSheet(true)}
               aria-label={t("home.editWard")}
-              className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-white/70 transition before:absolute before:-inset-3 before:content-[''] active:scale-95"
+              className="relative flex h-6 w-6 items-center justify-center rounded-full bg-ink/10 text-ink/75 transition before:absolute before:-inset-3 before:content-[''] active:scale-95"
             >
               <IconSliders size={11} />
             </button>
           </div>
-          <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-black">
+          <span className="rounded-full border border-line-2 bg-ink/10 px-3 py-1 text-[10px] font-black">
             {t("stats.khatmaN", { n: numStr(data.settings.khatmaNumber) })}
           </span>
         </div>
 
         <div className="relative mt-4 flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] text-white/55">{t("mushaf.wardFrom")}</p>
+            <p className="text-[11px] text-ink/65">{t("mushaf.wardFrom")}</p>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-[40px] font-black leading-none">{numStr(data.startPage)}</span>
               <span aria-hidden className="text-[15px] leading-none text-gold">←</span>
-              <span className="text-[40px] font-black leading-none text-white/35">{numStr(data.endPage)}</span>
+              <span className="text-[40px] font-black leading-none text-ink/50">{numStr(data.endPage)}</span>
             </div>
           </div>
           <ProgressRing
@@ -534,20 +535,20 @@ export function HomeView({
             track="rgba(255,255,255,0.14)"
             bar="var(--gold)"
             className="shrink-0"
-            label={<span className="text-lg font-black text-white">{todayPercent}%</span>}
+            label={<span className="text-lg font-black text-ink">{todayPercent}%</span>}
           />
         </div>
 
         {/* One bar and one sentence. The 25-step dot strip answered a
             question nobody asks first: how much is left, in words, is enough. */}
         <div className="relative mt-5">
-          <div className="h-2 overflow-hidden rounded-full bg-white/15">
+          <div className="h-2 overflow-hidden rounded-full bg-ink/15">
             <div
               className="progress-animated-bar h-full rounded-full bg-gold"
               style={{ width: `${todayPercent}%` }}
             />
           </div>
-          <p className="mt-2 text-[11px] font-bold text-white/65">
+          <p className="mt-2 text-[11px] font-bold text-ink/70">
             {t("home.remainingToday", { n: data.remainingPages })}
           </p>
         </div>
@@ -555,13 +556,13 @@ export function HomeView({
         <div className="relative mt-5 space-y-2">
           {data.isDone ? (
             <>
-              <div className="animate-scale-in-soft flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-3.5">
+              <div className="animate-scale-in-soft flex items-center gap-3 rounded-2xl border border-line-2 bg-ink/10 p-3.5">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-primary-deep">
                   <IconCheck size={20} strokeWidth={3} />
                 </div>
                 <div>
                   <p className="text-sm font-black">{t("home.doneMsg")}</p>
-                  <p className="text-[11px] text-white/70">
+                  <p className="text-[11px] text-ink/75">
                     {t("home.tomorrow", {
                       from: data.tomorrowStart,
                       to: data.tomorrowEnd,
@@ -569,7 +570,7 @@ export function HomeView({
                     })}
                   </p>
                   {milestoneKey && (
-                    <p className="animate-check-pop mt-1.5 inline-flex items-center gap-1 rounded-full bg-gold/30 px-2.5 py-1 text-[10px] font-black text-white">
+                    <p className="animate-check-pop mt-1.5 inline-flex items-center gap-1 rounded-full bg-gold/30 px-2.5 py-1 text-[10px] font-black text-ink">
                       <IconFlame size={11} />
                       {t(milestoneKey)}
                     </p>
@@ -579,7 +580,7 @@ export function HomeView({
               <button
                 type="button"
                 onClick={() => onOpen("mushaf", "ward")}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/10 text-sm font-black transition active:scale-[0.98]"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-line-2 bg-ink/10 text-sm font-black transition active:scale-[0.98]"
               >
                 <IconRead size={17} />
                 {t("home.reviewToday")}
@@ -594,7 +595,7 @@ export function HomeView({
                 onClick={() => onOpen("mushaf", "quran")}
                 className="relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gold text-base font-black text-primary-deep shadow-[0_18px_44px_-18px_rgba(177,138,62,0.85)] transition active:scale-[0.98]"
               >
-                <span className="pointer-events-none absolute inset-y-0 -start-24 w-40 -skew-x-12 bg-white/30 blur-[6px]" style={{ animation: "shimmer-sweep 4.2s ease-in-out infinite" }} />
+                <span className="pointer-events-none absolute inset-y-0 -start-24 w-40 -skew-x-12 bg-ink/30 blur-[6px]" style={{ animation: "shimmer-sweep 4.2s ease-in-out infinite" }} />
                 <IconRead size={20} />
                 {t("home.readNow")}
               </button>
@@ -604,7 +605,7 @@ export function HomeView({
               <button
                 type="button"
                 onClick={() => onOpen("mushaf", "ward")}
-                className="mx-auto flex min-h-12 items-center justify-center gap-1.5 px-3 text-[11px] font-bold text-white/70 underline decoration-white/25 underline-offset-4 transition active:scale-95"
+                className="mx-auto flex min-h-12 items-center justify-center gap-1.5 px-3 text-[11px] font-bold text-ink/75 underline decoration-line-2 underline-offset-4 transition active:scale-95"
               >
                 <IconWardBook size={13} />
                 {t("home.wardBtn")}
@@ -617,23 +618,23 @@ export function HomeView({
 
       {/* RAMADAN BANNER — seasonal, renders only inside Hijri month 9. */}
       {isRamadan(hijriNow) && (
-        <section className="animate-rise-in mt-4 overflow-hidden rounded-[26px] bg-gradient-to-l from-[#0e2b21] to-[#1e5240] p-4 text-white shadow-md">
+        <section className="animate-rise-in mt-4 overflow-hidden rounded-[26px] bg-gradient-to-l from-[#0e2b21] to-[#1e5240] p-4 text-ink shadow-md">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gold text-primary-deep">
               <IconMoonStar size={20} />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-black">{t("home.ramadanTitle")}</p>
-              <p className="mt-0.5 text-[11px] text-white/70">{t("home.ramadanSub")}</p>
+              <p className="mt-0.5 text-[11px] text-ink/75">{t("home.ramadanSub")}</p>
             </div>
           </div>
           {isLastTenNights(hijriNow) && (
-            <p className="mt-2.5 rounded-2xl bg-white/10 px-3 py-2 text-center text-[11px] font-black text-gold">
+            <p className="mt-2.5 rounded-2xl bg-ink/10 px-3 py-2 text-center text-[11px] font-black text-gold">
               {t("home.ramadanLastTen")}
             </p>
           )}
           {eidAway !== null && (
-            <p className="mt-2 text-center text-[11px] font-bold text-white/70">
+            <p className="mt-2 text-center text-[11px] font-bold text-ink/75">
               {eidAway === 0 ? t("home.ramadanEidToday") : t("home.ramadanEidIn", { n: eidAway })}
             </p>
           )}
@@ -654,7 +655,7 @@ export function HomeView({
             <WardSteps wardDay={wardDay} />
           </div>
 
-          <div className="relative overflow-hidden rounded-[26px] border border-white/10 bg-surface p-5 shadow-[0_26px_54px_-32px_rgba(0,0,0,0.85)]">
+          <div className="relative overflow-hidden rounded-[26px] border border-line bg-surface p-5 shadow-[0_26px_54px_-32px_rgba(0,0,0,0.85)]">
             <div aria-hidden className="wardi-card-pattern" />
             <div className="text-center">
               <div className="mb-3 flex justify-center">
@@ -691,7 +692,7 @@ export function HomeView({
                 className={`flex h-12 items-center justify-center gap-1.5 rounded-2xl text-xs font-black transition active:scale-95 ${
                   wardDay.tadabburDone
                     ? "bg-gold-soft text-gold-strong"
-                    : "bg-primary text-white shadow-md"
+                    : "bg-primary text-ink shadow-md"
                 }`}
               >
                 {wardDay.tadabburDone ? (
@@ -894,7 +895,7 @@ export function HomeView({
         <button
           type="button"
           onClick={applyWard}
-          className="mt-4 h-12 w-full rounded-2xl bg-primary text-sm font-black text-white transition active:scale-[0.98]"
+          className="mt-4 h-12 w-full rounded-2xl bg-primary text-sm font-black text-ink transition active:scale-[0.98]"
         >
           {t("home.saveWard")}
         </button>

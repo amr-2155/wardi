@@ -1,14 +1,18 @@
 apply plugin: 'com.android.application'
 
 android {
+    /* The Java package stays com.wardi.app: the sources live there and nothing
+       in the launcher or the store keys off it. Only the applicationId (the
+       identity Android installs under) changes, so this build sits next to the
+       installed Wardi with its own data and its own signing key. */
     namespace = "com.wardi.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.wardi.app"
+        applicationId "com.wardi.new"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 12
-        versionName "1.1.8"
+        versionCode 1
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

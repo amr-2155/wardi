@@ -53,18 +53,55 @@
 
 :root{--bg:#f6f4ee;--surface:#fff;--surface-2:#efece2;--surface-3:#e8e3d5;--ink:#17382d;--ink-2:#325445;--muted:#5f6b64;--line:#17382d14;--line-2:#17382d24;--primary:#123b30;--primary-deep:#0c2b23;--primary-soft:#e3ede7;--primary-hover:#0e3025;--primary-ink:#123b30;--gold:#d9b366;--gold-strong:#8a6523;--gold-soft:#f5efe0;--gold-hover:#e0c98a;--danger:#c0392b;--danger-soft:#fbeae7;--success:#2e7d4f;--success-soft:#e6f2ea;--info:#3a8fb7;--info-soft:#e6f0f6;--radius-sm:8px;--radius-md:12px;--radius-lg:20px;--radius-xl:28px;--radius-2xl:32px;--radius-full:9999px;--space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:32px;--space-2xl:48px;--space-3xl:64px}
 
-.dark{--bg:#0c1512;--surface:#13201a;--surface-2:#1b2c24;--surface-3:#22362c;--ink:#e8efe9;--ink-2:#bcd4c8;--muted:#9aa89f;--line:#e8efe91a;--line-2:#e8efe929;--primary:#164a3a;--primary-deep:#0e3529;--primary-soft:#1c3a30;--primary-hover:#144034;--primary-ink:#93d3b6;--gold:#d9b366;--gold-strong:#c9a35a;--gold-soft:#2b2518;--gold-hover:#e0c98a;--danger:#e06052;--danger-soft:#3a211e;--success:#4d9e70;--success-soft:#1c352a;--info:#5fa3d9;--info-soft:#212f42}
+/* Night («ليلي»): a navy canvas, cool and quiet, with the palette accent on
+   top. Same token names as the light sets, so nothing below had to change. */
+.dark{--bg:#0f1626;--surface:#172137;--surface-2:#1e2a44;--surface-3:#26344f;--ink:#e9eefb;--ink-2:#c3cde6;--muted:#93a0bd;--line:#e9eefb1a;--line-2:#e9eefb29;--primary:#3a5aa8;--primary-deep:#2b4482;--primary-soft:#1e2a44;--primary-hover:#345090;--primary-ink:#a8bdf2;--gold:#8fa6e8;--gold-strong:#b3c4f4;--gold-soft:#1d2740;--gold-hover:#a3b7ee;--danger:#e06052;--danger-soft:#3a211e;--success:#4d9e70;--success-soft:#1c352a;--info:#5fa3d9;--info-soft:#212f42}
 
 html{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;scroll-behavior:smooth}
 
-/* Accent themes: only the gold family is re-tinted, so every surface keeps
-   its light/dark identity while buttons, badges and glows follow the accent. */
-:root[data-accent="emerald"]{--gold:#2fa36f;--gold-strong:#1e7a52;--gold-soft:#e2f3e9;--gold-hover:#45b984}
-.dark[data-accent="emerald"]{--gold:#54c78d;--gold-strong:#86dcab;--gold-soft:#12271d;--gold-hover:#6ad29c}
-:root[data-accent="sapphire"]{--gold:#3a7bd5;--gold-strong:#2a5fa9;--gold-soft:#e4edf9;--gold-hover:#5a93e0}
-.dark[data-accent="sapphire"]{--gold:#6aa5e8;--gold-strong:#9dc3f2;--gold-soft:#142236;--gold-hover:#7fb0ec}
-:root[data-accent="maroon"]{--gold:#a43d5c;--gold-strong:#7f2b44;--gold-soft:#f8e5eb;--gold-hover:#b95572}
-.dark[data-accent="maroon"]{--gold:#d4728c;--gold-strong:#e8a0b2;--gold-soft:#2f151d;--gold-hover:#dd8599}
+/* ==========================================================================
+   Palettes — «وردي» (default, warm), «موف» (cold), «زيتي» (ivory/olive).
+
+   One attribute on <html> swaps the whole token set: every bg-surface /
+   text-ink / border-line / gold-* already in the components follows, so no
+   screen had to learn a second palette. Night mode («ليلي») is the .dark set
+   below, a navy canvas rather than the old deep green.
+   ========================================================================== */
+:root[data-palette="rose"]{
+  --bg:#fbeef0;--surface:#fdf7f1;--surface-2:#f8e6e4;--surface-3:#f1d8d4;
+  --ink:#4a1f30;--ink-2:#6b3446;--muted:#9a6f7b;
+  --line:rgba(74,31,48,.10);--line-2:rgba(74,31,48,.18);
+  --primary:#a63a5f;--primary-deep:#83294a;--primary-soft:#fbe3ea;
+  --primary-hover:#93324f;--primary-ink:#83294a;
+  --gold:#d99a86;--gold-strong:#b06a5c;--gold-soft:#fbeae4;--gold-hover:#e3b3a4;
+  --danger:#b8384a;--danger-soft:#fbe5e8;--success:#3d7a52;--success-soft:#e8f2ea;
+  --info:#4a7fa8;--info-soft:#e8f0f7;
+}
+:root[data-palette="mauve"]{
+  --bg:#f2f1fb;--surface:#fdfcff;--surface-2:#eae7f8;--surface-3:#ded9f2;
+  --ink:#2f2a45;--ink-2:#4b4468;--muted:#7f7a99;
+  --line:rgba(47,42,69,.10);--line-2:rgba(47,42,69,.18);
+  --primary:#6f5bb8;--primary-deep:#55449a;--primary-soft:#eae4fa;
+  --primary-hover:#6150a8;--primary-ink:#55449a;
+  --gold:#a9b8e8;--gold-strong:#7285c9;--gold-soft:#eaf0fd;--gold-hover:#bcc9f0;
+  --danger:#b8384a;--danger-soft:#fbe5e8;--success:#3d7a52;--success-soft:#e8f2ea;
+  --info:#4a7fa8;--info-soft:#e8f0f7;
+}
+:root[data-palette="olive"]{
+  --bg:#f6f5ea;--surface:#fefdf7;--surface-2:#efeee0;--surface-3:#e4e2d0;
+  --ink:#2f3524;--ink-2:#4b533a;--muted:#7d846d;
+  --line:rgba(47,53,36,.10);--line-2:rgba(47,53,36,.18);
+  --primary:#5f6f3e;--primary-deep:#4a5730;--primary-soft:#eef0e2;
+  --primary-hover:#55633a;--primary-ink:#4a5730;
+  --gold:#c6bd82;--gold-strong:#8f8752;--gold-soft:#f6f3e2;--gold-hover:#d3ca94;
+  --danger:#b8384a;--danger-soft:#fbe5e8;--success:#3d7a52;--success-soft:#e8f2ea;
+  --info:#4a7fa8;--info-soft:#e8f0f7;
+}
+/* Night mode keeps the palette's own accent so «ليلي» still answers to the
+   theme the reader picked. */
+.dark[data-palette="rose"]{--gold:#d99a86;--gold-strong:#e8b6a6;--gold-soft:#2a1d24;--gold-hover:#e3b3a4;--primary-ink:#efb9c8}
+.dark[data-palette="mauve"]{--gold:#a9b8e8;--gold-strong:#c3cff5;--gold-soft:#1c2238;--gold-hover:#bcc9f0;--primary-ink:#bcc2f2}
+.dark[data-palette="olive"]{--gold:#c6bd82;--gold-strong:#ded6a4;--gold-soft:#242619;--gold-hover:#d3ca94;--primary-ink:#d5dcb4}
 
 html.dark{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}
 
@@ -1308,4 +1345,113 @@ input[type=number]{appearance:textfield}
   opacity:.10;
   -webkit-mask-image:linear-gradient(180deg, #000, transparent);
   mask-image:linear-gradient(180deg, #000, transparent);
+}
+
+/* ==========================================================================
+   «الاتجاه الدافئ» — the warm, felt-and-stitch direction (rounds 4-8).
+
+   Home stops being a deep-green canvas and becomes the palette's own surface:
+   blush paper with a cream card on top, a stitched hairline instead of a hard
+   border, and one rose motif in the empty corner of the header. Night keeps
+   the same shapes on the navy canvas.
+   ========================================================================== */
+.wardi-home{
+  --bg:#fbeef0; --surface:#fdf7f1; --surface-2:#f8e6e4; --surface-3:#f1d8d4;
+  --ink:#4a1f30; --ink-2:#6b3446; --muted:#9a6f7b;
+  --line:rgba(74,31,48,.10); --line-2:rgba(74,31,48,.18);
+  --primary:#a63a5f; --primary-deep:#83294a; --primary-soft:#fbe3ea;
+  --primary-ink:#83294a; --gold-soft:#fbeae4;
+  color:var(--ink);
+  background:
+    radial-gradient(92% 42% at 50% -6%, #fffaf7 0%, rgba(251,238,240,0) 62%),
+    linear-gradient(180deg, #fdf1f2 0%, #fbe9ec 46%, #f8e2e6 100%);
+}
+.dark .wardi-home{
+  --bg:#0f1626; --surface:#172137; --surface-2:#1e2a44; --surface-3:#26344f;
+  --ink:#e9eefb; --ink-2:#c3cde6; --muted:#93a0bd;
+  --line:rgba(233,238,251,.10); --line-2:rgba(233,238,251,.18);
+  --primary:#3a5aa8; --primary-deep:#2b4482; --primary-soft:#1e2a44;
+  --primary-ink:#a8bdf2; --gold-soft:#1d2740;
+  background:
+    radial-gradient(92% 42% at 50% -6%, #1c2942 0%, rgba(15,22,38,0) 62%),
+    linear-gradient(180deg, #131c30 0%, #0f1626 46%, #0b1120 100%);
+}
+.wardi-canvas-pattern,
+.wardi-canvas-pattern-fine,
+.wardi-hero-pattern,
+.wardi-card-pattern{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23B0486A' stroke-width='1.1'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+}
+.wardi-canvas-pattern{opacity:.07}
+.wardi-canvas-pattern-fine{opacity:.05}
+.dark .wardi-canvas-pattern,
+.dark .wardi-canvas-pattern-fine,
+.dark .wardi-hero-pattern,
+.dark .wardi-card-pattern{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23C9D3F0' stroke-width='1.1'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+}
+.wardi-canvas-glow{background:radial-gradient(circle, rgba(176,72,106,.18) 0%, transparent 68%)}
+.dark .wardi-canvas-glow{background:radial-gradient(circle, rgba(143,166,232,.16) 0%, transparent 68%)}
+
+/* One rose with four leaves, drawn inline, parked in the header's empty
+   corner. It never sits under a line of text: the header is a single column
+   of two short lines, and the motif lives past their end. */
+.wardi-canvas-rose{
+  position:absolute; inset-inline-start:-2.5rem; top:-2.5rem;
+  height:15rem; width:15rem; opacity:.5; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23B0486A' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='100' cy='86' r='30'/%3E%3Cpath d='M100 56c14 0 24 12 24 30s-10 30-24 30-24-12-24-30 10-30 24-30z'/%3E%3Cpath d='M76 86c0-18 10-30 24-30M124 86c0 18-10 30-24 30'/%3E%3Cpath d='M70 118c-18 2-30 12-34 30 20 2 32-8 34-30z'/%3E%3Cpath d='M130 118c18 2 30 12 34 30-20 2-32-8-34-30z'/%3E%3Cpath d='M96 120c-10 14-8 30 4 44 12-14 14-30-4-44z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:contain; background-repeat:no-repeat;
+}
+.dark .wardi-canvas-rose{
+  opacity:.32;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23C9D3F0' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='100' cy='86' r='30'/%3E%3Cpath d='M100 56c14 0 24 12 24 30s-10 30-24 30-24-12-24-30 10-30 24-30z'/%3E%3Cpath d='M76 86c0-18 10-30 24-30M124 86c0 18-10 30-24 30'/%3E%3Cpath d='M70 118c-18 2-30 12-34 30 20 2 32-8 34-30z'/%3E%3Cpath d='M130 118c18 2 30 12 34 30-20 2-32-8-34-30z'/%3E%3Cpath d='M96 120c-10 14-8 30 4 44 12-14 14-30-4-44z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* The felt panel: cream, stitched, sitting on a soft warm shadow instead of a
+   hard line. Used by the hero card and the frosted small panels. */
+.wardi-glass{
+  background:rgba(255,253,249,.72);
+  border:1px dashed rgba(74,31,48,.16);
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 14px 30px -26px rgba(74,31,48,.55);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+.dark .wardi-glass{
+  background:rgba(255,255,255,.055);
+  border:1px dashed rgba(233,238,251,.14);
+  box-shadow:0 18px 40px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.wardi-hero{
+  background:linear-gradient(155deg, #fffaf4 0%, #fdf2ec 52%, #f9e6df 100%);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.95) inset,
+    0 22px 44px -32px rgba(74,31,48,.55),
+    0 2px 8px -6px rgba(74,31,48,.25);
+}
+.dark .wardi-hero{
+  background:linear-gradient(155deg, #1d2942 0%, #172137 52%, #121a2c 100%);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.10) inset,
+    0 26px 56px -34px rgba(0,0,0,.95);
+}
+
+/* A card in the same material: cream face, stitched edge, one soft shadow. */
+.felt-card{
+  background:var(--surface);
+  border:1px dashed color-mix(in oklab, var(--ink) 15%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, #fff 65%, transparent) inset,
+    0 14px 30px -26px color-mix(in oklab, var(--ink) 55%, transparent);
+}
+
+/* Palette cards in the appearance sheet: a mini screen per theme. */
+.palette-card{
+  border:1px solid color-mix(in oklab, var(--ink) 10%, transparent);
+  box-shadow:0 10px 24px -22px color-mix(in oklab, var(--ink) 60%, transparent);
+  transition:transform .16s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.palette-card:active{transform:scale(.97)}
+.palette-card[aria-checked="true"]{
+  border-color:var(--primary);
+  box-shadow:0 0 0 1.5px var(--primary), 0 14px 30px -24px color-mix(in oklab, var(--primary) 70%, transparent);
 }

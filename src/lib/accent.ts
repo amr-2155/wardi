@@ -3,35 +3,39 @@
 import { useCallback, useEffect, useState } from "react";
 
 /**
- * App accent themes (gold/emerald/sapphire/maroon).
+ * App colour palettes (وردي / موف / زيتي, plus the night mode as «ليلي»).
  *
- * The whole app reads its accent from `--gold*` CSS variables, so switching
- * accents is one `data-accent` attribute on <html> — no component changes.
- * Own localStorage key (userData.ts is hash-frozen).
+ * The whole app reads its colours from CSS variables, so a palette is one
+ * `data-palette` attribute on <html> — no component changes. Own localStorage
+ * key (userData.ts is hash-frozen), and the key name is kept from the old
+ * accent system so anyone already carrying an accent value still loads.
  */
 
-export type AccentId = "gold" | "emerald" | "sapphire" | "maroon";
+export type AccentId = "rose" | "mauve" | "olive";
 
 const KEY = "ward:v2:accent:v1";
 
-export const ACCENTS: readonly AccentId[] = ["gold", "emerald", "sapphire", "maroon"];
+export const ACCENTS: readonly AccentId[] = ["rose", "mauve", "olive"];
 
 export function loadAccent(): AccentId {
   try {
     const raw = localStorage.getItem(KEY);
-    const id = raw ? (JSON.parse(raw) as unknown) : "gold";
-    return ACCENTS.includes(id as AccentId) ? (id as AccentId) : "gold";
+    const id = raw ? (JSON.parse(raw) as unknown) : "rose";
+    return ACCENTS.includes(id as AccentId) ? (id as AccentId) : "rose";
   } catch {
-    return "gold";
+    return "rose";
   }
 }
 
 export function applyAccentClass(id: AccentId): void {
-  document.documentElement.dataset.accent = id;
+  document.documentElement.dataset.palette = id;
+  /* The old accent attribute tinted the gold family only. Keeping it pinned
+     to gold means the palette blocks are the single source of colour. */
+  document.documentElement.dataset.accent = "gold";
 }
 
 export function useAccent(): [AccentId, (id: AccentId) => void] {
-  const [accent, setAccentRaw] = useState<AccentId>("gold");
+  const [accent, setAccentRaw] = useState<AccentId>("rose");
   /* eslint-disable react-hooks/set-state-in-effect -- hydration-safe load from localStorage */
   useEffect(() => {
     const saved = loadAccent();
@@ -45,7 +49,7 @@ export function useAccent(): [AccentId, (id: AccentId) => void] {
     try {
       localStorage.setItem(KEY, JSON.stringify(id));
     } catch {
-      /* Private-mode storage can throw; the accent simply won't persist. */
+      /* Private-mode storage can throw; the palette simply won't persist. */
     }
   }, []);
   return [accent, setAccent];

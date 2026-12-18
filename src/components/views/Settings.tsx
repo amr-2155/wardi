@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CalendarRange, ChevronDown, Clock3, Database, Download, Music, Palette, Share2, Trash2, TrendingUp, Upload } from "lucide-react";
+import { BookOpen, CalendarRange, Check, ChevronDown, Clock3, Database, Download, Music, Palette, Share2, Trash2, TrendingUp, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { PrayerSettingsPanel } from "@/components/PrayerSettingsPanel";
 import { RemindersSettingsPanel } from "@/components/RemindersSettingsPanel";
@@ -44,12 +44,64 @@ const LANGUAGES = [
   { value: "en" as const, label: "English" },
 ];
 
-/** Accent swatches: fixed dots (identity colors), labels localized. */
-const ACCENT_SWATCHES: { id: AccentId; dot: string; labelKey: string }[] = [
-  { id: "gold", dot: "#d9b366", labelKey: "settings.accentGold" },
-  { id: "emerald", dot: "#2fa36f", labelKey: "settings.accentEmerald" },
-  { id: "sapphire", dot: "#3a7bd5", labelKey: "settings.accentSapphire" },
-  { id: "maroon", dot: "#a43d5c", labelKey: "settings.accentMaroon" },
+/**
+ * The four themes, drawn as small screens rather than dots: the swatch strip
+ * and the dots are the palette's own colours, so the choice is visible before
+ * it is applied. The fourth card is the dark mode; the other three are light
+ * palettes.
+ */
+type PaletteCard = {
+  id: AccentId | "night";
+  nameKey: string;
+  hintKey: string;
+  page: string;
+  card: string;
+  line: string;
+  accent: string;
+  dots: string[];
+};
+
+const PALETTES: PaletteCard[] = [
+  {
+    id: "rose",
+    nameKey: "settings.paletteRose",
+    hintKey: "settings.paletteRoseHint",
+    page: "#fbeef0",
+    card: "#fdf7f1",
+    line: "#f3ded4",
+    accent: "#a63a5f",
+    dots: ["#fdf7f1", "#f6dcd8", "#d98fa6", "#83294a"],
+  },
+  {
+    id: "mauve",
+    nameKey: "settings.paletteMauve",
+    hintKey: "settings.paletteMauveHint",
+    page: "#f2f1fb",
+    card: "#fdfcff",
+    line: "#e6e2f7",
+    accent: "#6f5bb8",
+    dots: ["#fdfcff", "#e6e2f7", "#a9b8e8", "#55449a"],
+  },
+  {
+    id: "olive",
+    nameKey: "settings.paletteOlive",
+    hintKey: "settings.paletteOliveHint",
+    page: "#f6f5ea",
+    card: "#fefdf7",
+    line: "#e9e8d6",
+    accent: "#5f6f3e",
+    dots: ["#fefdf7", "#e9e8d6", "#c6bd82", "#4a5730"],
+  },
+  {
+    id: "night",
+    nameKey: "settings.paletteNight",
+    hintKey: "settings.paletteNightHint",
+    page: "#0f1626",
+    card: "#172137",
+    line: "#26344f",
+    accent: "#8fa6e8",
+    dots: ["#1e2a44", "#3a5aa8", "#8fa6e8", "#e9eefb"],
+  },
 ];
 
 /** Surahs whose every verse is in the audio cache (whole-surah downloads). */
@@ -424,24 +476,76 @@ export function SettingsView({ data }: { data: WardData }) {
             onChange={(theme) => data.applyTheme(theme)}
           />
           <div className="mt-4 border-t border-line pt-4">
-            <p className="mb-2.5 text-[11px] font-bold text-muted">{t("settings.accent")}</p>
-            <div className="flex gap-2.5" role="radiogroup" aria-label={t("settings.accent")}>
-              {ACCENT_SWATCHES.map((sw) => (
-                <button
-                  key={sw.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={accent === sw.id}
-                  aria-label={t(sw.labelKey)}
-                  title={t(sw.labelKey)}
-                  onClick={() => setAccent(sw.id)}
-                  style={{ backgroundColor: sw.dot }}
-                  className={`h-11 w-11 rounded-full shadow-sm transition active:scale-90 ${
-                    accent === sw.id ? "ring-2 ring-offset-2 ring-gold-strong ring-offset-surface" : "ring-1 ring-line"
-                  }`}
-                />
-              ))}
+            <p className="mb-1 text-[11px] font-bold text-muted">{t("settings.palette")}</p>
+            <p className="mb-3 text-[10.5px] leading-relaxed text-muted/80">
+              {t("settings.paletteHint")}
+            </p>
+            <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label={t("settings.palette")}>
+              {PALETTES.map((p) => {
+                const isNight = p.id === "night";
+                const selected = isNight
+                  ? data.settings.theme === "dark"
+                  : accent === p.id && data.settings.theme !== "dark";
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    aria-label={t(p.nameKey)}
+                    onClick={() => {
+                      if (isNight) {
+                        data.applyTheme("dark");
+                      } else {
+                        setAccent(p.id as AccentId);
+                        data.applyTheme("light");
+                      }
+                    }}
+                    className="palette-card relative overflow-hidden rounded-2xl p-1.5 text-start"
+                    style={{ backgroundColor: p.page }}
+                  >
+                    <span className="block rounded-xl p-2" style={{ backgroundColor: p.card }}>
+                      <span className="mb-1 block h-1.5 w-3/4 rounded-full" style={{ backgroundColor: p.line }} />
+                      <span className="mb-2 block h-1.5 w-1/2 rounded-full" style={{ backgroundColor: p.line }} />
+                      <span
+                        className="block h-6 rounded-lg"
+                        style={{ background: `linear-gradient(90deg, ${p.dots.join(", ")})` }}
+                      />
+                      <span className="mt-2 flex gap-1">
+                        {p.dots.map((d, i) => (
+                          <span key={i} className="h-1.5 flex-1 rounded-full" style={{ backgroundColor: d }} />
+                        ))}
+                      </span>
+                    </span>
+                    <span className="mt-1.5 block px-1 pb-0.5">
+                      <span className="block text-[13px] font-black" style={{ color: p.accent }}>
+                        {t(p.nameKey)}
+                      </span>
+                      <span className="block text-[10px] leading-snug text-muted">{t(p.hintKey)}</span>
+                    </span>
+                    {selected && (
+                      <span
+                        className="absolute end-2 top-2 flex h-5 w-5 items-center justify-center rounded-full text-white shadow-sm"
+                        style={{ backgroundColor: p.accent }}
+                      >
+                        <Check size={12} strokeWidth={3} />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
+            <button
+              type="button"
+              onClick={() => data.applyTheme(data.settings.theme === "system" ? "light" : "system")}
+              aria-pressed={data.settings.theme === "system"}
+              className={`mt-2.5 flex w-full items-center justify-between rounded-2xl border px-3 py-2.5 text-start transition active:scale-[0.99] ${
+                data.settings.theme === "system" ? "border-primary/40 bg-primary-soft" : "border-line bg-surface"
+              }`}
+            >
+              <span className="text-[11.5px] font-bold text-ink">{t("settings.paletteAuto")}</span>
+              <span className="text-[10px] text-muted">{t("settings.paletteAutoHint")}</span>
+            </button>
           </div>
         </Card>
 

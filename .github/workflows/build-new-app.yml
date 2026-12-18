@@ -1,0 +1,124 @@
+# Trial build of the new-direction app («وردي جديد»).
+#
+# Separate app on purpose: applicationId com.wardi.new, its own label, its own
+# signing key. It installs next to the installed Wardi and shares nothing with
+# it - no data migration, no upgrade path.
+#
+# The APK is built unsigned here and signed outside the runner, so no key ever
+# lives in this repository or in its Actions secrets.
+name: Build Wardi New trial APK
+
+on:
+  push:
+    branches: [new-app-visual]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Accept Android SDK licenses (runner image ships the SDK)
+        run: yes | sdkmanager --licenses > /dev/null || true
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Make sure sharp is available
+        run: node -e "import('sharp').then(()=>process.exit(0),()=>process.exit(1))" || npm install --no-save sharp
+
+      - name: Install ffmpeg (the adhan pipeline normalises and converts audio)
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+
+      - name: Download the bundled notification adhan
+        run: node scripts/download-adhan.mjs
+
+      - name: Verify the adhan resources are present
+        run: |
+          test -f android/app/src/main/res/raw/adhan.mp3
+          test -f android/app/src/main/res/raw/alert.mp3
+          test -f public/audio/adhan-sheikh.mp3
+          test -f public/audio/alert-sheikh.mp3
+
+      - name: Download the 604 Madani mushaf page images (WebP)
+        run: node scripts/download-pages.mjs
+
+      - name: Verify all 604 page images are present
+        run: |
+          count=$(find public/quran/pages -name '*.webp' | wc -l)
+          echo "page images: $count"
+          test "$count" -eq 604
+
+      - name: Build the web app
+        run: npm run build
+
+      - name: Verify pages are in the static export
+        run: |
+          count=$(find out/quran/pages -name '*.webp' | wc -l)
+          echo "exported page images: $count"
+          test "$count" -eq 604
+
+      - name: Sync Capacitor android project
+        run: npx cap sync android
+
+      - name: Verify pages are bundled in the android assets
+        run: |
+          count=$(find android/app/src/main/assets/public/quran/pages -name '*.webp' | wc -l)
+          echo "bundled page images: $count"
+          test "$count" -eq 604
+
+      - name: Assemble the release APK (unsigned - signed outside the runner)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease -x lintVitalRelease --no-daemon
+
+      - name: Prove the identity of the build
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          ls -l "$APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          if [ -x "$BT/aapt" ]; then
+            "$BT/aapt" dump badging "$APK" | head -3 | tee /tmp/badging.txt
+          else
+            "$BT/aapt2" dump badging "$APK" | head -3 | tee /tmp/badging.txt
+          fi
+          grep -q "package: name='com.wardi.new'" /tmp/badging.txt
+          grep -q "versionCode='1'" /tmp/badging.txt
+          grep -q "versionName='1.0.0'" /tmp/badging.txt
+
+      - name: Rename the APK
+        run: cp android/app/build/outputs/apk/release/app-release-unsigned.apk wardi-new-1.0.0-unsigned.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wardi-new-1.0.0-unsigned
+          path: wardi-new-1.0.0-unsigned.apk
+
+      - name: Attach the unsigned APK to a CI pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: new-app-visual
+          name: Wardi New 1.0.0 (com.wardi.new) - new visual direction, trial
+          body: "Unsigned trial build of the new visual direction as a separate app: applicationId com.wardi.new, label «وردي جديد». Signed with its own key after the build, so it installs next to the installed Wardi and shares nothing with it."
+          prerelease: true
+          files: wardi-new-1.0.0-unsigned.apk

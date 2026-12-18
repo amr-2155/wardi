@@ -1,9 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Wardi</string>
-    <string name="title_activity_main">Wardi</string>
-    <string name="package_name">com.wardi.app</string>
-    <string name="custom_url_scheme">com.wardi.app</string>
+    <string name="app_name">Wardi New</string>
+    <string name="title_activity_main">Wardi New</string>
+    <string name="package_name">com.wardi.new</string>
+    <string name="custom_url_scheme">com.wardi.new</string>
 
     <!-- Home-screen widgets: names shown in the launcher widget picker -->
     <string name="wardi_widget_strip_name">Prayer Times</string>

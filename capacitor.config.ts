@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "com.wardi.app",
-  appName: "Wardi",
+  appId: "com.wardi.new",
+  appName: "Wardi New",
   webDir: "out",
 };
 

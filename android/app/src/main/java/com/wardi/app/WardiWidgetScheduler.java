@@ -23,7 +23,7 @@ import java.util.Calendar;
  */
 final class WardiWidgetScheduler {
 
-  static final String ACTION_REFRESH = "com.wardi.app.action.REFRESH_WIDGETS";
+  static final String ACTION_REFRESH = "com.wardi.new.action.REFRESH_WIDGETS";
   private static final int REQUEST = 4201;
 
   static void schedule(Context context) {

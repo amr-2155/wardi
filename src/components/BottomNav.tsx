@@ -14,20 +14,18 @@ const ITEMS: { id: TabId; labelKey: string; icon: typeof IconWardi }[] = [
 export function BottomNav({
   active,
   onChange,
-  onDark = false,
 }: {
   active: TabId;
   onChange: (tab: TabId) => void;
-  /* Home paints its own deep-green canvas in both themes, so the bar that sits
-     over it takes the same treatment. Every other tab keeps the theme bar. */
+  /* Home used to paint a deep-green canvas, so the bar over it needed its own
+     dark treatment. Home now uses the palette's own surface, so both branches
+     resolve to the same cream felt bar; the prop stays for compatibility. */
   onDark?: boolean;
 }) {
   const { t } = useLocale();
   return (
     <nav
-      className={`fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur ${
-        onDark ? "border-white/10 bg-[#07160f]/92" : "border-line bg-surface/95"
-      }`}
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
       <div className="mx-auto grid max-w-lg grid-cols-4">
         {ITEMS.map((item) => {
@@ -42,24 +40,18 @@ export function BottomNav({
               className="flex flex-col items-center gap-1 py-3 transition"
             >
               {/* One stroke weight for every state: the active tab is
-                  marked by the gold pill and the label, not by a heavier
+                  marked by the solid pill and the label, not by a heavier
                   glyph, so the row reads evenly. */}
               <span
                 className={`flex h-8 w-14 items-center justify-center rounded-full transition ${
-                  isActive
-                    ? onDark
-                      ? "bg-gold/18 text-gold"
-                      : "bg-gold-soft text-gold-strong"
-                    : onDark
-                      ? "text-white/60"
-                      : "text-muted"
+                  isActive ? "bg-primary text-white shadow-sm" : "text-muted"
                 }`}
               >
                 <Icon size={22} strokeWidth={1.8} />
               </span>
               <span
                 className={`text-[10px] font-bold ${
-                  isActive ? (onDark ? "text-gold" : "text-primary-ink") : onDark ? "text-white/60" : "text-muted"
+                  isActive ? "text-primary-ink" : "text-muted"
                 }`}
               >
                 {t(item.labelKey)}

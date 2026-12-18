@@ -79,7 +79,7 @@
             android:name=".WardiWidgetRefresh"
             android:exported="false">
             <intent-filter>
-                <action android:name="com.wardi.app.action.REFRESH_WIDGETS" />
+                <action android:name="com.wardi.new.action.REFRESH_WIDGETS" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.DATE_CHANGED" />
                 <action android:name="android.intent.action.TIME_SET" />
