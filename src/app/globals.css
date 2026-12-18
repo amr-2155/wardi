@@ -1880,3 +1880,47 @@ body{
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%233B4A2A' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='100' cy='86' r='30'/%3E%3Cpath d='M100 56c14 0 24 12 24 30s-10 30-24 30-24-12-24-30 10-30 24-30z'/%3E%3Cpath d='M76 86c0-18 10-30 24-30M124 86c0 18-10 30-24 30'/%3E%3Cpath d='M70 118c-18 2-30 12-34 30 20 2 32-8 34-30z'/%3E%3Cpath d='M130 118c18 2 30 12 34 30-20 2-32-8-34-30z'/%3E%3Cpath d='M96 120c-10 14-8 30 4 44 12-14 14-30-4-44z'/%3E%3C/g%3E%3C/svg%3E");
   opacity:.34;
 }
+
+/* Switching a colour way should read as the same sheet changing ink, not as a
+   page reload: the tokens cross-fade over 200ms. */
+body,.wardi-home,.felt-card,.wardi-hero,.wardi-glass,.btn-paper{
+  transition:background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+@media (prefers-reduced-motion:reduce){
+  body,.wardi-home,.felt-card,.wardi-hero,.wardi-glass,.btn-paper{transition:none}
+}
+
+/* Every palette wears the same material, so each one needs its own canvas
+   under Home — the tokens alone cannot paint the gradient the sheet uses. */
+:root[data-palette="mauve"] .wardi-home{
+  --bg:#d5d9ec; --surface:#f8f6fc; --surface-2:#e6e4f2; --surface-3:#d9d7ea;
+  --ink:#241c38; --ink-2:#3d3557; --muted:#5d5679;
+  --line:rgba(36,28,56,.13); --line-2:rgba(36,28,56,.22);
+  --primary:#4d3f86; --primary-deep:#3a2f66; --primary-soft:#e5e1f6;
+  --primary-ink:#3a2f66;
+  background-image:var(--grain-strong), var(--grain-strong), var(--grain-strong),
+    radial-gradient(92% 42% at 50% -6%, #f3f1fb 0%, rgba(233,231,247,0) 58%),
+    linear-gradient(180deg, #e3e3f2 0%, #d8daec 48%, #ccd0e6 100%);
+  background-size:120px 120px, 300px 300px, 640px 640px, auto, auto;
+  background-repeat:repeat, repeat, repeat, no-repeat, no-repeat;
+  background-blend-mode:soft-light, soft-light, overlay, normal, normal;
+}
+:root[data-palette="mauve"] .wardi-canvas-pattern,
+:root[data-palette="mauve"] .wardi-canvas-pattern-fine,
+:root[data-palette="mauve"] .wardi-hero-pattern,
+:root[data-palette="mauve"] .wardi-card-pattern,
+:root[data-palette="mauve"] .wardi-canvas-rose{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%234B3D82' stroke-width='1.05'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+}
+:root[data-palette="mauve"] .wardi-canvas-rose{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%234B3D82' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='100' cy='86' r='30'/%3E%3Cpath d='M100 56c14 0 24 12 24 30s-10 30-24 30-24-12-24-30 10-30 24-30z'/%3E%3Cpath d='M76 86c0-18 10-30 24-30M124 86c0 18-10 30-24 30'/%3E%3Cpath d='M70 118c-18 2-30 12-34 30 20 2 32-8 34-30z'/%3E%3Cpath d='M130 118c18 2 30 12 34 30-20 2-32-8-34-30z'/%3E%3Cpath d='M96 120c-10 14-8 30 4 44 12-14 14-30-4-44z'/%3E%3C/g%3E%3C/svg%3E");
+  opacity:.34;
+}
+:root[data-palette="mauve"] .wardi-hero{
+  background:linear-gradient(155deg, #fbfaff 0%, #f4f2fb 52%, #e8e5f4 100%);
+  border-color:rgba(36,28,56,.22);
+}
+:root[data-palette="mauve"] .wardi-app-pattern{
+  background-image:var(--grain-strong), var(--grain-strong),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%234B3D82' stroke-width='1.05'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+}

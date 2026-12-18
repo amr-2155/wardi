@@ -23,6 +23,7 @@ import { DatasetNotice } from "@/components/DatasetNotice";
 import { PrayerBar } from "@/components/PrayerBar";
 import { Chip, NumberField, Sheet } from "@/components/ui";
 import { SurahBadge, VerseText } from "@/components/quran";
+import { PaletteSwitcher } from "@/components/PaletteSwitcher";
 import { formatLocaleDate, useLocale } from "@/lib/locale";
 import { celebrateKhatma, celebrateWard } from "@/lib/haptics";
 import type { CarryoverChoice, FullViewId, WardDay } from "@/lib/types";
@@ -288,6 +289,13 @@ export function HomeView({
           <h1 className="mt-0.5 text-[27px] font-black tracking-tight text-ink">{t("nav.home")}</h1>
           <span aria-hidden className="wardi-rule-gold mt-2" />
         </div>
+        {/* Colour switch: tap opens the dots, a long press walks them live. */}
+        <PaletteSwitcher
+          night={data.settings.theme === "dark"}
+          onNightToggle={() =>
+            data.updateSetting("theme", data.settings.theme === "dark" ? "light" : "dark")
+          }
+        />
       </header>
 
       {/* PRAYER BAR — the live next-prayer countdown and the in-app adhan /

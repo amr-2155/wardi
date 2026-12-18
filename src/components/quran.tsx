@@ -28,7 +28,7 @@ export const RELATION_LABEL_KEYS: Record<RelationType, string> = {
 export function SurahBadge({ name, count }: { name: string; count?: number }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="rounded-full bg-gold-soft px-3 py-1 text-[11px] font-black text-gold-strong">
+      <span className="rounded-full bg-primary-soft px-3 py-1 text-[11px] font-black text-primary-ink">
         {name}
       </span>
       {typeof count === "number" && <span className="text-[10px] font-bold text-muted">{count}</span>}
