@@ -37,7 +37,7 @@ import { useDialogA11y } from "@/hooks/useDialogA11y";
 import { useLocale } from "@/lib/locale";
 import type { QuranData } from "@/hooks/useQuran";
 import type { WardData } from "@/hooks/useWardData";
-import { pageAyahs, pageDwellFactor, pageInfo } from "@/lib/quran/mushaf";
+import { pageAyahs, pageDwellFactor, pageInfo, toArabicIndic } from "@/lib/quran/mushaf";
 import { ayahAt, loadAyahMap, peekAyahMap, rectsFor } from "@/lib/quran/ayahHit";
 import { AyahActionsSheet } from "@/components/views/AyahActionsSheet";
 import {
@@ -2814,6 +2814,17 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
     [ayahMap, page, recitedRef, pageAyahRefs],
   );
 
+  /* Page playback readout: how far the recitation has reached on the open
+     page. Null unless the recited ayah is printed here. */
+  const pageVersePos = useMemo(() => {
+    if (page === null || !quran.dataset || !quran.meta) return null;
+    if (!recitedRef) return null;
+    const list = pageAyahs(quran.dataset, quran.meta, page);
+    const i = list.findIndex((a) => a.ref === recitedRef);
+    if (i < 0) return null;
+    return { index: i + 1, total: list.length };
+  }, [page, quran.dataset, quran.meta, recitedRef]);
+
   /* Zoom-follow: at reading zoom the page is taller than the screen, so the
      ayah being recited could sit off-screen even though the page was right.
      When it leaves the comfortable band, pan the page so that ayah is back in
@@ -2857,6 +2868,9 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
     if (!quran.dataset || !quran.meta || page === null) return;
     const first = pageAyahs(quran.dataset, quran.meta, page)[0];
     if (!first) return;
+    // Playing the page always turns the page with the recitation; a manual
+    // swipe that paused following does not silently break the next play.
+    setFollowAudio(true);
     if (!audio.currentReciter) {
       pendingListenRef.current = { surah: first.chapterId, ayah: first.verseNumber };
       setReciterOpen(true);
@@ -3507,6 +3521,37 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
           </div>
         )}
 
+        {/* Page playback readout: one calm pill above the page number while the
+            page is being recited, with the verse position and whether the page
+            will turn on its own. */}
+        {page !== null && !celebration && audio.player.isPlaying && pageVersePos && (
+          <div
+            className="pointer-events-none absolute inset-x-0 z-20 flex justify-center"
+            style={{
+              bottom: chrome
+                ? "calc(var(--mushaf-bar-bot-h, 0px) + 2.5rem)"
+                : "max(3.9rem, calc(var(--mushaf-safe-bottom, 0px) + 3.4rem))",
+            }}
+          >
+            <span
+              data-page-playing
+              className="animate-fade-in flex items-center gap-1.5 rounded-full bg-gold-soft px-3 py-1 text-[10.5px] font-black tabular-nums text-gold-strong ring-1 ring-gold/30"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+              {t("mushaf.playingPage")}
+              <span className="font-bold text-ink/70">
+                · {t("mushaf.verseOfPage", {
+                  i: toArabicIndic(pageVersePos.index),
+                  n: toArabicIndic(pageVersePos.total),
+                })}
+              </span>
+              {followAudio && (
+                <span className="font-bold text-ink/70">· {t("mushaf.autoTurn")}</span>
+              )}
+            </span>
+          </div>
+        )}
+
         {/* A paused auto-scroll needs one calm way back. This is a single small
             pill in the reserved foot band — not a second transport row — and it
             only appears while a scroll is explicitly paused. */}
@@ -3781,7 +3826,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             <DockButton
               icon={audio.player.isPlaying ? <Pause size={15} /> : <PlayOrb size={24} />}
               short={audio.player.isPlaying ? t("mushaf.listenStopShort") : t("mushaf.listenShort")}
-              label={t(audio.player.isPlaying ? "mushaf.listenPause" : "mushaf.listenPlay")}
+              label={t(audio.player.isPlaying ? "mushaf.listenPause" : "mushaf.playPage")}
               active={audio.player.isPlaying}
               disabled={page === null}
               primary
