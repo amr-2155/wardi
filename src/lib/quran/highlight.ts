@@ -7,14 +7,23 @@
  * Returns plain segments so callers can wrap `hit` runs in <mark>.
  */
 
-const DIACRITICS = "[\\u064B-\\u0652\\u0670\\u0640]*";
+/* Marks and tatweel sit between letters. The standalone hamza is swallowed
+   here too: search ignores it (القران finds القرءان), so the highlight has to
+   skip it in the text as well. */
+const DIACRITICS = "[\\u064B-\\u0652\\u0670\\u0640\\u0621]*";
+
+/* The alef class is optional and takes the Uthmani waw with it: the rasm writes
+   الصلاة as الصلوة, and a reader typing either spelling sees the same verse lit.
+   Every other variant below mirrors lib/quran/normalize.ts. */
+const ALEF = "[اأإآٱو]?";
 
 const EQUIV: Record<string, string> = {
-  "ا": "[اأإآٱ]",
-  "أ": "[اأإآٱ]",
-  "إ": "[اأإآٱ]",
-  "آ": "[اأإآٱ]",
-  "ٱ": "[اأإآٱ]",
+  "ا": ALEF,
+  "أ": ALEF,
+  "إ": ALEF,
+  "آ": ALEF,
+  "ٱ": ALEF,
+  "و": "[واأإآٱ]?",
   "ى": "[ىي]",
   "ي": "[ىي]",
   "ة": "[ةه]",
