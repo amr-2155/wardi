@@ -701,7 +701,9 @@ check("F6: the card is wired to that logic, with scroll and taps left intact", (
     "navigation must stop at both ends");
   assert.match(RECITER, /disabled=\{index === 0\}/, "the first page must not go back");
   assert.match(RECITER, /disabled=\{isLast\}/, "the last page must not go past the end");
-  assert.match(RECITER, /onClick=\{\(\) => toggleDhikrAudio\(item\)\}|<DhikrAudio item=\{item\} \/>/,
+  /* The recite screen plays the dhikr on repeat so the counter can follow the
+     voice; the control is still the shared DhikrAudio button. */
+  assert.match(RECITER, /onClick=\{\(\) => toggleDhikrAudio\(item\)\}|<DhikrAudio item=\{item\}( repeat)? \/>/,
     "audio controls must be real buttons the swipe handler leaves alone");
 });
 

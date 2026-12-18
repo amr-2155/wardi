@@ -31,9 +31,13 @@ import { useLocale } from "@/lib/locale";
 export function DhikrAudio({
   item,
   variant = "full",
+  repeat = false,
 }: {
   item: DhikrItem;
   variant?: "full" | "compact";
+  /** Loop the recording and report each finished recitation, so the counter
+   *  on the recite screen can move with the voice. */
+  repeat?: boolean;
 }) {
   const { locale, t } = useLocale();
   const audio = useAdhkarAudio();
@@ -58,7 +62,7 @@ export function DhikrAudio({
   const button = (
     <button
       type="button"
-      onClick={() => toggleDhikrAudio(item)}
+      onClick={() => toggleDhikrAudio(item, repeat)}
       aria-label={label}
       aria-pressed={status === "playing"}
       className={

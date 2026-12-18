@@ -13,7 +13,7 @@ import { ProgressRing } from "@/components/ProgressRing";
 import type { DhikrItem } from "@/data/adhkar";
 import { loadDhikrFeedback, playCompletionFeedback, playDhikrTapFeedback } from "@/lib/dhikrFeedback";
 import { useLocale } from "@/lib/locale";
-import { stopAdhkarAudio } from "@/lib/adhkarAudio";
+import { stopAdhkarAudio, useAdhkarAudio } from "@/lib/adhkarAudio";
 import { resolveSwipeNav } from "@/lib/swipeNav";
 import { DhikrAudio } from "@/components/views/adhkar/DhikrAudio";
 import { VersesMushaf } from "@/components/views/adhkar/VersesMushaf";
@@ -70,6 +70,23 @@ export function DhikrReciter({
   );
 
   const item = items[index];
+
+  /* Audio-driven counting: one finished recitation = one repetition. The
+     manual tap path stays untouched, so both work together. */
+  const audio = useAdhkarAudio();
+  const lastRepetitions = useRef(0);
+  useEffect(() => {
+    if (audio.dhikrId !== item.id) {
+      lastRepetitions.current = 0;
+      return;
+    }
+    if (audio.repetitions > lastRepetitions.current) {
+      const gained = audio.repetitions - lastRepetitions.current;
+      lastRepetitions.current = audio.repetitions;
+      for (let i = 0; i < gained; i++) onIncrement(item);
+      if (countOf(item) + gained >= (item.count ?? 1)) stopAdhkarAudio();
+    }
+  }, [audio.dhikrId, audio.repetitions, item, countOf, onIncrement]);
   const isLast = index === items.length - 1;
 
   const target = item?.count ?? 1;
@@ -260,7 +277,7 @@ export function DhikrReciter({
       {/* Listening: a real reciter for the Quran cards, an explicitly labelled
           automatic reading for the hadith ones. No voice list, no TTS names. */}
       <div className="[@media(max-height:780px)]:hidden">
-        <DhikrAudio item={item} />
+        <DhikrAudio item={item} repeat />
       </div>
 
       {/* page card — one fixed frame for every dhikr, so the screen never

@@ -118,6 +118,12 @@ export type AdhkarAudioState = {
   source: AdhkarAudioSource | null;
   /** The Quran reciter loaded for the current playback (null for a Hisn card). */
   reciterId: AdhkarReciterId | null;
+  /** Repeat the recording until the caller stops it (adhkar counting). */
+  repeat: boolean;
+  /** How many full recitations have finished since playback started. The
+   *  recite screen watches this to move the counter one step per recitation,
+   *  so the count follows the voice instead of a timer. */
+  repetitions: number;
 };
 
 const IDLE: AdhkarAudioState = {
@@ -126,6 +132,8 @@ const IDLE: AdhkarAudioState = {
   error: null,
   source: null,
   reciterId: null,
+  repeat: false,
+  repetitions: 0,
 };
 
 let state: AdhkarAudioState = IDLE;
@@ -175,6 +183,14 @@ function element(): HTMLAudioElement {
 
 function onEnded(): void {
   if (queueIndex + 1 >= queue.length) {
+    /* One full recitation is one repetition: report it, then loop the same
+       recording so the counter and the voice stay in step. */
+    if (state.repeat && state.status === "playing") {
+      publish({ repetitions: state.repetitions + 1 });
+      queueIndex = 0;
+      void playTrack();
+      return;
+    }
     publish({ status: "idle" });
     return;
   }
@@ -216,7 +232,10 @@ function silenceElement(): void {
  * reference, or a Hisn al-Muslim dhikr id. Everything else has no voice.
  */
 export function canPlayDhikr(item: DhikrItem): boolean {
-  return (item.audio?.length ?? 0) > 0 || typeof item.hisnId === "number";
+  /* Quran cards only. The Hisn al-Muslim recordings were a single fixed voice
+     that the reader asked to remove; until a second clearly-licensed voice per
+     dhikr exists, a hadith card shows no control instead of one voice. */
+  return (item.audio?.length ?? 0) > 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -277,7 +296,7 @@ export function stopAdhkarAudio(): void {
  * One button for play / pause / resume. Switching to another dhikr always stops
  * the previous recording first, so the two can never be heard together.
  */
-export function toggleDhikrAudio(item: DhikrItem): void {
+export function toggleDhikrAudio(item: DhikrItem, repeat = false): void {
   if (!canPlayDhikr(item)) return;
 
   const sameDhikr = state.dhikrId === item.id;
@@ -296,10 +315,10 @@ export function toggleDhikrAudio(item: DhikrItem): void {
     return;
   }
 
-  void start(item);
+  void start(item, repeat);
 }
 
-async function start(item: DhikrItem): Promise<void> {
+async function start(item: DhikrItem, repeat = false): Promise<void> {
   const token = ++session;
   silenceElement();
 
@@ -318,6 +337,8 @@ async function start(item: DhikrItem): Promise<void> {
     error: null,
     source: fromHisn ? "hisn" : "quran",
     reciterId,
+    repeat,
+    repetitions: 0,
   });
 
   if (!isOnline()) {
