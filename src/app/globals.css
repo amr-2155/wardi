@@ -54,8 +54,10 @@
 :root{--bg:#f6f4ee;--surface:#fff;--surface-2:#efece2;--surface-3:#e8e3d5;--ink:#17382d;--ink-2:#325445;--muted:#5f6b64;--line:#17382d14;--line-2:#17382d24;--primary:#123b30;--primary-deep:#0c2b23;--primary-soft:#e3ede7;--primary-hover:#0e3025;--primary-ink:#123b30;--gold:#d9b366;--gold-strong:#8a6523;--gold-soft:#f5efe0;--gold-hover:#e0c98a;--danger:#c0392b;--danger-soft:#fbeae7;--success:#2e7d4f;--success-soft:#e6f2ea;--info:#3a8fb7;--info-soft:#e6f0f6;--radius-sm:8px;--radius-md:12px;--radius-lg:20px;--radius-xl:28px;--radius-2xl:32px;--radius-full:9999px;--space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:32px;--space-2xl:48px;--space-3xl:64px}
 
 /* Night («ليلي»): a navy canvas, cool and quiet, with the palette accent on
-   top. Same token names as the light sets, so nothing below had to change. */
-.dark{--bg:#0f1626;--surface:#172137;--surface-2:#1e2a44;--surface-3:#26344f;--ink:#e9eefb;--ink-2:#c3cde6;--muted:#93a0bd;--line:#e9eefb1a;--line-2:#e9eefb29;--primary:#3a5aa8;--primary-deep:#2b4482;--primary-soft:#1e2a44;--primary-hover:#345090;--primary-ink:#a8bdf2;--gold:#8fa6e8;--gold-strong:#b3c4f4;--gold-soft:#1d2740;--gold-hover:#a3b7ee;--danger:#e06052;--danger-soft:#3a211e;--success:#4d9e70;--success-soft:#1c352a;--info:#5fa3d9;--info-soft:#212f42}
+   top. Same token names as the light sets, so nothing below had to change.
+   `html.dark[data-palette]` is deliberately more specific than the palette
+   blocks above: without that, a light palette kept winning in night mode. */
+html.dark[data-palette]{--bg:#0f1626;--surface:#172137;--surface-2:#1e2a44;--surface-3:#26344f;--ink:#e9eefb;--ink-2:#c3cde6;--muted:#93a0bd;--line:#e9eefb1a;--line-2:#e9eefb29;--primary:#3a5aa8;--primary-deep:#2b4482;--primary-soft:#1e2a44;--primary-hover:#345090;--primary-ink:#a8bdf2;--gold:#8fa6e8;--gold-strong:#b3c4f4;--gold-soft:#1d2740;--gold-hover:#a3b7ee;--danger:#e06052;--danger-soft:#3a211e;--success:#4d9e70;--success-soft:#1c352a;--info:#5fa3d9;--info-soft:#212f42}
 
 html{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;scroll-behavior:smooth}
 
@@ -99,9 +101,9 @@ html{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;scrol
 }
 /* Night mode keeps the palette's own accent so «ليلي» still answers to the
    theme the reader picked. */
-.dark[data-palette="rose"]{--gold:#d99a86;--gold-strong:#e8b6a6;--gold-soft:#2a1d24;--gold-hover:#e3b3a4;--primary-ink:#efb9c8}
-.dark[data-palette="mauve"]{--gold:#a9b8e8;--gold-strong:#c3cff5;--gold-soft:#1c2238;--gold-hover:#bcc9f0;--primary-ink:#bcc2f2}
-.dark[data-palette="olive"]{--gold:#c6bd82;--gold-strong:#ded6a4;--gold-soft:#242619;--gold-hover:#d3ca94;--primary-ink:#d5dcb4}
+html.dark[data-palette="rose"]{--gold:#d99a86;--gold-strong:#e8b6a6;--gold-soft:#2a1d24;--gold-hover:#e3b3a4;--primary-ink:#efb9c8}
+html.dark[data-palette="mauve"]{--gold:#a9b8e8;--gold-strong:#c3cff5;--gold-soft:#1c2238;--gold-hover:#bcc9f0;--primary-ink:#bcc2f2}
+html.dark[data-palette="olive"]{--gold:#c6bd82;--gold-strong:#ded6a4;--gold-soft:#242619;--gold-hover:#d3ca94;--primary-ink:#d5dcb4}
 
 html.dark{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}
 
@@ -1397,8 +1399,8 @@ input[type=number]{appearance:textfield}
    corner. It never sits under a line of text: the header is a single column
    of two short lines, and the motif lives past their end. */
 .wardi-canvas-rose{
-  position:absolute; inset-inline-start:-2.5rem; top:-2.5rem;
-  height:15rem; width:15rem; opacity:.5; pointer-events:none;
+  position:absolute; inset-inline-end:-3rem; top:-4.5rem;
+  height:13rem; width:13rem; opacity:.4; pointer-events:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23B0486A' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='100' cy='86' r='30'/%3E%3Cpath d='M100 56c14 0 24 12 24 30s-10 30-24 30-24-12-24-30 10-30 24-30z'/%3E%3Cpath d='M76 86c0-18 10-30 24-30M124 86c0 18-10 30-24 30'/%3E%3Cpath d='M70 118c-18 2-30 12-34 30 20 2 32-8 34-30z'/%3E%3Cpath d='M130 118c18 2 30 12 34 30-20 2-32-8-34-30z'/%3E%3Cpath d='M96 120c-10 14-8 30 4 44 12-14 14-30-4-44z'/%3E%3C/g%3E%3C/svg%3E");
   background-size:contain; background-repeat:no-repeat;
 }

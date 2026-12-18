@@ -374,12 +374,12 @@ export function HomeView({
                   <button
                     type="button"
                     onClick={() => handleCarryover("continue")}
-                    className="flex min-h-12 w-full flex-col justify-center rounded-2xl bg-gold px-4 py-2 text-start transition active:scale-[0.98]"
+                    className="flex min-h-12 w-full flex-col justify-center rounded-2xl bg-primary px-4 py-2 text-start transition active:scale-[0.98]"
                   >
-                    <span className="block text-[13px] font-black text-primary-deep">
+                    <span className="block text-[13px] font-black text-white">
                       {t("home.carryoverContinue")}
                     </span>
-                    <span className="mt-0.5 block text-[10.5px] font-bold leading-snug text-primary-deep/75">
+                    <span className="mt-0.5 block text-[10.5px] font-bold leading-snug text-white/75">
                       {t("home.carryoverContinueHint")}
                     </span>
                   </button>
@@ -498,7 +498,7 @@ export function HomeView({
       {/* HERO */}
       <section className="wardi-hero animate-rise-in relative overflow-hidden rounded-[30px] p-5 text-ink">
         <div aria-hidden className="wardi-hero-pattern" />
-        <div className="pointer-events-none absolute -end-20 -top-24 h-56 w-56 animate-hero-drift rounded-full bg-gold/20 blur-3xl" />
+        <div className="pointer-events-none absolute -end-20 -top-24 h-56 w-56 animate-hero-drift rounded-full bg-primary/15 blur-3xl" />
 
         <div className="relative flex items-center justify-between">
           <div className="flex items-center gap-1.5">
@@ -544,7 +544,7 @@ export function HomeView({
         <div className="relative mt-5">
           <div className="h-2 overflow-hidden rounded-full bg-ink/15">
             <div
-              className="progress-animated-bar h-full rounded-full bg-gold"
+              className="progress-animated-bar h-full rounded-full bg-primary"
               style={{ width: `${todayPercent}%` }}
             />
           </div>
@@ -557,7 +557,7 @@ export function HomeView({
           {data.isDone ? (
             <>
               <div className="animate-scale-in-soft flex items-center gap-3 rounded-2xl border border-line-2 bg-ink/10 p-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-primary-deep">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-white">
                   <IconCheck size={20} strokeWidth={3} />
                 </div>
                 <div>
@@ -593,7 +593,7 @@ export function HomeView({
               <button
                 type="button"
                 onClick={() => onOpen("mushaf", "quran")}
-                className="relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gold text-base font-black text-primary-deep shadow-[0_18px_44px_-18px_rgba(177,138,62,0.85)] transition active:scale-[0.98]"
+                className="relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-primary text-base font-black text-white shadow-[0_18px_44px_-20px_rgba(166,58,95,0.75)] transition active:scale-[0.98]"
               >
                 <span className="pointer-events-none absolute inset-y-0 -start-24 w-40 -skew-x-12 bg-ink/30 blur-[6px]" style={{ animation: "shimmer-sweep 4.2s ease-in-out infinite" }} />
                 <IconRead size={20} />
@@ -620,7 +620,7 @@ export function HomeView({
       {isRamadan(hijriNow) && (
         <section className="animate-rise-in mt-4 overflow-hidden rounded-[26px] bg-gradient-to-l from-[#0e2b21] to-[#1e5240] p-4 text-ink shadow-md">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gold text-primary-deep">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-white">
               <IconMoonStar size={20} />
             </span>
             <div className="min-w-0 flex-1">
@@ -909,7 +909,7 @@ export function HomeView({
               else celebrateWard();
               setWardSheet(false);
             }}
-            className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gold text-sm font-black text-primary-deep shadow-lg transition active:scale-[0.98]"
+            className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-black text-white shadow-lg transition active:scale-[0.98]"
           >
             <IconCheck size={18} strokeWidth={3} />
             {t("home.finishToday")}
