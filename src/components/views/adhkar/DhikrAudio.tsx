@@ -73,41 +73,42 @@ export function DhikrAudio({
         ? t("adhkar.audioResume")
         : t("adhkar.audioPlay");
 
-  const button = (
+  /* The player bar: one clear play/pause circle, the dhikr that is playing,
+     a thin progress line, and the voice underneath. No pill, no dead chrome. */
+  const name = (item.title ?? item.text.split(/\s+/).slice(0, 7).join(" ")).trim();
+  const pct = mine && audio.duration > 0 ? Math.min(100, (audio.position / audio.duration) * 100) : 0;
+  const clock = (seconds: number) => {
+    const s = Math.max(0, Math.floor(seconds));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  };
+  const timeLabel =
+    mine && audio.duration > 0 ? clock(audio.position) + " / " + clock(audio.duration) : "";
+
+  const playButton = (
     <button
       type="button"
       onClick={() => toggleDhikrAudio(item, repeat)}
       aria-label={label}
       aria-pressed={status === "playing"}
-      className={
-        variant === "compact"
-          ? `flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-              status === "playing"
-                ? "bg-gold text-primary-deep"
-                : "bg-surface-2 text-muted hover:text-gold-strong"
-            }`
-          : `flex h-11 items-center justify-center gap-2 rounded-2xl px-4 text-xs font-black transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-              status === "playing"
-                ? "bg-gold text-primary-deep"
-                : "bg-gold-soft text-gold-strong hover:bg-gold hover:text-primary-deep"
-            }`
-      }
+      className={"flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary " +
+        (status === "playing"
+          ? "bg-gold text-primary-deep shadow-[0_10px_22px_-12px_var(--gold)]"
+          : "bg-gold-soft text-gold-strong hover:bg-gold hover:text-primary-deep")}
     >
       {status === "loading" ? (
-        <Loader2 size={variant === "compact" ? 16 : 17} className="animate-spin" />
+        <Loader2 size={18} className="animate-spin" />
       ) : status === "playing" ? (
-        <Pause size={variant === "compact" ? 16 : 17} strokeWidth={2.6} />
+        <Pause size={18} strokeWidth={2.6} />
       ) : (
-        <Play size={variant === "compact" ? 16 : 17} strokeWidth={2.6} />
+        <Play size={18} strokeWidth={2.6} className="ms-0.5" />
       )}
-      {variant === "full" && label}
     </button>
   );
 
   if (variant === "compact") {
     return (
       <span className="inline-flex">
-        {button}
+        {playButton}
         <span className="sr-only" aria-live="polite">
           {statusText(status, audio.error, t)}
         </span>
@@ -115,8 +116,7 @@ export function DhikrAudio({
     );
   }
 
-  /* The reciter line: a picker for Quran cards (their verses have several
-     verified recitations), a fixed, verifiable name for the Hisn recording. */
+  /* Which voice this card credits: the clip's own reciter, or the Quran picker. */
   const activeReciter =
     source === "quran"
       ? mine && audio.reciterId
@@ -125,49 +125,66 @@ export function DhikrAudio({
       : clipName;
 
   return (
-    <div className="mt-3 rounded-2xl border border-line bg-surface px-3 py-3">
-      <div className="flex flex-wrap items-center gap-2">
-        {source === "quran" ? (
-          <>
-            <label
-              htmlFor={`reciter-${item.id}`}
-              className="shrink-0 text-[11px] font-bold text-muted"
-            >
-              {t("adhkar.audioReciterLabel")}
-            </label>
-            <select
-              id={`reciter-${item.id}`}
-              value={reciter}
-              onChange={(event) => {
-                saveAdhkarReciter(event.target.value);
-                setReciter(event.target.value as typeof reciter);
-              }}
-              className="h-9 min-w-[8.5rem] flex-1 rounded-xl bg-surface-2 px-2 text-xs font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              {adhkarReciters(locale).map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.name}
-                </option>
-              ))}
-            </select>
-          </>
-        ) : (
-          <span className="flex-1 truncate text-[11px] font-bold text-muted">
-            {t("adhkar.audioReciterLabel")}: {clipName}
-          </span>
-        )}
-        {button}
+    <div className="mt-3 rounded-2xl border border-line bg-surface px-3 py-2.5">
+      <div className="flex items-center gap-3">
+        {playButton}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline gap-2">
+            <p className="min-w-0 flex-1 truncate text-[12px] font-black text-ink">{name}</p>
+            {timeLabel && (
+              <span className="num-ltr shrink-0 text-[10px] font-bold tabular-nums text-muted">
+                {timeLabel}
+              </span>
+            )}
+          </div>
+          <div
+            className="mt-1.5 h-[3px] w-full overflow-hidden rounded-full bg-surface-2"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(pct)}
+            aria-label={t("adhkar.audioPlaying")}
+          >
+            <div
+              className="h-full rounded-full bg-gradient-to-l from-gold to-gold-strong transition-[width] duration-200 ease-linear"
+              style={{ width: pct + "%" }}
+            />
+          </div>
+          <p className="mt-1 truncate text-[10px] font-bold text-muted" aria-live="polite">
+            {statusText(status, audio.error, t)}
+            {activeReciter ? " · " + activeReciter : ""}
+          </p>
+        </div>
       </div>
 
-      <p className="mt-2 text-[11px] font-bold text-muted" aria-live="polite">
-        {statusText(status, audio.error, t)}
-        {mine && status !== "idle" && activeReciter ? ` · ${activeReciter}` : ""}
-      </p>
+      {source === "quran" && (
+        <div className="mt-2 flex items-center gap-2">
+          <label
+            htmlFor={"reciter-" + item.id}
+            className="shrink-0 text-[11px] font-bold text-muted"
+          >
+            {t("adhkar.audioReciterLabel")}
+          </label>
+          <select
+            id={"reciter-" + item.id}
+            value={reciter}
+            onChange={(event) => {
+              saveAdhkarReciter(event.target.value);
+              setReciter(event.target.value as typeof reciter);
+            }}
+            className="h-8 min-w-[8.5rem] flex-1 rounded-xl bg-surface-2 px-2 text-xs font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            {adhkarReciters(locale).map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
-      {/* The recording may read more than the card shows (a whole verse, or the
-          book's neighbouring phrase): say so here, before the credit. */}
       {item.audioNote && (
-        <p className="mt-1 text-[10px] leading-5 text-muted">{item.audioNote}</p>
+        <p className="mt-2 text-[10px] leading-5 text-muted">{item.audioNote}</p>
       )}
 
       <p className="mt-1 text-[10px] text-muted">

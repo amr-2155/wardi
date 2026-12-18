@@ -195,7 +195,7 @@ export default function Page() {
         const routed = renderQuranRoute();
         if (routed) return routed;
         return (
-          <div className="bg-bg text-ink">
+          <div key={`${tab}-${view ?? ""}`} className="screen-enter bg-bg text-ink">
             {tab === "home" && (
               <HomeView
                 data={data}

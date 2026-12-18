@@ -222,7 +222,12 @@ export function SettingsView({ data }: { data: WardData }) {
     <div className="mx-auto min-h-dvh w-full max-w-lg px-5 pb-32 pt-6">
       <h2 className="text-2xl font-black">{t("settings.title")}</h2>
 
-      <SettingsSection title={t("settings.secWard")} defaultOpen>
+      <SettingsSection
+        title={t("settings.secWard")}
+        subtitle={t("settings.subWard")}
+        icon={<BookOpen size={17} strokeWidth={2.4} />}
+        defaultOpen
+      >
       <Card className="space-y-4 p-4">
         <NumberField
           label={t("settings.lastPage")}
@@ -401,7 +406,11 @@ export function SettingsView({ data }: { data: WardData }) {
       </SettingsSection>
 
       {/* AUDIO CACHE (offline replay of recently played verses) */}
-      <SettingsSection title={t("settings.audioCache.section")}>
+      <SettingsSection
+        title={t("settings.audioCache.section")}
+        subtitle={t("settings.subAudioCache")}
+        icon={<Download size={17} strokeWidth={2.4} />}
+      >
         <Card className="p-4">
           <div className="flex items-center gap-2 text-sm font-bold">
             <Music size={16} className="text-gold-strong" />
@@ -463,7 +472,11 @@ export function SettingsView({ data }: { data: WardData }) {
       {/* ADHKAR VOICES — the recordings a hadith dhikr can play, credited the
           way the adhan is: the reciter, the source, and the fact that the
           distribution is free. Only cards with a verified clip play. */}
-      <SettingsSection title={t("settings.secAdhkarVoices")}>
+      <SettingsSection
+        title={t("settings.secAdhkarVoices")}
+        subtitle={t("settings.subAdhkarVoices")}
+        icon={<Music size={17} strokeWidth={2.4} />}
+      >
         <Card className="space-y-2 p-4">
           {(["alafasy", "shuwayir"] as const).map((id) => {
             const r = ADHKAR_CLIP_RECITERS[id];
@@ -488,7 +501,11 @@ export function SettingsView({ data }: { data: WardData }) {
       </SettingsSection>
 
       {/* APPEARANCE + LANGUAGE */}
-      <SettingsSection title={t("settings.secLook")}>
+      <SettingsSection
+        title={t("settings.secLook")}
+        subtitle={t("settings.subLook")}
+        icon={<Palette size={17} strokeWidth={2.4} />}
+      >
         <Card className="p-4">
           <div className="mb-3 flex items-center gap-2 text-sm font-bold">
             <Palette size={16} className="text-gold-strong" />
@@ -589,13 +606,21 @@ export function SettingsView({ data }: { data: WardData }) {
 
       {/* PRAYER + REMINDERS — the persisted calculation method, madhab,
           iqama offset, sounds and reminder toggles all live here. */}
-      <SettingsSection title={t("settings.secPrayer")}>
+      <SettingsSection
+        title={t("settings.secPrayer")}
+        subtitle={t("settings.subPrayer")}
+        icon={<Clock3 size={17} strokeWidth={2.4} />}
+      >
       <PrayerSettingsPanel />
       <RemindersSettingsPanel data={data} />
       </SettingsSection>
 
       {/* DATA */}
-      <SettingsSection title={t("settings.dataSection")}>
+      <SettingsSection
+        title={t("settings.dataSection")}
+        subtitle={t("settings.subData")}
+        icon={<Database size={17} strokeWidth={2.4} />}
+      >
         <Card className="space-y-3 p-4">
           <button
             type="button"
@@ -809,26 +834,40 @@ function GrowthCell({
  */
 function SettingsSection({
   title,
+  subtitle,
+  icon,
   defaultOpen = false,
   children,
 }: {
   title: string;
+  subtitle?: string;
+  icon?: React.ReactNode;
   defaultOpen?: boolean;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <section className="mt-4">
+    <section className="mt-3 border-t border-line/60 pt-3 first:mt-0 first:border-t-0 first:pt-0">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between rounded-2xl bg-surface-2 px-4 py-3 text-start transition active:scale-[0.99]"
+        className="flex w-full items-center gap-3 rounded-2xl bg-surface-2 px-4 py-3 text-start transition active:scale-[0.99]"
       >
-        <span className="text-[13px] font-black">{title}</span>
+        {icon && (
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold-strong">
+            {icon}
+          </span>
+        )}
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-black">{title}</span>
+          {subtitle && (
+            <span className="mt-0.5 block truncate text-[11px] font-bold text-muted">{subtitle}</span>
+          )}
+        </span>
         <ChevronDown
           size={17}
-          className={`text-muted transition-transform ${open ? "rotate-180" : ""}`}
+          className={"shrink-0 text-muted transition-transform duration-200 " + (open ? "rotate-180" : "")}
         />
       </button>
       {open && <div className="mt-3 animate-fade-up">{children}</div>}

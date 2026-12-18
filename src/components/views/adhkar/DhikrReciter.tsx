@@ -303,10 +303,14 @@ export function DhikrReciter({
         >
           <Card
             className={`
-              flex h-[clamp(200px,calc(100dvh-512px),560px)] flex-col overflow-hidden p-0 [@media(max-height:780px)]:h-[clamp(150px,calc(100dvh-390px),560px)]
-              ${item.type === "quran" ? "border-2 border-gold/50 bg-gold-soft/40" : ""}
+              dhikr-card flex h-[clamp(190px,calc(100dvh-540px),430px)] flex-col overflow-hidden p-0 [@media(max-height:780px)]:h-[clamp(140px,calc(100dvh-410px),430px)]
+              ${item.type === "quran" ? "bg-gold-soft/40" : ""}
             `}
           >
+            <span className="dhikr-corner" data-at="ts" aria-hidden />
+            <span className="dhikr-corner" data-at="te" aria-hidden />
+            <span className="dhikr-corner" data-at="bs" aria-hidden />
+            <span className="dhikr-corner" data-at="be" aria-hidden />
             <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-5 pt-5">
               <span className="rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-black text-gold-strong">
                 {item.type === "quran" ? t("adhkar.quran") : t("adhkar.sunnah")}
@@ -320,6 +324,7 @@ export function DhikrReciter({
                 {t(`adhkar.authenticity.${item.authenticity}`)}
               </span>
             </div>
+            <div className="dhikr-rule mx-5 mt-3 shrink-0" aria-hidden />
 
             {/* Tasbih ring: the count left is the thing the reader actually
                 looks at, so it gets the largest number on the page. */}

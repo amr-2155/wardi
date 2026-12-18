@@ -125,6 +125,9 @@ export type AdhkarAudioState = {
    *  recite screen watches this to move the counter one step per recitation,
    *  so the count follows the voice instead of a timer. */
   repetitions: number;
+  /** Seconds played of the current track and its length, for the progress bar. */
+  position: number;
+  duration: number;
 };
 
 const IDLE: AdhkarAudioState = {
@@ -135,6 +138,8 @@ const IDLE: AdhkarAudioState = {
   reciterId: null,
   repeat: false,
   repetitions: 0,
+  position: 0,
+  duration: 0,
 };
 
 let state: AdhkarAudioState = IDLE;
@@ -172,6 +177,20 @@ function element(): HTMLAudioElement {
     audio.preload = "auto";
     audio.addEventListener("ended", onEnded);
     audio.addEventListener("playing", () => publish({ status: "playing", error: null }));
+    audio.addEventListener("loadedmetadata", () =>
+      publish({ duration: Number.isFinite(audio!.duration) ? audio!.duration : 0 })
+    );
+    /* Progress: republish only when the visible percent moves, so a clip costs
+       about 100 renders instead of one per timeupdate tick. */
+    let lastPct = -1;
+    audio.addEventListener("timeupdate", () => {
+      const d = Number.isFinite(audio!.duration) ? audio!.duration : 0;
+      const t = audio!.currentTime || 0;
+      const pct = d > 0 ? Math.round((t / d) * 100) : 0;
+      if (pct === lastPct) return;
+      lastPct = pct;
+      publish({ position: t, duration: d });
+    });
     audio.addEventListener("error", () => {
       /* Reset/teardown can surface an empty-source error; only a real
          playback failure (while something is loaded) is worth reporting. */

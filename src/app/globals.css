@@ -131,8 +131,8 @@ body{background:var(--bg);min-height:100dvh;color:var(--ink);font-family:var(--f
   font-family:var(--font-quran-var), "Amiri Quran", serif;
   font-weight:400;
   font-synthesis:none;
-  font-size:1.1875rem;
-  line-height:2.15;
+  font-size:1.425rem;
+  line-height:2.35;
   letter-spacing:0;
   word-spacing:.01em;
   text-align:start;
@@ -1546,4 +1546,45 @@ body{
   background-image:var(--felt);
   background-size:var(--felt-size);
   background-blend-mode:soft-light;
+}
+
+/* Adhkar card: a soft gold frame with small corner ornaments instead of the
+   dashed felt edge, plus the hairline rule under the header. */
+.dhikr-card{
+  position:relative;
+  border:1px solid color-mix(in oklab, var(--gold) 26%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, #fff 60%, transparent) inset,
+    0 16px 34px -28px color-mix(in oklab, var(--ink) 60%, transparent);
+}
+.dhikr-corner{
+  position:absolute;
+  width:20px;height:20px;pointer-events:none;
+  border:1.5px solid color-mix(in oklab, var(--gold) 60%, transparent);
+}
+.dhikr-corner[data-at="ts"]{top:9px;inset-inline-start:9px;border-inline-end:0;border-block-end:0;border-start-start-radius:11px}
+.dhikr-corner[data-at="te"]{top:9px;inset-inline-end:9px;border-inline-start:0;border-block-end:0;border-start-end-radius:11px}
+.dhikr-corner[data-at="bs"]{bottom:9px;inset-inline-start:9px;border-inline-end:0;border-block-start:0;border-end-start-radius:11px}
+.dhikr-corner[data-at="be"]{bottom:9px;inset-inline-end:9px;border-inline-start:0;border-block-start:0;border-end-end-radius:11px}
+.dhikr-rule{
+  height:1px;
+  background:linear-gradient(to left, transparent, color-mix(in oklab, var(--gold) 65%, transparent), transparent);
+}
+
+/* Motion: short, spring-flavoured, and every keyframe lands on transform:none
+   so a screen root can never become a containing block for a fixed sheet. */
+@keyframes screen-in{
+  0%{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:none}
+}
+@keyframes card-open{
+  0%{opacity:0;transform:translateY(8px) scale(.985)}
+  60%{opacity:1}
+  to{opacity:1;transform:none}
+}
+.screen-enter{animation:screen-in .26s cubic-bezier(.22,.9,.3,1) both}
+.card-open{animation:card-open .24s cubic-bezier(.2,.9,.28,1) both}
+.animate-sheet-up{animation:sheet-up .34s cubic-bezier(.18,1.12,.32,1) both}
+@media (prefers-reduced-motion: reduce){
+  .screen-enter,.card-open,.animate-sheet-up,.animate-fade-up{animation-duration:.001ms}
 }
