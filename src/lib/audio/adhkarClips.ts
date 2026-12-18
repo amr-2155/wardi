@@ -1,0 +1,57 @@
+/**
+ * Per-dhikr adhkar recordings (hadith adhkar).
+ *
+ * The Hisn al-Muslim audiobooks are published per chapter, so a card can only
+ * play a clip that was cut out of its chapter and checked word by word. Every
+ * entry below was cut from the chapter recording and re-transcribed before it
+ * was uploaded; a dhikr with no entry has no clip and therefore no button.
+ *
+ * Voices:
+ * - مشاري راشد العفاسي — أذكار الصباح (islamhouse.com/ar/audios/92368)
+ * - سليمان بن محمد الشويهي — حصن المسلم، أذكار النوم (islamhouse.com/ar/audios/2799103)
+ * Both are free-distribution recordings from islamhouse.com; clips are hosted
+ * on this repository's own releases (48 kbps mono) so the app streams a small
+ * file instead of a 20-100 MB book.
+ */
+
+export type AdhkarClipReciter = "alafasy" | "shuwayir";
+
+export const ALAFASY_BASE =
+  "https://github.com/amr-2155/wardi/releases/download/adhkar-audio-alafasy/";
+export const SHUWAYIR_BASE =
+  "https://github.com/amr-2155/wardi/releases/download/adhkar-audio-shuwayir/";
+
+export const ADHKAR_CLIP_RECITERS: Record<
+  AdhkarClipReciter,
+  { nameAr: string; nameEn: string; source: string }
+> = {
+  alafasy: {
+    nameAr: "مشاري راشد العفاسي",
+    nameEn: "Mishary Rashid Alafasy",
+    source: "islamhouse.com/ar/audios/92368",
+  },
+  shuwayir: {
+    nameAr: "سليمان بن محمد الشويهي",
+    nameEn: "Sulaiman bin Muhammad Al-Shuway'ir",
+    source: "islamhouse.com/ar/audios/2799103",
+  },
+};
+
+/** dhikr id → clip, only for the cards that were cut and verified. */
+const CLIPS: Record<string, { base: string; file: string; reciter: AdhkarClipReciter }> = {
+  "day-bismillah-amn": { base: ALAFASY_BASE, file: "day-bismillah-amn.mp3", reciter: "alafasy" },
+  "day-bika-asbahna": { base: ALAFASY_BASE, file: "day-bika-asbahna.mp3", reciter: "alafasy" },
+  "day-allahumma-aafini": { base: ALAFASY_BASE, file: "day-allahumma-aafini.mp3", reciter: "alafasy" },
+  "day-ilman-nafian": { base: ALAFASY_BASE, file: "day-ilman-nafian.mp3", reciter: "alafasy" },
+  "sleep-bismika": { base: SHUWAYIR_BASE, file: "sleep-bismika.mp3", reciter: "shuwayir" },
+  "sleep-aslamtu": { base: SHUWAYIR_BASE, file: "sleep-aslamtu.mp3", reciter: "shuwayir" },
+};
+
+export function adhkarClip(dhikrId: string): { url: string; reciter: AdhkarClipReciter } | null {
+  const c = CLIPS[dhikrId];
+  return c ? { url: c.base + c.file, reciter: c.reciter } : null;
+}
+
+export function adhkarClipCount(): number {
+  return Object.keys(CLIPS).length;
+}

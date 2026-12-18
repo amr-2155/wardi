@@ -14,6 +14,7 @@ import {
 import { SURAH_DATA } from "@/lib/audio/quran-com";
 import { formatLocaleDate, formatLocaleShort, useLocale } from "@/lib/locale";
 import { useAccent, type AccentId } from "@/lib/accent";
+import { ADHKAR_CLIP_RECITERS, adhkarClipCount } from "@/lib/audio/adhkarClips";
 import type { ThemeMode } from "@/lib/types";
 import { currentPlanIndex, planTimeline } from "@/lib/ward";
 import type { WardData } from "@/hooks/useWardData";
@@ -456,6 +457,33 @@ export function SettingsView({ data }: { data: WardData }) {
                 : t("settings.audioCache.clear")}
             </button>
           )}
+        </Card>
+      </SettingsSection>
+
+      {/* ADHKAR VOICES — the recordings a hadith dhikr can play, credited the
+          way the adhan is: the reciter, the source, and the fact that the
+          distribution is free. Only cards with a verified clip play. */}
+      <SettingsSection title={t("settings.secAdhkarVoices")}>
+        <Card className="space-y-2 p-4">
+          {(["alafasy", "shuwayir"] as const).map((id) => {
+            const r = ADHKAR_CLIP_RECITERS[id];
+            return (
+              <div key={id} className="flex items-start gap-2">
+                <Music size={14} className="mt-0.5 shrink-0 text-gold-strong" />
+                <div className="min-w-0">
+                  <p className="text-[12px] font-bold text-ink">
+                    {locale === "ar" ? r.nameAr : r.nameEn}
+                  </p>
+                  <p className="text-[10px] leading-relaxed text-muted" dir="ltr">
+                    {r.source} · {t("settings.adhkarVoicesFree")}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+          <p className="border-t border-line pt-2 text-[10.5px] leading-relaxed text-muted">
+            {t("settings.adhkarVoicesNote", { n: adhkarClipCount() })}
+          </p>
         </Card>
       </SettingsSection>
 

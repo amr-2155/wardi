@@ -26,7 +26,7 @@
 import { useSyncExternalStore } from "react";
 import type { DhikrAyahRef, DhikrItem } from "@/data/adhkar";
 import { hisnAudioUrl } from "@/lib/audio/hisnmuslim";
-import { shuwayirClipUrl } from "@/lib/audio/shuwayir";
+import { adhkarClip } from "@/lib/audio/adhkarClips";
 import { getReciterInfo, quranComProvider } from "@/lib/audio/quran-com";
 import type { AudioTrackQueue } from "@/lib/audio/types";
 import type { Locale } from "@/lib/locale";
@@ -108,7 +108,7 @@ export type AdhkarAudioStatus = "idle" | "loading" | "playing" | "paused" | "err
 export type AdhkarAudioError = "offline" | "failed" | null;
 
 /** Which of the two real sources a card plays from. */
-export type AdhkarAudioSource = "quran" | "hisn" | "shuwayir";
+export type AdhkarAudioSource = "quran" | "hisn" | "alafasy" | "shuwayir";
 
 export type AdhkarAudioState = {
   /** Which dhikr the player belongs to, so another card cannot steal the UI. */
@@ -236,7 +236,7 @@ export function canPlayDhikr(item: DhikrItem): boolean {
   /* Quran cards play the chosen Quran.com reciter; a hadith card plays only a
      clip that was cut from the Al-Shuway'ir chapter recording and verified, so
      a card with neither stays silent rather than borrowing a wrong voice. */
-  return (item.audio?.length ?? 0) > 0 || shuwayirClipUrl(item.id) !== null;
+  return (item.audio?.length ?? 0) > 0 || adhkarClip(item.id) !== null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -324,7 +324,7 @@ async function start(item: DhikrItem, repeat = false): Promise<void> {
   silenceElement();
 
   const refs = item.audio ?? [];
-  const clip = refs.length === 0 ? shuwayirClipUrl(item.id) : null;
+  const clip = refs.length === 0 ? adhkarClip(item.id) : null;
   const fromHisn = refs.length === 0 && clip === null;
 
   if (fromHisn && typeof item.hisnId !== "number") {
@@ -337,7 +337,7 @@ async function start(item: DhikrItem, repeat = false): Promise<void> {
     dhikrId: item.id,
     status: "loading",
     error: null,
-    source: clip ? "shuwayir" : fromHisn ? "hisn" : "quran",
+    source: clip ? clip.reciter : fromHisn ? "hisn" : "quran",
     reciterId,
     repeat,
     repetitions: 0,
@@ -350,7 +350,7 @@ async function start(item: DhikrItem, repeat = false): Promise<void> {
 
   let urls: string[];
   if (clip) {
-    urls = [clip];
+    urls = [clip.url];
   } else if (fromHisn) {
     urls = [hisnAudioUrl(item.hisnId as number)];
   } else {
