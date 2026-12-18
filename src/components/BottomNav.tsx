@@ -39,15 +39,23 @@ export function BottomNav({
               aria-current={isActive ? "page" : undefined}
               className="flex flex-col items-center gap-1 py-3 transition"
             >
-              {/* One stroke weight for every state: the active tab is
-                  marked by the solid pill and the label, not by a heavier
-                  glyph, so the row reads evenly. */}
+              {/* One stroke weight for every state: the active tab is marked
+                  by the raised pill, the label and one gold glint on the
+                  glyph. At rest the glyph is engraved into the bar (light
+                  below the stroke); selected, it is cut out and lying on top
+                  (light above it). Neither state changes the drawing. */}
               <span
-                className={`flex h-8 w-14 items-center justify-center rounded-full transition ${
-                  isActive ? "bg-primary text-white shadow-sm" : "text-muted"
+                className={`flex h-8 w-14 items-center justify-center rounded-full transition-[transform,background-color,box-shadow] duration-150 active:translate-y-px ${
+                  isActive
+                    ? "bg-primary text-white shadow-[inset_0_1px_0_rgba(255,255,255,.28),inset_0_-1.5px_0_rgba(0,0,0,.28),0_2px_6px_-3px_rgba(0,0,0,.45)]"
+                    : "text-muted/90"
                 }`}
               >
-                <Icon size={22} strokeWidth={1.8} />
+                <Icon
+                  size={22}
+                  strokeWidth={1.8}
+                  className={isActive ? "ic-gold" : "ic-engrave"}
+                />
               </span>
               <span
                 className={`text-[10px] font-bold ${

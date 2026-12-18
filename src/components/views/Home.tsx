@@ -528,7 +528,7 @@ export function HomeView({
         onClick={() => onOpen("plan")}
         className="mt-4 flex w-full items-center gap-3 rounded-[22px] border border-primary/15 bg-primary-soft/70 p-3.5 text-start transition active:scale-[0.98]"
       >
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-ink">
+        <span className="icon-well flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-ink">
           <IconCalendar size={19} />
         </span>
         <span className="min-w-0 flex-1">
@@ -802,7 +802,7 @@ export function HomeView({
           onClick={() => onOpen("plan")}
           className="wardi-glass flex flex-col items-start gap-2.5 rounded-[20px] p-4 text-start transition active:scale-[0.97]"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gold-soft text-gold-strong">
+          <span className="icon-well flex h-10 w-10 items-center justify-center rounded-2xl bg-gold-soft text-gold-strong">
             <IconCalendar size={19} />
           </span>
           <span>
@@ -861,7 +861,7 @@ export function HomeView({
         onClick={() => onOpen("hifz")}
         className="wardi-glass mt-3 flex w-full items-center gap-3 rounded-[20px] p-3.5 text-start transition active:scale-[0.98]"
       >
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-gold-strong">
+        <span className="icon-well flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-gold-strong">
           <IconHifz size={19} />
         </span>
         <span className="min-w-0 flex-1">

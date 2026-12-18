@@ -31,7 +31,7 @@ function Icon({ size = 24, strokeWidth = 1.8, className, children }: IconProps &
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={className}
+      className={className ? `wardi-icon ${className}` : "wardi-icon"}
       aria-hidden="true"
       focusable="false"
     >
