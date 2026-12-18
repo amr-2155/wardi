@@ -7,7 +7,7 @@
  * was uploaded; a dhikr with no entry has no clip and therefore no button.
  *
  * Voices:
- * - مشاري راشد العفاسي — أذكار الصباح (islamhouse.com/ar/audios/92368)
+ * - مشاري راشد العفاسي — أذكار الصباح والمساء (islamhouse.com/ar/audios/92368 و 327603)
  * - سليمان بن محمد الشويهي — حصن المسلم، أذكار النوم (islamhouse.com/ar/audios/2799103)
  * Both are free-distribution recordings from islamhouse.com; clips are hosted
  * on this repository's own releases (48 kbps mono) so the app streams a small
@@ -41,12 +41,18 @@ export const ADHKAR_CLIP_RECITERS: Record<
 const CLIPS: Record<string, { base: string; file: string; reciter: AdhkarClipReciter }> = {
   "day-bismillah-amn": { base: ALAFASY_BASE, file: "day-bismillah-amn.mp3", reciter: "alafasy" },
   "day-bika-asbahna": { base: ALAFASY_BASE, file: "day-bika-asbahna.mp3", reciter: "alafasy" },
+  "day-raditu": { base: ALAFASY_BASE, file: "day-raditu.mp3", reciter: "alafasy" },
+  "day-lailaha-x10": { base: ALAFASY_BASE, file: "day-lailaha-x10.mp3", reciter: "alafasy" },
+  "day-ash-hiduka": { base: ALAFASY_BASE, file: "day-ash-hiduka.mp3", reciter: "alafasy" },
+  "day-sayyid-istighfar": { base: ALAFASY_BASE, file: "day-sayyid-istighfar.mp3", reciter: "alafasy" },
+  "day-ma-asbaha": { base: ALAFASY_BASE, file: "day-ma-asbaha.mp3", reciter: "alafasy" },
   "day-allahumma-aafini": { base: ALAFASY_BASE, file: "day-allahumma-aafini.mp3", reciter: "alafasy" },
-  "day-ilman-nafian": { base: ALAFASY_BASE, file: "day-ilman-nafian.mp3", reciter: "alafasy" },
+  "day-hasbiyallah": { base: ALAFASY_BASE, file: "day-hasbiyallah.mp3", reciter: "alafasy" },
+  "day-amsaytu-ashhiduka": { base: ALAFASY_BASE, file: "day-amsaytu-ashhiduka.mp3", reciter: "alafasy" },
+  "day-ma-amsa": { base: ALAFASY_BASE, file: "day-ma-amsa.mp3", reciter: "alafasy" },
   "sleep-bismika": { base: SHUWAYIR_BASE, file: "sleep-bismika.mp3", reciter: "shuwayir" },
   "sleep-aslamtu": { base: SHUWAYIR_BASE, file: "sleep-aslamtu.mp3", reciter: "shuwayir" },
 };
-
 export function adhkarClip(dhikrId: string): { url: string; reciter: AdhkarClipReciter } | null {
   const c = CLIPS[dhikrId];
   return c ? { url: c.base + c.file, reciter: c.reciter } : null;
