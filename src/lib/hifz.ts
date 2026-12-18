@@ -299,6 +299,26 @@ function withHistory(progress: HifzProgress, date: string, patch: Partial<HifzHi
   return history.slice(-MAX_HISTORY);
 }
 
+/** Consecutive days with any memorisation or review.
+ *
+ * Counting starts today, or yesterday when today has no entry yet, so an
+ * evening that has not begun yet never reads as a broken streak. A gap of one
+ * full day ends it. */
+export function hifzStreak(progress: HifzProgress, today: string = dayKey()): number {
+  const active = new Set(
+    progress.history.filter((h) => h.newAyahs > 0 || h.reviewed > 0).map((h) => h.date),
+  );
+  if (active.size === 0) return 0;
+  const cursor = new Date(`${today}T12:00:00`);
+  if (!active.has(today)) cursor.setDate(cursor.getDate() - 1);
+  let streak = 0;
+  while (active.has(dayKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
 export function doneNewToday(progress: HifzProgress, today: string): boolean {
   return progress.history.some((h) => h.date === today && h.newAyahs > 0);
 }

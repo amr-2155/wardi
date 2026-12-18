@@ -33,7 +33,7 @@ import type { QuranData } from "@/hooks/useQuran";
 import { defaultSession, saveLastPage, saveSession } from "@/lib/quran/mushafSession";
 import { TAFSIR } from "@/data/quran";
 import { isLastTenNights, isRamadan, todayHijri, upcomingOccasions } from "@/lib/hijri";
-import { dayKey, loadHifz, todayView, type HifzChapter } from "@/lib/hifz";
+import { dayKey, hifzStreak, loadHifz, todayView, type HifzChapter } from "@/lib/hifz";
 import { bedtimeDue, dismissBedtime } from "@/lib/bedtime";
 
 /** The carryover card's saved state, with the local day it belongs to. */
@@ -89,7 +89,12 @@ export function HomeView({
     const portion = first
       ? `${name} ${first.from === first.to ? String(first.from) : `${first.from}–${first.to}`}`
       : "";
-    return { portion, reviews: today.due.length, done: today.newDone };
+    return {
+      portion,
+      reviews: today.due.length,
+      done: today.newDone,
+      streak: hifzStreak(state.progress, dayKey()),
+    };
   }, [quran.dataset]);
   const [wardSheet, setWardSheet] = useState(false);
   /* The pre-sleep nudge. Re-evaluated every minute so the card appears when the
@@ -941,12 +946,27 @@ export function HomeView({
                 ? t("hifz.homeDone")
                 : t("hifz.none")}
           </span>
+          {hifz.reviews > 0 && (
+            <span className="mt-0.5 block truncate text-[10.5px] font-black text-primary-ink">
+              {t("hifz.reviewFirst", { n: numStr(hifz.reviews) })}
+            </span>
+          )}
         </span>
-        {hifz.reviews > 0 && (
-          <span className="shrink-0 rounded-full bg-primary-soft px-2.5 py-1 text-[10px] font-black text-primary-ink">
-            {t("hifz.homeReview", { n: numStr(hifz.reviews) })}
+        <span className="flex shrink-0 flex-col items-end gap-1">
+          {hifz.reviews > 0 && (
+            <span className="rounded-full bg-primary-soft px-2.5 py-1 text-[10px] font-black text-primary-ink">
+              {t("hifz.homeReview", { n: numStr(hifz.reviews) })}
+            </span>
+          )}
+          {/* The streak is the honest measure of a memorisation plan: it counts
+              days that actually had work, not days that passed. */}
+          <span className="flex items-center gap-1 rounded-full bg-gold-soft px-2.5 py-1 text-[10px] font-black text-gold-strong">
+            <IconFlame size={11} />
+            {hifz.streak > 0
+              ? t("hifz.streak", { n: numStr(hifz.streak) })
+              : t("hifz.streakStart")}
           </span>
-        )}
+        </span>
       </button>
 
       {/* KHATMA PROGRESS */}

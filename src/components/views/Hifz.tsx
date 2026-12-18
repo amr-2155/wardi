@@ -10,6 +10,7 @@ import {
   completeNew,
   dayKey,
   daysBetween,
+  hifzStreak,
   defaultHifzPlan,
   defaultHifzProgress,
   loadHifz,
@@ -56,6 +57,8 @@ export function HifzView({
   const [confirmReset, setConfirmReset] = useState(false);
   const today = dayKey();
   const view = useMemo(() => todayView(state, chapters, today), [state, chapters, today]);
+  /* Days that actually had memorisation or review, counted back from today. */
+  const streak = useMemo(() => hifzStreak(state.progress, today), [state.progress, today]);
   const memorized = memorizedCount(state.progress);
 
   const commit = (next: HifzState) => {
@@ -97,6 +100,14 @@ export function HifzView({
   return (
     <div className="mx-auto min-h-dvh w-full max-w-lg px-5 py-5 pb-10">
       <ScreenHeader title={t("hifz.title")} subtitle={t("hifz.subtitle")} onBack={onBack} />
+
+      {/* STREAK — the one number that says whether the plan is being kept. */}
+      <div className="mt-4 flex items-center gap-2.5 rounded-2xl bg-gold-soft px-4 py-3">
+        <CalendarCheck2 size={17} className="shrink-0 text-gold-strong" />
+        <p className="flex-1 text-[12.5px] font-black text-gold-strong">
+          {streak > 0 ? t("hifz.streak", { n: String(streak) }) : t("hifz.streakStart")}
+        </p>
+      </div>
 
       {/* TODAY — the new portion */}
       <Card className="mt-5 p-4">
