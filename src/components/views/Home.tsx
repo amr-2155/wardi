@@ -374,7 +374,7 @@ export function HomeView({
                   <button
                     type="button"
                     onClick={() => handleCarryover("continue")}
-                    className="flex min-h-12 w-full flex-col justify-center rounded-2xl bg-primary px-4 py-2 text-start transition active:scale-[0.98]"
+                    className="felt-fill flex min-h-12 w-full flex-col justify-center rounded-2xl bg-primary px-4 py-2 text-start transition active:scale-[0.98]"
                   >
                     <span className="block text-[13px] font-black text-white">
                       {t("home.carryoverContinue")}
@@ -593,7 +593,7 @@ export function HomeView({
               <button
                 type="button"
                 onClick={() => onOpen("mushaf", "quran")}
-                className="relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-primary text-base font-black text-white shadow-[0_18px_44px_-20px_rgba(166,58,95,0.75)] transition active:scale-[0.98]"
+                className="felt-fill relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-primary text-base font-black text-white shadow-[0_18px_44px_-20px_rgba(166,58,95,0.75)] transition active:scale-[0.98]"
               >
                 <span className="pointer-events-none absolute inset-y-0 -start-24 w-40 -skew-x-12 bg-ink/30 blur-[6px]" style={{ animation: "shimmer-sweep 4.2s ease-in-out infinite" }} />
                 <IconRead size={20} />
@@ -909,7 +909,7 @@ export function HomeView({
               else celebrateWard();
               setWardSheet(false);
             }}
-            className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-black text-white shadow-lg transition active:scale-[0.98]"
+            className="felt-fill mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-black text-white shadow-lg transition active:scale-[0.98]"
           >
             <IconCheck size={18} strokeWidth={3} />
             {t("home.finishToday")}

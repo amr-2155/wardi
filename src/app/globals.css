@@ -1335,7 +1335,7 @@ input[type=number]{appearance:textfield}
     inset 0 -30px 60px -50px rgba(0,0,0,.9);
 }
 .wardi-hero-pattern{
-  position:absolute; inset:0; pointer-events:none;
+  position:absolute; inset:0; pointer-events:none; opacity:.07;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23EFE2BC' stroke-width='1.1'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
   background-size:46px 46px;
   opacity:.055;
@@ -1456,4 +1456,94 @@ input[type=number]{appearance:textfield}
 .palette-card[aria-checked="true"]{
   border-color:var(--primary);
   box-shadow:0 0 0 1.5px var(--primary), 0 14px 30px -24px color-mix(in oklab, var(--primary) 70%, transparent);
+}
+
+/* ==========================================================================
+   الفلت — the real material
+
+   The grain is not drawn in CSS any more. It is a tile cut out of the design
+   file itself (a flat felt area of the adhkar screen, 192 px), high-passed so
+   only the fibre is left, then mirrored into a seamless 384 px tile and saved
+   as a 22 KB WebP. Every surface below repeats that one tile at 140-180 px with
+   a soft-light blend, so the palette colour stays the palette colour and only
+   the material is added. One asset for the whole app, no per-screen images.
+   ========================================================================== */
+:root{
+  --felt:url("/textures/felt-grain.webp");
+  --felt-size:160px 160px;
+}
+
+/* Screen canvas: felt first, then the palette's own lighting on top. */
+.wardi-home{
+  background-image:var(--felt),
+    radial-gradient(92% 42% at 50% -6%, #fffaf7 0%, rgba(251,238,240,0) 62%),
+    linear-gradient(180deg, #fdf1f2 0%, #fbe9ec 46%, #f8e2e6 100%);
+  background-size:var(--felt-size), auto, auto;
+  background-repeat:repeat, no-repeat, no-repeat;
+  background-blend-mode:soft-light, normal, normal;
+}
+.dark .wardi-home{
+  background-image:var(--felt),
+    radial-gradient(92% 42% at 50% -6%, #1c2942 0%, rgba(15,22,38,0) 62%),
+    linear-gradient(180deg, #131c30 0%, #0f1626 46%, #0b1120 100%);
+}
+
+/* Cards: cream felt, stitched edge, pressed-in top highlight, warm shadow. */
+.felt-card{
+  background-color:var(--surface);
+  background-image:var(--felt);
+  background-size:150px 150px;
+  background-blend-mode:soft-light;
+  border:1px dashed color-mix(in oklab, var(--ink) 16%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 70%, transparent),
+    inset 0 -18px 26px -26px color-mix(in oklab, var(--ink) 40%, transparent),
+    0 12px 26px -22px color-mix(in oklab, var(--ink) 60%, transparent);
+}
+
+/* Frosted small panels and the raised hero card get the same material. */
+.wardi-glass{
+  background-color:rgba(255,253,249,.72);
+  background-image:var(--felt);
+  background-size:150px 150px;
+  background-blend-mode:soft-light;
+}
+.dark .wardi-glass{background-color:rgba(255,255,255,.055)}
+.wardi-hero{
+  background-image:var(--felt),
+    linear-gradient(155deg, #fffaf4 0%, #fdf2ec 52%, #f9e6df 100%);
+  background-size:150px 150px, auto;
+  background-repeat:repeat, no-repeat;
+  background-blend-mode:soft-light, normal;
+}
+.dark .wardi-hero{
+  background-image:var(--felt),
+    linear-gradient(155deg, #1d2942 0%, #172137 52%, #121a2c 100%);
+}
+
+/* The tab bar sits on the same felt so it does not read as a flat slab. */
+.felt-bar{
+  background-image:var(--felt);
+  background-size:150px 150px;
+  background-blend-mode:soft-light;
+}
+
+/* Primary buttons: felt pressed into a pill — grain on the fill, a hairline of
+   light along the top edge, and the shadow sitting under it. */
+.felt-fill{
+  background-image:var(--felt);
+  background-size:96px 96px;
+  background-blend-mode:soft-light;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.35),
+    inset 0 -10px 18px -14px rgba(0,0,0,.45);
+}
+
+/* Every other screen sits on the palette colour; this puts the same felt under
+   them so the material is continuous across the app, not just on Home. */
+body{
+  background-color:var(--bg);
+  background-image:var(--felt);
+  background-size:var(--felt-size);
+  background-blend-mode:soft-light;
 }
