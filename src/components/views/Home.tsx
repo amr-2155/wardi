@@ -566,9 +566,9 @@ export function HomeView({
         {/* One bar and one sentence. The 25-step dot strip answered a
             question nobody asks first: how much is left, in words, is enough. */}
         <div className="relative mt-5">
-          <div className="h-2 overflow-hidden rounded-full bg-ink/15">
+          <div className="track-inset h-2 overflow-hidden rounded-full bg-ink/15">
             <div
-              className="progress-animated-bar h-full rounded-full bg-primary"
+              className="progress-animated-bar bar-raised h-full rounded-full bg-primary"
               style={{ width: `${todayPercent}%` }}
             />
           </div>
@@ -617,9 +617,9 @@ export function HomeView({
               <button
                 type="button"
                 onClick={() => onOpen("mushaf", "quran")}
-                className="felt-fill relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-primary text-base font-black text-white shadow-[0_18px_44px_-20px_rgba(166,58,95,0.75)] transition active:scale-[0.98]"
+                className="btn-paper relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-primary text-base font-black text-white active:scale-[0.99]"
               >
-                <span className="pointer-events-none absolute inset-y-0 -start-24 w-40 -skew-x-12 bg-ink/30 blur-[6px]" style={{ animation: "shimmer-sweep 4.2s ease-in-out infinite" }} />
+                
                 <IconRead size={20} />
                 {t("home.readNow")}
               </button>

@@ -1613,3 +1613,141 @@ body{
 @media (prefers-reduced-motion: reduce){
   .screen-enter,.card-open,.animate-sheet-up,.animate-fade-up{animation-duration:.001ms}
 }
+
+/* ==========================================================================
+   «مادة ممسوكة» — the tactile pass (round after the identity pass).
+
+   Nothing here adds a colour. It adds the three things that make a flat fill
+   read as a physical sheet: grain in the paper, light from above, and an edge
+   that is cut rather than drawn. The star tile is debossed (dark line with a
+   light lower edge) instead of printed on top. Shadows are tinted with the
+   palette's own ink, never black.
+   ========================================================================== */
+:root{--grain:url("/textures/felt-grain.webp");--edge-light:rgba(255,255,255,.62);--edge-dark:rgba(51,21,29,.16)}
+
+/* 1. Paper, not paint: the canvas carries the grain and a soft top light. */
+.wardi-home{
+  background-image:var(--grain), var(--grain),
+    radial-gradient(92% 42% at 50% -6%, #fdf6f4 0%, rgba(250,235,236,0) 60%),
+    linear-gradient(180deg, #f8e8e9 0%, #f3dcdd 48%, #ecd0d3 100%);
+  background-size:150px 150px, 420px 420px, auto, auto;
+  background-repeat:repeat, repeat, no-repeat, no-repeat;
+  background-blend-mode:soft-light, soft-light, normal, normal;
+}
+.dark .wardi-home{
+  background-image:var(--grain), var(--grain),
+    radial-gradient(92% 42% at 50% -6%, #2d3954 0%, rgba(36,45,67,0) 62%),
+    linear-gradient(180deg, #28324a 0%, #242d43 46%, #1e2638 100%);
+  background-size:150px 150px, 420px 420px, auto, auto;
+  background-repeat:repeat, repeat, no-repeat, no-repeat;
+  background-blend-mode:soft-light, soft-light, normal, normal;
+}
+
+/* The other tabs sit on the same sheet: grain over the flat page colour,
+   with the same tile underneath. */
+.wardi-app-pattern{
+  background-image:var(--grain), var(--grain),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%238C3F55' stroke-width='1.05'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:150px 150px, 420px 420px, 96px 96px;
+  background-repeat:repeat, repeat, repeat;
+  background-blend-mode:soft-light, soft-light, normal;
+  opacity:.055;
+}
+.dark .wardi-app-pattern{
+  background-image:var(--grain), var(--grain),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23C9D3F0' stroke-width='1.05'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:150px 150px, 420px 420px, 96px 96px;
+  background-blend-mode:soft-light, soft-light, normal;
+  opacity:.07;
+}
+
+/* 2. Debossed, not printed: the tile's line is dark with a light lower edge,
+      so it reads as pressed into the sheet. */
+.wardi-canvas-pattern,
+.wardi-canvas-pattern-fine,
+.wardi-hero-pattern,
+.wardi-card-pattern{
+  filter:drop-shadow(0.6px 1px 0 rgba(255,255,255,.55));
+}
+.dark .wardi-canvas-pattern,
+.dark .wardi-canvas-pattern-fine,
+.dark .wardi-hero-pattern,
+.dark .wardi-card-pattern{
+  filter:drop-shadow(0.6px 1px 0 rgba(255,255,255,.14));
+}
+
+/* 3. Cards are a layer: light on the top edge, ink in the bottom edge, one
+      tinted shadow underneath. No glass, no black. */
+.felt-card,
+.wardi-hero{
+  box-shadow:
+    inset 0 1px 0 var(--edge-light),
+    inset 0 -1px 0 var(--edge-dark),
+    inset 0 -22px 30px -30px color-mix(in oklab, var(--ink) 34%, transparent),
+    0 1px 1px -0.5px color-mix(in oklab, var(--ink) 22%, transparent),
+    0 14px 26px -20px color-mix(in oklab, var(--ink) 55%, transparent);
+}
+.dark .felt-card,
+.dark .wardi-hero{
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -1px 0 rgba(0,0,0,.35),
+    0 1px 1px -0.5px rgba(0,0,0,.4),
+    0 16px 30px -22px rgba(0,0,0,.8);
+}
+.wardi-glass{
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  background-color:color-mix(in oklab, var(--surface) 88%, transparent);
+  background-image:var(--grain);
+  background-size:150px 150px;
+  background-blend-mode:soft-light;
+}
+
+/* 4. The one action is a piece cut out of the sheet: light top edge, dark
+      bottom edge, and it sinks a hair when pressed. */
+.btn-paper{
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.30),
+    inset 0 -2px 0 rgba(0,0,0,.22),
+    0 1px 1px -0.5px color-mix(in oklab, var(--ink) 40%, transparent),
+    0 16px 30px -20px color-mix(in oklab, var(--primary-deep) 80%, transparent);
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.btn-paper:active{
+  transform:translateY(1px) scale(.992);
+  box-shadow:
+    inset 0 2px 4px rgba(0,0,0,.28),
+    inset 0 -1px 0 rgba(255,255,255,.16),
+    0 6px 12px -10px color-mix(in oklab, var(--primary-deep) 70%, transparent);
+}
+
+/* 5. Gold is ink on paper, not foil: matte fill, a hair of relief. */
+.wardi-rule-gold{
+  background:linear-gradient(180deg, color-mix(in oklab, var(--gold) 92%, #fff) 0%, var(--gold-strong) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.35),
+    0 1px 0 rgba(255,255,255,.55),
+    0 -1px 0 color-mix(in oklab, var(--gold-strong) 35%, transparent);
+  opacity:.85;
+}
+
+/* 6. Rings and bars sit in the page: a pressed groove with a raised fill. */
+.track-inset{
+  box-shadow:
+    inset 0 2px 4px color-mix(in oklab, var(--ink) 26%, transparent),
+    inset 0 -1px 0 rgba(255,255,255,.5);
+}
+.bar-raised{
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.35),
+    inset 0 -1px 0 rgba(0,0,0,.18),
+    0 1px 0 rgba(255,255,255,.45);
+}
+
+/* 7. Every press has weight: nothing moves more than a hair. */
+.felt-card{transition:transform .12s ease, box-shadow .12s ease}
+.felt-card:active{transform:translateY(0.5px)}
+@media (prefers-reduced-motion:reduce){
+  .btn-paper,.felt-card{transition:none}
+}

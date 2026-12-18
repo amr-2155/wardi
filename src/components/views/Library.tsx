@@ -12,7 +12,6 @@ import type { FullViewId } from "@/lib/types";
 import type { ReaderMode } from "@/components/SegmentedControl";
 import type { QuranData } from "@/hooks/useQuran";
 import type { Chapter, Verse, QuranSearchResult } from "@/lib/quran/types";
-import { DATASET_META } from "@/lib/quran/store";
 import { fromArabicIndic, pageInfo } from "@/lib/quran/mushaf";
 import { refFromGlobalId } from "@/lib/quran/progress";
 import {
@@ -643,7 +642,7 @@ export function LibraryView({
 
       <div className="mt-8 flex items-center justify-center gap-1.5 text-[10px] text-muted">
         <Clock3 size={12} />
-        {t("library.offlineNote")} {DATASET_META.source}
+        {t("library.offlineNote")}
       </div>
     </div>
   );

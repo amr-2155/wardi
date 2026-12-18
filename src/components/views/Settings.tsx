@@ -298,9 +298,6 @@ export function SettingsView({ data }: { data: WardData }) {
                   <p className="text-[12px] font-bold text-ink">
                     {locale === "ar" ? r.nameAr : r.nameEn}
                   </p>
-                  <p className="text-[10px] leading-relaxed text-muted" dir="ltr">
-                    {r.source} · {t("settings.adhkarVoicesFree")}
-                  </p>
                 </div>
               </div>
             );
@@ -787,12 +784,6 @@ export function SettingsView({ data }: { data: WardData }) {
       <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-[10px] text-muted">
         <BookOpen size={12} className="text-gold-strong" />
         {t("settings.about")}
-      </p>
-
-      {/* CREDIT — the ayah positions on the mushaf pages come from an outside
-          dataset published under CC BY 4.0, which requires attribution. */}
-      <p className="mt-2 text-center text-[10px] leading-4 text-muted">
-        {t("settings.creditAyahMap")}
       </p>
     </div>
   );

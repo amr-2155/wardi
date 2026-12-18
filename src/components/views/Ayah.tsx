@@ -17,7 +17,6 @@ import { usePublishedTafsirSource } from "@/hooks/usePublishedTafsirSource";
 import { useTafsirGeneration } from "@/hooks/useTafsirGeneration";
 import type { QuranData } from "@/hooks/useQuran";
 import { getGlobalId, parseAyahRef, sha256Text } from "@/lib/quran/validate";
-import { DATASET_META } from "@/lib/quran/store";
 import { shareVerseCard } from "@/lib/shareCard";
 
 /** The app's own name is a brand, but it is spelled per language in the share text. */
@@ -369,18 +368,6 @@ export function AyahView({
           </div>
         </section>
       )}
-
-      {/* The source is a long Latin run inside an Arabic page. Without an
-          explicit LTR isolate the bidi algorithm flips the parentheses and
-          drags the source label to the wrong end of the line, and the
-          unbreakable URL overflows the phone width. So each Latin part gets
-          its own isolated line. */}
-      <div className="mt-6 space-y-1 text-center text-[10px] leading-5 text-muted">
-        <p>
-          {t("ayah.source")} <bdi dir="ltr">{DATASET_META.source}</bdi>
-        </p>
-        <bdi dir="ltr" className="block break-all">{DATASET_META.sourceUrl}</bdi>
-      </div>
 
       <ReciterSheet open={reciterOpen} onClose={() => setReciterOpen(false)} />
     </div>
