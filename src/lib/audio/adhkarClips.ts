@@ -46,12 +46,10 @@ const CLIPS: Record<string, { base: string; file: string; reciter: AdhkarClipRec
   "day-allahumma-aafini": { base: ALAFASY_BASE, file: "day-allahumma-aafini.mp3", reciter: "alafasy" },
   "day-hasbiyallah": { base: ALAFASY_BASE, file: "day-hasbiyallah.mp3", reciter: "alafasy" },
   "day-bismillah-amn": { base: ALAFASY_BASE, file: "day-bismillah-amn.mp3", reciter: "alafasy" },
-  "day-ya-hayyu": { base: ALAFASY_BASE, file: "day-ya-hayyu.mp3", reciter: "alafasy" },
   "day-lailaha-x10": { base: ALAFASY_BASE, file: "day-lailaha-x10.mp3", reciter: "alafasy" },
   "day-subhan-adad": { base: ALAFASY_BASE, file: "day-subhan-adad.mp3", reciter: "alafasy" },
   "day-ilman-nafian": { base: ALAFASY_BASE, file: "day-ilman-nafian.mp3", reciter: "alafasy" },
   "day-astaghfiru-100": { base: ALAFASY_BASE, file: "day-astaghfiru-100.mp3", reciter: "alafasy" },
-  "day-salli-10": { base: ALAFASY_BASE, file: "day-salli-10.mp3", reciter: "alafasy" },
   "day-amsayna": { base: ALAFASY_BASE, file: "day-amsayna.mp3", reciter: "alafasy" },
   "day-amsaytu-ashhiduka": { base: ALAFASY_BASE, file: "day-amsaytu-ashhiduka.mp3", reciter: "alafasy" },
   "day-ma-amsa": { base: ALAFASY_BASE, file: "day-ma-amsa.mp3", reciter: "alafasy" },
@@ -64,6 +62,7 @@ const CLIPS: Record<string, { base: string; file: string; reciter: AdhkarClipRec
   "sleep-bismika": { base: SHUWAYIR_BASE, file: "sleep-bismika.mp3", reciter: "shuwayir" },
   "sleep-aslamtu": { base: SHUWAYIR_BASE, file: "sleep-aslamtu.mp3", reciter: "shuwayir" },
 };
+
 
 
 
