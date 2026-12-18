@@ -26,6 +26,7 @@
 import { useSyncExternalStore } from "react";
 import type { DhikrAyahRef, DhikrItem } from "@/data/adhkar";
 import { hisnAudioUrl } from "@/lib/audio/hisnmuslim";
+import { shuwayirClipUrl } from "@/lib/audio/shuwayir";
 import { getReciterInfo, quranComProvider } from "@/lib/audio/quran-com";
 import type { AudioTrackQueue } from "@/lib/audio/types";
 import type { Locale } from "@/lib/locale";
@@ -107,7 +108,7 @@ export type AdhkarAudioStatus = "idle" | "loading" | "playing" | "paused" | "err
 export type AdhkarAudioError = "offline" | "failed" | null;
 
 /** Which of the two real sources a card plays from. */
-export type AdhkarAudioSource = "quran" | "hisn";
+export type AdhkarAudioSource = "quran" | "hisn" | "shuwayir";
 
 export type AdhkarAudioState = {
   /** Which dhikr the player belongs to, so another card cannot steal the UI. */
@@ -232,10 +233,10 @@ function silenceElement(): void {
  * reference, or a Hisn al-Muslim dhikr id. Everything else has no voice.
  */
 export function canPlayDhikr(item: DhikrItem): boolean {
-  /* Quran cards only. The Hisn al-Muslim recordings were a single fixed voice
-     that the reader asked to remove; until a second clearly-licensed voice per
-     dhikr exists, a hadith card shows no control instead of one voice. */
-  return (item.audio?.length ?? 0) > 0;
+  /* Quran cards play the chosen Quran.com reciter; a hadith card plays only a
+     clip that was cut from the Al-Shuway'ir chapter recording and verified, so
+     a card with neither stays silent rather than borrowing a wrong voice. */
+  return (item.audio?.length ?? 0) > 0 || shuwayirClipUrl(item.id) !== null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -323,7 +324,8 @@ async function start(item: DhikrItem, repeat = false): Promise<void> {
   silenceElement();
 
   const refs = item.audio ?? [];
-  const fromHisn = refs.length === 0;
+  const clip = refs.length === 0 ? shuwayirClipUrl(item.id) : null;
+  const fromHisn = refs.length === 0 && clip === null;
 
   if (fromHisn && typeof item.hisnId !== "number") {
     publish({ dhikrId: item.id, status: "error", error: "failed", source: null, reciterId: null });
@@ -335,7 +337,7 @@ async function start(item: DhikrItem, repeat = false): Promise<void> {
     dhikrId: item.id,
     status: "loading",
     error: null,
-    source: fromHisn ? "hisn" : "quran",
+    source: clip ? "shuwayir" : fromHisn ? "hisn" : "quran",
     reciterId,
     repeat,
     repetitions: 0,
@@ -347,7 +349,9 @@ async function start(item: DhikrItem, repeat = false): Promise<void> {
   }
 
   let urls: string[];
-  if (fromHisn) {
+  if (clip) {
+    urls = [clip];
+  } else if (fromHisn) {
     urls = [hisnAudioUrl(item.hisnId as number)];
   } else {
     try {
