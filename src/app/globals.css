@@ -225,17 +225,17 @@ input[type=number]{appearance:textfield}
 
 ::-webkit-scrollbar-thumb{background:var(--surface-2);border-radius:9999px}
 
-@keyframes fade-up{0%{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fade-up{0%{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
-@keyframes scale-in{0%{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+@keyframes scale-in{0%{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
 
-@keyframes sheet-up{0%{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
+@keyframes sheet-up{0%{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}
 
-@keyframes fade-slide-up{0%{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fade-slide-up{0%{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 @keyframes fade-in{0%{opacity:0}to{opacity:1}}
 
-@keyframes scale-in-soft{0%{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes scale-in-soft{0%{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 
 @keyframes float-up{0%{opacity:0;transform:translateY(0)scale(.7)}20%{opacity:.9}to{opacity:0;transform:translateY(-96px)scale(1.15)}}
 
@@ -295,11 +295,11 @@ input[type=number]{appearance:textfield}
 
 .animate-delay-6{animation-delay:.54s}
 
-@keyframes page-in{0%{opacity:0;transform:translate(38px)scale(.985)}to{opacity:1;transform:translate(0)scale(1)}}
+@keyframes page-in{0%{opacity:0;transform:translate(38px)scale(.985)}to{opacity:1;transform:none}}
 
-@keyframes page-in-rev{0%{opacity:0;transform:translate(-38px)scale(.985)}to{opacity:1;transform:translate(0)scale(1)}}
+@keyframes page-in-rev{0%{opacity:0;transform:translate(-38px)scale(.985)}to{opacity:1;transform:none}}
 
-@keyframes check-pop{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.12)}to{opacity:1;transform:scale(1)}}
+@keyframes check-pop{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.12)}to{opacity:1;transform:none}}
 
 @keyframes shimmer-line{0%{background-position:-120% 0}to{background-position:220% 0}}
 
@@ -307,9 +307,9 @@ input[type=number]{appearance:textfield}
 
 .animate-page-in-rev{animation:.32s cubic-bezier(.22,1,.36,1) both page-in-rev}
 
-@keyframes page-rise{0%{opacity:.35;transform:translateY(64px)scale(.985)}to{opacity:1;transform:translate(0)scale(1)}}
+@keyframes page-rise{0%{opacity:.35;transform:translateY(64px)scale(.985)}to{opacity:1;transform:none}}
 
-@keyframes page-drop{0%{opacity:.35;transform:translateY(-64px)scale(.985)}to{opacity:1;transform:translate(0)scale(1)}}
+@keyframes page-drop{0%{opacity:.35;transform:translateY(-64px)scale(.985)}to{opacity:1;transform:none}}
 
 .animate-page-rise{animation:.4s cubic-bezier(.22,1,.36,1) both page-rise}
 

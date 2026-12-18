@@ -102,23 +102,23 @@ jobs:
             "$BT/aapt2" dump badging "$APK" | head -3 | tee /tmp/badging.txt
           fi
           grep -q "package: name='com.wardi.new'" /tmp/badging.txt
-          grep -q "versionCode='3'" /tmp/badging.txt
-          grep -q "versionName='1.0.2'" /tmp/badging.txt
+          grep -q "versionCode='4'" /tmp/badging.txt
+          grep -q "versionName='1.0.3'" /tmp/badging.txt
 
       - name: Rename the APK
-        run: cp android/app/build/outputs/apk/release/app-release-unsigned.apk wardi-new-1.0.2-unsigned.apk
+        run: cp android/app/build/outputs/apk/release/app-release-unsigned.apk wardi-new-1.0.3-unsigned.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: wardi-new-1.0.1-unsigned
-          path: wardi-new-1.0.2-unsigned.apk
+          path: wardi-new-1.0.3-unsigned.apk
 
       - name: Attach the unsigned APK to a CI pre-release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: new-app-visual
-          name: Wardi New 1.0.2 (com.wardi.new) - new visual direction, trial
+          name: Wardi New 1.0.3 (com.wardi.new) - new visual direction, trial
           body: "Unsigned trial build of the new visual direction as a separate app: applicationId com.wardi.new, label «وردي جديد». Signed with its own key after the build, so it installs next to the installed Wardi and shares nothing with it."
           prerelease: true
-          files: wardi-new-1.0.2-unsigned.apk
+          files: wardi-new-1.0.3-unsigned.apk

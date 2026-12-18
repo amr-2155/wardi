@@ -2,7 +2,8 @@
 
 import { ArrowLeft, Minus, Plus, X } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
 import { useLocale } from "@/lib/locale";
 import { isInRange, parseNumberDraft, resolveNumberDraft } from "@/lib/numericInput";
@@ -228,9 +229,18 @@ children: ReactNode;
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useDialogA11y(open, onClose, panelRef);
+  /* Portalled to <body>. A sheet is `position: fixed`, and any ancestor that
+     keeps a transform (every screen root animates itself in with one) becomes
+     its containing block: the panel then measures from the bottom of the page
+     instead of the bottom of the screen, and its stacking context traps the
+     z-index under the tab bar. Rendering it as a direct child of body removes
+     both failure modes for every sheet at once. */
+  const [mounted, setMounted] = useState(false);
+  /* eslint-disable-next-line react-hooks/set-state-in-effect -- the portal target only exists on the client */
+  useEffect(() => setMounted(true), []);
 
-  if (!open) return null;
-  return (
+  if (!open || !mounted) return null;
+  return createPortal(
     <div className="fixed inset-0 z-50">
       {/* Presentational: the panel below is the control surface. A button here
           would put a focusable element behind the dialog for the focus trap to
@@ -259,7 +269,8 @@ children: ReactNode;
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
