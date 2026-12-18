@@ -12,6 +12,7 @@ import {
   useAdhkarAudio,
 } from "@/lib/adhkarAudio";
 import { useLocale } from "@/lib/locale";
+import { ADHKAR_CLIP_RECITERS, adhkarClip } from "@/lib/audio/adhkarClips";
 
 /**
  * The adhkar player.
@@ -50,7 +51,20 @@ export function DhikrAudio({
   const status = mine ? audio.status : "idle";
   /* Which source this card plays from — the live state if it owns the player,
      otherwise straight from the card's own references. */
-  const source = mine && audio.source ? audio.source : (item.audio ?? []).length > 0 ? "quran" : "hisn";
+  const clip = adhkarClip(item.id);
+  const source = mine && audio.source
+    ? audio.source
+    : clip
+      ? clip.reciter
+      : (item.audio ?? []).length > 0
+        ? "quran"
+        : "hisn";
+  const clipName =
+    source === "alafasy"
+      ? ADHKAR_CLIP_RECITERS.alafasy.nameAr
+      : source === "shuwayir"
+        ? ADHKAR_CLIP_RECITERS.shuwayir.nameAr
+        : t("adhkar.audioReciterHisn");
 
   const label =
     status === "playing"
@@ -108,7 +122,7 @@ export function DhikrAudio({
       ? mine && audio.reciterId
         ? adhkarReciters(locale).find((r) => r.id === audio.reciterId)?.name ?? ""
         : adhkarReciters(locale).find((r) => r.id === reciter)?.name ?? ""
-      : t("adhkar.audioReciterHisn");
+      : clipName;
 
   return (
     <div className="mt-3 rounded-2xl border border-line bg-surface px-3 py-3">
@@ -139,7 +153,7 @@ export function DhikrAudio({
           </>
         ) : (
           <span className="flex-1 truncate text-[11px] font-bold text-muted">
-            {t("adhkar.audioReciterLabel")}: {t("adhkar.audioReciterHisn")}
+            {t("adhkar.audioReciterLabel")}: {clipName}
           </span>
         )}
         {button}
@@ -157,7 +171,11 @@ export function DhikrAudio({
       )}
 
       <p className="mt-1 text-[10px] text-muted">
-        {source === "quran" ? t("adhkar.audioCredit") : t("adhkar.audioCreditHisn")}
+        {source === "quran"
+          ? t("adhkar.audioCredit")
+          : source === "alafasy"
+            ? t("adhkar.audioCreditAlafasy")
+            : t("adhkar.audioCreditShuwayir")}
       </p>
     </div>
   );
