@@ -129,6 +129,10 @@ export type AdhkarAudioState = {
   /** Seconds played of the current track and its length, for the progress bar. */
   position: number;
   duration: number;
+  /** While the whole adhkar ward is being read through: 1-based position and
+   *  the number of cards in the run. Null when no ward run is active. */
+  wardIndex: number | null;
+  wardTotal: number | null;
 };
 
 const IDLE: AdhkarAudioState = {
@@ -141,6 +145,8 @@ const IDLE: AdhkarAudioState = {
   repetitions: 0,
   position: 0,
   duration: 0,
+  wardIndex: null,
+  wardTotal: null,
 };
 
 let state: AdhkarAudioState = IDLE;
@@ -237,7 +243,7 @@ function wireNative(b: AdhkarNativeBridge): void {
       } else if (e.state === "error") {
         publish({ status: "error", error: "failed" });
       } else if (state.status !== "idle") {
-        publish({ status: "idle" });
+        if (!advanceWard()) publish({ status: "idle" });
       }
     })
     .catch(() => {
@@ -288,6 +294,24 @@ let queueIndex = 0;
 /** Bumped by every start/stop, so a late async result cannot hijack playback. */
 let session = 0;
 
+/** The ward run: the playable cards of one adhkar category, read in order. */
+let wardItems: DhikrItem[] | null = null;
+let wardAt = 0;
+
+/** Move to the next card of a running ward, or end the run. */
+function advanceWard(): boolean {
+  if (!wardItems) return false;
+  if (wardAt + 1 >= wardItems.length) {
+    wardItems = null;
+    publish({ wardIndex: null, wardTotal: null });
+    return false;
+  }
+  wardAt += 1;
+  publish({ wardIndex: wardAt + 1 });
+  void start(wardItems[wardAt], false);
+  return true;
+}
+
 const queueCache = new Map<string, AudioTrackQueue | null>();
 
 function element(): HTMLAudioElement {
@@ -330,6 +354,7 @@ function onEnded(): void {
       void playTrack();
       return;
     }
+    if (advanceWard()) return;
     publish({ status: "idle" });
     return;
   }
@@ -434,11 +459,35 @@ export function stopAdhkarAudio(): void {
 }
 
 /**
+ * Read the whole ward with one tap: every card that has a verified recording,
+ * in the order they are shown, in one voice. The run advances by itself when a
+ * card ends and reports its position so the screen can follow it.
+ */
+export function startWardAudio(items: DhikrItem[]): void {
+  const playable = items.filter(canPlayDhikr);
+  if (playable.length === 0) return;
+  wardItems = playable;
+  wardAt = 0;
+  publish({ wardIndex: 1, wardTotal: playable.length });
+  void start(playable[0], false);
+}
+
+export function stopWardAudio(): void {
+  wardItems = null;
+  publish({ wardIndex: null, wardTotal: null });
+  stopAdhkarAudio();
+}
+
+/**
  * One button for play / pause / resume. Switching to another dhikr always stops
  * the previous recording first, so the two can never be heard together.
  */
 export function toggleDhikrAudio(item: DhikrItem, repeat = false): void {
   if (!canPlayDhikr(item)) return;
+  if (wardItems) {
+    wardItems = null;
+    publish({ wardIndex: null, wardTotal: null });
+  }
 
   const sameDhikr = state.dhikrId === item.id;
 

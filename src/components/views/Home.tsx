@@ -278,7 +278,7 @@ export function HomeView({
     <div className="flex items-center justify-between gap-2 border-t border-line text-[11px] font-bold text-ink/78">
       <span className="flex items-center gap-1.5 py-3">
         <IconFlame size={13} className="text-primary" />
-        {numStr(data.streak)} {t("home.dayStreak")}
+        {t("home.readStreakLabel")} · {numStr(data.streak)}
         {data.shieldsLeft > 0 && (
           <span className="ms-1 flex items-center gap-0.5 text-[10px]">
             <IconShield size={11} />
@@ -911,6 +911,9 @@ export function HomeView({
             <IconFlame size={20} />
           </span>
           <span>
+            <span className="block text-[10px] font-bold text-muted">
+              {t("home.readStreakLabel")}
+            </span>
             <span className="block text-lg font-black">
               {numStr(data.streak)}
               <span className="ms-1 text-[11px] font-bold text-muted">{t("home.dayStreak")}</span>
