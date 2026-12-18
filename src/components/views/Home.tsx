@@ -242,7 +242,7 @@ export function HomeView({
   const quietMeta = (
     <div className="flex items-center justify-between gap-2 border-t border-line text-[11px] font-bold text-ink/65">
       <span className="flex items-center gap-1.5 py-3">
-        <IconFlame size={13} className="text-gold" />
+        <IconFlame size={13} className="text-primary" />
         {numStr(data.streak)} {t("home.dayStreak")}
         {data.shieldsLeft > 0 && (
           <span className="ms-1 flex items-center gap-0.5 text-[10px]">
@@ -280,7 +280,7 @@ export function HomeView({
       <header className="animate-rise-in flex items-start justify-between pb-4 pt-7">
         <div>
           <div className="flex items-center gap-1 text-[11px] text-ink/65">
-            <IconSparkle size={12} className="text-gold" />
+            <IconSparkle size={12} className="text-primary" />
             {t("home.welcome")}
           </div>
           <h1 className="mt-0.5 text-[27px] font-black tracking-tight text-ink">{t("nav.home")}</h1>
@@ -317,7 +317,7 @@ export function HomeView({
               aria-controls="carryover-body"
               className="flex min-h-12 w-full items-center gap-2 text-start"
             >
-              <IconAlert size={14} className="shrink-0 text-gold" />
+              <IconAlert size={14} className="shrink-0 text-primary" />
               <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5">
                 <span
                   className={`font-black leading-tight text-ink transition-[font-size] duration-300 ${
@@ -332,7 +332,7 @@ export function HomeView({
               </span>
               <IconChevronDown
                 size={18}
-                className={`shrink-0 text-gold transition-transform duration-300 ${
+                className={`shrink-0 text-primary transition-transform duration-300 ${
                   carryoverOpen ? "rotate-180" : ""
                 }`}
               />
@@ -522,7 +522,7 @@ export function HomeView({
             <p className="text-[11px] text-ink/65">{t("mushaf.wardFrom")}</p>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-[40px] font-black leading-none">{numStr(data.startPage)}</span>
-              <span aria-hidden className="text-[15px] leading-none text-gold">←</span>
+              <span aria-hidden className="text-[15px] leading-none text-primary">←</span>
               <span className="text-[40px] font-black leading-none text-ink/50">{numStr(data.endPage)}</span>
             </div>
           </div>
@@ -629,7 +629,7 @@ export function HomeView({
             </div>
           </div>
           {isLastTenNights(hijriNow) && (
-            <p className="mt-2.5 rounded-2xl bg-ink/10 px-3 py-2 text-center text-[11px] font-black text-gold">
+            <p className="mt-2.5 rounded-2xl bg-ink/10 px-3 py-2 text-center text-[11px] font-black text-primary">
               {t("home.ramadanLastTen")}
             </p>
           )}

@@ -294,7 +294,7 @@ function AdhkarHome({
           <button
             type="button"
             onClick={() => onOpenCategory(resumeCategory)}
-            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gold px-4 text-sm font-black text-primary-deep shadow-[0_6px_18px_-8px_var(--gold)] transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 text-sm font-black text-white shadow-[0_6px_18px_-8px_var(--primary)] transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <Play size={16} />
             <span className="truncate">
