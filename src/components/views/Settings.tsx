@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CalendarRange, Check, ChevronDown, Clock3, Database, Download, Music, Palette, Share2, Trash2, TrendingUp, Upload } from "lucide-react";
+import { Bell, BookOpen, CalendarRange, Check, ChevronDown, Clock3, Database, Download, Music, Palette, Share2, Trash2, TrendingUp, Upload, Volume2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { PrayerSettingsPanel } from "@/components/PrayerSettingsPanel";
 import { RemindersSettingsPanel } from "@/components/RemindersSettingsPanel";
@@ -223,11 +223,100 @@ export function SettingsView({ data }: { data: WardData }) {
       <h2 className="text-2xl font-black">{t("settings.title")}</h2>
 
       <SettingsSection
-        title={t("settings.secWard")}
-        subtitle={t("settings.subWard")}
-        icon={<BookOpen size={17} strokeWidth={2.4} />}
+        title={t("settings.secAudio")}
+        subtitle={t("settings.subAudio")}
+        icon={<Volume2 size={17} strokeWidth={2.4} />}
         defaultOpen
       >
+<SettingsGroup title={t("settings.audioCache.section")} icon={<Download size={15} strokeWidth={2.4} />}>
+        <Card className="p-4">
+          <div className="flex items-center gap-2 text-sm font-bold">
+            <Music size={16} className="text-gold-strong" />
+            {t("settings.audioCache.title")}
+          </div>
+          <p className="mt-1 text-[11px] leading-5 text-muted">
+            {t("settings.audioCache.desc")}
+          </p>
+          <p className="mt-2 text-xs font-black text-ink">
+            {audioStats.count === 0
+              ? t("settings.audioCache.empty")
+              : t("settings.audioCache.stats", {
+                  count: audioStats.count,
+                  size: (audioStats.bytes / 1048576).toFixed(1),
+                })}
+          </p>
+          {downloads.length > 0 && (
+            <div className="mt-3 space-y-1.5 border-t border-line pt-3">
+              <p className="text-[11px] font-black text-muted">
+                {t("settings.audioCache.downloads")}
+              </p>
+              {downloads.map((d) => (
+                <div
+                  key={d.number}
+                  className="flex items-center justify-between gap-2"
+                >
+                  <span className="text-xs font-bold">{d.name}</span>
+                  <span className="flex items-center gap-2 text-[11px] font-black text-gold-strong">
+                    {t("audio.downloadedSize", { size: d.sizeMb })}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveDownload(d.number)}
+                      aria-label={`${t("audio.deleteDownload")} ${d.name}`}
+                      title={t("audio.deleteDownload")}
+                      className="text-danger transition active:scale-95"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+          {audioStats.count > 0 && (
+            <button
+              type="button"
+              onClick={handleClearAudioCache}
+              className="mt-3 flex h-10 items-center gap-2 rounded-xl border border-danger/40 bg-danger-soft px-3 text-xs font-black text-danger transition active:scale-[0.98]"
+            >
+              <Trash2 size={14} />
+              {clearedAudio
+                ? t("settings.audioCache.cleared")
+                : t("settings.audioCache.clear")}
+            </button>
+          )}
+        </Card>
+      </SettingsGroup>
+<SettingsGroup title={t("settings.secAdhkarVoices")} icon={<Music size={15} strokeWidth={2.4} />}>
+        <Card className="space-y-2 p-4">
+          {(["alafasy", "shuwayir"] as const).map((id) => {
+            const r = ADHKAR_CLIP_RECITERS[id];
+            return (
+              <div key={id} className="flex items-start gap-2">
+                <Music size={14} className="mt-0.5 shrink-0 text-gold-strong" />
+                <div className="min-w-0">
+                  <p className="text-[12px] font-bold text-ink">
+                    {locale === "ar" ? r.nameAr : r.nameEn}
+                  </p>
+                  <p className="text-[10px] leading-relaxed text-muted" dir="ltr">
+                    {r.source} · {t("settings.adhkarVoicesFree")}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+          <p className="border-t border-line pt-2 text-[10.5px] leading-relaxed text-muted">
+            {t("settings.adhkarVoicesNote", { n: adhkarClipCount() })}
+          </p>
+        </Card>
+      </SettingsGroup>
+      </SettingsSection>
+
+      <SettingsSection
+        title={t("settings.secDisplay")}
+        subtitle={t("settings.subDisplay")}
+        icon={<Palette size={17} strokeWidth={2.4} />}
+      >
+<SettingsGroup title={t("settings.secWard")} icon={<BookOpen size={15} strokeWidth={2.4} />}>
       <Card className="space-y-4 p-4">
         <NumberField
           label={t("settings.lastPage")}
@@ -403,109 +492,8 @@ export function SettingsView({ data }: { data: WardData }) {
           inc: data.settings.increaseAmount,
         })}
       </p>
-      </SettingsSection>
-
-      {/* AUDIO CACHE (offline replay of recently played verses) */}
-      <SettingsSection
-        title={t("settings.audioCache.section")}
-        subtitle={t("settings.subAudioCache")}
-        icon={<Download size={17} strokeWidth={2.4} />}
-      >
-        <Card className="p-4">
-          <div className="flex items-center gap-2 text-sm font-bold">
-            <Music size={16} className="text-gold-strong" />
-            {t("settings.audioCache.title")}
-          </div>
-          <p className="mt-1 text-[11px] leading-5 text-muted">
-            {t("settings.audioCache.desc")}
-          </p>
-          <p className="mt-2 text-xs font-black text-ink">
-            {audioStats.count === 0
-              ? t("settings.audioCache.empty")
-              : t("settings.audioCache.stats", {
-                  count: audioStats.count,
-                  size: (audioStats.bytes / 1048576).toFixed(1),
-                })}
-          </p>
-          {downloads.length > 0 && (
-            <div className="mt-3 space-y-1.5 border-t border-line pt-3">
-              <p className="text-[11px] font-black text-muted">
-                {t("settings.audioCache.downloads")}
-              </p>
-              {downloads.map((d) => (
-                <div
-                  key={d.number}
-                  className="flex items-center justify-between gap-2"
-                >
-                  <span className="text-xs font-bold">{d.name}</span>
-                  <span className="flex items-center gap-2 text-[11px] font-black text-gold-strong">
-                    {t("audio.downloadedSize", { size: d.sizeMb })}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveDownload(d.number)}
-                      aria-label={`${t("audio.deleteDownload")} ${d.name}`}
-                      title={t("audio.deleteDownload")}
-                      className="text-danger transition active:scale-95"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-          {audioStats.count > 0 && (
-            <button
-              type="button"
-              onClick={handleClearAudioCache}
-              className="mt-3 flex h-10 items-center gap-2 rounded-xl border border-danger/40 bg-danger-soft px-3 text-xs font-black text-danger transition active:scale-[0.98]"
-            >
-              <Trash2 size={14} />
-              {clearedAudio
-                ? t("settings.audioCache.cleared")
-                : t("settings.audioCache.clear")}
-            </button>
-          )}
-        </Card>
-      </SettingsSection>
-
-      {/* ADHKAR VOICES — the recordings a hadith dhikr can play, credited the
-          way the adhan is: the reciter, the source, and the fact that the
-          distribution is free. Only cards with a verified clip play. */}
-      <SettingsSection
-        title={t("settings.secAdhkarVoices")}
-        subtitle={t("settings.subAdhkarVoices")}
-        icon={<Music size={17} strokeWidth={2.4} />}
-      >
-        <Card className="space-y-2 p-4">
-          {(["alafasy", "shuwayir"] as const).map((id) => {
-            const r = ADHKAR_CLIP_RECITERS[id];
-            return (
-              <div key={id} className="flex items-start gap-2">
-                <Music size={14} className="mt-0.5 shrink-0 text-gold-strong" />
-                <div className="min-w-0">
-                  <p className="text-[12px] font-bold text-ink">
-                    {locale === "ar" ? r.nameAr : r.nameEn}
-                  </p>
-                  <p className="text-[10px] leading-relaxed text-muted" dir="ltr">
-                    {r.source} · {t("settings.adhkarVoicesFree")}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-          <p className="border-t border-line pt-2 text-[10.5px] leading-relaxed text-muted">
-            {t("settings.adhkarVoicesNote", { n: adhkarClipCount() })}
-          </p>
-        </Card>
-      </SettingsSection>
-
-      {/* APPEARANCE + LANGUAGE */}
-      <SettingsSection
-        title={t("settings.secLook")}
-        subtitle={t("settings.subLook")}
-        icon={<Palette size={17} strokeWidth={2.4} />}
-      >
+      </SettingsGroup>
+<SettingsGroup title={t("settings.secLook")} icon={<Palette size={15} strokeWidth={2.4} />}>
         <Card className="p-4">
           <div className="mb-3 flex items-center gap-2 text-sm font-bold">
             <Palette size={16} className="text-gold-strong" />
@@ -602,25 +590,8 @@ export function SettingsView({ data }: { data: WardData }) {
             onChange={setLocale}
           />
         </Card>
-      </SettingsSection>
-
-      {/* PRAYER + REMINDERS — the persisted calculation method, madhab,
-          iqama offset, sounds and reminder toggles all live here. */}
-      <SettingsSection
-        title={t("settings.secPrayer")}
-        subtitle={t("settings.subPrayer")}
-        icon={<Clock3 size={17} strokeWidth={2.4} />}
-      >
-      <PrayerSettingsPanel />
-      <RemindersSettingsPanel data={data} />
-      </SettingsSection>
-
-      {/* DATA */}
-      <SettingsSection
-        title={t("settings.dataSection")}
-        subtitle={t("settings.subData")}
-        icon={<Database size={17} strokeWidth={2.4} />}
-      >
+      </SettingsGroup>
+<SettingsGroup title={t("settings.dataSection")} icon={<Database size={15} strokeWidth={2.4} />}>
         <Card className="space-y-3 p-4">
           <button
             type="button"
@@ -764,7 +735,20 @@ export function SettingsView({ data }: { data: WardData }) {
             <Trash2 size={16} /> {t("settings.deleteAll")}
           </button>
         </Card>
+      </SettingsGroup>
       </SettingsSection>
+
+      <SettingsSection
+        title={t("settings.secReminders")}
+        subtitle={t("settings.subReminders")}
+        icon={<Bell size={17} strokeWidth={2.4} />}
+      >
+<SettingsGroup title={t("settings.secPrayer")} icon={<Clock3 size={15} strokeWidth={2.4} />}>
+      <PrayerSettingsPanel />
+      <RemindersSettingsPanel data={data} />
+      </SettingsGroup>
+      </SettingsSection>
+
 
       <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-[10px] text-muted">
         <BookOpen size={12} className="text-gold-strong" />
@@ -872,5 +856,26 @@ function SettingsSection({
       </button>
       {open && <div className="mt-3 animate-fade-up">{children}</div>}
     </section>
+  );
+}
+
+/* A titled group inside a section: always open, one small heading. */
+function SettingsGroup({
+  title,
+  icon,
+  children,
+}: {
+  title: string;
+  icon?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="mt-4 first:mt-0">
+      <p className="mb-2 flex items-center gap-1.5 px-1 text-[11px] font-black text-muted">
+        {icon}
+        {title}
+      </p>
+      {children}
+    </div>
   );
 }
