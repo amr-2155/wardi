@@ -45,6 +45,9 @@ export default function Page() {
   /* Remembers whether the Mushaf was opened for the full mushaf or just
      today's ward, so the reader boots in the matching mode. */
   const [mushafMode, setMushafMode] = useState<ReaderMode>("ward");
+  /* Counts presses of the Library's plan row, so Settings can scroll to the
+     plan section each time it is asked for. */
+  const [planFocusSignal, setPlanFocusSignal] = useState(0);
   /* Where the memorisation plan sent him: the reader opens on that printed page
      with that ayah lit, then the target is cleared so a later open from Home
      behaves normally. */
@@ -244,6 +247,7 @@ export default function Page() {
                   }
                   if (v === "plan") {
                     setTab("settings");
+                    setPlanFocusSignal((n) => n + 1);
                     return;
                   }
                   if (v === "mushaf") {
@@ -264,7 +268,9 @@ export default function Page() {
                 openAudioSignal={openAudioSignal}
               />
             )}
-            {tab === "settings" && <SettingsView data={data} />}
+            {tab === "settings" && (
+              <SettingsView data={data} planFocusSignal={planFocusSignal} />
+            )}
             {/* The mini player follows playback across the tab screens; it
                 hides itself while the full player is on screen. */}
             {view === null && quranRoute === null && <MiniPlayer />}

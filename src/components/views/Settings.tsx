@@ -1,7 +1,7 @@
 "use client";
 
 import { Bell, BookOpen, CalendarRange, Check, ChevronDown, Clock3, Database, Download, Music, Palette, Share2, Trash2, TrendingUp, Upload, Volume2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PrayerSettingsPanel } from "@/components/PrayerSettingsPanel";
 import { RemindersSettingsPanel } from "@/components/RemindersSettingsPanel";
 import { Card, NumberField, SegmentControl } from "@/components/ui";
@@ -119,7 +119,15 @@ function listDownloadedSurahs(): { number: number; name: string; sizeMb: string 
   }));
 }
 
-export function SettingsView({ data }: { data: WardData }) {
+export function SettingsView({
+  data,
+  planFocusSignal = 0,
+}: {
+  data: WardData;
+  /* Bumped when the Library's plan row is pressed: the plan lives in this
+     screen, so arriving here must land on it instead of at the top. */
+  planFocusSignal?: number;
+}) {
   const { t, locale, setLocale } = useLocale();
   const [accent, setAccent] = useAccent();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -128,6 +136,11 @@ export function SettingsView({ data }: { data: WardData }) {
   /** A validated plan awaiting the user's explicit confirmation. */
   const [pending, setPending] = useState<ImportPlan | null>(null);
   const [audioStats, setAudioStats] = useState(() => audioCacheStats());
+  const planAnchorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (planFocusSignal <= 0) return;
+    planAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [planFocusSignal]);
   const [clearedAudio, setClearedAudio] = useState(false);
   /** Where the last export landed, or a failure flag. The Android WebView has
       no download handler, so the file is written natively there and this line
@@ -313,6 +326,9 @@ export function SettingsView({ data }: { data: WardData }) {
         title={t("settings.secDisplay")}
         subtitle={t("settings.subDisplay")}
         icon={<Palette size={17} strokeWidth={2.4} />}
+        /* The plan lives in this section, so arriving from the Library's plan
+           row opens it rather than leaving it folded. */
+        defaultOpen={planFocusSignal > 0}
       >
 <SettingsGroup title={t("settings.secWard")} icon={<BookOpen size={15} strokeWidth={2.4} />}>
       <Card className="space-y-4 p-4">
@@ -446,6 +462,7 @@ export function SettingsView({ data }: { data: WardData }) {
         </Card>
       </div>
 
+      <div ref={planAnchorRef} className="scroll-mt-3" aria-hidden />
       {/* PLAN — merged here from its own screen: the summary numbers already
           live in the ward cards above, so this is only the forward-looking
           part: the next increase and the 12-step schedule. */}
