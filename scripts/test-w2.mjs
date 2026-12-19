@@ -200,7 +200,7 @@ const FROZEN_HASHES = {
      `ward:v2:prayer:method-fix-1`, the one-time flag that stops the
      location-aware calculation-method default from re-running on every load.
      Same category/format discipline as every other key; covered by test-w1. */
-  "src/lib/userData.ts": "8eb61e3a4b9e8343", // re-pinned 2026-12-06 (registered the carry-over card open-state key as regenerable)
+  "src/lib/userData.ts": "bae7e6f92e4de27e", // re-pinned 2026-12-19 (registered the pre-sleep nudge dismissal key as user data: backup + delete-all now cover it)
   /* Re-pinned 2026-11-17: import validation follows the registry's declared
      format instead of demanding JSON from every key. Corrupt JSON is still
      rejected; only the intentionally-bare string preferences are exempt from
@@ -334,7 +334,7 @@ const FROZEN_HASHES = {
      reads juz + page of 604; the header's ayahs card became a descend button
      that starts the gradual walk, and the walk now moves by real elapsed time
      on five speeds (1 is the slowest; since round 41 level 2 is the default). */
-  "src/components/views/MushafReader.tsx": "e76190c810fefe50", // re-pinned 2026-12-07 (reader resumes on the page he stopped at; the resume card and its start-page landing are gone)
+  "src/components/views/MushafReader.tsx": "618295b00e9e225f", // re-pinned 2026-12-19 (header page/juz/hizb numbers print Latin digits like the footer and the rest of the app)
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for

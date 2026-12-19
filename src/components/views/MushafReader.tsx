@@ -707,8 +707,11 @@ export function MushafReaderView({
   initialAyah?: string | null;
 }) {
   const { t, locale } = useLocale();
-  const fmtN = (n: number | string) =>
-    locale === "ar" ? Number(n).toLocaleString("ar-EG", { useGrouping: false }) : String(n);
+  /* Latin digits in both languages, like every other number in the app (the
+     page footer already prints `String(page)`). Arabic-Indic digits here made
+     the header disagree with the footer of the same screen, and the reader
+     asked for page/juz/hizb numbers in English digits. */
+  const fmtN = (n: number | string) => String(n);
   /* An explicit target page (the memorisation plan's "open in the mushaf")
      starts the reader there instead of at the saved resume point. Seeded in the
      initializer rather than an effect, so the first paint is already right. */

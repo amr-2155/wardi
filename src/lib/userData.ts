@@ -71,6 +71,9 @@ export const USER_DATA_KEYS: readonly UserDataKey[] = [
      what a user must not lose. */
   { key: "ward:v2:hifz", category: "progress", format: "json" },
   { key: "ward:v2:after-prayer:v1", category: "daily", format: "json" },
+  /* The local day the pre-sleep nudge was dismissed (lib/bedtime.ts). A plain
+     day string, not JSON: it is written and compared as text. */
+  { key: "ward:v2:bedtime-dismissed:v1", category: "daily", format: "string" },
 
   // --- Dedications (user-written) ---
   { key: "ward:v2:dedications:v1", category: "journal", format: "json" },

@@ -198,7 +198,15 @@ export default function Page() {
         const routed = renderQuranRoute();
         if (routed) return routed;
         return (
-          <div key={`${tab}-${view ?? ""}`} className="screen-enter relative bg-bg text-ink">
+          <div className="relative bg-bg text-ink">
+            {/* The entry animation lives on this inner wrapper, never on the
+                element that holds the fixed chrome. A filled CSS animation
+                leaves a transform on its element, and a transformed ancestor
+                becomes the containing block for `position: fixed` children --
+                that is exactly how the bottom bar and the mini player ended up
+                parked at the end of the page instead of the bottom of the
+                screen. Fixed chrome therefore sits outside this div. */}
+            <div key={`${tab}-${view ?? ""}`} className="screen-enter">
             {/* The same star tile Home wears, at a whisper, so every tab reads
                 as one material. Home draws its own, richer, canvas. */}
             {tab !== "home" && (
@@ -271,8 +279,11 @@ export default function Page() {
             {tab === "settings" && (
               <SettingsView data={data} planFocusSignal={planFocusSignal} />
             )}
-            {/* The mini player follows playback across the tab screens; it
-                hides itself while the full player is on screen. */}
+            </div>
+            {/* Fixed chrome: outside the animated wrapper so it pins to the
+                viewport (see the note above). The mini player follows playback
+                across the tab screens; it hides itself while the full player is
+                on screen. */}
             {view === null && quranRoute === null && <MiniPlayer />}
             <BottomNav active={tab} onChange={setTab} onDark={tab === "home"} />
             <TadabburSheet

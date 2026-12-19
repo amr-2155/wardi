@@ -4,6 +4,7 @@ import { Bell, ChevronDown, MapPin, Moon, Sun, Volume2, VolumeX, X } from "lucid
 import { useEffect, useState } from "react";
 import { usePrayer, type PrayerAlert } from "@/components/providers/PrayerProvider";
 import { useLocale } from "@/lib/locale";
+import { nearestPlace } from "@/lib/places";
 import {
   formatTime,
   humanizeDuration,
@@ -39,6 +40,9 @@ export function PrayerBar() {
   const open = userOpen || !!alert;
 
   const arabicDigits = locale === "ar";
+
+  const near = nearestPlace(coords.latitude, coords.longitude);
+  const placeName = near ? (locale === "ar" ? near.place.ar : near.place.en) : null;
 
   const toggleOpen = () => {
     if (alert) {
@@ -198,7 +202,15 @@ export function PrayerBar() {
                 className="mb-2 flex min-h-12 w-full items-center gap-1.5 rounded-xl bg-surface-2 px-3 text-xs font-bold text-muted transition active:scale-[0.99]"
               >
                 <MapPin size={12} className="text-gold-strong" />
-                <span className="tabular-nums" dir="ltr">
+                {/* A place, not a coordinate pair: the numbers alone never told
+                    the reader which city these times belong to. The nearest
+                    listed city wins; with nothing close enough the row says so
+                    rather than inventing a name. */}
+                <span className="truncate font-black text-ink">
+                  {placeName ??
+                    (locationStatus === "ok" ? t("prayer.locCurrent") : t("prayer.locUnknown"))}
+                </span>
+                <span className="tabular-nums text-[10px] text-muted" dir="ltr">
                   {coords.latitude.toFixed(2)}, {coords.longitude.toFixed(2)}
                 </span>
                 {locationStatus === "loading" && (

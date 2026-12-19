@@ -230,6 +230,7 @@ const SEED = {
   "ward:v2:dhikr-feedback:v1": JSON.stringify({ sound: true, haptics: false }),
   "ward:v2:freezes:v1": JSON.stringify({ used: 2 }),
   "ward:v2:after-prayer:v1": JSON.stringify({ date: "2026-01-01", done: true }),
+  "ward:v2:bedtime-dismissed:v1": "2026-01-01",
   "ward:v2:dedications:v1": JSON.stringify([{ id: "d1", text: "n" }]),
   "ward:v2:dhikr-voice:v1": "ar-SA-language",
   "ward:v2:prayer": JSON.stringify({ enabled: true }),

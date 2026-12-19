@@ -613,7 +613,9 @@ async function main() {
     if (boot) addRawKeys("home(attr)", boot.rawAttrKeys);
     const bootOk =
       !!boot &&
-      boot.navLabels.length >= 5 &&
+      /* Four tabs since the new visual direction: History and Khatma merged
+         into Progress, and the plan moved into Settings. */
+      boot.navLabels.length >= 4 &&
       boot.textLen > 40 &&
       !stillLoading &&
       boot.activeNav === 0 &&
@@ -633,7 +635,33 @@ async function main() {
     /* CHECK 2 — every bottom-nav tab renders cleanly                    */
     /* ================================================================ */
     phase = "check2-tabs";
-    const TAB_IDS = ["home", "history", "library", "khatma", "settings"];
+    /* The bottom bar is `position: fixed`, so it must sit inside the viewport
+       on every tab without scrolling. It is probed at scrollTop 0 on purpose:
+       a bar that only appears at the end of the page is the exact defect this
+       check exists to catch (a transformed ancestor became its containing
+       block, and the bar parked itself under the content instead). */
+    const navInView = async () => {
+      const raw = await cdp.evaluate(`(() => {
+        window.scrollTo(0, 0);
+        const n = document.querySelector("nav");
+        if (!n) return JSON.stringify({ found: false });
+        const r = n.getBoundingClientRect();
+        return JSON.stringify({
+          found: true,
+          top: Math.round(r.top),
+          bottom: Math.round(r.bottom),
+          height: Math.round(r.height),
+          vh: window.innerHeight,
+          inView: r.height > 0 && r.top >= -1 && r.bottom <= window.innerHeight + 1,
+        });
+      })()`);
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return { found: false };
+      }
+    };
+    const TAB_IDS = ["home", "progress", "library", "settings"];
     const tabProblems = [];
     const tabReport = [];
     for (let i = 0; i < TAB_IDS.length; i++) {
@@ -641,10 +669,19 @@ async function main() {
       await clickNav(cdp, i);
       await sleep(900);
       const snap = await snapshot(cdp);
+      const nav = await navInView();
+      tabReport.push(
+        `${TAB_IDS[i]}=${snap.textLen}ch/active=${snap.activeNav}/nav=${nav.found ? `${nav.top}-${nav.bottom} of ${nav.vh}` : "missing"}`
+      );
+      if (!nav.found) tabProblems.push(`${TAB_IDS[i]} has no bottom nav`);
+      else if (!nav.inView)
+        tabProblems.push(
+          `${TAB_IDS[i]} bottom nav is outside the viewport at scrollTop 0 (${nav.top}-${nav.bottom} of ${nav.vh})`
+        );
       const newErrors = consoleErrors.length + exceptions.length - errorsBefore;
       addRawKeys(`tab:${TAB_IDS[i]}`, snap.rawKeys);
       addRawKeys(`tab:${TAB_IDS[i]}(attr)`, snap.rawAttrKeys);
-      tabReport.push(`${TAB_IDS[i]}=${snap.textLen}ch/active=${snap.activeNav}/newErrors=${newErrors}`);
+      if (newErrors > 0) tabReport.push(`${TAB_IDS[i]} newErrors=${newErrors}`);
       if (snap.textLen < 40) tabProblems.push(`${TAB_IDS[i]} rendered <40 chars`);
       if (newErrors > 0) tabProblems.push(`${TAB_IDS[i]} produced ${newErrors} console error(s)/exception(s)`);
       if (snap.activeNav !== i) tabProblems.push(`${TAB_IDS[i]} click did not mark the tab active`);
@@ -655,7 +692,7 @@ async function main() {
     }
     record(
       2,
-      "all five bottom-nav tabs render with no console error",
+      "all four bottom-nav tabs render with the bar pinned in view and no console error",
       tabProblems.length === 0,
       `${tabReport.join(", ")}${tabProblems.length ? `\n      problems: ${tabProblems.join("; ")}` : ""}`,
     );
@@ -799,8 +836,19 @@ async function main() {
     /* CHECK 5 — language switch flips dir and visible text              */
     /* ================================================================ */
     phase = "check5-language";
-    await clickNav(cdp, 4); // settings
+    await clickNav(cdp, 3); // settings
     await sleep(900);
+    /* Settings is a stack of collapsible groups now; the language buttons sit
+       inside the display group, which starts closed. Open it before looking. */
+    await cdp.evaluate(`(() => {
+      const btn = Array.from(document.querySelectorAll("button")).find((b) => {
+        const t = (b.innerText || "").trim();
+        return t.startsWith("العرض") || t.startsWith("Display");
+      });
+      if (btn) { btn.click(); return "clicked"; }
+      return "no-section";
+    })()`);
+    await sleep(700);
     /* Normalise the starting language first. The app follows
        navigator.language, so a fresh profile on an English host boots in
        English; without this reset the "switch to English" assertion is
@@ -910,11 +958,26 @@ async function main() {
     await cdp.send("Page.navigate", { url: baseUrl });
     const boot375 = await waitForBoot(cdp, BUDGET);
     await shot(cdp, "375x667-01-home");
-    for (let i = 1; i < 5; i++) {
+    const narrowProblems = [];
+    for (let i = 1; i < 4; i++) {
       await clickNav(cdp, i);
       await sleep(700);
+      const nav = await navInView();
+      if (!nav.found) narrowProblems.push(`${TAB_IDS[i]}: no bottom nav`);
+      else if (!nav.inView)
+        narrowProblems.push(
+          `${TAB_IDS[i]}: bar outside the viewport (${nav.top}-${nav.bottom} of ${nav.vh})`,
+        );
       await shot(cdp, `375x667-02-tab-${i}-${TAB_IDS[i]}`);
     }
+    /* The narrow viewport is where a bar that only follows the document shows
+       up first: less content fits, so the end of the page is further away. */
+    record(
+      9,
+      "the bottom bar stays pinned at 375x667 on every tab",
+      narrowProblems.length === 0,
+      narrowProblems.length ? narrowProblems.join("; ") : "bar inside the viewport on progress, library and settings",
+    );
     log(`      375x667 boot: textLen=${boot375?.textLen} navCount=${boot375?.navLabels.length}`);
 
     /* ================================================================ */
