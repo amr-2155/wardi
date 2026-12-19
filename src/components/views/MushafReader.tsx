@@ -30,7 +30,7 @@ import {
   X,
   PlayCircle,
 } from "lucide-react";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
@@ -384,61 +384,19 @@ const SIZE_ORDER: MushafFitId[] = ["cozy", "page", "width", "auto", "full"];
    level scales it (level 1 → about half a minute per page). */
 const WALK_PAGE_SECONDS_AT_MAX = 4.5; /* 4.5 s per page at speed 1: level 1 ≈ 180 s, default level 2 ≈ 120 s */
 
+/* Continuous scroll: the printed pages stack one under another and the reader
+   scrolls through them instead of flipping. The container is sized for the
+   whole ward (so the scrollbar is honest) but only this many pages either side
+   of the visible one are ever mounted. */
+const SCROLL_KEEP_BEFORE = 2;
+const SCROLL_KEEP_AFTER = 3;
+
 type TouchPoint = { clientX: number; clientY: number };
 
 /* Module scope (not per-render): stable identity for gesture callbacks. */
 function touchDist(a: TouchPoint, b: TouchPoint): number {
   return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 }
-
-/* One ribbon slot in the gradual walk. memo'd on primitive props only: while
-   the walk runs the parent re-renders on every committed page, but the slot
-   imgs must stay untouched (their `src` is swapped imperatively in the walk
-   interval in perfect sync with the ribbon transform). */
-const WalkPage = memo(function WalkPage({
-  src,
-  boxW,
-  boxH,
-  placeLeft,
-  placeTop,
-  imgW,
-  imgH,
-  imgRef,
-}: {
-  src: number;
-  boxW: number;
-  boxH: number;
-  placeLeft: number;
-  placeTop: number;
-  imgW: number;
-  imgH: number;
-  imgRef: React.RefObject<HTMLImageElement | null>;
-}) {
-  return (
-    <div className="absolute left-0 overflow-hidden" style={{ width: boxW, height: boxH, top: 0 }}>
-      <Image
-        ref={imgRef}
-        src={`/quran/pages/${src}.webp`}
-        alt=""
-        width={1024}
-        height={1656}
-        unoptimized
-        draggable={false}
-        decoding="async"
-        className="mushaf-glyphs pointer-events-none select-none"
-        style={{
-          position: "absolute",
-          left: placeLeft,
-          top: placeTop,
-          width: imgW,
-          height: imgH,
-          maxWidth: "none",
-          maxHeight: "none",
-        }}
-      />
-    </div>
-  );
-});
 
 function clampValue(v: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, v));
@@ -834,31 +792,39 @@ export function MushafReaderView({
   const [forwardNav, setForwardNav] = useState(true);
   /* Vertical page transition used by the guided down/up buttons. */
   const [flowDir, setFlowDir] = useState<null | "down" | "up">(null);
-  /* Gradual walk: while non-null the arrows roll the mushaf continuously.
-     The ribbon holds two fixed slots whose imgs are swapped directly in the
-     interval (DOM-only) so commits stay flicker-free. */
+  /* Continuous scroll (Amr, 2026-12-19: "I want the pages to run into each
+     other, ayahs under ayahs"): the descend arrows open a surface where the
+     printed pages stack one under another, so reading flows on instead of
+     flipping page by page. walkDir keeps its old meaning as the running
+     direction (1 = hands-free descent, -1 = opened upward) and is null
+     whenever the reader is back on a single page. */
   const [walkDir, setWalkDir] = useState<null | 1 | -1>(null);
-  const [walkPair, setWalkPair] = useState<{ a: number; b: number } | null>(null);
-  /* Frozen box metrics for the ribbon: captured at walk start so glyph-driven
-     recomputes of `fit` (every committed page) never resize/re-render the two
-     slots mid-walk. */
-  const [walkFit, setWalkFit] = useState<{
-    w: number;
-    h: number;
-    placeLeft: number;
-    placeTop: number;
-    imgW: number;
-    imgH: number;
-  } | null>(null);
-  const walkRef = useRef<HTMLDivElement | null>(null);
-  const walkARef = useRef<HTMLImageElement | null>(null);
-  const walkBRef = useRef<HTMLImageElement | null>(null);
-  /* Stops a running walk; defined early because touch/pause handlers use it. */
+  const [scrollMode, setScrollMode] = useState(false);
+  const [scrollAuto, setScrollAuto] = useState(false);
+  /* Which pages are mounted around the visible one. */
+  const [scrollWin, setScrollWin] = useState<{ first: number; last: number } | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  /* Page to land on when the surface mounts. Held in a ref, not in the effect
+     deps, so a committed page or a re-measured stage never yanks the reader
+     back to where the scroll started. */
+  const scrollAnchor = useRef<number | null>(null);
+  const scrollTouch = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  /* The hands-free glide's frame handle (see startAutoScroll). */
+  const autoRaf = useRef(0);
+  const scrollLongPress = useRef<number | null>(null);
+  /* Leaves the continuous scroll; defined early because the single-page
+     surface's touch handlers call it. */
   const endWalk = useCallback(() => {
     setWalkDir(null);
-    setWalkPair(null);
-    setWalkFit(null);
+    setScrollMode(false);
+    setScrollAuto(false);
+    setScrollWin(null);
     setFlowDir(null);
+    scrollAnchor.current = null;
+    if (autoRaf.current) {
+      window.cancelAnimationFrame(autoRaf.current);
+      autoRaf.current = 0;
+    }
   }, []);
   const [imgError, setImgError] = useState(false);
   const [imgRetryKey, setImgRetryKey] = useState(0);
@@ -1720,6 +1686,14 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
       setGlyph(precomputedGlyph(clamped) ?? glyphCache.get(clamped) ?? null);
       setImgError(false);
       if (!keepZoom) resetZoom(false);
+      /* Any explicit jump (a bookmark, the jump sheet, the page arrows) means
+         the reader wants that single page, so the continuous scroll closes. */
+      if (!silent && scrollMode) {
+        setScrollMode(false);
+        setScrollAuto(false);
+        setScrollWin(null);
+        setWalkDir(null);
+      }
       if (!silent) {
         showPill(
           clamped,
@@ -1731,7 +1705,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
         );
       }
     },
-    [range.start, range.end, rangeTotal, resetZoom, showPill, isQuranMode, glyphCache],
+    [range.start, range.end, rangeTotal, resetZoom, showPill, isQuranMode, glyphCache, scrollMode],
   );
 
   /* Step to the neighbouring ayah anywhere in the mushaf, turning the page when
@@ -2459,9 +2433,163 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
      chosen speed, committing each page silently (session bookkeeping) so
      progress stays correct. Tapping again on the same arrow, tapping the
      sheet, or any other navigation stops the walk on the current page. */
+  /* ── Continuous scroll ───────────────────────────────────
+     The descend arrows used to roll a two-slot ribbon page by page. Amr asked
+     for the printed pages to run into each other instead ("ayahs under
+     ayahs"), so the same arrows now open one tall scroll surface: every page
+     is the full reading width and sits directly under the one before it. */
+  const scrollPage = useMemo(() => {
+    if (!area) return null;
+    const w = Math.max(1, Math.floor(area.w));
+    const h = Math.max(1, Math.round((w * PAGE_H) / PAGE_W));
+    const count = range.end - range.start + 1;
+    return { w, h, count, total: count * h };
+  }, [area, range.start, range.end]);
+
+  /* Land on the reading page once, when the surface opens. The anchor lives in
+     a ref so a committed page, a toast or a re-measured stage never pulls the
+     reader back to the top. */
+  useEffect(() => {
+    if (!scrollMode || !scrollPage) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    const want = scrollAnchor.current;
+    if (want !== null) {
+      scrollAnchor.current = null;
+      el.scrollTop = Math.max(0, (want - range.start) * scrollPage.h);
+    }
+    const idx = Math.max(0, (pageRef.current ?? range.start) - range.start);
+    const first = clampPage(range.start + idx - SCROLL_KEEP_BEFORE, range.start, range.end);
+    const last = clampPage(range.start + idx + SCROLL_KEEP_AFTER, range.start, range.end);
+    setScrollWin({ first, last });
+    /* eslint-disable-next-line react-hooks/exhaustive-deps -- the anchor is the
+       page the scroll opened on; committed pages must not re-anchor it. */
+  }, [scrollMode, scrollPage, range.start, range.end]);
+
+  /* Scrolling is the navigation: the page whose top is under the reader's eye
+     becomes the current page (silently, so no page-turn pill), and the mounted
+     window follows it. */
+  const onScrollSurface = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el || !scrollPage) return;
+    const eye = el.scrollTop + Math.min(el.clientHeight, scrollPage.h) * 0.35;
+    const cur = clampPage(range.start + Math.floor(eye / scrollPage.h), range.start, range.end);
+    const first = clampPage(cur - SCROLL_KEEP_BEFORE, range.start, range.end);
+    const last = clampPage(cur + SCROLL_KEEP_AFTER, range.start, range.end);
+    setScrollWin((prev) =>
+      prev && prev.first === first && prev.last === last ? prev : { first, last },
+    );
+    if (cur !== pageRef.current) goTo(cur, undefined, true);
+  }, [scrollPage, range.start, range.end, goTo]);
+
+  const clearScrollLongPress = useCallback(() => {
+    if (scrollLongPress.current !== null) {
+      window.clearTimeout(scrollLongPress.current);
+      scrollLongPress.current = null;
+    }
+  }, []);
+  useEffect(() => clearScrollLongPress, [clearScrollLongPress]);
+
+  /* One touch: a tap toggles the tools exactly like the single page, a hold
+     opens the ayah list of the page in view, and any touch pauses the
+     hands-free descent. */
+  const onScrollTouchStart = useCallback(
+    (e: React.TouchEvent) => {
+      if (autoRaf.current) stopAutoScroll();
+      clearScrollLongPress();
+      const t = e.touches[0];
+      scrollTouch.current = t ? { x: t.clientX, y: t.clientY, moved: false } : null;
+      if (!t) return;
+      scrollLongPress.current = window.setTimeout(() => {
+        scrollLongPress.current = null;
+        scrollTouch.current = null;
+        setAyahsOpen(true);
+      }, LONG_PRESS_MS);
+    },
+    [scrollAuto, clearScrollLongPress],
+  );
+
+  const onScrollTouchMove = useCallback(
+    (e: React.TouchEvent) => {
+      const s0 = scrollTouch.current;
+      const t = e.touches[0];
+      if (!s0 || !t) return;
+      if (Math.hypot(t.clientX - s0.x, t.clientY - s0.y) > TAP_SLOP_PX) {
+        s0.moved = true;
+        clearScrollLongPress();
+      }
+    },
+    [clearScrollLongPress],
+  );
+
+  const onScrollTouchEnd = useCallback(() => {
+    const s0 = scrollTouch.current;
+    scrollTouch.current = null;
+    clearScrollLongPress();
+    if (!s0 || s0.moved) return;
+    if (chrome) hideChrome();
+    else showChrome();
+  }, [chrome, hideChrome, showChrome, clearScrollLongPress]);
+
+  /* Hands-free descent: the surface glides at the chosen speed, so the old
+     descent still reads itself — it just does it smoothly instead of a page per
+     step. The loop lives in refs, not in an effect: a re-render (a toast, the
+     chrome timer, a committed page) must never restart or reset the glide. */
+  const autoLast = useRef(0);
+  const autoPos = useRef(0);
+  const speedRef = useRef(scrollSpeed);
+  useEffect(() => {
+    speedRef.current = scrollSpeed;
+  }, [scrollSpeed]);
+
+  const stopAutoScroll = useCallback(() => {
+    if (autoRaf.current) {
+      window.cancelAnimationFrame(autoRaf.current);
+      autoRaf.current = 0;
+    }
+    setScrollAuto(false);
+  }, []);
+
+  const startAutoScroll = useCallback(() => {
+    if (autoRaf.current) return;
+    const step = () => {
+      autoRaf.current = 0;
+      const el = scrollRef.current;
+      if (!el) return;
+      const count = Math.max(1, range.end - range.start + 1);
+      const pageH = el.scrollHeight / count;
+      const pxPerSec =
+        (pageH / WALK_PAGE_SECONDS_AT_MAX) * Math.max(MIN_SCROLL_SPEED, speedRef.current);
+      const max = el.scrollHeight - el.clientHeight;
+      const now = performance.now();
+      const dt = Math.min(0.06, Math.max(0, (now - autoLast.current) / 1000));
+      autoLast.current = now;
+      if (max <= 0 || el.scrollTop >= max - 0.5) {
+        stopAutoScroll();
+        showToast(t("mushaf.flowEnd"));
+        return;
+      }
+      /* Carry the position as a float: a scroll container snaps scrollTop to
+         whole pixels, so adding a fraction each frame would round back to the
+         same place and the page would never move. */
+      autoPos.current = Math.min(max, Math.max(el.scrollTop, autoPos.current) + pxPerSec * dt);
+      el.scrollTop = autoPos.current;
+      autoRaf.current = window.requestAnimationFrame(step);
+    };
+    autoLast.current = performance.now();
+    autoPos.current = scrollRef.current ? scrollRef.current.scrollTop : 0;
+    autoRaf.current = window.requestAnimationFrame(step);
+    setScrollAuto(true);
+  }, [range.start, range.end, showToast, t, stopAutoScroll]);
+
+  /* Leaving the reader must not leave the glide running. */
+  useEffect(() => () => {
+    if (autoRaf.current) window.cancelAnimationFrame(autoRaf.current);
+  }, []);
+
   const startWalk = useCallback(
     (dir: 1 | -1) => {
-      if (page === null || !area || !fit) return;
+      if (page === null || !area) return;
       if (walkDir === dir) {
         endWalk();
         return;
@@ -2474,95 +2602,20 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
         showToast(t("mushaf.flowStart"));
         return;
       }
-      // First plain press on a direction starts the walk. Changing direction
-      // while walking remounts the ribbon (keyed below) with new slot pages.
-      /* The ribbon shows the WHOLE printed page, not the glyph-box fit the
-         still view uses. A glyph-box fit draws the page larger than its box
-         and hangs it over the edges; stacking two of those made one page's
-         overflowing lines sit on the next page. Fitting the page itself makes
-         one slot exactly one page: nothing to crop, nothing to overlap. */
-      const ribbon = fitGlyph(area, "page", null, 0);
-      setWalkFit({
-        w: ribbon.w,
-        h: ribbon.h,
-        placeLeft: ribbon.placeLeft,
-        placeTop: ribbon.placeTop,
-        imgW: ribbon.imgW,
-        imgH: ribbon.imgH,
-      });
-      setWalkPair(dir === 1 ? { a: page, b: page + 1 } : { a: page - 1, b: page });
+      /* Opening upward lands one page earlier, so the press shows the text
+         just before where the reader was. */
+      const at = dir === 1 ? page : Math.max(range.start, page - 1);
+      if (at !== page) goTo(at, undefined, true);
+      scrollAnchor.current = at;
+      setScrollWin(null);
+      setScrollMode(true);
       setWalkDir(dir);
+      /* Down = hands-free descent at the saved speed; up = free scrolling. */
+      if (dir === 1) startAutoScroll();
+      showToast(t("mushaf.scrollModeHint"));
     },
-    [page, area, fit, walkDir, range.end, range.start, showToast, t, endWalk],
+    [page, area, walkDir, range.start, range.end, showToast, t, endWalk, goTo],
   );
-
-  /* The walk ticker: glides the ribbon by real elapsed time, so the descent is
-     frame-smooth instead of a 60 ms step. Each time the ribbon has shifted a
-     full page it commits that page (silent goTo for session/progress) and
-     advances the two slot imgs imperatively — in the same frame as the
-     transform wrap — so commits are seamless. */
-  useEffect(() => {
-    if (walkDir === null || !area || !walkFit) return;
-    const holder = walkRef.current;
-    if (!holder) return;
-    const dir = walkDir;
-    /* One page of the ribbon is the DRAWN page (imgH), not the fitted glyph
-       box: in every fit except "page" the image is drawn larger than its box
-       and hangs over the edges, so sliding by the box height stacked one
-       page's overflowing lines on top of the next page's. */
-    const ah = walkFit.imgH;
-    /* Pixels per second for this level: level 1 is about half a minute per
-       page, level 5 a quick roll. */
-    const pxPerSec =
-      (ah / WALK_PAGE_SECONDS_AT_MAX) * Math.max(MIN_SCROLL_SPEED, scrollSpeed);
-    let offset = 0;
-    let last = performance.now();
-    let raf = 0;
-    let stopped = false;
-    const tick = (now: number) => {
-      if (stopped) return;
-      /* Cap the step so a backgrounded tab cannot jump half a page on return. */
-      const dt = Math.min(0.06, Math.max(0, (now - last) / 1000));
-      last = now;
-      offset += pxPerSec * dt;
-      if (offset >= ah) {
-        const curP = pageRef.current;
-        if (dir === 1) {
-          if (curP === null || curP >= range.end) {
-            stopped = true;
-            endWalk();
-            showToast(t("mushaf.flowEnd"));
-            return;
-          }
-          const nxt = curP + 1;
-          if (walkARef.current) walkARef.current.src = `/quran/pages/${nxt}.webp`;
-          if (walkBRef.current)
-            walkBRef.current.src = `/quran/pages/${Math.min(nxt + 1, range.end)}.webp`;
-          goTo(nxt, undefined, true);
-        } else {
-          if (curP === null || curP <= range.start) {
-            stopped = true;
-            endWalk();
-            showToast(t("mushaf.flowEnd"));
-            return;
-          }
-          const nxt = curP - 1;
-          if (walkBRef.current) walkBRef.current.src = `/quran/pages/${nxt}.webp`;
-          if (walkARef.current)
-            walkARef.current.src = `/quran/pages/${Math.max(nxt - 1, range.start)}.webp`;
-          goTo(nxt, undefined, true);
-        }
-        offset -= ah;
-      }
-      holder.style.transform = `translate3d(0, ${dir === 1 ? -offset : offset}px, 0)`;
-      raf = window.requestAnimationFrame(tick);
-    };
-    raf = window.requestAnimationFrame(tick);
-    return () => {
-      stopped = true;
-      window.cancelAnimationFrame(raf);
-    };
-  }, [walkDir, area, walkFit, scrollSpeed, range.end, range.start, showToast, t, goTo, endWalk]);
 
   const flowDown = useCallback(() => {
     if (page === null || !area) return;
@@ -2968,12 +3021,12 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
           label: t("mushaf.flowDown"),
           short: t("mushaf.descendShort"),
           icon:
-            walkDir === 1 ? (
+            walkDir === 1 && scrollAuto ? (
               <Pause size={15} strokeWidth={2.4} />
             ) : (
               <ChevronDown size={15} strokeWidth={2.4} />
             ),
-          active: walkDir === 1,
+          active: walkDir !== null,
           onClick: () => flowDown(),
         },
         {
@@ -3199,8 +3252,9 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
         )}
 
         {/* SCROLL SPEED — visible choices for the descend button (round 41);
-            shown only while the descend walk is running (Amr, 1.5.22) */}
-        {walkDir === 1 && (
+            shown while the continuous scroll is open (Amr, 1.5.22), where a
+            press sets the hands-free pace. */}
+        {scrollMode && (
         <div
           className={`mb-1 flex items-center gap-1 px-3 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
           aria-hidden={!chrome}
@@ -3221,7 +3275,11 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                 type="button"
                 aria-pressed={on}
                 aria-label={`${t("mushaf.speedTitle")} ${level}`}
-                onClick={() => setSpeed(value)}
+                onClick={() => {
+                  setSpeed(value);
+                  speedRef.current = value;
+                  startAutoScroll();
+                }}
                 className="flex h-6 flex-1 items-center justify-center rounded-[8px] text-[11px] font-black leading-none transition active:scale-[0.97]"
                 style={{
                   background: on
@@ -3259,6 +3317,52 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               style={{ background: "rgba(242,239,228,0.08)" }}
               aria-hidden
             />
+          </div>
+        ) : scrollMode && scrollPage ? (
+          /* Continuous scroll: pages one under another, the whole ward sized
+             once, only the pages around the reader mounted. */
+          <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+            <div
+              ref={scrollRef}
+              onScroll={onScrollSurface}
+              onTouchStart={onScrollTouchStart}
+              onTouchMove={onScrollTouchMove}
+              onTouchEnd={onScrollTouchEnd}
+              onTouchCancel={onScrollTouchEnd}
+              data-scroll-surface
+              className="h-full w-full overflow-y-auto overscroll-contain"
+            >
+              <div className="relative w-full" style={{ height: scrollPage.total }}>
+                {Array.from(
+                  {
+                    length: Math.max(
+                      0,
+                      (scrollWin?.last ?? range.start) - (scrollWin?.first ?? range.start) + 1,
+                    ),
+                  },
+                  (_, i) => (scrollWin?.first ?? range.start) + i,
+                ).map((p) => (
+                  <div
+                    key={p}
+                    data-scroll-page={p}
+                    className="absolute left-0 w-full"
+                    style={{ top: (p - range.start) * scrollPage.h, height: scrollPage.h }}
+                  >
+                    <Image
+                      src={`/quran/pages/${p}.webp`}
+                      alt=""
+                      width={PAGE_W}
+                      height={PAGE_H}
+                      unoptimized
+                      draggable={false}
+                      decoding="async"
+                      className="mushaf-glyphs pointer-events-none block select-none"
+                      style={{ width: scrollPage.w, height: scrollPage.h }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         ) : (
           <div
@@ -3312,7 +3416,6 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               />
             )}
 
-            {walkDir === null ? (
             <div
               key={page}
               ref={pageBoxRef}
@@ -3426,95 +3529,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                 </div>
               )}
             </div>
-            ) : walkFit && area ? (
-              /* Gradual-walk ribbon: two fixed slots whose imgs swap in sync
-                 with the ticker (see walk effect). Slides over the whole
-                 stage exactly like a filled page. */
-              <div
-                /* overflow-hidden is load-bearing: the ribbon keeps the next
-                   page in a second slot directly below the current one, and
-                   without clipping that slot painted over the screen. */
-                className="pointer-events-none absolute inset-0 z-[2] overflow-hidden"
-                style={{ width: area.w, height: area.h }}
-                aria-hidden
-              >
-                <div
-                  ref={walkRef}
-                  /* One page tall, and the next page sits in a slot directly
-                     below it: clipping here (not only on the stage, which is
-                     taller than the page) is what stops the following page's
-                     first lines showing in the gap under the current page. */
-                  className="absolute overflow-hidden"
-                  style={{
-                    /* Same origin as the still page: the fitted box is
-                       centred in the stage and the drawn page hangs off it by
-                       placeLeft/placeTop. */
-                    left: (area.w - walkFit.w) / 2 + walkFit.placeLeft,
-                    top: walkFit.placeTop,
-                    transform: "translate3d(0,0,0)",
-                    width: walkFit.imgW,
-                    height: walkFit.imgH,
-                    willChange: "transform",
-                  }}
-                >
-                  {!(walkDir === -1) ? (
-                    <>
-                      <div className="absolute left-0" style={{ top: 0, width: walkFit.imgW, height: walkFit.imgH }}>
-                        <WalkPage
-                          src={walkPair?.a ?? 1}
-                          boxW={walkFit.w}
-                          boxH={walkFit.h}
-                          placeLeft={0}
-                          placeTop={0}
-                          imgW={walkFit.imgW}
-                          imgH={walkFit.imgH}
-                          imgRef={walkARef}
-                        />
-                      </div>
-                      <div className="absolute left-0" style={{ top: walkFit.imgH, width: walkFit.imgW, height: walkFit.imgH }}>
-                        <WalkPage
-                          src={walkPair?.b ?? 1}
-                          boxW={walkFit.w}
-                          boxH={walkFit.h}
-                          placeLeft={0}
-                          placeTop={0}
-                          imgW={walkFit.imgW}
-                          imgH={walkFit.imgH}
-                          imgRef={walkBRef}
-                        />
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="absolute left-0" style={{ top: -walkFit.imgH, width: walkFit.imgW, height: walkFit.imgH }}>
-                        <WalkPage
-                          src={walkPair?.a ?? 1}
-                          boxW={walkFit.w}
-                          boxH={walkFit.h}
-                          placeLeft={0}
-                          placeTop={0}
-                          imgW={walkFit.imgW}
-                          imgH={walkFit.imgH}
-                          imgRef={walkARef}
-                        />
-                      </div>
-                      <div className="absolute left-0" style={{ top: 0, width: walkFit.imgW, height: walkFit.imgH }}>
-                        <WalkPage
-                          src={walkPair?.b ?? 1}
-                          boxW={walkFit.w}
-                          boxH={walkFit.h}
-                          placeLeft={0}
-                          placeTop={0}
-                          imgW={walkFit.imgW}
-                          imgH={walkFit.imgH}
-                          imgRef={walkBRef}
-                        />
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-            ) : null}
+
           </div>
         )}
 
