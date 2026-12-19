@@ -2476,7 +2476,20 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
       }
       // First plain press on a direction starts the walk. Changing direction
       // while walking remounts the ribbon (keyed below) with new slot pages.
-      setWalkFit({ w: fit.w, h: fit.h, placeLeft: fit.placeLeft, placeTop: fit.placeTop, imgW: fit.imgW, imgH: fit.imgH });
+      /* The ribbon shows the WHOLE printed page, not the glyph-box fit the
+         still view uses. A glyph-box fit draws the page larger than its box
+         and hangs it over the edges; stacking two of those made one page's
+         overflowing lines sit on the next page. Fitting the page itself makes
+         one slot exactly one page: nothing to crop, nothing to overlap. */
+      const ribbon = fitGlyph(area, "page", null, 0);
+      setWalkFit({
+        w: ribbon.w,
+        h: ribbon.h,
+        placeLeft: ribbon.placeLeft,
+        placeTop: ribbon.placeTop,
+        imgW: ribbon.imgW,
+        imgH: ribbon.imgH,
+      });
       setWalkPair(dir === 1 ? { a: page, b: page + 1 } : { a: page - 1, b: page });
       setWalkDir(dir);
     },
@@ -2493,7 +2506,11 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
     const holder = walkRef.current;
     if (!holder) return;
     const dir = walkDir;
-    const ah = walkFit.h;
+    /* One page of the ribbon is the DRAWN page (imgH), not the fitted glyph
+       box: in every fit except "page" the image is drawn larger than its box
+       and hangs over the edges, so sliding by the box height stacked one
+       page's overflowing lines on top of the next page's. */
+    const ah = walkFit.imgH;
     /* Pixels per second for this level: level 1 is about half a minute per
        page, level 5 a quick roll. */
     const pxPerSec =
@@ -3414,42 +3431,53 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                  with the ticker (see walk effect). Slides over the whole
                  stage exactly like a filled page. */
               <div
-                className="pointer-events-none absolute inset-0 z-[2]"
+                /* overflow-hidden is load-bearing: the ribbon keeps the next
+                   page in a second slot directly below the current one, and
+                   without clipping that slot painted over the screen. */
+                className="pointer-events-none absolute inset-0 z-[2] overflow-hidden"
                 style={{ width: area.w, height: area.h }}
                 aria-hidden
               >
                 <div
                   ref={walkRef}
-                  className="absolute top-0"
+                  /* One page tall, and the next page sits in a slot directly
+                     below it: clipping here (not only on the stage, which is
+                     taller than the page) is what stops the following page's
+                     first lines showing in the gap under the current page. */
+                  className="absolute overflow-hidden"
                   style={{
-                    left: (area.w - walkFit.w) / 2,
+                    /* Same origin as the still page: the fitted box is
+                       centred in the stage and the drawn page hangs off it by
+                       placeLeft/placeTop. */
+                    left: (area.w - walkFit.w) / 2 + walkFit.placeLeft,
+                    top: walkFit.placeTop,
                     transform: "translate3d(0,0,0)",
-                    width: walkFit.w,
-                    height: walkFit.h,
+                    width: walkFit.imgW,
+                    height: walkFit.imgH,
                     willChange: "transform",
                   }}
                 >
                   {!(walkDir === -1) ? (
                     <>
-                      <div className="absolute left-0" style={{ top: 0, width: walkFit.w, height: walkFit.h }}>
+                      <div className="absolute left-0" style={{ top: 0, width: walkFit.imgW, height: walkFit.imgH }}>
                         <WalkPage
                           src={walkPair?.a ?? 1}
                           boxW={walkFit.w}
                           boxH={walkFit.h}
-                          placeLeft={walkFit.placeLeft}
-                          placeTop={walkFit.placeTop}
+                          placeLeft={0}
+                          placeTop={0}
                           imgW={walkFit.imgW}
                           imgH={walkFit.imgH}
                           imgRef={walkARef}
                         />
                       </div>
-                      <div className="absolute left-0" style={{ top: walkFit.h, width: walkFit.w, height: walkFit.h }}>
+                      <div className="absolute left-0" style={{ top: walkFit.imgH, width: walkFit.imgW, height: walkFit.imgH }}>
                         <WalkPage
                           src={walkPair?.b ?? 1}
                           boxW={walkFit.w}
                           boxH={walkFit.h}
-                          placeLeft={walkFit.placeLeft}
-                          placeTop={walkFit.placeTop}
+                          placeLeft={0}
+                          placeTop={0}
                           imgW={walkFit.imgW}
                           imgH={walkFit.imgH}
                           imgRef={walkBRef}
@@ -3458,25 +3486,25 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                     </>
                   ) : (
                     <>
-                      <div className="absolute left-0" style={{ top: -walkFit.h, width: walkFit.w, height: walkFit.h }}>
+                      <div className="absolute left-0" style={{ top: -walkFit.imgH, width: walkFit.imgW, height: walkFit.imgH }}>
                         <WalkPage
                           src={walkPair?.a ?? 1}
                           boxW={walkFit.w}
                           boxH={walkFit.h}
-                          placeLeft={walkFit.placeLeft}
-                          placeTop={walkFit.placeTop}
+                          placeLeft={0}
+                          placeTop={0}
                           imgW={walkFit.imgW}
                           imgH={walkFit.imgH}
                           imgRef={walkARef}
                         />
                       </div>
-                      <div className="absolute left-0" style={{ top: 0, width: walkFit.w, height: walkFit.h }}>
+                      <div className="absolute left-0" style={{ top: 0, width: walkFit.imgW, height: walkFit.imgH }}>
                         <WalkPage
                           src={walkPair?.b ?? 1}
                           boxW={walkFit.w}
                           boxH={walkFit.h}
-                          placeLeft={walkFit.placeLeft}
-                          placeTop={walkFit.placeTop}
+                          placeLeft={0}
+                          placeTop={0}
                           imgW={walkFit.imgW}
                           imgH={walkFit.imgH}
                           imgRef={walkBRef}
@@ -4210,16 +4238,6 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                       setSpeedOpen(true);
                     }}
                   />
-                  {/* The header strip gives its slot to the descend button, so
-                      the page's ayah list lives here instead. */}
-                  <ToolRow
-                    icon={<ScrollText size={18} />}
-                    label={t("mushaf.pageAyahsMenu")}
-                    onClick={() => {
-                      closeTools();
-                      setAyahsOpen(true);
-                    }}
-                  />
 
                   <p className="mb-0.5 mt-2 px-1 text-[10.5px] font-black" style={{ color: "var(--mmuted)" }}>
                     {t("mushaf.groupPage")}
@@ -4260,9 +4278,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                       flowDown();
                       closeTools();
                     }}
-                  />                  <p className="mb-0.5 mt-2 px-1 text-[10.5px] font-black" style={{ color: "var(--mmuted)" }}>
-                    {t("mushaf.groupRecite")}
-                  </p>
+                  />
                   <ToolRow
                     icon={<ChevronLeft size={18} className="rtl:rotate-180" />}
                     label={t("mushaf.prevAyah")}
@@ -4301,7 +4317,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                     }}
                   />
                   <p className="mb-0.5 mt-2 px-1 text-[10.5px] font-black" style={{ color: "var(--mmuted)" }}>
-                    {t("mushaf.groupMore")}
+                    {t("mushaf.groupRecite")}
                   </p>
                   <ToolRow
                     icon={<List size={18} />}

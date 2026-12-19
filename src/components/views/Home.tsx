@@ -625,9 +625,16 @@ export function HomeView({
             <p className="text-[11px] text-ink/78">{t("mushaf.wardFrom")}</p>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-[40px] font-black leading-none">{numStr(data.startPage)}</span>
-              <span aria-hidden className="text-[15px] leading-none text-primary">←</span>
+              {/* The arrow follows the reading direction: left in Arabic, right
+                  in English. It pointed left in both. */}
+              <span aria-hidden className="text-[15px] leading-none text-primary">
+                {locale === "ar" ? "←" : "→"}
+              </span>
               <span className="text-[40px] font-black leading-none text-ink/80">{numStr(data.endPage)}</span>
             </div>
+            <p className="mt-1.5 text-[11px] font-bold text-ink/75">
+              {t("home.remainingToday", { n: data.remainingPages })}
+            </p>
           </div>
 <div className="ring-inset">
                       <ProgressRing
@@ -644,19 +651,6 @@ export function HomeView({
           </div>
         </div>
 
-        {/* One bar and one sentence. The 25-step dot strip answered a
-            question nobody asks first: how much is left, in words, is enough. */}
-        <div className="relative mt-5">
-          <div className="track-inset h-2 overflow-hidden rounded-full bg-ink/15">
-            <div
-              className="progress-animated-bar bar-raised h-full rounded-full bg-primary"
-              style={{ width: `${todayPercent}%` }}
-            />
-          </div>
-          <p className="mt-2 text-[11px] font-bold text-ink/80">
-            {t("home.remainingToday", { n: data.remainingPages })}
-          </p>
-        </div>
 
         <div className="relative mt-5 space-y-2">
           {data.isDone ? (
@@ -695,26 +689,24 @@ export function HomeView({
             <>
               {/* Read now opens the FULL mushaf; the ward button opens
                   ONLY today's ward pages (e.g. 25/30 pages). */}
-              <button
-                type="button"
-                onClick={() => onOpen("mushaf", "quran")}
-                className="btn-paper relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-primary text-base font-black text-white active:scale-[0.99]"
-              >
-                
-                <IconRead size={20} />
-                {t("home.readNow")}
-              </button>
-              {/* Today's ward pages are still one tap away, but as a quiet
-                  text link: one primary action, one alternative, nothing
-                  competing with the button above it. */}
-              <button
-                type="button"
-                onClick={() => onOpen("mushaf", "ward")}
-                className="mx-auto flex min-h-12 items-center justify-center gap-1.5 px-3 text-[11px] font-bold text-ink/75 underline decoration-line-2 underline-offset-4 transition active:scale-95"
-              >
-                <IconWardBook size={13} />
-                {t("home.wardBtn")}
-              </button>
+              <div className="flex items-stretch gap-2">
+                <button
+                  type="button"
+                  onClick={() => onOpen("mushaf", "quran")}
+                  className="btn-paper relative flex h-14 flex-1 items-center justify-center gap-2 overflow-hidden rounded-2xl bg-primary text-base font-black text-white active:scale-[0.99]"
+                >
+                  <IconRead size={20} />
+                  {t("home.readNow")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpen("mushaf", "ward")}
+                  className="flex h-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line-2 bg-ink/10 px-3 text-[10px] font-black text-ink/80 transition active:scale-95"
+                >
+                  <IconWardBook size={16} />
+                  {t("home.wardBtn")}
+                </button>
+              </div>
             </>
           )}
           {quietMeta}
