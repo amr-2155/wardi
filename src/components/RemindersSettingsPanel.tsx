@@ -1,10 +1,11 @@
 "use client";
 
 import { Bell, CalendarDays, Clock, Moon, Volume2 } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Card, NumberField, SectionLabel, SegmentControl, Toggle } from "@/components/ui";
 import { usePrayer } from "@/components/providers/PrayerProvider";
 import { useLocale } from "@/lib/locale";
+import { getSilentModeState, requestSilentModeAccess, silentModeSupported, syncSilentMode } from "@/lib/silentMode";
 import { formatTime, PRAYER_LABELS, PRAYERS_ADHAN } from "@/lib/prayer";
 import { playPrayerAlert } from "@/lib/prayerVoice";
 import {
@@ -32,6 +33,23 @@ export function RemindersSettingsPanel({ data }: { data: WardData }) {
     stopPlayback,
     playing,
   } = usePrayer();
+
+  /* Auto-silent state: the switch is the reader's, the permission is the
+     system's, and both are reported as they really are. */
+  const [silentAccess, setSilentAccess] = useState(false);
+  const [silentArmed, setSilentArmed] = useState(0);
+  useEffect(() => {
+    if (!silentModeSupported()) return;
+    let alive = true;
+    void getSilentModeState().then((st) => {
+      if (!alive) return;
+      setSilentAccess(st.hasAccess);
+      setSilentArmed(st.armed);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [settings.silentModeEnabled, settings.silentModeDurationMin]);
 
   const whiteDaysPreview = useMemo(
     () =>
@@ -368,6 +386,81 @@ export function RemindersSettingsPanel({ data }: { data: WardData }) {
           )}
         </div>
       </Card>
+
+      {/* AUTO-SILENT AT PRAYER TIME */}
+      <Card className="space-y-3 p-4">
+        <Toggle
+          checked={settings.silentModeEnabled}
+          onChange={(v) => {
+            updateSettings({ silentModeEnabled: v });
+            void syncSilentMode({
+              enabled: v,
+              durationMin: settings.silentModeDurationMin,
+              coords: { latitude: settings.latitude, longitude: settings.longitude },
+              method: settings.method,
+              asr: settings.asr,
+            }).then((r) => setSilentArmed(r.armed));
+          }}
+          label={t("settings.silentMode")}
+          description={t("settings.silentModeDesc")}
+        />
+        {settings.silentModeEnabled && (
+          <>
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-line pt-3">
+              <span className="text-[11px] font-bold text-muted">{t("settings.silentDuration")}</span>
+              {[5, 10, 15, 20, 30].map((min) => (
+                <button
+                  key={min}
+                  type="button"
+                  onClick={() => {
+                    updateSettings({ silentModeDurationMin: min });
+                    void syncSilentMode({
+                      enabled: true,
+                      durationMin: min,
+                      coords: { latitude: settings.latitude, longitude: settings.longitude },
+                      method: settings.method,
+                      asr: settings.asr,
+                    }).then((r) => setSilentArmed(r.armed));
+                  }}
+                  className={`h-8 min-w-10 rounded-lg px-2 text-[11px] font-black transition ${
+                    settings.silentModeDurationMin === min
+                      ? "bg-primary text-white"
+                      : "border border-line bg-surface-2 text-muted"
+                  }`}
+                >
+                  {min}
+                </button>
+              ))}
+              <span className="text-[10px] text-muted">{t("settings.silentMinutes")}</span>
+            </div>
+            <div className="flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2">
+              <span className={`h-2 w-2 shrink-0 rounded-full ${silentAccess ? "bg-success" : "bg-danger"}`} />
+              <span className="min-w-0 flex-1 text-[11px] font-bold text-ink">
+                {silentAccess ? t("settings.silentAccessOn") : t("settings.silentAccessOff")}
+              </span>
+              {!silentAccess && silentModeSupported() && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void requestSilentModeAccess().then(() =>
+                      setTimeout(() => {
+                        void getSilentModeState().then((st) => setSilentAccess(st.hasAccess));
+                      }, 1200)
+                    );
+                  }}
+                  className="shrink-0 rounded-lg bg-gold px-2.5 py-1.5 text-[10px] font-black text-primary-deep"
+                >
+                  {t("settings.silentAccessOpen")}
+                </button>
+              )}
+            </div>
+            <p className="text-[10px] leading-relaxed text-muted">
+              {silentAccess
+                ? t("settings.silentArmed", { n: silentArmed })
+                : t("settings.silentNeedsAccess")}
+            </p>
+          </>
+        )}</Card>
     </div>
   );
 }

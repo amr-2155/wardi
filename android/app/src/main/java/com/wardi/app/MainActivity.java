@@ -24,6 +24,9 @@ public class MainActivity extends BridgeActivity {
     // no download handler, so the export goes through this plugin instead.
     registerPlugin(WardiBackupPlugin.class);
     registerPlugin(TafsirAudioPlugin.class);
+    // Auto-silent at prayer time: the OS-side half (DND access, ringer
+    // save/restore, alarm bookkeeping). The web app owns the times.
+    registerPlugin(SilentModePlugin.class);
     super.onCreate(savedInstanceState);
     // Draw the WebView edge-to-edge. The mushaf reader hides the system bars,
     // and the strip the status bar used to occupy stayed behind as a dark

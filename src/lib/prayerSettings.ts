@@ -108,6 +108,13 @@ export type PrayerSettings = {
   prePrayerPerPrayer: Record<PrayerId, boolean>;
   /** Optional Arabic/English spoken alert when a prayer is near. */
   prePrayerVoiceEnabled: boolean;
+  /**
+   * Auto-silent at prayer time. Off by default: it changes the whole phone,
+   * so it only ever happens because the reader turned it on.
+   */
+  silentModeEnabled: boolean;
+  /** How long the phone stays silent after the prayer starts (5–30 min). */
+  silentModeDurationMin: number;
   /** White Days (13/14/15) reminders. Opt-in: never fire unasked. */
   whiteDaysReminderEnabled: boolean;
   /** "HH:MM" local time for the two white-days reminders. */
@@ -137,6 +144,8 @@ export const DEFAULT_PRAYER_SETTINGS: PrayerSettings = {
   iqamaReminderEnabled: true,
   iqamaReminderLeadMin: 5,
   reminderSoundEnabled: true,
+  silentModeEnabled: false,
+  silentModeDurationMin: 15,
   browserNotifications: false,
   prePrayerPerPrayer: allPrayers(true),
   prePrayerVoiceEnabled: false,
@@ -202,6 +211,12 @@ export function sanitizePrayerSettings(raw: unknown): PrayerSettings {
     iqamaReminderLeadMin: Math.min(60, Math.max(1, Math.floor(num(r.iqamaReminderLeadMin, d.iqamaReminderLeadMin)))),
     reminderSoundEnabled:
       typeof r.reminderSoundEnabled === "boolean" ? r.reminderSoundEnabled : d.reminderSoundEnabled,
+    silentModeEnabled:
+      typeof r.silentModeEnabled === "boolean" ? r.silentModeEnabled : d.silentModeEnabled,
+    silentModeDurationMin: Math.min(
+      30,
+      Math.max(5, Math.floor(num(r.silentModeDurationMin, d.silentModeDurationMin)))
+    ),
     browserNotifications:
       typeof r.browserNotifications === "boolean" ? r.browserNotifications : d.browserNotifications,
     prePrayerPerPrayer,

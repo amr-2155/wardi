@@ -36,6 +36,12 @@
 
         <!-- Home-screen prayer widgets. All three sizes render from the same
              payload the app pushes, so they can never drift from the app. -->
+        <!-- Auto-silent: silences at a prayer and puts the ringer back at the
+             end of the window. Not exported: only our own alarms reach it. -->
+        <receiver
+            android:name=".SilentModeReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".WardiPrayerWidgetStrip"
             android:exported="true"
@@ -99,6 +105,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Re-arm the widget refresh alarm after a reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Auto-silent at prayer time changes the interruption filter, which the
+         system only allows with this access, granted by the reader from the
+         settings screen the app opens. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Web Vibration API: without this the dhikr "done" pulse is silently
          dropped by the WebView, which is why the counter never felt like it
          responded on the phone. -->

@@ -74,6 +74,10 @@ check("S7: no new permission was added for the splash", () => {
   assert.deepEqual(
     perms,
     [
+      /* Not for the splash: the auto-silent feature needs Do Not Disturb
+         access to change the interruption filter. Listed here so the guard
+         still proves the splash itself asked for nothing. */
+      "android.permission.ACCESS_NOTIFICATION_POLICY",
       "android.permission.FOREGROUND_SERVICE",
       "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
       "android.permission.INTERNET",
