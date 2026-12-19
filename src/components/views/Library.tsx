@@ -242,34 +242,8 @@ export function LibraryView({
             subtitle={t("home.featurePrayerSub")}
             onPress={() => onOpen("prayer")}
           />
-          <FeatureRow
-            icon={<Target size={19} />}
-            tone="deep"
-            title={t("home.featureNiyyahTitle")}
-            subtitle={t("home.featureNiyyahSub")}
-            badge={
-              essentials.loaded && essentials.niyyahCount === 0
-                ? t("home.featureNiyyahEmpty")
-                : undefined
-            }
-            onPress={() => onOpen("niyyah")}
-          />
-          {/* The plan, the khatma and the statistics moved here when Home was
-              cut to four cards. */}
-          <FeatureRow
-            icon={<History size={19} />}
-            tone="deep"
-            title={t("home.featurePlanTitle")}
-            subtitle={t("home.featurePlanSub")}
-            onPress={() => onOpen("plan")}
-          />
-          <FeatureRow
-            icon={<Target size={19} />}
-            tone="teal"
-            title={t("home.featureKhatmaTitle")}
-            subtitle={t("home.featureKhatmaSub")}
-            onPress={() => onOpen("stats")}
-          />
+          {/* The plan and the khatma are one screen now (Progress), so the two
+              rows that only jumped to Settings and to that tab are gone. */}
           <FeatureRow
             icon={<ScrollText size={19} />}
             tone="solid"
@@ -341,13 +315,8 @@ export function LibraryView({
         </button>
       )}
 
-      <WideCard
-        icon={<Shuffle size={19} />}
-        title={t("library.tadabburStopTitle")}
-        sub={t("library.tadabburStopSub")}
-        onPress={openTadabburStop}
-        delay={60}
-      />
+      {/* The random reflection card is gone: the verse of the day and the
+          per-ayah reflection already give a reader a way in. */}
 
       {/* READY LISTS — curated reference sets; every text renders from the
           verified dataset, nothing is stored twice. */}

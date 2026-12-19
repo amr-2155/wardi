@@ -14,6 +14,8 @@ const AR: Record<string, string> = {
   "nav.progress": "تقدمي",
   "nav.library": "المكتبة",
   "progress.title": "تقدمي",
+  "progress.planTitle": "خطة الورد",
+  "progress.planSub": "{{n}} صفحة في اليوم · الختمة {{k}}",
   "progress.weekSection": "أسبوعك",
   "nav.settings": "الإعدادات",
 
@@ -1119,6 +1121,8 @@ const EN: Record<string, string> = {
   "nav.progress": "Progress",
   "nav.library": "Library",
   "progress.title": "My progress",
+  "progress.planTitle": "Ward plan",
+  "progress.planSub": "{{n}} pages a day · khatma {{k}}",
   "progress.weekSection": "Your week",
   "nav.settings": "Settings",
 

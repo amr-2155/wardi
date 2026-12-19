@@ -101,7 +101,6 @@ export type FullViewId =
   | "mushaf"
   | "prayer"
   | "adhkar"
-  | "niyyah"
   | "occasions";
 
 export const DEFAULT_SETTINGS: WardSettings = {

@@ -14,7 +14,6 @@ import { QuranReaderView } from "@/components/views/QuranReader";
 import { MushafReaderView } from "@/components/views/MushafReader";
 import { PrayerView } from "@/components/views/PrayerView";
 import { AdhkarView } from "@/components/views/adhkar/AdhkarView";
-import { NiyyahView } from "@/components/views/NiyyahView";
 import { OccasionsView } from "@/components/views/OccasionsView";
 import { OnboardingOverlay } from "@/components/views/Onboarding";
 import { SplashScreen } from "@/components/SplashScreen";
@@ -188,9 +187,6 @@ export default function Page() {
         }
         if (view === "adhkar") {
           return <AdhkarView onBack={() => setView(null)} />;
-        }
-        if (view === "niyyah") {
-          return <NiyyahView onBack={() => setView(null)} />;
         }
         if (view === "occasions") {
           return <OccasionsView onBack={() => setView(null)} />;

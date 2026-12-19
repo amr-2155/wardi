@@ -923,8 +923,10 @@ check("C8: the W2 views do render dates through the locale-aware helpers", () =>
     .filter((f) => /formatLocale(Date|Short)\(/.test(f.src))
     .map((f) => f.rel);
   /* 2026-12-02: History and Khatma merged into Progress, so the W2 view
-     count and the date-formatting floor dropped together (was >= 4). */
-  assert.ok(users.length >= 3,
+     count and the date-formatting floor dropped together (was >= 4).
+     2026-12-19: the separate Niyyah screen was removed, so the floor drops
+     by one again. */
+  assert.ok(users.length >= 2,
     `expected several views to format dates by locale, found ${users.length}`);
 });
 

@@ -13,11 +13,13 @@ import {
   Share2,
   Sparkles,
   Trophy,
+  ChevronDown,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { loadDedications, saveDedication, type DedicationMap } from "@/lib/dedications";
 import { ProgressRing } from "@/components/ProgressRing";
 import { Card } from "@/components/ui";
+import { PlanSettings } from "@/components/PlanSettings";
 import { addDays, parseKey } from "@/lib/dates";
 import { formatLocaleShort, getWeekdayShort, useLocale } from "@/lib/locale";
 import { shareWeekCard } from "@/lib/shareCard";
@@ -29,6 +31,7 @@ import type { WardData } from "@/hooks/useWardData";
  * Khatma and Stats screens, which duplicated each other's numbers.
  */
 export function ProgressView({ data }: { data: WardData }) {
+  const [planOpen, setPlanOpen] = useState(false);
   const { t, locale } = useLocale();
 
   /* Finished khatmas, from the log. */
@@ -121,6 +124,33 @@ export function ProgressView({ data }: { data: WardData }) {
       </p>
 
       {/* CURRENT KHATMA */}
+      {/* The plan and the khatma are one screen: the plan that decides the
+          daily pages sits right above the progress it produces. */}
+      <section className="mt-4 rounded-[26px] border border-line bg-surface p-4">
+        <button
+          type="button"
+          onClick={() => setPlanOpen((v) => !v)}
+          aria-expanded={planOpen}
+          className="flex w-full items-center gap-2 text-start"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] font-black text-ink">{t("progress.planTitle")}</span>
+            <span className="mt-0.5 block truncate text-[11px] font-bold text-muted">
+              {t("progress.planSub", { n: data.settings.dailyPages, k: data.settings.khatmaNumber })}
+            </span>
+          </span>
+          <ChevronDown
+            size={17}
+            className={`shrink-0 text-muted transition-transform ${planOpen ? "rotate-180" : ""}`}
+          />
+        </button>
+        {planOpen && (
+          <div className="mt-3 animate-fade-up">
+            <PlanSettings data={data} />
+          </div>
+        )}
+      </section>
+
       <section className="relative mt-4 overflow-hidden rounded-[28px] bg-primary p-6 text-white shadow-xl">
         <div className="pointer-events-none absolute -end-14 -top-14 h-44 w-44 rounded-full bg-gold/20 blur-3xl" />
         <div className="relative flex items-center gap-5">
