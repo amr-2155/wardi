@@ -197,7 +197,9 @@ check("I12: the footer is a shallow reading dock, not a second toolbar", () => {
   assert.match(footer, /mushaf\.prevShort/, "page back must be in the dock");
   assert.match(footer, /mushaf\.nextShort/, "page forward must be in the dock");
   assert.match(footer, /handleListen/, "the gold action must start recitation");
-  assert.match(footer, /mushaf\.textSize/, "text size must be reachable from the dock");
+  /* Round 5 (Amr, 2026-12-19): the dock is four controls, so text size moved
+     into the tools panel. It must still be reachable — from either surface. */
+  assert.match(reader, /mushaf\.textSize/, "text size must stay reachable");
   assert.match(footer, /toolsTrigger/, "the dock must own the tools trigger");
 });
 
@@ -212,32 +214,27 @@ check("I13: the dock owns a dismissible floating tool panel", () => {
   /* Every row tool lives exactly once now — in the top strip, the dock, or
      this panel (1.4.0 removed the duplicates the panel used to carry); none
      may be lost. */
+  /* Six rows (Amr, 2026-12-19: "الأدوات من 12 صف لـ6"). The panel is the one
+     place these live, and the rows it used to duplicate are gone. */
   for (const key of [
-    "mushaf.textSize",
-    "mushaf.tafsir",
-    "mushaf.orientation",
-    "mushaf.appearance",
     "mushaf.bookmarksShort",
+    "mushaf.jumpBtn",
+    "mushaf.descendShort",
+    "mushaf.textSize",
+    "mushaf.toolIndex",
+    "mushaf.modeShort",
+  ]) {
+    assert.ok(reader.includes(`t("${key}")`), `the tool panel is missing ${key}`);
+  }
+  for (const gone of [
+    "mushaf.orientation",
     "mushaf.autoScroll",
     "mushaf.speedShort",
-    "mushaf.prevShort",
-    "mushaf.nextShort",
-    "mushaf.finishShort",
-    "mushaf.listenShort",
     "mushaf.prevAyah",
     "mushaf.nextAyah",
     "mushaf.stopRecite",
-    "mushaf.followAudio",
-    "mushaf.toolIndex",
-    "mushaf.searchShort",
-    "mushaf.wardInfo",
-    "mushaf.wardSetup",
-    "mushaf.modeShort",
-    "mushaf.reportShort",
-    "mushaf.flowUp",
-    "mushaf.flowDown",
   ]) {
-    assert.ok(reader.includes(`t("${key}")`), `the tool panel is missing ${key}`);
+    assert.ok(!reader.includes(`t("${gone}")`), `the panel must not keep ${gone}`);
   }
   /* Page info lives on the header position pill since 1.4.0 (its label is a
      mode ternary, so it is matched structurally, not by key). */

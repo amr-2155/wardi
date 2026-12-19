@@ -41,6 +41,9 @@ export type MushafSession = {
   autoScrollEnabled: boolean;
   /** Auto-scroll reading speed multiplier (0.5..2). */
   scrollSpeed: number;
+  /** The reader was left in the continuous scroll (persisted so it reopens the
+      same way, on the same page). */
+  scrollOpen?: boolean;
   /** When true the ward range was fully read (100%). */
   completed: boolean;
   /** Last write timestamp (auto-scroll / progress sync). */
@@ -229,6 +232,7 @@ export function defaultSession(partial?: Partial<MushafSession>): MushafSession 
     recordedPages: [],
     highestPageReached: 1,
     autoScrollEnabled: false,
+    scrollOpen: false,
     scrollSpeed: 0.15,
     completed: false,
     updatedAt: now,
@@ -283,6 +287,7 @@ function normalizeStoredSession(parsed: MushafSession): MushafSession {
     ? (parsed.highestPageReached as number)
     : parsed.lastReadPage;
   parsed.autoScrollEnabled = Boolean(parsed.autoScrollEnabled);
+  parsed.scrollOpen = Boolean(parsed.scrollOpen);
   parsed.scrollSpeed = clampValue(
     Number.isFinite(parsed.scrollSpeed) ? (parsed.scrollSpeed as number) : 0.15,
     0.1,

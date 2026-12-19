@@ -818,7 +818,13 @@ export function MushafReaderView({
      deps, so a committed page or a re-measured stage never yanks the reader
      back to where the scroll started. */
   const scrollAnchor = useRef<number | null>(null);
+  /* True once the surface has been positioned for this opening, so a restored
+     scroll lands on the reading page and a re-render never re-anchors it. */
+  const scrollAnchored = useRef(false);
   const scrollTouch = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  /* patchSession is defined below these callbacks; this handle lets them write
+     the persisted mode without a forward reference. */
+  const patchSessionRef = useRef<((patch: Partial<MushafSession>) => void) | null>(null);
   /* The hands-free glide's frame handle (see startAutoScroll). */
   const autoRaf = useRef(0);
   const scrollLongPress = useRef<number | null>(null);
@@ -831,6 +837,8 @@ export function MushafReaderView({
     setScrollWin(null);
     setFlowDir(null);
     scrollAnchor.current = null;
+    scrollAnchored.current = false;
+    patchSessionRef.current?.({ scrollOpen: false });
     if (autoRaf.current) {
       window.cancelAnimationFrame(autoRaf.current);
       autoRaf.current = 0;
@@ -2004,6 +2012,23 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
     pokeChrome();
   }, [pokeChrome]);
 
+  /* Keep the mode-writing handle current (assigned in an effect, never during
+     render). */
+  useEffect(() => {
+    patchSessionRef.current = patchSession;
+  }, [patchSession]);
+
+  /* The reader reopens in the mode it was left in (the session already keeps
+     the last page, so the scroll lands on that page). Runs once, after mount,
+     because the session object is not available while the state is created. */
+  useEffect(() => {
+    if (!sessionRef.current.scrollOpen) return;
+    scrollAnchored.current = false;
+    setScrollMode(true);
+    setWalkDir(1);
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- reopen in the mode the reader was left in */
+  }, []);
+
   /* Leaving the reader must not leave a timer behind. */
   useEffect(() => clearChromeTimer, [clearChromeTimer]);
   /* Settle the page fit after the bars finish sliding (see remeasureArea). */
@@ -2479,8 +2504,9 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
     if (!scrollMode || !scrollPage) return;
     const el = scrollRef.current;
     if (!el) return;
-    const want = scrollAnchor.current;
-    if (want !== null) {
+    if (!scrollAnchored.current) {
+      scrollAnchored.current = true;
+      const want = scrollAnchor.current ?? pageRef.current ?? range.start;
       scrollAnchor.current = null;
       el.scrollTop = Math.max(0, scrollPage.tops[want - range.start] ?? 0);
     }
@@ -2644,6 +2670,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
       const at = dir === 1 ? page : Math.max(range.start, page - 1);
       if (at !== page) goTo(at, undefined, true);
       scrollAnchor.current = at;
+      scrollAnchored.current = false;
+      patchSessionRef.current?.({ scrollOpen: true });
       setScrollWin(null);
       setScrollMode(true);
       setWalkDir(dir);
@@ -3906,13 +3934,42 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               disabled={page === null || (isQuranMode ? !canNext : isDone)}
               onClick={finishPage}
             />
-            <DockButton
-              icon={<ChevronLeft size={16} className="rtl:-scale-x-100" />}
-              label={t("mushaf.prevShort")}
-              short={t("mushaf.prevShort")}
-              disabled={!canPrev}
-              onClick={goPrevP}
-            />
+            {/* Previous + next share one pill: the dock keeps four controls,
+                and both directions stay one tap away. */}
+            <div
+              className="flex flex-1 items-stretch overflow-hidden rounded-[9px]"
+              style={{
+                border: "1px solid color-mix(in oklab, var(--mgold) 34%, transparent)",
+                background: "color-mix(in oklab, var(--mpaper-top) 88%, white)",
+                boxShadow: "0 6px 14px -12px color-mix(in oklab, var(--mink) 50%, transparent)",
+              }}
+            >
+              <button
+                type="button"
+                onClick={goPrevP}
+                disabled={!canPrev}
+                aria-label={t("mushaf.prevShort")}
+                className="flex flex-1 items-center justify-center transition active:scale-95 disabled:opacity-35"
+                style={{ color: "var(--mink)" }}
+              >
+                <ChevronLeft size={16} className="rtl:-scale-x-100" />
+              </button>
+              <span
+                aria-hidden
+                className="w-px self-stretch"
+                style={{ background: "color-mix(in oklab, var(--mgold) 30%, transparent)" }}
+              />
+              <button
+                type="button"
+                onClick={goNextP}
+                disabled={!canNext}
+                aria-label={t("mushaf.nextShort")}
+                className="flex flex-1 items-center justify-center transition active:scale-95 disabled:opacity-35"
+                style={{ color: "var(--mink)" }}
+              >
+                <ChevronRight size={16} className="rtl:-scale-x-100" />
+              </button>
+            </div>
             <DockButton
               icon={toolsOpen ? <X size={16} /> : <SlidersHorizontal size={16} />}
               label={t("mushaf.tools")}
@@ -3943,27 +4000,6 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                   void handleListen();
                 }
               }}
-            />
-            <DockButton
-              icon={<Type size={16} />}
-              label={t("mushaf.textSize")}
-              short={t("mushaf.textSizeShort")}
-              onClick={() => setTextSizeOpen(true)}
-            />
-            <DockButton
-              icon={<ChevronRight size={16} className="rtl:-scale-x-100" />}
-              label={t("mushaf.nextShort")}
-              short={t("mushaf.nextShort")}
-              disabled={!canNext}
-              onClick={goNextP}
-            />
-            <DockButton
-              icon={<Bookmark size={14} strokeWidth={2.6} fill={pageMarked ? "currentColor" : "none"} />}
-              label={t(pageMarked ? "mushaf.bookmarkRemove" : "mushaf.bookmark")}
-              marker
-              active={pageMarked}
-              disabled={page === null}
-              onClick={toggleBookmark}
             />
           </div>
         </footer>
@@ -4263,45 +4299,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                   </button>
                 </div>
 
-                <div className="flex flex-col gap-1">                  <p className="mb-0.5 mt-2 px-1 text-[10.5px] font-black" style={{ color: "var(--mmuted)" }}>
-                    {t("mushaf.groupReading")}
-                  </p>
-                  <ToolRow
-                    icon={<RotateCw size={18} />}
-                    label={t("mushaf.orientation")}
-                    onClick={() => {
-                      void toggleOrientation();
-                      closeTools();
-                    }}
-                  />
-
-                  <ToolRow
-                    icon={autoPaused ? <Play size={18} /> : autoScrollOn ? <Pause size={18} /> : <Play size={18} />}
-                    label={
-                      autoPaused
-                        ? t("mushaf.autoResume")
-                        : autoScrollOn
-                          ? t("mushaf.autoPause")
-                          : t("mushaf.autoScroll")
-                    }
-                    active={autoScrollOn && !autoPaused}
-                    onClick={() => {
-                      toggleAuto();
-                      closeTools();
-                    }}
-                  />
-                  <ToolRow
-                    icon={<Gauge size={18} />}
-                    label={t("mushaf.speedShort")}
-                    onClick={() => {
-                      closeTools();
-                      setSpeedOpen(true);
-                    }}
-                  />
-
-                  <p className="mb-0.5 mt-2 px-1 text-[10.5px] font-black" style={{ color: "var(--mmuted)" }}>
-                    {t("mushaf.groupPage")}
-                  </p>
+                <div className="flex flex-col gap-1">
                   <ToolRow
                     icon={<BookMarked size={18} />}
                     label={t("mushaf.bookmarksShort")}
@@ -4319,66 +4317,29 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                       setJumpOpen(true);
                     }}
                   />
+                  {/* One control for the continuous scroll: it opens the
+                      stacked pages (hands-free at the saved speed) and closes
+                      them again. The separate auto-scroll, speed and
+                      up/down rows are gone — they were the same action. */}
                   <ToolRow
-                    icon={<ChevronUp size={18} />}
-                    label={t("mushaf.flowUp")}
-                    active={walkDir === -1}
-                    disabled={page === null || page <= range.start}
+                    icon={scrollMode ? <Pause size={18} /> : <ChevronDown size={18} />}
+                    label={t("mushaf.descendShort")}
+                    active={scrollMode}
+                    disabled={page === null}
                     onClick={() => {
-                      flowUp();
+                      if (scrollMode) endWalk();
+                      else startWalk(1);
                       closeTools();
                     }}
                   />
                   <ToolRow
-                    icon={<ChevronDown size={18} />}
-                    label={t("mushaf.flowDown")}
-                    active={walkDir === 1}
-                    disabled={page === null || page >= range.end}
+                    icon={<Type size={18} />}
+                    label={t("mushaf.textSize")}
                     onClick={() => {
-                      flowDown();
                       closeTools();
+                      setTextSizeOpen(true);
                     }}
                   />
-                  <ToolRow
-                    icon={<ChevronLeft size={18} className="rtl:rotate-180" />}
-                    label={t("mushaf.prevAyah")}
-                    disabled={!audio.currentTrack}
-                    onClick={() => {
-                      skipVerse(-1);
-                      closeTools();
-                    }}
-                  />
-                  <ToolRow
-                    icon={<ChevronRight size={18} className="rtl:rotate-180" />}
-                    label={t("mushaf.nextAyah")}
-                    disabled={!audio.currentTrack}
-                    onClick={() => {
-                      skipVerse(1);
-                      closeTools();
-                    }}
-                  />
-                  <ToolRow
-                    icon={<Square size={18} />}
-                    label={t("mushaf.stopRecite")}
-                    disabled={!audio.currentTrack}
-                    onClick={() => {
-                      audio.actions.stop();
-                      closeTools();
-                    }}
-                  />
-                  <ToolRow
-                    icon={<LocateFixed size={18} />}
-                    label={t("mushaf.followAudio")}
-                    active={followAudio}
-                    onClick={() => {
-                      if (followAudio) setFollowAudio(false);
-                      else followReciting();
-                      closeTools();
-                    }}
-                  />
-                  <p className="mb-0.5 mt-2 px-1 text-[10.5px] font-black" style={{ color: "var(--mmuted)" }}>
-                    {t("mushaf.groupRecite")}
-                  </p>
                   <ToolRow
                     icon={<List size={18} />}
                     label={t("mushaf.toolIndex")}
@@ -4389,23 +4350,6 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                     }}
                   />
                   <ToolRow
-                    icon={<Search size={18} />}
-                    label={t("mushaf.searchShort")}
-                    onClick={() => {
-                      setSearchQuery("");
-                      closeTools();
-                      setSearchOpen(true);
-                    }}
-                  />
-                  <ToolRow
-                    icon={<BookOpen size={18} />}
-                    label={t(isQuranMode ? "mushaf.fullMushaf" : "mushaf.wardInfo")}
-                    onClick={() => {
-                      closeTools();
-                      setWardOpen(true);
-                    }}
-                  />
-                  <ToolRow
                     icon={<Library size={18} />}
                     label={t("mushaf.modeShort")}
                     onClick={() => {
@@ -4413,28 +4357,6 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                       closeTools();
                     }}
                   />
-                  <ToolRow
-                    icon={<Flag size={18} />}
-                    label={t("mushaf.reportShort")}
-                    onClick={() => {
-                      closeTools();
-                      void reportPageError();
-                    }}
-                  />
-
-                  {!isQuranMode && (
-                    <ToolRow
-                      icon={<SlidersHorizontal size={18} />}
-                      label={t("mushaf.wardSetup")}
-                      onClick={() => {
-                        setSetupFrom(String(customRange?.start ?? range.start));
-                        setSetupTo(String(customRange?.end ?? range.end));
-                        closeTools();
-                        setSetupOpen(true);
-                      }}
-                    />
-                  )}
-
                 </div>
               </div>
             </>
