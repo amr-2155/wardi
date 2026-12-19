@@ -606,6 +606,17 @@ async function main() {
     await setViewport(cdp, 390, 844);
     await cdp.send("Page.navigate", { url: baseUrl });
     boot = await waitForBoot(cdp, BUDGET);
+    /* The first-launch overlay covers (and blurs) the whole app, and every
+       later screenshot would be a picture of it. Mark onboarding as seen and
+       reload, so the checks and the screenshots show the app a returning
+       reader sees. This is what a real second launch does. */
+    await cdp.evaluate(`localStorage.setItem(
+      "ward:v2:onboarding:v1",
+      JSON.stringify({ seen: true, completedAt: new Date().toISOString() })
+    )`);
+    await cdp.send("Page.reload");
+    await sleep(1200);
+    boot = await waitForBoot(cdp, BUDGET);
 
     const stillLoading = /جاري تحميل|Loading your ward/.test(boot?.text || "");
     const homeText = (boot?.text || "").replace(/\s+/g, " ").slice(0, 160);
