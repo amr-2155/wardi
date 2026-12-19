@@ -75,6 +75,7 @@ import { useAudioPlayer } from "@/components/providers/AudioProvider";
 import { ReciterSheet } from "@/components/audio/ReciterSheet";
 import { ProgressRing } from "@/components/ProgressRing";
 import { TadabburSheet } from "@/components/TadabburSheet";
+import pageBoxes from "@/data/mushafPageBoxes.json";
 import { PageAyahsSheet } from "@/components/views/PageAyahsSheet";
 import type { ReaderMode } from "@/components/SegmentedControl";
 import {
@@ -390,6 +391,15 @@ const WALK_PAGE_SECONDS_AT_MAX = 4.5; /* 4.5 s per page at speed 1: level 1 ≈ 
    of the visible one are ever mounted. */
 const SCROLL_KEEP_BEFORE = 2;
 const SCROLL_KEEP_AFTER = 3;
+/* The page scans are 1280x2071. Only the blank paper above the first line and
+   below the last one is dropped when the pages are stacked; nothing inside the
+   ink is ever cropped and the image is never stretched. */
+const MUSHAF_IMG_W = 1280;
+const MUSHAF_IMG_H = 2071;
+/* The breathing space between the last line of one page and the first line of
+   the next, in screen pixels (Amr, 2026-12-19: close together, but the eye must
+   still tell the pages apart). */
+const SCROLL_GAP_PX = 10;
 
 type TouchPoint = { clientX: number; clientY: number };
 
@@ -2441,9 +2451,25 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
   const scrollPage = useMemo(() => {
     if (!area) return null;
     const w = Math.max(1, Math.floor(area.w));
-    const h = Math.max(1, Math.round((w * PAGE_H) / PAGE_W));
+    const scale = w / MUSHAF_IMG_W;
     const count = range.end - range.start + 1;
-    return { w, h, count, total: count * h };
+    const imgH = Math.round(MUSHAF_IMG_H * scale);
+    const tops: number[] = [];
+    const slots: { top: number; height: number; imgTop: number }[] = [];
+    let y = 0;
+    for (let i = 0; i < count; i += 1) {
+      const p = range.start + i;
+      const box = (pageBoxes as Record<string, number[]>)[String(p)];
+      const inkTop = box ? box[0] : 0;
+      const inkBottom = box ? box[1] : MUSHAF_IMG_H;
+      const height = Math.max(1, Math.round((inkBottom - inkTop) * scale + SCROLL_GAP_PX));
+      tops.push(y);
+      /* The image is drawn at the reading width and pulled up so its first
+         inked row sits half the gap below the slot's top edge. */
+      slots.push({ top: y, height, imgTop: Math.round(SCROLL_GAP_PX / 2 - inkTop * scale) });
+      y += height;
+    }
+    return { w, scale, count, total: y, tops, slots, imgH };
   }, [area, range.start, range.end]);
 
   /* Land on the reading page once, when the surface opens. The anchor lives in
@@ -2456,7 +2482,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
     const want = scrollAnchor.current;
     if (want !== null) {
       scrollAnchor.current = null;
-      el.scrollTop = Math.max(0, (want - range.start) * scrollPage.h);
+      el.scrollTop = Math.max(0, scrollPage.tops[want - range.start] ?? 0);
     }
     const idx = Math.max(0, (pageRef.current ?? range.start) - range.start);
     const first = clampPage(range.start + idx - SCROLL_KEEP_BEFORE, range.start, range.end);
@@ -2472,8 +2498,17 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
   const onScrollSurface = useCallback(() => {
     const el = scrollRef.current;
     if (!el || !scrollPage) return;
-    const eye = el.scrollTop + Math.min(el.clientHeight, scrollPage.h) * 0.35;
-    const cur = clampPage(range.start + Math.floor(eye / scrollPage.h), range.start, range.end);
+    const eye = el.scrollTop + el.clientHeight * 0.35;
+    /* Slots have different heights now, so the page under the reader is found
+       by binary search over the slot offsets. */
+    let lo = 0;
+    let hi = scrollPage.tops.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (scrollPage.tops[mid] <= eye) lo = mid;
+      else hi = mid - 1;
+    }
+    const cur = clampPage(range.start + lo, range.start, range.end);
     const first = clampPage(cur - SCROLL_KEEP_BEFORE, range.start, range.end);
     const last = clampPage(cur + SCROLL_KEEP_AFTER, range.start, range.end);
     setScrollWin((prev) =>
@@ -2558,6 +2593,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
       if (!el) return;
       const count = Math.max(1, range.end - range.start + 1);
       const pageH = el.scrollHeight / count;
+      /* Average slot height: the pages are trimmed to their ink, so they are
+         not all the same height any more. */
       const pxPerSec =
         (pageH / WALK_PAGE_SECONDS_AT_MAX) * Math.max(MIN_SCROLL_SPEED, speedRef.current);
       const max = el.scrollHeight - el.clientHeight;
@@ -3341,26 +3378,34 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                     ),
                   },
                   (_, i) => (scrollWin?.first ?? range.start) + i,
-                ).map((p) => (
-                  <div
-                    key={p}
-                    data-scroll-page={p}
-                    className="absolute left-0 w-full"
-                    style={{ top: (p - range.start) * scrollPage.h, height: scrollPage.h }}
-                  >
-                    <Image
-                      src={`/quran/pages/${p}.webp`}
-                      alt=""
-                      width={PAGE_W}
-                      height={PAGE_H}
-                      unoptimized
-                      draggable={false}
-                      decoding="async"
-                      className="mushaf-glyphs pointer-events-none block select-none"
-                      style={{ width: scrollPage.w, height: scrollPage.h }}
-                    />
-                  </div>
-                ))}
+                ).map((p) => {
+                  const slot = scrollPage.slots[p - range.start];
+                  if (!slot) return null;
+                  return (
+                    <div
+                      key={p}
+                      data-scroll-page={p}
+                      className="absolute left-0 w-full overflow-hidden"
+                      style={{ top: slot.top, height: slot.height }}
+                    >
+                      <Image
+                        src={`/quran/pages/${p}.webp`}
+                        alt=""
+                        width={MUSHAF_IMG_W}
+                        height={MUSHAF_IMG_H}
+                        unoptimized
+                        draggable={false}
+                        decoding="async"
+                        className="mushaf-glyphs pointer-events-none block select-none"
+                        style={{
+                          width: scrollPage.w,
+                          height: scrollPage.imgH,
+                          marginTop: slot.imgTop,
+                        }}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
