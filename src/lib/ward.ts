@@ -253,3 +253,44 @@ export function computeBestStreak(dates: Set<string>): number {
   }
   return best;
 }
+
+/** Pages still to read before the khatma closes, counting today's page. */
+export function remainingInKhatma(currentPage: number, totalPages: number): number {
+  const total = Math.max(1, Math.floor(totalPages));
+  const from = Math.min(total, Math.max(1, Math.floor(currentPage)));
+  return Math.max(1, total - from + 1);
+}
+
+/**
+ * The daily pace that would finish the remaining mushaf inside `days` days.
+ * This is what the khatma-duration control writes into the ward when the
+ * reader asks for it; it is never applied silently.
+ */
+export function pagesPerDayForKhatma(
+  currentPage: number,
+  totalPages: number,
+  days: number
+): number {
+  const d = Math.max(1, Math.floor(days));
+  return Math.max(1, Math.ceil(remainingInKhatma(currentPage, totalPages) / d));
+}
+
+/** Days the khatma still needs at a given daily pace (ceil, never zero). */
+export function khatmaDaysAtPace(
+  currentPage: number,
+  totalPages: number,
+  dailyPages: number
+): number {
+  const pace = Math.max(1, Math.floor(dailyPages));
+  return Math.max(1, Math.ceil(remainingInKhatma(currentPage, totalPages) / pace));
+}
+
+/** Last page of a ward that starts at `startPage` and runs `pages` long. */
+export function wardEndPage(startPage: number, pages: number, totalPages: number): number {
+  return pageRange(startPage, pages, totalPages).end;
+}
+
+/** The date a khatma of `days` days closes, counting today as day one. */
+export function khatmaTargetDate(today: string, days: number): string {
+  return addDays(today, Math.max(1, Math.floor(days)) - 1);
+}

@@ -545,6 +545,7 @@ function DockButton({
   expanded,
   finish = false,
   marker = false,
+  grow = false,
 }: {
   icon: ReactNode;
   label: string;
@@ -563,6 +564,9 @@ function DockButton({
   finish?: boolean;
   /** The small bookmark toggle in the progress row (round 28). */
   marker?: boolean;
+  /** Take an equal share of the dock row instead of its natural width, so the
+      four controls read as one balanced bar. */
+  grow?: boolean;
 }) {
   /* The finish check lights up when pressed (Amr, 1.5.21). The glow colour is
      the theme's own gold, so it suits every page colour. */
@@ -596,9 +600,11 @@ function DockButton({
       data-active={active || undefined}
       data-primary={primary || undefined}
       data-tools-fab={toolsTrigger || undefined}
-      className={`mushaf-dock-btn flex shrink-0 items-center justify-center transition active:scale-95 ${
-        short ? "flex-col gap-1 rounded-[9px] py-1.5" : "h-10 w-10 rounded-full"
-      } ${disabled ? "pointer-events-none opacity-35" : ""}`}
+      className={`mushaf-dock-btn flex items-center justify-center transition active:scale-95 ${
+        grow ? "flex-1" : "shrink-0"
+      } ${short ? "flex-col gap-1 rounded-[9px] py-1.5" : "h-10 w-10 rounded-full"} ${
+        disabled ? "pointer-events-none opacity-35" : ""
+      }`}
       style={
         primary
           ? {
@@ -3293,7 +3299,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                 onClick={it.onClick}
                 aria-label={it.label}
                 aria-pressed={it.active || undefined}
-                className={`flex h-7 min-w-0 items-center justify-center gap-1 rounded-[8px] px-1 transition active:scale-[0.97] ${it.active ? "ring-1" : ""}`}
+                className={`flex h-6 min-w-0 items-center justify-center gap-1 rounded-[8px] px-1 transition active:scale-[0.97] ${it.active ? "ring-1" : ""}`}
                 style={{
                   background: it.active
                     ? "color-mix(in oklab, var(--mgold) 26%, var(--mpaper-top))"
@@ -3860,7 +3866,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
 
           {/* PROGRESS + WARD RANGE — the reading progress of the current
               mode, and the way into the ward sheet that explains it. */}
-          <div className="flex items-center gap-2.5 px-3 pt-0.5">
+          <div className="flex items-center gap-2.5 px-4 pt-1 pb-1.5">
             <button
               type="button"
               onClick={() => setWardOpen(true)}
@@ -3891,19 +3897,15 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               aria-valuemax={100}
               aria-valuenow={Math.round(donePct)}
               aria-label={t(isQuranMode ? "mushaf.quranProgress" : "mushaf.wardProgress")}
-              className="mushaf-bar-track h-1 min-w-0 flex-1 overflow-hidden rounded-full"
+              className="mushaf-bar-track h-[3px] min-w-0 flex-1 overflow-hidden rounded-full"
             >
               <div
                 className="mushaf-bar-fill h-full rounded-full transition-[width] duration-500 ease-out"
                 style={{ width: `${donePct}%` }}
               />
             </div>
-            <span
-              className="num-ltr hidden shrink-0 whitespace-nowrap text-[12px] font-black tabular-nums"
-              style={{ color: "var(--mmuted)" }}
-            >
-              {String(Math.round(donePct))}%
-            </span>
+            {/* The percentage lives in the corner ring; repeating it here
+                was a second copy of the same number in the same band. */}
 
           </div>
 
@@ -3925,11 +3927,12 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               Every action here is a shortcut to a control the tools panel
               also owns, so the dock adds reach without inventing a second
               navigation surface or losing anything when it fades away. */}
-          <div className="mushaf-dock flex items-stretch gap-1 px-3">
+          <div className="mushaf-dock flex items-stretch gap-1.5 px-4 pb-1.5">
             <DockButton
               icon={<Check size={15} strokeWidth={2.6} />}
               label={t("mushaf.finishPage")}
               short={t("mushaf.finishShort")}
+              grow
               finish
               disabled={page === null || (isQuranMode ? !canNext : isDone)}
               onClick={finishPage}

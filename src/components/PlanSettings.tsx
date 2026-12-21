@@ -10,12 +10,19 @@
  * Progress screen: one screen for "where am I and what am I reading".
  */
 
-import { BookOpen, CalendarRange, Clock3 } from "lucide-react";
+import { BookOpen, CalendarRange, Clock3, Target } from "lucide-react";
 import { useRef } from "react";
 import { Card, NumberField } from "@/components/ui";
 import { GrowthCell, SettingsGroup } from "@/components/views/Settings";
 import { formatLocaleDate, formatLocaleShort, useLocale } from "@/lib/locale";
-import { currentPlanIndex, planTimeline } from "@/lib/ward";
+import {
+  currentPlanIndex,
+  khatmaDaysAtPace,
+  khatmaTargetDate,
+  pagesPerDayForKhatma,
+  planTimeline,
+  wardEndPage,
+} from "@/lib/ward";
 import type { WardData } from "@/hooks/useWardData";
 
 export function PlanSettings({ data }: { data: WardData }) {
@@ -24,29 +31,49 @@ export function PlanSettings({ data }: { data: WardData }) {
   const auto = data.settings.autoIncrease;
   const steps = planTimeline(data.settings, 12);
   const currentIndex = currentPlanIndex(data.settings, data.today);
+  const totalPages = data.settings.totalPages;
+  const currentPage = data.settings.currentPage;
+  /* The ward is a page range, not a page count: the reader picks where it
+     starts and where it ends, and the length follows. The stored plan stays
+     `currentPage` + `baseDailyPages`, so nothing about progress, carryover or
+     the reader had to change — this screen just expresses it as a range. */
+  const wardFrom = Math.min(totalPages, Math.max(1, currentPage));
+  const wardTo = wardEndPage(wardFrom, Math.max(1, data.settings.baseDailyPages), totalPages);
+  const wardLength = wardTo - wardFrom + 1;
+  const todayFrom = data.wardRange.start;
+  const todayTo = data.wardRange.end;
+  const todayGrew = todayFrom !== wardFrom || todayTo !== wardTo;
+  const khatmaDays = data.settings.khatmaDays;
+  const paceForDuration = khatmaDays > 0 ? pagesPerDayForKhatma(currentPage, totalPages, khatmaDays) : 0;
+  const daysAtCurrentPace = khatmaDaysAtPace(currentPage, totalPages, data.dailyPages);
+  const applyDuration = (days: number) => {
+    const pace = pagesPerDayForKhatma(currentPage, totalPages, days);
+    data.updateSetting("khatmaDays", days);
+    data.updateSetting("baseDailyPages", pace);
+    data.updateSetting("dailyPages", pace);
+  };
+  const setWardEnd = (end: number) => {
+    const pages = Math.max(1, Math.min(totalPages, end) - wardFrom + 1);
+    data.updateSetting("baseDailyPages", pages);
+    if (!auto) data.updateSetting("dailyPages", pages);
+  };
 
   return (
 <SettingsGroup title={t("settings.secWard")} icon={<BookOpen size={15} strokeWidth={2.4} />}>
       <Card className="space-y-4 p-4">
-        {/* Khatma length: pick 30 or 60 days and the daily pages follow. The
-            custom case is the daily-pages field right below. */}
+        {/* KHATMA DURATION — the reader says how long one khatma should take
+            and the plan shows the pace that gets there. Applying it is an
+            explicit tap; the number itself is saved either way. */}
         <div>
           <p className="mb-1 text-[11px] font-bold text-muted">{t("settings.khatmaLength")}</p>
-          <div className="grid grid-cols-3 gap-2">
-            {[30, 60].map((days) => {
-              const remaining = Math.max(1, data.settings.totalPages - data.settings.currentPage + 1);
-              const pages = Math.max(1, Math.ceil(remaining / days));
-              const active =
-                data.settings.baseDailyPages === pages &&
-                Math.ceil(remaining / data.settings.baseDailyPages) === days;
+          <div className="grid grid-cols-4 gap-2">
+            {[30, 60, 90].map((days) => {
+              const active = khatmaDays === days;
               return (
                 <button
                   key={days}
                   type="button"
-                  onClick={() => {
-                    data.updateSetting("baseDailyPages", pages);
-                    data.updateSetting("dailyPages", pages);
-                  }}
+                  onClick={() => applyDuration(days)}
                   aria-pressed={active}
                   className={"rounded-xl px-2 py-2 text-[11px] font-black transition active:scale-95 " + (active ? "bg-primary text-primary-ink" : "bg-surface-2 text-muted")}
                 >
@@ -54,31 +81,81 @@ export function PlanSettings({ data }: { data: WardData }) {
                 </button>
               );
             })}
-            <span className="rounded-xl bg-surface-2 px-2 py-2 text-center text-[11px] font-black text-muted">
+            <button
+              type="button"
+              onClick={() => data.updateSetting("khatmaDays", khatmaDays > 0 ? 0 : 45)}
+              aria-pressed={khatmaDays > 0 && ![30, 60, 90].includes(khatmaDays)}
+              className={"rounded-xl px-2 py-2 text-[11px] font-black transition active:scale-95 " + (khatmaDays > 0 && ![30, 60, 90].includes(khatmaDays) ? "bg-primary text-primary-ink" : "bg-surface-2 text-muted")}
+            >
               {t("settings.khatmaCustom")}
-            </span>
+            </button>
           </div>
-          <p className="mt-1 text-[10px] text-muted">{t("settings.khatmaLengthHint")}</p>
+          {khatmaDays > 0 && (
+            <div className="mt-3 space-y-3">
+              <NumberField
+                label={t("settings.khatmaDaysCustom")}
+                value={khatmaDays}
+                min={1}
+                max={3650}
+                onChange={(v) => data.updateSetting("khatmaDays", v)}
+              />
+              <div className="rounded-2xl bg-primary-soft p-4">
+                <p className="text-[10px] text-muted">{t("settings.khatmaPaceNeeded")}</p>
+                <p className="text-lg font-black">
+                  {paceForDuration} {t("week.pages")}
+                </p>
+                <p className="mt-0.5 text-[10px] text-muted">
+                  {t("settings.khatmaTargetDate", {
+                    date: formatLocaleDate(locale, khatmaTargetDate(data.today, khatmaDays)),
+                  })}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => applyDuration(khatmaDays)}
+                className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-surface-2 text-[11px] font-black text-primary-ink transition active:scale-[0.98]"
+              >
+                <Target size={14} />
+                {t("settings.khatmaApplyPace")}
+              </button>
+            </div>
+          )}
+          <p className="mt-1 text-[10px] text-muted">
+            {khatmaDays > 0
+              ? t("settings.khatmaDurationHint", { n: daysAtCurrentPace })
+              : t("settings.khatmaLengthHint")}
+          </p>
         </div>
 
-        <NumberField
-          label={t("settings.lastPage")}
-          value={data.settings.currentPage}
-          onChange={(v) => data.updateSetting("currentPage", Math.min(data.settings.totalPages, v))}
-        />
-        {auto ? (
-          <NumberField
-            label={t("settings.baseWard")}
-            value={data.settings.baseDailyPages}
-            onChange={(v) => data.updateSetting("baseDailyPages", v)}
-          />
-        ) : (
-          <NumberField
-            label={t("settings.currentWard")}
-            value={data.settings.dailyPages}
-            onChange={(v) => data.updateSetting("dailyPages", v)}
-          />
-        )}
+        {/* WARD RANGE — "from page X to page Y" instead of a page count. */}
+        <div className="border-t border-line pt-4">
+          <p className="mb-1 text-[11px] font-bold text-muted">{t("settings.wardRange")}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <NumberField
+              label={t("settings.wardFrom")}
+              value={wardFrom}
+              min={1}
+              max={totalPages}
+              onChange={(v) => data.updateSetting("currentPage", v)}
+            />
+            <NumberField
+              label={t("settings.wardTo")}
+              value={wardTo}
+              min={wardFrom}
+              max={totalPages}
+              onChange={setWardEnd}
+            />
+          </div>
+          <p className="mt-1.5 text-[11px] font-black text-primary-ink">
+            {t("settings.wardRangeLength", { n: wardLength })}
+          </p>
+          {todayGrew && (
+            <p className="mt-1 text-[10px] text-muted">
+              {t("settings.wardToday", { from: todayFrom, to: todayTo, n: data.todayPages })}
+            </p>
+          )}
+          <p className="mt-1 text-[10px] text-muted">{t("settings.wardRangeHint")}</p>
+        </div>
       </Card>
 
       {/* DEVELOPMENT */}
@@ -136,10 +213,33 @@ export function PlanSettings({ data }: { data: WardData }) {
             </div>
           )}
           {data.settings.khatmaIncreaseEnabled && (
-            <div className="mt-4 animate-fade-up border-t border-line pt-4">
+            <div className="mt-4 animate-fade-up space-y-3 border-t border-line pt-4">
+              {/* Presets for the amount the ward grows by after each khatma;
+                  the custom case keeps the free field. */}
+              <div className="grid grid-cols-4 gap-2">
+                {[2, 3, 5].map((n) => {
+                  const active = data.settings.khatmaIncreaseAmount === n;
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => data.updateSetting("khatmaIncreaseAmount", n)}
+                      aria-pressed={active}
+                      className={"rounded-xl px-2 py-2 text-[12px] font-black transition active:scale-95 " + (active ? "bg-primary text-primary-ink" : "bg-surface-2 text-muted")}
+                    >
+                      {n}
+                    </button>
+                  );
+                })}
+                <span className="flex items-center justify-center rounded-xl bg-surface-2 px-2 py-2 text-[11px] font-black text-muted">
+                  {t("settings.khatmaCustom")}
+                </span>
+              </div>
               <NumberField
                 label={t("settings.khatmaIncrease.amount")}
                 value={data.settings.khatmaIncreaseAmount}
+                min={0}
+                max={100}
                 onChange={(v) => data.updateSetting("khatmaIncreaseAmount", v)}
               />
             </div>

@@ -17,6 +17,13 @@ export type WardSettings = {
   increaseStartDate: string;
   khatmaIncreaseEnabled: boolean;
   khatmaIncreaseAmount: number;
+  /**
+   * How long the reader wants one khatma to take, in days (0 = not set).
+   * It is a promise to the reader, not a display value: the plan screen turns
+   * it into the daily pace that would finish the remaining mushaf on time, and
+   * "apply" writes that pace into the ward.
+   */
+  khatmaDays: number;
   khatmaNumber: number;
   totalPages: number;
   theme: ThemeMode;
@@ -113,6 +120,7 @@ export const DEFAULT_SETTINGS: WardSettings = {
   increaseStartDate: todayKey(),
   khatmaIncreaseEnabled: false,
   khatmaIncreaseAmount: 1,
+  khatmaDays: 0,
   khatmaNumber: 1,
   totalPages: 604,
   theme: "system",

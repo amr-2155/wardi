@@ -63,6 +63,7 @@ export function sanitizeSettings(raw: unknown): WardSettings {
     khatmaIncreaseEnabled:
       typeof r.khatmaIncreaseEnabled === "boolean" ? r.khatmaIncreaseEnabled : d.khatmaIncreaseEnabled,
     khatmaIncreaseAmount: Math.max(0, Math.floor(num(r.khatmaIncreaseAmount, d.khatmaIncreaseAmount))),
+    khatmaDays: Math.min(3650, Math.max(0, Math.floor(num(r.khatmaDays, d.khatmaDays)))),
     khatmaNumber: Math.max(1, Math.floor(num(r.khatmaNumber, d.khatmaNumber))),
     totalPages,
     theme,
