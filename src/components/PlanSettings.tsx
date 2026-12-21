@@ -13,7 +13,7 @@
 import { BookOpen, CalendarRange, Clock3, Target } from "lucide-react";
 import { useRef } from "react";
 import { Card, NumberField } from "@/components/ui";
-import { GrowthCell, SettingsGroup } from "@/components/views/Settings";
+import { SettingsGroup } from "@/components/views/Settings";
 import { formatLocaleDate, formatLocaleShort, useLocale } from "@/lib/locale";
 import {
   currentPlanIndex,
@@ -161,22 +161,49 @@ export function PlanSettings({ data }: { data: WardData }) {
       {/* DEVELOPMENT */}
       <div className="mt-3">
         <Card className="p-4">
-          {/* The two growth options sit side by side as one control; tapping a
-              cell flips that option (they stay independent — both may be on)
-              and its sub-settings unfold underneath. */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <GrowthCell
-              checked={auto}
-              onChange={() => data.toggleAutoIncrease()}
-              label={t("settings.autoIncrease")}
-              description={t("settings.autoIncreaseDesc")}
-            />
-            <GrowthCell
-              checked={data.settings.khatmaIncreaseEnabled}
-              onChange={(v) => data.updateSetting("khatmaIncreaseEnabled", v)}
-              label={t("settings.khatmaIncrease.title")}
-              description={t("settings.khatmaIncrease.desc")}
-            />
+          {/* One growth choice, not two switches: the ward either stays fixed,
+              grows after every khatma, or grows every set number of days. The
+              stored settings keep both flags, but the screen only ever sets one
+              of them, so "both on" can no longer happen by accident. */}
+          <p className="mb-1.5 text-[11px] font-bold text-muted">{t("settings.growthMode")}</p>
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                { id: "fixed", label: t("settings.growthFixed") },
+                { id: "khatma", label: t("settings.growthPerKhatma") },
+                { id: "period", label: t("settings.growthPerPeriod") },
+              ] as const
+            ).map((opt) => {
+              const active =
+                opt.id === "fixed"
+                  ? !auto && !data.settings.khatmaIncreaseEnabled
+                  : opt.id === "khatma"
+                    ? !auto && data.settings.khatmaIncreaseEnabled
+                    : auto;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    if (opt.id === "period") {
+                      data.updateSetting("khatmaIncreaseEnabled", false);
+                      data.updateSetting("autoIncrease", true);
+                      return;
+                    }
+                    /* Leaving the time-based growth has to freeze today's
+                       ward, otherwise the reader silently drops back to the
+                       old base amount. */
+                    if (auto) data.updateSetting("dailyPages", data.dailyPages);
+                    data.updateSetting("autoIncrease", false);
+                    data.updateSetting("khatmaIncreaseEnabled", opt.id === "khatma");
+                  }}
+                  className={"rounded-xl px-2 py-2.5 text-[11px] font-black transition active:scale-95 " + (active ? "bg-primary text-primary-ink" : "bg-surface-2 text-muted")}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
           </div>
           {auto && (
             <div className="mt-4 animate-fade-up space-y-4 border-t border-line pt-4">

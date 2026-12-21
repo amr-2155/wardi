@@ -3867,9 +3867,16 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
           {/* PROGRESS + WARD RANGE — the reading progress of the current
               mode, and the way into the ward sheet that explains it. */}
           <div className="flex items-center gap-2.5 px-4 pt-1 pb-1.5">
+            {/* The page number lives in the header, so the footer no longer
+                repeats it. The bar alone shows progress, and tapping it opens
+                the ward sheet the old text button opened. */}
             <button
               type="button"
               onClick={() => setWardOpen(true)}
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(donePct)}
               aria-label={
                 isQuranMode
                   ? t("mushaf.quranMode")
@@ -3878,32 +3885,13 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                       total: String(rangeTotal),
                     })
               }
-              className="mushaf-bar-btn shrink-0 rounded-xl px-1 py-0.5 text-start leading-tight"
+              className="mushaf-bar-track relative h-[3px] min-w-0 flex-1 overflow-hidden rounded-full"
             >
-              <span className="block whitespace-nowrap text-[10.5px] font-black tabular-nums">
-                {t("mushaf.wardCount", {
-                  done: String(
-                    isQuranMode
-                      ? Math.max(0, (page ?? range.start) - range.start + 1)
-                      : wardReached,
-                  ),
-                  total: String(rangeTotal),
-                })}
-              </span>
-            </button>
-            <div
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(donePct)}
-              aria-label={t(isQuranMode ? "mushaf.quranProgress" : "mushaf.wardProgress")}
-              className="mushaf-bar-track h-[3px] min-w-0 flex-1 overflow-hidden rounded-full"
-            >
-              <div
-                className="mushaf-bar-fill h-full rounded-full transition-[width] duration-500 ease-out"
+              <span
+                className="mushaf-bar-fill absolute inset-y-0 start-0 rounded-full transition-[width] duration-500 ease-out"
                 style={{ width: `${donePct}%` }}
               />
-            </div>
+            </button>
             {/* The percentage lives in the corner ring; repeating it here
                 was a second copy of the same number in the same band. */}
 

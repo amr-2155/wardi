@@ -455,6 +455,10 @@ const AR: Record<string, string> = {
   "settings.reminderStatus.reapply": "إعادة تطبيق التذكير",
 
   /* W2: khatma-completion ward growth controls. */
+  "settings.growthMode": "نمو الورد",
+  "settings.growthFixed": "ثابت",
+  "settings.growthPerKhatma": "كل ختمة",
+  "settings.growthPerPeriod": "كل مدة",
   "settings.khatmaIncrease.title": "الزيادة عند إتمام الختمة",
   "settings.khatmaIncrease.desc": "يزداد وردك بعدد صفحات عند إكمال كل ختمة",
   "settings.khatmaIncrease.amount": "كم صفحة تزيد عند كل ختمة؟",
@@ -1574,6 +1578,10 @@ const EN: Record<string, string> = {
   "settings.reminderStatus.reapply": "Re-apply reminder",
 
   /* W2: khatma-completion ward growth controls. */
+  "settings.growthMode": "Ward growth",
+  "settings.growthFixed": "Fixed",
+  "settings.growthPerKhatma": "Each khatma",
+  "settings.growthPerPeriod": "Every period",
   "settings.khatmaIncrease.title": "Increase on khatma completion",
   "settings.khatmaIncrease.desc": "Your ward grows by a set number of pages each time you finish a khatma",
   "settings.khatmaIncrease.amount": "How many pages to add per khatma?",
