@@ -417,6 +417,32 @@ input[type=number]{appearance:textfield}
   box-shadow:0 16px 40px -30px color-mix(in oklab, var(--mink) 60%, transparent);
 }
 
+/* The tap-to-read wash. While the tools are up the page sits a little back, so
+   the controls read as a layer above the paper; the letters stay legible under
+   it, nothing is covered, and it never takes a tap. */
+.mushaf-dim{
+  background:color-mix(in oklab, var(--mink) 20%, transparent);
+  opacity:0;
+  transition:opacity .24s cubic-bezier(.22,.61,.36,1);
+  pointer-events:none;
+}
+.mushaf-reader[data-chrome="on"] .mushaf-dim{opacity:1}
+.mushaf-reader[data-mushaf-theme=dark] .mushaf-dim,
+.mushaf-reader[data-mushaf-theme=midnight] .mushaf-dim{
+  background:color-mix(in oklab, #000 34%, transparent);
+}
+
+/* The colour wheel's ring draws itself in from empty instead of appearing
+   whole: one colour, four stops, ~770ms with a 40ms beat between arcs. */
+@keyframes wheel-arc-draw{
+  from{stroke-dashoffset:1}
+  to{stroke-dashoffset:0}
+}
+.wheel-arc{
+  stroke-dasharray:1 1;
+  animation:wheel-arc-draw .65s cubic-bezier(.22,.61,.36,1) both;
+}
+
 /* Midnight is one uninterrupted black sheet: the header, the footer and the
    safe-area bands above and below them are the same black as the page, not a
    lighter slab pasted over it. No blur is needed when the surface beneath is
@@ -711,7 +737,7 @@ input[type=number]{appearance:textfield}
 }
 
 .animate-ring-fill {
-  animation: ring-fill 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ring-fill var(--ring-dur, 1.1s) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 
@@ -1229,6 +1255,9 @@ input[type=number]{appearance:textfield}
   height:var(--mframe-h);
   transform:translate(-50%,-50%);
   box-sizing:border-box;
+  /* The printed frame follows the paper when the tools free the band, on the
+     same clock as the page itself. */
+  transition:width .24s cubic-bezier(.22,.61,.36,1), height .24s cubic-bezier(.22,.61,.36,1), top .24s cubic-bezier(.22,.61,.36,1);
 }
 
 /* A short page is anchored to the top of the stage, so its frame moves with

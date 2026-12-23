@@ -52,7 +52,7 @@ check("I1: the reader opens with no chrome", () => {
 
 check("I2: idle chrome auto-hides after five seconds", () => {
   assert.match(reader, /const CHROME_HIDE_MS = 5000/, "auto-hide must be 5000ms");
-  assert.match(reader, /setTimeout\(\(\) => \{\s*chromeTimer\.current = null;\s*setChrome\(false\);/s, "the timer must actually hide the tools");
+  assert.match(reader, /setTimeout\(\(\) => \{\s*chromeTimer\.current = null;\s*applyChrome\(false\);/s, "the timer must actually hide the tools");
 });
 
 check("I3: a tap on the page toggles the tools", () => {
@@ -115,10 +115,40 @@ check("I6: hidden tools are untouchable and out of the a11y tree", () => {
 check("I7: the bar band is measured, not hardcoded", () => {
   assert.match(reader, /new ResizeObserver\(apply\)/, "bar heights must be measured");
   assert.match(reader, /"--mushaf-bar-top-h"/, "top band var");
+  assert.match(reader, /"--mushaf-bar-top-bare"/, "bare top band var");
   assert.match(reader, /"--mushaf-bar-bot-h"/, "bottom band var");
-  assert.match(reader, /paddingTop: "var\(--mushaf-bar-top-h, 0px\)"/, "main must reserve the top band");
-  assert.match(reader, /paddingBottom: "var\(--mushaf-bar-bot-h, 0px\)"/, "main must reserve the bottom band");
-  assert.match(reader, /\[celebration, chrome\]\)/, "the band must be re-measured when the footer unmounts or the tools toggle (round 26: the reservation follows the chrome state)");
+  assert.match(
+    reader,
+    /paddingTop: chrome\s*\? "var\(--mushaf-bar-top-h, 0px\)"\s*: "var\(--mushaf-bar-top-bare, 0px\)"/,
+    "main must reserve the full top band while the tools show and the bare pill row while they are away",
+  );
+  assert.match(
+    reader,
+    /paddingBottom: chrome \? "var\(--mushaf-bar-bot-h, 0px\)" : "0px"/,
+    "main must reserve the footer band only while the footer is up",
+  );
+  assert.match(reader, /\[celebration, chrome\]\)/, "the band must be re-measured when the footer unmounts or the tools toggle");
+});
+
+check("I7b: the tap slides the tools and the page grows into the freed band", () => {
+  /* Amr's reference video (2026-12-23): one tap hides the tools and the page
+     grows, a second tap brings them back over a light wash, and the paper
+     never shakes through it. */
+  assert.match(
+    reader,
+    /transition:\s*"padding-top 240ms cubic-bezier\(\.22,\.61,\.36,1\), padding-bottom 240ms cubic-bezier\(\.22,\.61,\.36,1\)"/,
+    "the insets must slide, not jump",
+  );
+  assert.match(reader, /className="mushaf-dim pointer-events-none absolute inset-0 z-10"/, "a wash over the page while the tools are up");
+  assert.match(reader, /data-chrome=\{chrome \? "on" : "off"\}/, "the shell must publish the chrome state for the wash");
+  const css = read("src/app/globals.css");
+  assert.match(css, /\.mushaf-reader\[data-chrome="on"\] \.mushaf-dim\{opacity:1\}/, "the wash follows the chrome");
+  /* One CSS transition for the page instead of a re-fit on every observer
+     frame: the box is fitted to the band it is sliding into. */
+  assert.match(reader, /const \[fitBox, setFitBox\] = useState/, "the box must be fitted to the target band");
+  assert.match(reader, /if \(performance\.now\(\) < slideUntil\.current\) return;/, "observer frames landing mid-slide must not re-fit the page");
+  assert.match(reader, /const fit = fitArea/, "the page must be fitted from the target box");
+  assert.match(reader, /"width 240ms cubic-bezier\(\.22,\.61,\.36,1\), height 240ms cubic-bezier\(\.22,\.61,\.36,1\)"/, "the paper must grow on the same clock as the insets");
 });
 
 check("I8: the band is a blur of the same paper, not an opaque slab", () => {

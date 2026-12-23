@@ -35,7 +35,10 @@ const HOLD_MS = 200;
 const SNAP_MS = 220;
 
 const SIZE = 110; // wheel diameter, px
-const RADIUS = 40; // arc centre line
+/* The arcs sit concentric in the plate with an even rim: at 40 they were
+   pulled 7.5px toward the middle and the ring read as off-centre inside its
+   own frame. */
+const RADIUS = 45; // arc centre line
 const ARC_W = 15; // arc thickness
 const ARC_GAP = 12; // degrees left empty between two colours
 
@@ -299,8 +302,10 @@ export function PaletteSwitcher({
           style={{
             width: SIZE,
             height: SIZE,
-            /* centred on the button, then nudged inside the screen edge */
-            left: 20 - SIZE / 2,
+            /* centred on the button, then nudged inside the screen edge: the
+               button sits 40px in, so a ring centred on it lost its last
+               pixels off the left side of the phone. */
+            left: 20 - SIZE / 2 + 12,
             /* hangs just under the button so the whole ring and its pointer
                stay on screen: the header sits too close to the top edge for a
                152px ring to be centred on it. */
@@ -311,8 +316,9 @@ export function PaletteSwitcher({
           onPointerUp={onWheelUp}
           onPointerCancel={onWheelUp}
         >
-          {/* the pressed groove the wheel turns in */}
-          <div className="absolute inset-0 rounded-full border border-line-2 bg-surface/85 shadow-[inset_0_3px_7px_rgba(0,0,0,.18),inset_0_-1px_0_rgba(255,255,255,.7),0_18px_30px_-22px_rgba(0,0,0,.7)]" />
+          {/* the pressed groove the wheel turns in — opaque, so the ornament
+              printed behind the header never shows through the ring */}
+          <div className="absolute inset-0 rounded-full border border-line-2 bg-surface shadow-[inset_0_3px_7px_rgba(0,0,0,.18),inset_0_-1px_0_rgba(255,255,255,.7),0_18px_30px_-22px_rgba(0,0,0,.7)]" />
           {/* the fixed pointer at the top */}
           <div
             aria-hidden
@@ -332,7 +338,8 @@ export function PaletteSwitcher({
             {/* The wheel itself: four colour arcs on one ring, one per theme.
                 Drawn as SVG strokes so the ring reads as a continuous colour
                 band rather than a row of separate swatches, and so the gap
-                between colours stays even while it turns. */}
+                between colours stays even while it turns. The ring draws
+                itself in from empty when it appears. */}
             <svg
               aria-hidden
               width={SIZE}
@@ -357,10 +364,13 @@ export function PaletteSwitcher({
                     )}
                     <path
                       d={arc}
+                      pathLength={1}
                       fill="none"
                       stroke={colour}
                       strokeWidth={ARC_W}
                       strokeLinecap="round"
+                      className="wheel-arc"
+                      style={{ animationDelay: `${i * 40}ms` }}
                     />
                   </g>
                 );

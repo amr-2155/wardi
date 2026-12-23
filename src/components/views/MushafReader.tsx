@@ -335,6 +335,9 @@ const PILL_SHOW_MS = 1500;
 /* The tools are overlays, so the reader starts with the page alone; once a tap
    reveals them they fade out again after five idle seconds. */
 const CHROME_HIDE_MS = 5000;
+/* The tools slide in and out over this long; the page band follows on the same
+   clock, so the paper grows into the space the controls free. */
+const CHROME_SLIDE_MS = 240;
 /* Movement at or below this distance counts as a tap, not a scroll. */
 const TAP_SLOP_PX = 12;
 
@@ -1044,10 +1047,25 @@ export function MushafReaderView({
      stale, so the page was fitted to a taller band than the one it sits in and
      its top and bottom were clipped. Reading the element again once the slide
      has ended makes the fit match what is on screen. */
+  /* While the tools slide the band in or out, the page is fitted to the band it
+     is sliding into (see `fitBox`) and the box rides the same CSS transition as
+     the insets. Observer frames that land mid-slide would re-fit it on every
+     frame, which is exactly the shake this guards against, so they are ignored
+     until the slide settles. */
+  const slideUntil = useRef(0);
+  /* The last band the page actually settled in. A second tap can land halfway
+     through the first slide; measuring from the settled band instead of the
+     half-moved one keeps the target exact, so a quick double tap ends where it
+     started instead of a few pixels off. */
+  const settledRef = useRef<{ w: number; h: number } | null>(null);
+  const [fitBox, setFitBox] = useState<{ w: number; h: number } | null>(null);
   const remeasureArea = useCallback(() => {
     const el = stageElRef.current;
     if (!el) return;
+    slideUntil.current = 0;
+    setFitBox(null);
     const r = el.getBoundingClientRect();
+    settledRef.current = { w: r.width, h: r.height };
     setArea((cur) =>
       cur && Math.abs(cur.w - r.width) < 1 && Math.abs(cur.h - r.height) < 1
         ? cur
@@ -1062,7 +1080,9 @@ export function MushafReaderView({
     }
     if (!el) return;
     const ro = new ResizeObserver((entries) => {
+      if (performance.now() < slideUntil.current) return;
       const r = entries[0].contentRect;
+      settledRef.current = { w: r.width, h: r.height };
       setArea((cur) =>
         cur && Math.abs(cur.w - r.width) < 1 && Math.abs(cur.h - r.height) < 1
           ? cur
@@ -1575,7 +1595,10 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
 
   /* The dark theme has no drawn frame, so its fit keeps no frame gap: the
      page uses the full stage width (the halo still protects edge glyphs). */
-  const fit = area ? fitGlyph(area, fitMode, glyph, mushafTheme === "dark" ? 0 : 1) : null;
+  const fitArea = fitBox ?? area;
+  const fit = fitArea
+    ? fitGlyph(fitArea, fitMode, glyph, mushafTheme === "dark" ? 0 : 1)
+    : null;
   /* A page with few lines (page 2 of al-Baqarah, the surah openers, the last
      pages) has an ink box far shorter than the stage. Centred, it reads as an
      island floating in blank paper. It is anchored to the top instead, so the
@@ -1895,6 +1918,10 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
   const shellRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
   const footerRef = useRef<HTMLElement | null>(null);
+  /* The three band heights the page is laid out against, in pixels: the bare
+     pill row, the full header and the footer. Kept in a ref so the tap handler
+     can predict the band it is sliding into without reading layout state. */
+  const bandRef = useRef({ bare: 0, full: 0, bot: 0 });
   useEffect(() => {
     const shell = shellRef.current;
     if (!shell) return;
@@ -1920,10 +1947,16 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
       /* Round 43 (Amr, 2026-12-05: no ayah may ever be covered by a bar): the
          reservation is the bars' FULL height, whether they show or not, so the
          page always sits between them and still never moves on a tap. */
-      void firstRow;
       const top = hdr ? hdr.scrollHeight : 0;
       const bot = footerRef.current?.offsetHeight ?? 0;
+      /* The bare band is the header's first row (the position pill) and nothing
+         else: with the tools away the page fills every pixel they were using,
+         while the pill still never sits on the first line of the page. */
+      const padTop = hdr ? Number.parseFloat(getComputedStyle(hdr).paddingTop) || 0 : 0;
+      const bare = Math.round(padTop + (firstRow?.offsetHeight ?? 0));
+      bandRef.current = { bare, full: top, bot };
       shell.style.setProperty("--mushaf-bar-top-h", `${top}px`);
+      shell.style.setProperty("--mushaf-bar-top-bare", `${bare}px`);
       shell.style.setProperty("--mushaf-bar-bot-h", `${bot}px`);
     };
     apply();
@@ -1985,31 +2018,51 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
     }, LONG_PRESS_MS);
   }, [clearLongPress, markAyah]);
 
+  /* One tap: the tools slide away and the page grows into the band they free.
+     The box is fitted to the band it is heading for before the slide starts, so
+     the size change is one CSS transition instead of a re-fit on every observer
+     frame — the paper scales smoothly and never jumps. */
+  const applyChrome = useCallback((next: boolean) => {
+    const el = stageElRef.current;
+    const band = bandRef.current;
+    if (el && band.full > 0) {
+      const live = el.getBoundingClientRect();
+      const base = settledRef.current ?? { w: live.width, h: live.height };
+      const spare = Math.max(0, band.full - band.bare) + band.bot;
+      const h = Math.max(140, base.h + (next ? -spare : spare));
+      if (spare > 0.5 && Math.abs(h - base.h) > 0.5) {
+        setFitBox({ w: base.w, h });
+        slideUntil.current = performance.now() + CHROME_SLIDE_MS + 140;
+      }
+    }
+    setChrome(next);
+  }, []);
+
   const showChrome = useCallback(() => {
-    setChrome(true);
+    applyChrome(true);
     clearChromeTimer();
     chromeTimer.current = window.setTimeout(() => {
       chromeTimer.current = null;
-      setChrome(false);
+      applyChrome(false);
       setToolsOpen(false);
     }, CHROME_HIDE_MS);
-  }, [clearChromeTimer]);
+  }, [applyChrome, clearChromeTimer]);
 
   const hideChrome = useCallback(() => {
     clearChromeTimer();
-    setChrome(false);
+    applyChrome(false);
     setToolsOpen(false);
-  }, [clearChromeTimer]);
+  }, [applyChrome, clearChromeTimer]);
 
   /* Re-arm the auto-hide without forcing chrome visible (toolbar taps). */
   const pokeChrome = useCallback(() => {
     clearChromeTimer();
     chromeTimer.current = window.setTimeout(() => {
       chromeTimer.current = null;
-      setChrome(false);
+      applyChrome(false);
       setToolsOpen(false);
     }, CHROME_HIDE_MS);
-  }, [clearChromeTimer]);
+  }, [applyChrome, clearChromeTimer]);
 
   /* Closing the tools returns to the reading surface and re-arms auto-hide:
      the panel is a transient overlay, never a second persistent toolbar. */
@@ -3124,6 +3177,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
       className="mushaf-reader fixed inset-x-0 top-0 flex h-[var(--mushaf-h)] w-full flex-col overflow-hidden overscroll-contain text-ink"
       dir={locale === "ar" ? "rtl" : "ltr"}
       data-mushaf-theme={mushafTheme}
+      data-chrome={chrome ? "on" : "off"}
       data-skin={skin || undefined}
       /* The shell owns the whole viewport: the page area fills all of it and
          the tools float above it, so revealing or hiding them can never
@@ -3139,7 +3193,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
           pill never moves and the header never grows into a card. */}
       <header
         ref={headerRef}
-        className={`mushaf-bar mushaf-bar-top mushaf-bar-overlay absolute inset-x-0 top-0 z-30 transition-[max-height] duration-200`}
+        className={`mushaf-bar mushaf-bar-top mushaf-bar-overlay absolute inset-x-0 top-0 z-30 transition-[max-height] duration-[240ms]`}
         /* While the tools are away the header is only its first row. Its
            hidden tools row used to keep the full opaque height, and that
            empty band sat on top of the first lines of the page (page 7 and
@@ -3148,6 +3202,11 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
           paddingTop: "max(0.15rem, var(--mushaf-safe-top))",
           maxHeight: chrome ? "20rem" : "calc(max(0.15rem, var(--mushaf-safe-top)) + 3.9rem)",
           overflow: "hidden",
+          /* The tools row comes back a beat after the page has started making
+             room for it, and leaves before the page closes the gap, so no bar
+             is ever read on top of a line of the Quran. */
+          transitionTimingFunction: "cubic-bezier(.22,.61,.36,1)",
+          transitionDelay: chrome ? "70ms" : "0ms",
           /* No hairline under the heading, and no shadow edge while bare. */
           borderBottom: 0,
           boxShadow: chrome ? undefined : "none",
@@ -3285,7 +3344,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             reciter and page color). */}
         {(
           <div
-            className={`mb-0.5 grid grid-flow-col auto-cols-fr items-stretch gap-1 px-3 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+            className={`mb-0.5 grid grid-flow-col auto-cols-fr items-stretch gap-1 px-3 transition-[opacity,transform] duration-[220ms] ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+            style={{ transitionTimingFunction: "cubic-bezier(.22,.61,.36,1)", transitionDelay: chrome ? "70ms" : "0ms" }}
             aria-hidden={!chrome}
             inert={!chrome}
             data-quick-tools
@@ -3327,7 +3387,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             press sets the hands-free pace. */}
         {scrollMode && (
         <div
-          className={`mb-1 flex items-center gap-1 px-3 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+          className={`mb-1 flex items-center gap-1 px-3 transition-[opacity,transform] duration-[220ms] ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+          style={{ transitionTimingFunction: "cubic-bezier(.22,.61,.36,1)", transitionDelay: chrome ? "70ms" : "0ms" }}
           aria-hidden={!chrome}
           inert={!chrome}
           data-speed-row
@@ -3375,12 +3436,26 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
       <main
         className="relative flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain"
         style={{
-          paddingTop: "var(--mushaf-bar-top-h, 0px)",
-          paddingBottom: "var(--mushaf-bar-bot-h, 0px)",
-          transition: "padding 0.25s ease",
+          paddingTop: chrome
+            ? "var(--mushaf-bar-top-h, 0px)"
+            : "var(--mushaf-bar-top-bare, 0px)",
+          paddingBottom: chrome ? "var(--mushaf-bar-bot-h, 0px)" : "0px",
+          transition:
+            "padding-top 240ms cubic-bezier(.22,.61,.36,1), padding-bottom 240ms cubic-bezier(.22,.61,.36,1)",
+          /* Coming back, the page clears the band first and the bars follow it
+             in; leaving, the bars go first and the page fills the gap after. */
+          transitionDelay: chrome ? "0ms" : "60ms",
         }}
-        onTransitionEnd={remeasureArea}
+        onTransitionEnd={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.propertyName !== "padding-top" && e.propertyName !== "padding-bottom") return;
+          remeasureArea();
+        }}
       >
+        {/* The tools are a layer above the paper: a light wash over the page
+            while they are up, so the text stays legible but visibly behind the
+            controls. It never takes a tap and never covers a bar. */}
+        <div aria-hidden className="mushaf-dim pointer-events-none absolute inset-0 z-10" />
         {loading ? (
           <div className="mushaf-stage relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
             <div
@@ -3520,6 +3595,10 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                       maxHeight: "100%",
                     }),
                 willChange: "transform",
+                /* The paper rides the band: when the tools leave, the box grows
+                   on the same 240ms clock as the insets instead of snapping. */
+                transition:
+                  "width 240ms cubic-bezier(.22,.61,.36,1), height 240ms cubic-bezier(.22,.61,.36,1)",
                 ...(pageIsShort ? { alignSelf: "flex-start", marginTop: PAGE_TOP_PAD } : null),
               }}
             >
@@ -3570,6 +3649,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                           height: fit.imgH,
                           maxWidth: "none",
                           maxHeight: "none",
+                          transition:
+                            "left 240ms cubic-bezier(.22,.61,.36,1), top 240ms cubic-bezier(.22,.61,.36,1), width 240ms cubic-bezier(.22,.61,.36,1), height 240ms cubic-bezier(.22,.61,.36,1)",
                         }
                       : { maxWidth: "100%", maxHeight: "100%" }
                   }
@@ -3585,6 +3666,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                     top: fit.placeTop,
                     width: fit.imgW,
                     height: fit.imgH,
+                    transition:
+                      "left 240ms cubic-bezier(.22,.61,.36,1), top 240ms cubic-bezier(.22,.61,.36,1), width 240ms cubic-bezier(.22,.61,.36,1), height 240ms cubic-bezier(.22,.61,.36,1)",
                   }}
                   aria-hidden
                 >
@@ -3852,12 +3935,16 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
           ref={footerRef}
           aria-hidden={!chrome}
           inert={!chrome}
-          className={`mushaf-bar mushaf-bar-bottom mushaf-bar-overlay absolute inset-x-0 bottom-0 z-30 transition-[opacity,transform] duration-200 ease-out ${
+          className={`mushaf-bar mushaf-bar-bottom mushaf-bar-overlay absolute inset-x-0 bottom-0 z-30 transition-[opacity,transform] duration-[220ms] ease-out ${
             chrome
               ? "pointer-events-auto translate-y-0 opacity-100"
               : "pointer-events-none translate-y-3 opacity-0"
           }`}
-          style={{ paddingBottom: "max(0.15rem, var(--mushaf-safe-bottom))" }}
+          style={{
+            paddingBottom: "max(0.15rem, var(--mushaf-safe-bottom))",
+            transitionTimingFunction: "cubic-bezier(.22,.61,.36,1)",
+            transitionDelay: chrome ? "70ms" : "0ms",
+          }}
         >
           {/* Every transport/guide row is gone: recitation, page turning and
               guided walking all live in the floating circular tools menu. The

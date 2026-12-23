@@ -640,6 +640,7 @@ export function HomeView({
                       <ProgressRing
             percent={todayPercent}
             animated
+            drawMs={700}
             showDot
             size={106}
             stroke={8}
