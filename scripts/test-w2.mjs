@@ -334,7 +334,7 @@ const FROZEN_HASHES = {
      reads juz + page of 604; the header's ayahs card became a descend button
      that starts the gradual walk, and the walk now moves by real elapsed time
      on five speeds (1 is the slowest; since round 41 level 2 is the default). */
-  "src/components/views/MushafReader.tsx": "d8dfc0a4225e8343", // re-pinned 2026-12-21 (footer bar without the duplicated page number, balanced dock, lighter tools row)
+  "src/components/views/MushafReader.tsx": "2b191f20d70641ea", // re-pinned 2026-12-23 (1.0.16: fixed page band — the reader no longer measures the bars on a chrome toggle, no padding transition, no re-fit timers; the page cannot resize or shake on a tap)
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for

@@ -78,9 +78,9 @@ check("I4: the framed page number stays visible on the reading surface", () => {
 /* ---- overlays, not layout ---- */
 
 check("I5: header and footer are absolute overlays above the page", () => {
-  assert.match(reader, /className=\{`mushaf-bar mushaf-bar-top mushaf-bar-overlay absolute inset-x-0 top-0 z-30/, "header overlay");
+  assert.match(reader, /className=(\{`|")mushaf-bar mushaf-bar-top mushaf-bar-overlay absolute inset-x-0 top-0 z-30/, "header overlay");
   assert.match(reader, /className=\{`mushaf-bar mushaf-bar-bottom mushaf-bar-overlay absolute inset-x-0 bottom-0 z-30/, "footer overlay");
-  assert.doesNotMatch(reader, /mushaf-bar mushaf-bar-(top|bottom)[^`]*relative/, "bars must not sit in the flow");
+  assert.doesNotMatch(reader, /mushaf-bar mushaf-bar-(top|bottom)[^`"\n]*relative/, "bars must not sit in the flow");
 });
 
 check("I6: hidden tools are untouchable and out of the a11y tree", () => {
