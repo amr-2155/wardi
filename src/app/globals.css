@@ -417,6 +417,17 @@ input[type=number]{appearance:textfield}
   box-shadow:0 16px 40px -30px color-mix(in oklab, var(--mink) 60%, transparent);
 }
 
+/* The colour wheel's ring draws itself in from empty instead of appearing
+   whole: one colour, four stops, ~770ms with a 40ms beat between arcs. */
+@keyframes wheel-arc-draw{
+  from{stroke-dashoffset:1}
+  to{stroke-dashoffset:0}
+}
+.wheel-arc{
+  stroke-dasharray:1 1;
+  animation:wheel-arc-draw .65s cubic-bezier(.22,.61,.36,1) both;
+}
+
 /* Midnight is one uninterrupted black sheet: the header, the footer and the
    safe-area bands above and below them are the same black as the page, not a
    lighter slab pasted over it. No blur is needed when the surface beneath is
@@ -711,7 +722,7 @@ input[type=number]{appearance:textfield}
 }
 
 .animate-ring-fill {
-  animation: ring-fill 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ring-fill var(--ring-dur, 1.1s) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 
@@ -834,7 +845,7 @@ input[type=number]{appearance:textfield}
   border:1.5px solid var(--mgold) !important;
   color:var(--mgold) !important;
 }
-.mushaf-dock .mushaf-dock-btn:not([data-primary]){width:2.4rem;height:2.4rem}
+.mushaf-dock .mushaf-dock-btn:not([data-primary]){width:2.15rem;height:2.15rem}
 /* Round 27f (Amr): the check sits at the right end and is smaller. */
 .mushaf-dock .mushaf-dock-btn[data-finish]{width:1.85rem;height:1.85rem;margin-inline:.2rem}
 /* Round 28 (Amr): the one-tap bookmark is a small gold-ringed circle at the

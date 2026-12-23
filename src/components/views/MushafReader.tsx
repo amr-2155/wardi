@@ -300,16 +300,10 @@ function fitGlyph(
     bw *= 0.98;
     bh *= 0.98;
   }
-  /* Round 39: Amr's reference page keeps the text at about 93% of the screen
-     width, so the page never grows past that (a tall stage no longer pushes
-     the ink to the screen edges). */
-  if (mode === "auto" || mode === "width") {
-    const cap = Math.floor(area.w * 0.94);
-    if (bw > cap) {
-      bw = cap;
-      bh = bw / ratio;
-    }
-  }
+  /* Round 46 (Amr, 2026-12-23: "the paper does not fill the screen"): the 94%
+     width cap is gone. The band already keeps the ink clear of both edges, so
+     capping the width only bought a gutter — the page now takes the whole
+     width of the band it is given. */
   bw = Math.max(1, Math.floor(bw));
   bh = Math.max(1, Math.floor(bh));
   const s = bw / cw;
@@ -1039,21 +1033,6 @@ export function MushafReaderView({
 
   const areaObsRef = useRef<ResizeObserver | null>(null);
   const stageElRef = useRef<HTMLDivElement | null>(null);
-  /* Re-read the live stage size. The bars slide the page band in and out with
-     a padding transition, and a WebView can leave the last observer callback
-     stale, so the page was fitted to a taller band than the one it sits in and
-     its top and bottom were clipped. Reading the element again once the slide
-     has ended makes the fit match what is on screen. */
-  const remeasureArea = useCallback(() => {
-    const el = stageElRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    setArea((cur) =>
-      cur && Math.abs(cur.w - r.width) < 1 && Math.abs(cur.h - r.height) < 1
-        ? cur
-        : { w: r.width, h: r.height },
-    );
-  }, []);
   const areaCb = useCallback((el: HTMLDivElement | null) => {
     stageElRef.current = el;
     if (areaObsRef.current) {
@@ -1886,12 +1865,20 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
     };
   }, []);
 
-  /* ── Bar heights as a reserved band ───────────────────────────────────
+  /* ── Bar heights as a fixed reserved band ─────────────────────────────
         The bars are overlays (they never take layout space and never move the
-        page when they appear), but the page is still sized and centred inside
-        the band they occupy, so a shown bar can never sit on top of a line of
-        the Quran. The band is measured, not hardcoded: the footer grows when a
-        recitation transport appears, and the header follows the safe area. */
+        page when they appear), and the page is sized and centred inside the
+        band they occupy, so a shown bar can never sit on top of a line of the
+        Quran.
+
+        The band is measured ONCE per layout state — mount, rotation, a mode
+        change — and never when the tools toggle. It used to carry `chrome` as
+        a dependency, so every tap re-measured the header and the footer and
+        wrote the result into the main's animated padding: the stage resized
+        under its ResizeObserver, the page was re-fitted, and the mushaf grew,
+        shrank and shook on every touch (Amr's video, 2026-12-23). Nothing in
+        this effect reads the chrome state now: a tap changes opacity and
+        transform only, so the page's box cannot move. */
   const shellRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
   const footerRef = useRef<HTMLElement | null>(null);
@@ -1931,7 +1918,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
     if (headerRef.current) ro.observe(headerRef.current);
     if (footerRef.current) ro.observe(footerRef.current);
     return () => ro.disconnect();
-  }, [celebration, chrome]);
+  }, [celebration, scrollMode, isDone]);
 
   /* ── Transient chrome ─────────────────────────────────────────────────
         Header and footer are overlays over the page: hidden on open, revealed
@@ -2037,15 +2024,6 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
 
   /* Leaving the reader must not leave a timer behind. */
   useEffect(() => clearChromeTimer, [clearChromeTimer]);
-  /* Settle the page fit after the bars finish sliding (see remeasureArea). */
-  useEffect(() => {
-    const a = window.setTimeout(remeasureArea, 320);
-    const b = window.setTimeout(remeasureArea, 700);
-    return () => {
-      window.clearTimeout(a);
-      window.clearTimeout(b);
-    };
-  }, [chrome, remeasureArea]);
   useEffect(() => clearLongPress, [clearLongPress]);
 
   /* No auto-hide while any sheet/menu is open. Opening a sheet also pauses the
@@ -3139,14 +3117,18 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
           pill never moves and the header never grows into a card. */}
       <header
         ref={headerRef}
-        className={`mushaf-bar mushaf-bar-top mushaf-bar-overlay absolute inset-x-0 top-0 z-30 transition-[max-height] duration-200`}
+        className="mushaf-bar mushaf-bar-top mushaf-bar-overlay absolute inset-x-0 top-0 z-30"
         /* While the tools are away the header is only its first row. Its
            hidden tools row used to keep the full opaque height, and that
            empty band sat on top of the first lines of the page (page 7 and
            14 lost their top line under it). */
         style={{
           paddingTop: "max(0.15rem, var(--mushaf-safe-top))",
-          maxHeight: chrome ? "20rem" : "calc(max(0.15rem, var(--mushaf-safe-top)) + 3.9rem)",
+          /* The header always keeps its full height: the band it sits in is
+             reserved for it whether the tools show or not, so clamping it to
+             a shorter strip when they hide would only change the bar's paint,
+             never the page — and a clamp that changes with a tap is exactly
+             the kind of moving part this round removes. */
           overflow: "hidden",
           /* No hairline under the heading, and no shadow edge while bare. */
           borderBottom: 0,
@@ -3285,7 +3267,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             reciter and page color). */}
         {(
           <div
-            className={`mb-0.5 grid grid-flow-col auto-cols-fr items-stretch gap-1 px-3 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+            className={`mb-0.5 grid grid-flow-col auto-cols-max items-stretch justify-center gap-1 px-2 transition-[opacity,transform] duration-200 ${chrome ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
             aria-hidden={!chrome}
             inert={!chrome}
             data-quick-tools
@@ -3312,7 +3294,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               >
                 {it.icon}
                 <span
-                  className="truncate text-[11px] font-bold"
+                  className="whitespace-nowrap text-[11px] font-bold"
                   style={{ color: "var(--mink)" }}
                 >
                   {it.short}
@@ -3377,9 +3359,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
         style={{
           paddingTop: "var(--mushaf-bar-top-h, 0px)",
           paddingBottom: "var(--mushaf-bar-bot-h, 0px)",
-          transition: "padding 0.25s ease",
         }}
-        onTransitionEnd={remeasureArea}
       >
         {loading ? (
           <div className="mushaf-stage relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">

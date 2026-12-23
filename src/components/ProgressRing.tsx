@@ -13,6 +13,7 @@ export function ProgressRing({
   className = "",
   label,
   animated = false,
+  drawMs,
   showDot = false,
   dotColor,
 }: {
@@ -26,6 +27,9 @@ export function ProgressRing({
   label?: ReactNode | ((percent: number) => ReactNode);
   /** Animate the arc from empty on mount (completion celebrations). */
   animated?: boolean;
+  /** How long the empty-to-value draw takes, in ms. Omit for the house 1.1s;
+      the Home hero ring draws in the 700ms of the reading-screen rhythm. */
+  drawMs?: number;
   /** Draw a small pointer at the tip of the arc, showing exactly where the
       reader has reached. The dot rotates with the arc instead of jumping. */
   showDot?: boolean;
@@ -68,7 +72,11 @@ export function ProgressRing({
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
           style={
             animated
-              ? ({ "--ring-from": circumference, "--ring-to": offset } as CSSProperties)
+              ? ({
+                  "--ring-from": circumference,
+                  "--ring-to": offset,
+                  ...(drawMs ? { "--ring-dur": `${drawMs}ms` } : null),
+                } as CSSProperties)
               : undefined
           }
           className={`transition-all duration-500 ease-out${animated ? " animate-ring-fill" : ""}`}

@@ -26,6 +26,11 @@ export type AyahHitEntry = {
   h?: AyahRect[];
   /** Thin one-line-high highlight snapped to the printed line (1.5.21). */
   t?: AyahRect[];
+  /** Full-line highlight (1.0.16): every line the ayah is printed on, from the
+      line's own ink top to its ink bottom, clipped horizontally to this ayah's
+      own words — it covers the whole ayah and stops before the ayah number and
+      before the next ayah's first letter. */
+  hl?: AyahRect[];
 };
 
 export type AyahPageMap = Record<string, AyahHitEntry[]>;
@@ -102,5 +107,5 @@ export function rectsFor(
   const list = map[String(page)];
   if (!list) return [];
   const entry = list.find((e) => e.s === surah && e.a === ayah);
-  return entry ? (entry.t ?? entry.h ?? entry.r) : [];
+  return entry ? (entry.hl ?? entry.t ?? entry.h ?? entry.r) : [];
 }

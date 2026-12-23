@@ -112,13 +112,22 @@ check("I6: hidden tools are untouchable and out of the a11y tree", () => {
 
 /* ---- the reserved band: an overlay must never cover a line ---- */
 
-check("I7: the bar band is measured, not hardcoded", () => {
+check("I7: the bar band is measured once and never follows a tap", () => {
   assert.match(reader, /new ResizeObserver\(apply\)/, "bar heights must be measured");
   assert.match(reader, /"--mushaf-bar-top-h"/, "top band var");
   assert.match(reader, /"--mushaf-bar-bot-h"/, "bottom band var");
   assert.match(reader, /paddingTop: "var\(--mushaf-bar-top-h, 0px\)"/, "main must reserve the top band");
   assert.match(reader, /paddingBottom: "var\(--mushaf-bar-bot-h, 0px\)"/, "main must reserve the bottom band");
-  assert.match(reader, /\[celebration, chrome\]\)/, "the band must be re-measured when the footer unmounts or the tools toggle (round 26: the reservation follows the chrome state)");
+  /* 1.0.16 (Amr's video, 2026-12-23): the page grew, shrank and shook on every
+     tap because the band was re-measured whenever the chrome toggled and the
+     main's padding animated. The band is a constant now: no dependency on the
+     chrome state, no padding transition, no re-measure after it, and nothing
+     that re-reads the stage when a CSS transition ends. */
+  assert.doesNotMatch(reader, /\[celebration, chrome\]\)/, "the band must never be re-measured on a chrome toggle");
+  assert.doesNotMatch(reader, /transition: "padding/, "the page area must not animate its padding");
+  assert.doesNotMatch(reader, /onTransitionEnd=\{remeasureArea\}/, "no re-fit when a transition ends");
+  assert.doesNotMatch(reader, /setTimeout\(remeasureArea/, "no re-fit timers after a chrome toggle");
+  assert.doesNotMatch(reader, /transition-\[max-height\]/, "the header must not animate a height that the band depends on");
 });
 
 check("I8: the band is a blur of the same paper, not an opaque slab", () => {
