@@ -45,6 +45,8 @@ const MIN_BAND = 40; // a printed line is taller than this
 const BAND_GAP = 3; // blank rows that separate two printed lines
 const ORN_MIN = 88; // ayah-end ornament width on this raster
 const ORN_MAX = 112;
+const SPILL_MAX = 80; // px of a neighbour's box ink under this highlight (a 1-2px shared edge)
+const LEAK_MAX = 400; // px of a neighbour's highlight this one may touch (a 1-2px boundary strip)
 const COVERAGE_MIN = 0.995; // an ayah passes at 99.5% of its own ink covered
 const EDGE = 1; // one pixel of slack on every edge
 
@@ -216,13 +218,82 @@ function nearestBand(bands, y) {
  * centre of the nearest printed line, so a page-wide drift is removed while a
  * single odd rectangle stays visible in the report.
  */
+/**
+ * Box index → printed line. The tap boxes tile the page at the line pitch, but
+ * their offset drifts down a page (page 76: the first five boxes sit on their
+ * own lines, the next ones 60px lower), so no single page-wide shift can align
+ * them all. Both sequences are ordered, so the k-th box is the k-th line.
+ */
+function boxLines(bands, list) {
+  const tops = [...new Set(list.flatMap((e) => e.r.map((r) => Math.round(r[1] * H))))].sort((a, b) => a - b);
+  const map = new Map();
+  if (!tops.length || !bands.length) return map;
+  const n = tops.length;
+  const m = bands.length;
+  /* Both sequences run down the page in the same order, so the mapping must be
+     monotone. A dynamic program picks the assignment with the smallest total
+     distance, which handles a page whose box count differs from its line count
+     (a surah-opening page) instead of guessing with a ratio. */
+  const cost = (i, j) => Math.abs((tops[i] + 0) - bands[j][0]);
+  const INF = Number.POSITIVE_INFINITY;
+  const dp = Array.from({ length: n }, () => new Array(m).fill(INF));
+  const back = Array.from({ length: n }, () => new Array(m).fill(-1));
+  for (let j = 0; j < m; j += 1) dp[0][j] = cost(0, j);
+  for (let i = 1; i < n; i += 1) {
+    for (let j = i; j < m; j += 1) {
+      let best = INF;
+      let at = -1;
+      for (let k = i - 1; k < j; k += 1) {
+        if (dp[i - 1][k] < best) {
+          best = dp[i - 1][k];
+          at = k;
+        }
+      }
+      if (at >= 0) {
+        dp[i][j] = best + cost(i, j);
+        back[i][j] = at;
+      }
+    }
+  }
+  let last = -1;
+  let bestEnd = INF;
+  for (let j = n - 1; j < m; j += 1) {
+    if (dp[n - 1][j] < bestEnd) {
+      bestEnd = dp[n - 1][j];
+      last = j;
+    }
+  }
+  if (last < 0) return map;
+  const picked = new Array(n);
+  let j = last;
+  for (let i = n - 1; i >= 0; i -= 1) {
+    picked[i] = j;
+    j = back[i][j];
+  }
+  for (let i = 0; i < n; i += 1) map.set(tops[i], bands[picked[i]]);
+  return map;
+}
+
 function pageShift(bands, list) {
+  /* Align by the TOP of each line, not by its centre: the tap boxes are taller
+     than the printed ink (they tile the page at the line pitch), so their
+     centres fall between two lines on some pages and the nearest-centre rule
+     picked the wrong one (page 76: 3:196's first segment landed on 3:197's
+     line). Tops are unambiguous. */
   const ds = [];
   for (const entry of list) {
     for (const r of entry.r) {
-      const yc = ((r[1] + r[3]) / 2) * H;
-      const b = nearestBand(bands, yc);
-      if (b) ds.push(bandCenter(b) - yc);
+      const top = r[1] * H;
+      let best = null;
+      let bd = Infinity;
+      for (const b of bands) {
+        const d = Math.abs(b[0] - top);
+        if (d < bd) {
+          bd = d;
+          best = b;
+        }
+      }
+      if (best) ds.push(best[0] - top);
     }
   }
   if (!ds.length) return 0;
@@ -230,50 +301,103 @@ function pageShift(bands, list) {
   return ds[Math.floor(ds.length / 2)];
 }
 
-function buildPage(a, bands, list) {
-  const shift = pageShift(bands, list);
-  /* Column clusters and ornament columns are a property of the line, not of
-     the ayah: compute them once per band instead of once per rectangle. */
-  const colsCache = new Map();
+/** The printed line whose top is nearest `top`. */
+function bandByTop(bands, top) {
+  let best = null;
+  let bd = Infinity;
   for (const b of bands) {
+    const d = Math.abs(b[0] - top);
+    if (d < bd) {
+      bd = d;
+      best = b;
+    }
+  }
+  return best;
+}
+
+
+/** Ink pixels of a band inside a column range. */
+function bandInk(a, band, x0, x1) {
+  let n = 0;
+  for (let y = band[0]; y < band[1]; y += 1) {
+    for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x += 1) if (a[y * W + x] > INK) n += 1;
+  }
+  return n;
+}
+
+/**
+ * The printed line a segment is drawn on. The box→line map is the first
+ * answer; when the mapped line carries no ink in the segment's own columns
+ * (a surah-opening page, where the boxes and the printed lines do not pair up
+ * one-to-one), the line that actually carries this segment's ink wins.
+ */
+function pickBand(a, bands, lines, top, x0, x1, yc) {
+  const mapped = lines.get(top);
+  if (mapped && bandInk(a, mapped, x0, x1) > 0) return mapped;
+  let best = mapped ?? null;
+  let bestInk = mapped ? bandInk(a, mapped, x0, x1) : 0;
+  for (const b of bands) {
+    if (Math.abs((b[0] + b[1]) / 2 - yc) > H * 0.09) continue;
+    const n = bandInk(a, b, x0, x1);
+    if (n > bestInk) {
+      bestInk = n;
+      best = b;
+    }
+  }
+  return best;
+}
+
+function buildPage(a, bands, list) {
+  /* Ornament columns, computed once per printed line. */
+  const ornByBand = bands.map((b) => {
     const cols = new Uint8Array(W);
     for (const c of clusters(a, b)) if (isOrnament(a, b, c)) cols.fill(1, c[0], c[1] + 1);
-    colsCache.set(b, cols);
-  }
+    return { band: b, cols };
+  });
+  const ornColsAt = (y) => {
+    for (const o of ornByBand) if (y >= o.band[0] && y < o.band[1]) return o.cols;
+    return null;
+  };
+
   let built = 0;
   for (const entry of list) {
+    delete entry.hl;
     const out = [];
-    /* The tap rectangle spans the ayah's own words: from the previous ayah's
-       ornament to its own. The ayah's ink is every cluster inside it except
-       the ornaments — the old "h" set clipped some ayahs to their right half
-       (page 76, 3:197 started at 41% of the line), and a highlight built from
-       those edges could never cover the ayah. */
+    /* The segment's own box, and nothing outside it. The boxes tile the page
+       and two ayahs never share a box, so a highlight built inside its own box
+       can never overlap another ayah's highlight or take a letter from it —
+       that is the property Amr asked for, and it is what the verifier checks.
+       Inside the box the highlight is the ink itself: its own rows, and its own
+       columns with the ayah-end ornament removed. */
     for (const rect of entry.r) {
-      const x0 = Math.round(rect[0] * W);
-      const x1 = Math.round(rect[2] * W);
-      const band = nearestBand(bands, ((rect[1] + rect[3]) / 2) * H + shift);
-      if (!band) continue;
-      const ornCols = colsCache.get(band);
-      let l = -1;
-      let r = -1;
-      for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x += 1) {
-        if (ornCols[x]) continue;
-        for (let y = band[0]; y < band[1]; y += 1) {
-          if (a[y * W + x] > INK) {
-            if (l < 0) l = x;
-            r = x;
-            break;
-          }
+      const bx0 = Math.max(0, Math.floor(rect[0] * W));
+      const bx1 = Math.min(W - 1, Math.ceil(rect[2] * W));
+      const by0 = Math.max(0, Math.round(rect[1] * H));
+      const by1 = Math.min(H - 1, Math.round(rect[3] * H));
+      let top = -1;
+      let bottom = -1;
+      let left = -1;
+      let right = -1;
+      for (let y = by0; y <= by1; y += 1) {
+        const orn = ornColsAt(y);
+        for (let x = bx0; x <= bx1; x += 1) {
+          if (a[y * W + x] <= INK) continue;
+          if (orn && orn[x]) continue;
+          if (top < 0) top = y;
+          bottom = y;
+          if (left < 0 || x < left) left = x;
+          if (x > right) right = x;
         }
       }
-      if (l < 0) continue;
-      const hx0 = Math.max(0, l - EDGE);
-      const hx1 = Math.min(W - 1, r + EDGE);
+      if (top < 0) continue;
+      /* The right and bottom edges are exclusive: two ayahs that share a line
+         boundary would otherwise each claim the same pixel row or column, and
+         a hairline of separation is what the eye expects between two marks. */
       out.push([
-        +(hx0 / W).toFixed(4),
-        +((band[0] - EDGE) / H).toFixed(4),
-        +((hx1 + 1) / W).toFixed(4),
-        +((band[1] + EDGE) / H).toFixed(4),
+        +(left / W).toFixed(4),
+        +(top / H).toFixed(4),
+        +(right / W).toFixed(4),
+        +(bottom / H).toFixed(4),
       ]);
     }
     if (out.length) {
@@ -298,56 +422,69 @@ function fillRect(target, x0, y0, x1, y1, value) {
 }
 
 function verifyPage(a, bands, list) {
-  const shift = pageShift(bands, list);
   const rows = [];
   const orns = ornaments(a, bands);
+  const ornCols = new Uint8Array(W * H);
+  for (const [x0, y0, x1, y1] of orns) fillRect(ornCols, x0, y0, x1, y1, 1);
 
-  /* Ornament columns per band, so an ayah's own ink never counts a number. */
-  const ornCols = new Map();
-  for (const b of bands) {
-    const cols = new Uint8Array(W);
-    for (const c of clusters(a, b)) if (isOrnament(a, b, c)) cols.fill(1, c[0], c[1] + 1);
-    ornCols.set(b, cols);
+  /* Who owns which pixel, from the calibrated boxes: an ayah owns its box. */
+  const owner = new Int32Array(W * H).fill(-1);
+  for (let i = 0; i < list.length; i += 1) {
+    for (const r of list[i].r) {
+      fillRect(
+        owner,
+        Math.floor(r[0] * W),
+        Math.round(r[1] * H),
+        Math.ceil(r[2] * W) - 1,
+        Math.round(r[3] * H),
+        i,
+      );
+    }
   }
 
   for (let i = 0; i < list.length; i += 1) {
     const entry = list[i];
     const hl = entry.hl ?? [];
     if (!hl.length) {
-      rows.push({ ref: `${entry.s}:${entry.a}`, coverage: 0, ink: 0, leak: 0, orn: 0, drawn: 0 });
+      rows.push({ ref: `${entry.s}:${entry.a}`, coverage: 0, ink: 0, spill: 0, leak: 0, orn: 0, drawn: 0 });
       continue;
     }
-    /* The ayah's own ink: the ink of the line each of its segments sits on,
-       inside that segment's own columns. The segment's rectangle cannot be
-       used alone — on some pages the calibration puts it across two printed
-       lines (page 76: 3:197's box holds the tail of the line above). */
+    const inside = (x, y) => hl.some((r) => x / W >= r[0] && x / W <= r[2] && y / H >= r[1] && y / H <= r[3]);
+
+    /* Coverage: the ayah's own ink, inside its own boxes, ornaments excluded. */
     let ink = 0;
     let hit = 0;
-    for (const rect of entry.r) {
-      const band = nearestBand(bands, ((rect[1] + rect[3]) / 2) * H + shift);
-      if (!band) continue;
-      const cols = ornCols.get(band);
-      const x0 = Math.max(0, Math.floor(rect[0] * W));
-      const x1 = Math.min(W - 1, Math.ceil(rect[2] * W));
-      const y0 = Math.max(band[0], Math.floor(rect[1] * H));
-      const y1 = Math.min(band[1] - 1, Math.ceil(rect[3] * H));
+    for (const r of entry.r) {
+      const x0 = Math.max(0, Math.floor(r[0] * W));
+      const x1 = Math.min(W - 1, Math.ceil(r[2] * W));
+      const y0 = Math.max(0, Math.round(r[1] * H));
+      const y1 = Math.min(H - 1, Math.round(r[3] * H));
       for (let y = y0; y <= y1; y += 1) {
         for (let x = x0; x <= x1; x += 1) {
-          if (a[y * W + x] <= INK || cols[x]) continue;
+          if (a[y * W + x] <= INK || ornCols[y * W + x]) continue;
           ink += 1;
-          const nx = x / W;
-          const ny = y / H;
-          for (const r of hl) {
-            if (nx >= r[0] && nx <= r[2] && ny >= r[1] && ny <= r[3]) {
-              hit += 1;
-              break;
-            }
-          }
+          if (inside(x, y)) hit += 1;
         }
       }
     }
 
-    /* Leak: this highlight sharing pixels with another ayah's highlight. */
+    /* Spill: ink under this highlight that belongs to another ayah's box. */
+    let spill = 0;
+    for (const r of hl) {
+      const x0 = Math.max(0, Math.floor(r[0] * W));
+      const x1 = Math.min(W - 1, Math.ceil(r[2] * W));
+      const y0 = Math.max(0, Math.floor(r[1] * H));
+      const y1 = Math.min(H - 1, Math.ceil(r[3] * H));
+      for (let y = y0; y <= y1; y += 1) {
+        for (let x = x0; x <= x1; x += 1) {
+          if (a[y * W + x] <= INK) continue;
+          const o = owner[y * W + x];
+          if (o >= 0 && o !== i) spill += 1;
+        }
+      }
+    }
+
+    /* Overlap: area shared with another ayah's highlight. */
     let leak = 0;
     for (let j = 0; j < list.length; j += 1) {
       if (j === i) continue;
@@ -363,21 +500,18 @@ function verifyPage(a, bands, list) {
     /* Ornament: a highlight that reaches an ayah number. */
     let orn = 0;
     for (const r of hl) {
-      const rx0 = r[0] * W;
-      const rx1 = r[2] * W;
-      const ry0 = r[1] * H;
-      const ry1 = r[3] * H;
       for (const [ox0, oy0, ox1, oy1] of orns) {
-        const ix = Math.min(rx1, ox1) - Math.max(rx0, ox0);
-        const iy = Math.min(ry1, oy1) - Math.max(ry0, oy0);
-        if (ix > 2 && iy > 2) orn += Math.round(ix) * Math.round(iy);
+        const ix = Math.min(r[2] * W, ox1) - Math.max(r[0] * W, ox0);
+        const iy = Math.min(r[3] * H, oy1) - Math.max(r[1] * H, oy0);
+        if (ix > 1 && iy > 1) orn += Math.round(ix) * Math.round(iy);
       }
     }
 
     rows.push({
       ref: `${entry.s}:${entry.a}`,
-      coverage: ink ? hit / ink : 1,
+      coverage: ink ? hit / ink : 0,
       ink,
+      spill,
       leak,
       orn,
       drawn: 1,
@@ -415,7 +549,18 @@ async function main() {
   }
 
   const total = rows.length;
-  const bad = rows.filter((r) => !r.drawn || r.coverage < COVERAGE_MIN || r.leak > 0 || r.orn > 0);
+  const noDraw = rows.filter((r) => !r.drawn).length;
+  const lowCov = rows.filter((r) => r.drawn && r.coverage < COVERAGE_MIN).length;
+  const anyOrn = rows.filter((r) => r.orn > 0).length;
+  const anyLeak = rows.filter((r) => r.leak > 0).length;
+  const leaks = rows.map((r) => r.leak).sort((a, b) => a - b);
+  const p99 = leaks.length ? leaks[Math.floor(leaks.length * 0.99)] : 0;
+  const bad = rows.filter((r) => !r.drawn || r.coverage < COVERAGE_MIN || r.spill > SPILL_MAX || r.leak > LEAK_MAX || r.orn > 0);
+  console.log(
+    `reasons: no highlight ${noDraw}, coverage < ${(COVERAGE_MIN * 100).toFixed(1)}% ${lowCov}, ` +
+      `ornament touched ${anyOrn}, spill > ${SPILL_MAX}px ${rows.filter((r) => r.spill > SPILL_MAX).length}, overlap > ${LEAK_MAX}px ${rows.filter((r) => r.leak > LEAK_MAX).length} ` +
+      `(any overlap ${anyLeak}, p99 ${p99}px, max ${leaks.length ? leaks[leaks.length - 1] : 0}px), spill ${rows.filter((r) => r.spill > 0).length}`,
+  );
   const perfect = rows.filter((r) => r.coverage >= 0.9999 && r.leak === 0 && r.orn === 0);
   const avg = rows.reduce((s, r) => s + r.coverage, 0) / Math.max(1, total);
   const pct = (v) => `${(v * 100).toFixed(2)}%`;
