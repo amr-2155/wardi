@@ -39,6 +39,7 @@ import type { QuranData } from "@/hooks/useQuran";
 import type { WardData } from "@/hooks/useWardData";
 import { pageAyahs, pageDwellFactor, pageInfo, toArabicIndic } from "@/lib/quran/mushaf";
 import { ayahAt, loadAyahMap, peekAyahMap, rectsFor } from "@/lib/quran/ayahHit";
+import { HIGHLIGHT_RADIUS_PX, bandFill, bandPx } from "@/lib/quran/highlightStyle";
 import { AyahActionsSheet } from "@/components/views/AyahActionsSheet";
 import {
   loadMushafTheme,
@@ -3568,23 +3569,30 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                   }}
                   aria-hidden
                 >
-                  {highlightRects.map((r, i) => (
-                    <span
-                      key={i}
-                      /* A search hit or the recited ayah must be findable by
-                         eye on a scanned page: a 12% wash disappeared into the
-                         paper, so the mark is a warmer fill plus a hairline
-                         edge that reads on every theme without hiding the
-                         letters. */
-                      className="absolute rounded-[3px] bg-gold/25 ring-1 ring-gold/45"
-                      style={{
-                        left: `${r[0] * 100}%`,
-                        top: `${r[1] * 100}%`,
-                        width: `${(r[2] - r[0]) * 100}%`,
-                        height: `${(r[3] - r[1]) * 100}%`,
-                      }}
-                    />
-                  ))}
+                  {highlightRects.map((r, i) => {
+                    /* The band spans the ayah's whole width on this printed
+                       line, and its height is a share of the line's own ink
+                       height measured in screen pixels (highlightStyle.ts):
+                       the printed line is what stays constant, so the band
+                       keeps the same weight on every screen size. */
+                    const lineTop = r[1] * fit.imgH;
+                    const lineH = (r[3] - r[1]) * fit.imgH;
+                    const h = bandPx(lineH);
+                    return (
+                      <span
+                        key={i}
+                        className="absolute pointer-events-none"
+                        style={{
+                          left: `${r[0] * 100}%`,
+                          top: lineTop + lineH / 2 - h / 2,
+                          width: `${(r[2] - r[0]) * 100}%`,
+                          height: h,
+                          borderRadius: HIGHLIGHT_RADIUS_PX,
+                          background: bandFill(),
+                        }}
+                      />
+                    );
+                  })}
                 </div>
               )}
             </div>
