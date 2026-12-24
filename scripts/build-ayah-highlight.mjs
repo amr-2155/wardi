@@ -150,9 +150,49 @@ function buildPage(a, page, list) {
     segs.forEach((sg, i) => {
       const owner = onLine[assign[i]];
       if (!owner) return;
-      const arr = perAyah.get(owner.index) ?? [];
-      arr.push({ seg: sg, band: line.band });
-      perAyah.set(owner.index, arr);
+      /* A run that carries more than one ayah — the ornament between them was
+         not detected — is split at the boundary between their boxes, but only
+         for a neighbour that really owns a share of the run (a box that merely
+         clips its edge stays out, which is what keeps 2:30 whole). */
+      const pre2 = columnInk(a, line.band);
+      const segInk = inkIn(pre2, sg.x0, sg.x1);
+      const sharers = onLine.filter((box) => {
+        if (box === owner) return false;
+        const ov = inkIn(pre2, Math.max(sg.x0, box.x0), Math.min(sg.x1, box.x1));
+        return segInk > 0 && ov / segInk >= 0.15;
+      });
+      if (!sharers.length) {
+        const arr = perAyah.get(owner.index) ?? [];
+        arr.push({ seg: sg, band: line.band });
+        perAyah.set(owner.index, arr);
+        return;
+      }
+      /* Order the claimants along the run, right to left, and cut between them
+         at the midpoint of their boxes' facing edges. */
+      const group = [{ box: owner, index: owner.index }, ...sharers.map((b) => ({ box: b, index: b.index }))]
+        .map((g) => ({ ...g, cx: Math.max(sg.x0, Math.min(sg.x1, (g.box.x0 + g.box.x1) / 2)) }))
+        .sort((p2, q2) => q2.cx - p2.cx);
+      const cuts = [];
+      let prev = sg.x0;
+      for (let g = 1; g < group.length; g += 1) {
+        const right = group[g - 1].box;
+        const left = group[g].box;
+        const raw = Math.round((Math.max(right.x0, sg.x0) + Math.min(left.x1, sg.x1)) / 2);
+        /* Cuts only move left to right, and every slice keeps at least a pixel:
+           three boxes on one run must still produce three bands. */
+        const cut = Math.min(sg.x1 - 1, Math.max(prev + 1, raw));
+        cuts.push(cut);
+        prev = cut;
+      }
+      group.forEach((g, gi) => {
+        const x0 = gi === 0 ? sg.x0 : cuts[gi - 1];
+        const x1 = gi === group.length - 1 ? sg.x1 : cuts[gi] - 1;
+        if (x1 <= x0) return;
+        const part = { ...sg, x0, x1 };
+        const arr = perAyah.get(g.index) ?? [];
+        arr.push({ seg: part, band: line.band });
+        perAyah.set(g.index, arr);
+      });
     });
   }
 
@@ -216,6 +256,85 @@ function buildPage(a, page, list) {
     if (!best) return;
     claimed.add(best.key);
     perAyah.set(index, [{ seg: best.seg, band: best.band }]);
+  });
+
+  /* Third pass: place a still-missing ayah by reading order. Ayahs and printed
+     runs both follow the page's order, so the run between the last run of the
+     ayah before it and the first run of the ayah after it belongs to it — that
+     is what recovers an ayah whose tap box the geometry parked on a
+     neighbour's words. */
+  const runs = [];
+  lines.forEach((line, li) => {
+    [...line.segs].sort((p, q) => q.x1 - p.x1).forEach((seg) => runs.push({ key: `${line.band[0]}:${seg.x0}`, line, seg, li }));
+  });
+  const at = new Map(runs.map((r, i) => [r.key, i]));
+  const taken = new Set();
+  for (const arr of perAyah.values()) for (const g of arr) taken.add(`${g.band[0]}:${g.seg.x0}`);
+  list.forEach((entry, index) => {
+    if (perAyah.has(index)) return;
+    let lo = -1;
+    let hi = runs.length;
+    for (let i = index - 1; i >= 0; i -= 1) {
+      const arr = perAyah.get(i);
+      if (!arr || !arr.length) continue;
+      lo = Math.max(...arr.map((g) => at.get(`${g.band[0]}:${g.seg.x0}`) ?? -1));
+      break;
+    }
+    for (let i = index + 1; i < list.length; i += 1) {
+      const arr = perAyah.get(i);
+      if (!arr || !arr.length) continue;
+      hi = Math.min(...arr.map((g) => at.get(`${g.band[0]}:${g.seg.x0}`) ?? runs.length));
+      break;
+    }
+    const free = [];
+    for (let i = Math.max(0, lo + 1); i < Math.min(runs.length, hi); i += 1) if (!taken.has(runs[i].key)) free.push(runs[i]);
+    if (!free.length) {
+      /* No run is free: this ayah shares a printed run with a neighbour (an
+         ornament the raster does not separate). Cut the run it sits on at the
+         boundary between the two boxes and take its own side. */
+      let bestRun = null;
+      let bestInk = 0;
+      for (const r of runs) {
+        const pre = columnInk(a, r.line.band);
+        for (const rect of entry.r) {
+          const ov = inkIn(pre, Math.max(r.seg.x0, rect[0] * PAGE_W), Math.min(r.seg.x1, rect[2] * PAGE_W));
+          if (ov > bestInk) { bestInk = ov; bestRun = r; }
+        }
+      }
+      if (!bestRun || !bestInk) return;
+      const owner = assignedBy.get(bestRun.key);
+      const ownerEntry = owner === undefined ? null : list[owner];
+      const bandMid = (bestRun.line.band[0] + bestRun.line.band[1]) / 2;
+      const ownerRect = ownerEntry
+        ? ownerEntry.r.find((r2) => Math.abs(((r2[1] + r2[3]) / 2) * PAGE_H - bandMid) < bestRun.line.band[1] - bestRun.line.band[0])
+        : null;
+      const myBox = entry.r[0];
+      if (!ownerRect) return;
+      const myCx = ((myBox[0] + myBox[2]) / 2) * PAGE_W;
+      const ownCx = ((ownerRect[0] + ownerRect[2]) / 2) * PAGE_W;
+      const cut = Math.round((Math.max(Math.min(myBox[2] * PAGE_W, bestRun.seg.x1), bestRun.seg.x0) + Math.min(Math.max(myBox[0] * PAGE_W, bestRun.seg.x0), bestRun.seg.x1)) / 2);
+      const clamped = Math.max(bestRun.seg.x0 + 1, Math.min(bestRun.seg.x1 - 1, cut));
+      const mine = myCx > ownCx ? { x0: clamped, x1: bestRun.seg.x1 } : { x0: bestRun.seg.x0, x1: clamped - 1 };
+      const theirs = myCx > ownCx ? { x0: bestRun.seg.x0, x1: clamped - 1 } : { x0: clamped, x1: bestRun.seg.x1 };
+      if (mine.x1 <= mine.x0) return;
+      const ownerArr = perAyah.get(owner) ?? [];
+      for (const g of ownerArr) if (`${g.band[0]}:${g.seg.x0}` === bestRun.key) g.seg = { ...g.seg, x0: theirs.x0, x1: theirs.x1 };
+      perAyah.set(index, [{ seg: { ...bestRun.seg, x0: mine.x0, x1: mine.x1 }, band: bestRun.line.band }]);
+      taken.add(bestRun.key);
+      return;
+    }
+    let best = free[0];
+    if (free.length > 1) {
+      let bestN = -1;
+      for (const r of free) {
+        const pre = columnInk(a, r.line.band);
+        let n = 0;
+        for (const rect of entry.r) n = Math.max(n, inkIn(pre, Math.max(r.seg.x0, rect[0] * PAGE_W), Math.min(r.seg.x1, rect[2] * PAGE_W)));
+        if (n > bestN) { bestN = n; best = r; }
+      }
+    }
+    taken.add(best.key);
+    perAyah.set(index, [{ seg: best.seg, band: best.line.band }]);
   });
 
   const changed = [];

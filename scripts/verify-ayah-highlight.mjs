@@ -126,9 +126,25 @@ for (const n of Object.keys(data.pages).map(Number).filter((p) => p >= from && p
       const line = lines[li];
       const ink = inkCache[li];
 
+      /* The stretch of this line that another ayah's band already claims: two
+         ayahs can share one printed run when the ornament between them is not
+         detectable, and each of them owns its own slice of it. */
+      const neighbourBands = [];
+      for (const other of data.pages[String(n)]) {
+        if (other === entry) continue;
+        for (const r2 of other.hl ?? []) {
+          const yc2 = ((r2[1] + r2[3]) / 2) * PAGE_H;
+          if (yc2 < line.band[0] || yc2 > line.band[1]) continue;
+          neighbourBands.push([r2[0] * PAGE_W, r2[2] * PAGE_W]);
+        }
+      }
+      const neighbourAt = (x) => neighbourBands.some(([o0, o1]) => x >= o0 - 2 && x <= o1 + 2);
+
       /* 1. edges against the ayah's own words */
-      const cutLeft = continues(ink, Math.round(x0), -1) && !ink[Math.round(x0) - 1];
-      const cutRight = continues(ink, Math.round(x1), 1) && !ink[Math.round(x1) + 1];
+      const cutLeft =
+        continues(ink, Math.round(x0), -1) && !ink[Math.round(x0) - 1] && !neighbourAt(Math.round(x0) - 1);
+      const cutRight =
+        continues(ink, Math.round(x1), 1) && !ink[Math.round(x1) + 1] && !neighbourAt(Math.round(x1) + 1);
       if (cutLeft) {
         rows.push({ page: n, ref, kind: "start-late", detail: `line y${line.band[0]}: starts at x${x0.toFixed(0)}, its text runs on to the left` });
       }
@@ -160,8 +176,11 @@ for (const n of Object.keys(data.pages).map(Number).filter((p) => p >= from && p
       let hitInk = 0;
       for (let x = rx0; x <= rx1; x += 1) {
         if (!ink[x]) continue;
+        const mine = x >= Math.round(x0) - EDGE_SLACK && x <= Math.round(x1) + EDGE_SLACK;
+        const theirs = neighbourBands.some(([o0, o1]) => x >= o0 - EDGE_SLACK && x <= o1 + EDGE_SLACK && !mine);
+        if (theirs) continue;
         runInk += 1;
-        if (x >= Math.round(x0) - EDGE_SLACK && x <= Math.round(x1) + EDGE_SLACK) hitInk += 1;
+        if (mine) hitInk += 1;
       }
       if (runInk > 0) {
         const cov = hitInk / runInk;

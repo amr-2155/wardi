@@ -49,22 +49,22 @@ Needs `public/quran/pages` (`node scripts/download-pages.mjs`) and `sharp`.
 | build | ayahs failing | kinds |
 | --- | --- | --- |
 | tap-box clipping (before) | 6095 | 8166 ornament, 2565 coverage, 288 start-late, 176 end-early, 175 off-line |
-| current | **47** | all **missing** (no band at all) |
+| current | **12** | all **missing** (no band at all) |
 
 No wrong band remains anywhere: zero ornament, coverage, start-late, end-early,
 off-line and shared findings.
 
-The 47 missing ayahs are on 32 pages; their tap boxes sit on a neighbouring
-ayah's printed words, so the builder refuses to draw a band over text that is
-not theirs and leaves the ayah unmarked rather than wrong:
+The 12 missing ayahs are on crowded lines where several ayahs share one printed
+run (the ornament between them is not separable on the raster) and every run
+around them is already claimed, so the builder leaves them unmarked rather than
+drawing a band over words that are not theirs:
 
-    19:88@311 21:14@323 21:20@323 21:106@331 22:32@336 23:1@342 23:22@343
-    23:25@343 23:111@349 26:220@376 32:1@415 34:25@431 34:30@431 35:23@437
-    36:78@445 37:2@446 37:13@446 37:164@452 38:1@453 44:52@498 52:42@525
-    53:25@526 55:46@533 55:62@533 56:22@535 68:16@564 74:41@576 78:13@582
-    79:30@584 79:31@584 79:35@584 79:37@584 81:20@586 81:21@586 83:25@588
-    84:24@589 85:12@590 87:14@592 88:11@592 88:13@592 88:16@592 89:10@593
-    89:11@593 89:13@593 89:14@593 91:9@595 107:3@602
+    21:13@323 21:106@331 23:26@343 34:25@431 36:78@445 44:52@498 47:5@507
+    55:34@532 55:57@533 79:37@584 88:12@592 89:10@593
+
+The verifier counts an ayah's own text on a line as the printed run minus the
+stretch a neighbour's band already claims, so two ayahs sharing one run are each
+measured on their own slice.
 
 ## Next step
 

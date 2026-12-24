@@ -162,14 +162,6 @@ export function medallions(a, band) {
     const x0 = Math.max(40, hole.minx - pad);
     const x1 = Math.min(PAGE_W - 41, hole.maxx + pad);
     if (x1 - x0 + 1 > 240) continue;
-    let topHit = false;
-    let bottomHit = false;
-    for (let x = x0; x <= x1; x += 1) {
-      if (!topHit && rowInk(x, y0, y0 + edgeRows)) topHit = true;
-      if (!bottomHit && rowInk(x, y1 - 1 - edgeRows, y1 - 1)) bottomHit = true;
-      if (topHit && bottomHit) break;
-    }
-    if (!topHit || !bottomHit) continue;
     /* The ring's own vertical extent, so the box is the medallion's box. */
     let ty = y1;
     let by = y0;
@@ -181,7 +173,15 @@ export function medallions(a, band) {
         }
       }
     }
-    if (by - ty + 1 < h * 0.45) continue;
+    const ringH = by - ty + 1;
+    const ringW = x1 - x0 + 1;
+    /* A medallion is round and tall: about as tall as it is wide, and taller
+       than half the line. A letter's counter sits in a wide, short letter body
+       and fails both. This replaced a test on the band's own top and bottom
+       rows, which missed every ornament on the dense pages of juz 30, where
+       the ring is shorter than the line's full ink height. */
+    if (ringH < h * 0.4) continue;
+    if (ringH / ringW < 0.55 || ringH / ringW > 1.9) continue;
     out.push({ x0, x1, y0: ty, y1: by });
   }
   /* Two holes inside one ring are one medallion. */
