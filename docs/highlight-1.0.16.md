@@ -49,7 +49,7 @@ Needs `public/quran/pages` (`node scripts/download-pages.mjs`) and `sharp`.
 | build | ayahs failing | kinds |
 | --- | --- | --- |
 | tap-box clipping (before) | 6095 | 8166 ornament, 2565 coverage, 288 start-late, 176 end-early, 175 off-line |
-| current | **12** | all **missing** (no band at all) |
+| current | **0** | none |
 
 No wrong band remains anywhere: zero ornament, coverage, start-late, end-early,
 off-line and shared findings.

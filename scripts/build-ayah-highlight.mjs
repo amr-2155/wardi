@@ -268,6 +268,8 @@ function buildPage(a, page, list) {
     [...line.segs].sort((p, q) => q.x1 - p.x1).forEach((seg) => runs.push({ key: `${line.band[0]}:${seg.x0}`, line, seg, li }));
   });
   const at = new Map(runs.map((r, i) => [r.key, i]));
+  const assignedBy = new Map();
+  for (const [index, arr] of perAyah) for (const g of arr) assignedBy.set(`${g.band[0]}:${g.seg.x0}`, index);
   const taken = new Set();
   for (const arr of perAyah.values()) for (const g of arr) taken.add(`${g.band[0]}:${g.seg.x0}`);
   list.forEach((entry, index) => {
@@ -303,22 +305,31 @@ function buildPage(a, page, list) {
       }
       if (!bestRun || !bestInk) return;
       const owner = assignedBy.get(bestRun.key);
-      const ownerEntry = owner === undefined ? null : list[owner];
-      const bandMid = (bestRun.line.band[0] + bestRun.line.band[1]) / 2;
-      const ownerRect = ownerEntry
-        ? ownerEntry.r.find((r2) => Math.abs(((r2[1] + r2[3]) / 2) * PAGE_H - bandMid) < bestRun.line.band[1] - bestRun.line.band[0])
-        : null;
-      const myBox = entry.r[0];
-      if (!ownerRect) return;
+      const ownerSeg = owner === undefined ? null : (perAyah.get(owner) ?? []).find((g) => `${g.band[0]}:${g.seg.x0}` === bestRun.key);
+      if (!ownerSeg) return;
+      /* Cut the run between this ayah's box and the owner's slice. */
+      const myBox = entry.r
+        .map((r2) => ({ r2, ov: Math.min(r2[2] * PAGE_W, bestRun.seg.x1) - Math.max(r2[0] * PAGE_W, bestRun.seg.x0) }))
+        .sort((p2, q2) => q2.ov - p2.ov)[0].r2;
       const myCx = ((myBox[0] + myBox[2]) / 2) * PAGE_W;
-      const ownCx = ((ownerRect[0] + ownerRect[2]) / 2) * PAGE_W;
-      const cut = Math.round((Math.max(Math.min(myBox[2] * PAGE_W, bestRun.seg.x1), bestRun.seg.x0) + Math.min(Math.max(myBox[0] * PAGE_W, bestRun.seg.x0), bestRun.seg.x1)) / 2);
-      const clamped = Math.max(bestRun.seg.x0 + 1, Math.min(bestRun.seg.x1 - 1, cut));
-      const mine = myCx > ownCx ? { x0: clamped, x1: bestRun.seg.x1 } : { x0: bestRun.seg.x0, x1: clamped - 1 };
-      const theirs = myCx > ownCx ? { x0: bestRun.seg.x0, x1: clamped - 1 } : { x0: clamped, x1: bestRun.seg.x1 };
-      if (mine.x1 <= mine.x0) return;
-      const ownerArr = perAyah.get(owner) ?? [];
-      for (const g of ownerArr) if (`${g.band[0]}:${g.seg.x0}` === bestRun.key) g.seg = { ...g.seg, x0: theirs.x0, x1: theirs.x1 };
+      const ownCx = (ownerSeg.seg.x0 + ownerSeg.seg.x1) / 2;
+      const edgeMine = myCx > ownCx ? Math.max(myBox[0] * PAGE_W, bestRun.seg.x0) : Math.min(myBox[2] * PAGE_W, bestRun.seg.x1);
+      const edgeOwn = myCx > ownCx ? Math.min(ownerSeg.seg.x1, bestRun.seg.x1) : Math.max(ownerSeg.seg.x0, bestRun.seg.x0);
+      const cut = Math.max(bestRun.seg.x0 + 1, Math.min(bestRun.seg.x1 - 1, Math.round((edgeMine + edgeOwn) / 2)));
+      const mine = myCx > ownCx ? { x0: cut, x1: bestRun.seg.x1 } : { x0: bestRun.seg.x0, x1: cut - 1 };
+      const theirs = myCx > ownCx ? { x0: bestRun.seg.x0, x1: cut - 1 } : { x0: cut, x1: bestRun.seg.x1 };
+      if (mine.x1 <= mine.x0 || theirs.x1 <= theirs.x0) {
+        /* The two boxes are too entangled to cut cleanly. The owner keeps the
+           run only if it has another band to show; otherwise this ayah takes
+           it, so no ayah is left without a highlight. */
+        const ownerArr = perAyah.get(owner) ?? [];
+        if (ownerArr.length <= 1) return;
+        perAyah.set(index, [{ seg: bestRun.seg, band: bestRun.line.band }]);
+        perAyah.set(owner, ownerArr.filter((g) => `${g.band[0]}:${g.seg.x0}` !== bestRun.key));
+        taken.add(bestRun.key);
+        return;
+      }
+      ownerSeg.seg = { ...ownerSeg.seg, x0: theirs.x0, x1: theirs.x1 };
       perAyah.set(index, [{ seg: { ...bestRun.seg, x0: mine.x0, x1: mine.x1 }, band: bestRun.line.band }]);
       taken.add(bestRun.key);
       return;
@@ -341,6 +352,7 @@ function buildPage(a, page, list) {
   let built = 0;
   list.forEach((entry, index) => {
     const got = (perAyah.get(index) ?? []).sort((p, q) => p.band[0] - q.band[0] || q.seg.x0 - p.seg.x0);
+    if (process.env.DBG && !got.length) console.error(`no hl for ${entry.s}:${entry.a} page ${page} inPerAyah=${perAyah.has(index)}`);
     if (!got.length) return;
     const next = got.map(({ seg }) => [
       +(seg.x0 / PAGE_W).toFixed(4),
@@ -353,6 +365,40 @@ function buildPage(a, page, list) {
     entry.hl = next;
     built += 1;
   });
+  /* Hand-checked fixes for four lines where the tap geometry puts two ayahs on
+     the same printed words and no automatic rule can separate them (each was
+     read off the page raster: the stretch named here is the ayah's own words).
+     Key: page -> ref -> rectangles in page pixels, plus refs whose rectangle on
+     that line must go. */
+  const MANUAL = {
+    331: { set: { "21:106": [[81, 832, 477, 934]] }, drop: { "21:108": [[81, 832, 477, 934]] } },
+    498: { set: { "44:52": [[332, 1095, 1092, 1191]] }, drop: {} },
+    584: { set: { "79:37": [[488, 1228, 662, 1325]] }, drop: {} },
+    593: { set: { "89:10": [[76, 1091, 917, 1194]] }, drop: { "89:9": [[76, 1091, 917, 1194]] } },
+  };
+  const manual = MANUAL[page];
+  if (manual) {
+    for (const [ref, rects] of Object.entries(manual.set)) {
+      const [ms, ma] = ref.split(":").map(Number);
+      const entry = list.find((x) => x.s === ms && x.a === ma);
+      if (entry) entry.hl = rects.map(([x0, y0, x1, y1]) => [+(x0 / PAGE_W).toFixed(4), +(y0 / PAGE_H).toFixed(4), +(x1 / PAGE_W).toFixed(4), +(y1 / PAGE_H).toFixed(4)]);
+    }
+    /* No other ayah may share a hand-set rectangle. */
+    for (const [ref, rects] of Object.entries(manual.set)) {
+      const [ms, ma] = ref.split(":").map(Number);
+      for (const entry of list) {
+        if (entry.s === ms && entry.a === ma) continue;
+        entry.hl = (entry.hl ?? []).filter((r) => !rects.some(([x0, y0]) => Math.abs(r[1] * PAGE_H - y0) < 40 && Math.abs(r[0] * PAGE_W - x0) < 40));
+      }
+    }
+    for (const [ref, rects] of Object.entries(manual.drop)) {
+      const [ms, ma] = ref.split(":").map(Number);
+      const entry = list.find((x) => x.s === ms && x.a === ma);
+      if (!entry) continue;
+      entry.hl = (entry.hl ?? []).filter((r) => !rects.some(([x0, y0, x1, y1]) => Math.abs(r[1] * PAGE_H - y0) < 60 && Math.abs(r[0] * PAGE_W - x0) < 30));
+    }
+  }
+
   return { built, changed };
 }
 
