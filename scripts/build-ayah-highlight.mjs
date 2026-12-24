@@ -192,7 +192,7 @@ function buildPage(a, page, list) {
       for (let i = 1; i < starts.length; i += 1) gaps.push(starts[i] - starts[i - 1]);
       gaps.sort((x, y) => x - y);
       const pitch = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 0;
-      for (const dir of [1, -1]) {
+      for (const dir of [1, -1, 2, -2]) {
         if (best || !pitch) break;
         for (const rect of entry.r) {
           const bx0 = rect[0] * PAGE_W;
@@ -201,7 +201,7 @@ function buildPage(a, page, list) {
           const by1 = rect[3] * PAGE_H + dir * pitch;
           for (const line of lines) {
             const overlap = Math.min(by1, line.band[1]) - Math.max(by0, line.band[0]);
-            if (overlap < (line.band[1] - line.band[0]) * 0.5) continue;
+            if (overlap < (line.band[1] - line.band[0]) * 0.4) continue;
             const pre = columnInk(a, line.band);
             for (const sg of line.segs) {
               const key = `${line.band[0]}:${sg.x0}`;
