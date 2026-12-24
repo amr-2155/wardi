@@ -18,19 +18,18 @@ export type HighlightStyleId = "a" | "b" | "c";
 export type HighlightStyle = {
   /** Share of the printed line's ink height that the band covers. */
   heightRatio: number;
-  /** Band opacity (0..1) of the gold fill. */
+  /** Band opacity (0..1). The colour is the mushaf theme's own, so the band
+   *  follows the palette the reader is using instead of a fixed gold. */
   opacity: number;
-  /** Fill colour. */
-  color: string;
 };
 
 export const HIGHLIGHT_STYLES: Record<HighlightStyleId, HighlightStyle> = {
   /* a — the fattest: three quarters of the text height, a quarter opacity. */
-  a: { heightRatio: 0.75, opacity: 0.25, color: "#d9b878" },
+  a: { heightRatio: 0.75, opacity: 0.25 },
   /* b — the middle, and the one Instinct recommended. */
-  b: { heightRatio: 0.6, opacity: 0.2, color: "#d9b878" },
+  b: { heightRatio: 0.6, opacity: 0.2 },
   /* c — the thinnest: under half the text height, lightest wash. */
-  c: { heightRatio: 0.45, opacity: 0.15, color: "#d9b878" },
+  c: { heightRatio: 0.45, opacity: 0.15 },
 };
 
 /** The one switch: change this value to change the app's highlight style. */
@@ -54,12 +53,15 @@ export function bandPx(lineHeightPx: number, id: HighlightStyleId = HIGHLIGHT_ST
   return Math.max(1, Math.round(lineHeightPx * highlightStyle(id).heightRatio));
 }
 
-/** The band's fill, as a CSS colour. */
-export function bandFill(id: HighlightStyleId = HIGHLIGHT_STYLE): string {
-  const s = highlightStyle(id);
-  const n = parseInt(s.color.slice(1), 16);
-  const r = (n >> 16) & 255;
-  const g = (n >> 8) & 255;
-  const b = n & 255;
-  return `rgba(${r}, ${g}, ${b}, ${s.opacity})`;
+/**
+ * The band's fill: the mushaf theme's own accent, the same variable the listen
+ * button uses, so the highlight changes colour with the chosen mushaf palette.
+ * Drawn at the preset's opacity over the paper — light enough to leave every
+ * letter readable, strong enough to read on a cream page.
+ */
+export const HIGHLIGHT_FILL = "var(--mgold)";
+
+/** The band's opacity for a style. */
+export function bandOpacity(id: HighlightStyleId = HIGHLIGHT_STYLE): number {
+  return highlightStyle(id).opacity;
 }

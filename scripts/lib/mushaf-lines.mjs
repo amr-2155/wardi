@@ -1,11 +1,11 @@
 /**
  * Shared raster analysis of the bundled mushaf pages.
  *
- * The highlight and its verifier both need the same three facts about a page:
- * where its printed lines are, where the ayah-number medallions sit, and how
- * the ink between those medallions splits into text segments. Keeping that
- * analysis in one place means the builder and the verifier disagree only about
- * what they measure, never about where the ink is.
+ * The highlight builder and its verifier both need the same three facts about a
+ * page: where its printed lines are, where the ayah-number medallions sit, and
+ * how the ink between those medallions splits into text segments. Keeping that
+ * analysis in one place means the two disagree only about what they measure,
+ * never about where the ink is.
  *
  * Everything is in page pixels on the 1280x2071 raster.
  */
@@ -21,7 +21,7 @@ export const MIN_BAND = 40;
 /** Blank rows that separate two printed lines. */
 const BAND_GAP = 3;
 /** Word gaps stay under this; a bigger gap ends a text segment. */
-export const SEG_GAP = 30;
+export const SEG_GAP = 80;
 
 export async function loadAlpha(pagesDir, n) {
   const { data: px, info } = await sharp(path.join(pagesDir, `${n}.webp`))
@@ -63,9 +63,8 @@ export function lineBands(a) {
 
   /* A surah-opening page draws a frame around the title and the basmala, and
      the ink rows there never fall to the blank gap, so several printed lines
-     came out as one band: two segments of the same ayah then snapped to the
-     same line and the other line stayed uncovered (page 2, 2:4). Split any
-     band that is far taller than the page's own line into equal lines. */
+     came out as one band. Split any band that is far taller than the page's own
+     line into equal lines. */
   const heights = bands.map((b) => b[1] - b[0]).sort((x, y) => x - y);
   const median = heights.length ? heights[Math.floor(heights.length / 2)] : 0;
   if (!median) return bands;
@@ -86,62 +85,21 @@ export function lineBands(a) {
 /**
  * Ayah-number medallions inside one band.
  *
- * A medallion is the one thing on a printed line that is both tall (it fills
- * the line) and encloses a large white area: the ring around the number. Words
- * never enclose more than a letter counter, and the ring's white gap is an
- * order of magnitude bigger, so an ink component with a ≥250px enclosed hole
- * identifies the ornament without guessing at its width or shape.
+ * The number sits inside a ring, and the ring is the one thing on a printed
+ * line that both encloses a large white area and fills the line's height. The
+ * ring often touches the word beside it, so an ink *component* is not a usable
+ * unit: the medallion and its neighbour merge into one blob, which is why the
+ * first version missed the ornaments that sit against a word. This looks for
+ * the enclosed white region instead, takes the stroke around it, and asks the
+ * line's own ink to confirm the shape: a ring has ink above and below the hole
+ * at the line's top and bottom rows; a letter's counter has the letter's body
+ * around it, which never reaches both edges of the line.
  */
 export function medallions(a, band) {
   const [y0, y1] = band;
   const h = y1 - y0;
   if (h < 10) return [];
   const idx = (y, x) => (y - y0) * PAGE_W + x;
-  const lab = new Int32Array(PAGE_W * h).fill(-1);
-  const comps = [];
-  for (let y = y0; y < y1; y += 1) {
-    for (let x = 40; x < PAGE_W - 40; x += 1) {
-      const i = idx(y, x);
-      if (lab[i] !== -1 || a[y * PAGE_W + x] <= INK) continue;
-      const id = comps.length;
-      const stack = [i];
-      lab[i] = id;
-      let minx = x;
-      let maxx = x;
-      let miny = y;
-      let maxy = y;
-      let area = 0;
-      while (stack.length) {
-        const p = stack.pop();
-        const py = Math.floor(p / PAGE_W) + y0;
-        const px = p % PAGE_W;
-        area += 1;
-        if (px < minx) minx = px;
-        if (px > maxx) maxx = px;
-        if (py < miny) miny = py;
-        if (py > maxy) maxy = py;
-        if (py > y0 && a[(py - 1) * PAGE_W + px] > INK) {
-          const q = idx(py - 1, px);
-          if (lab[q] === -1) { lab[q] = id; stack.push(q); }
-        }
-        if (py < y1 - 1 && a[(py + 1) * PAGE_W + px] > INK) {
-          const q = idx(py + 1, px);
-          if (lab[q] === -1) { lab[q] = id; stack.push(q); }
-        }
-        if (px > 40 && a[py * PAGE_W + px - 1] > INK) {
-          const q = idx(py, px - 1);
-          if (lab[q] === -1) { lab[q] = id; stack.push(q); }
-        }
-        if (px < PAGE_W - 41 && a[py * PAGE_W + px + 1] > INK) {
-          const q = idx(py, px + 1);
-          if (lab[q] === -1) { lab[q] = id; stack.push(q); }
-        }
-      }
-      comps.push({ id, minx, maxx, miny, maxy, area });
-    }
-  }
-  /* Enclosed white regions: a white component that never reaches the band's
-     own border is inside some ink. */
   const wl = new Int32Array(PAGE_W * h).fill(-1);
   const holes = [];
   for (let y = y0; y < y1; y += 1) {
@@ -187,22 +145,57 @@ export function medallions(a, band) {
       holes.push({ minx, maxx, miny, maxy, area, touch });
     }
   }
+  const rowInk = (x, ya, yb) => {
+    for (let y = Math.max(y0, ya); y <= Math.min(y1 - 1, yb); y += 1) if (a[y * PAGE_W + x] > INK) return true;
+    return false;
+  };
+  const edgeRows = Math.max(5, Math.round(h * 0.3));
   const out = [];
-  for (const c of comps) {
-    const cw = c.maxx - c.minx + 1;
-    const ch = c.maxy - c.miny + 1;
-    if (ch < h * 0.7 || cw < 40 || cw > 170) continue;
-    let big = 0;
-    for (const hole of holes) {
-      if (hole.touch || hole.area < 250) continue;
-      if (hole.minx >= c.minx && hole.maxx <= c.maxx && hole.miny >= c.miny && hole.maxy <= c.maxy) {
-        if (hole.area > big) big = hole.area;
+  for (const hole of holes) {
+    if (hole.touch || hole.area < 60) continue;
+    const hw = hole.maxx - hole.minx + 1;
+    const hh = hole.maxy - hole.miny + 1;
+    if (hw < 8 || hh < 8) continue;
+    /* The ring: the hole plus one stroke around it, and no more — the word
+       beside the medallion must stay outside the box. */
+    const pad = 10;
+    const x0 = Math.max(40, hole.minx - pad);
+    const x1 = Math.min(PAGE_W - 41, hole.maxx + pad);
+    if (x1 - x0 + 1 > 240) continue;
+    let topHit = false;
+    let bottomHit = false;
+    for (let x = x0; x <= x1; x += 1) {
+      if (!topHit && rowInk(x, y0, y0 + edgeRows)) topHit = true;
+      if (!bottomHit && rowInk(x, y1 - 1 - edgeRows, y1 - 1)) bottomHit = true;
+      if (topHit && bottomHit) break;
+    }
+    if (!topHit || !bottomHit) continue;
+    /* The ring's own vertical extent, so the box is the medallion's box. */
+    let ty = y1;
+    let by = y0;
+    for (let x = x0; x <= x1; x += 1) {
+      for (let y = y0; y < y1; y += 1) {
+        if (a[y * PAGE_W + x] > INK) {
+          if (y < ty) ty = y;
+          if (y > by) by = y;
+        }
       }
     }
-    if (big >= 250) out.push({ x0: c.minx, x1: c.maxx, y0: c.miny, y1: c.maxy });
+    if (by - ty + 1 < h * 0.45) continue;
+    out.push({ x0, x1, y0: ty, y1: by });
   }
+  /* Two holes inside one ring are one medallion. */
   out.sort((p, q) => p.x0 - q.x0);
-  return out;
+  const merged = [];
+  for (const m of out) {
+    const last = merged[merged.length - 1];
+    if (last && m.x0 <= last.x1 + 4) {
+      last.x1 = Math.max(last.x1, m.x1);
+      last.y0 = Math.min(last.y0, m.y0);
+      last.y1 = Math.max(last.y1, m.y1);
+    } else merged.push({ ...m });
+  }
+  return merged;
 }
 
 /**
@@ -241,14 +234,12 @@ export function segments(a, band, meds) {
     }
     let t = y1;
     let b = y0;
-    let px = 0;
     for (let cx = s; cx <= e; cx += 1) {
       if (!ink[cx]) continue;
       if (top[cx] < t) t = top[cx];
       if (bottom[cx] > b) b = bottom[cx];
-      for (let y = top[cx]; y <= bottom[cx]; y += 1) if (a[y * PAGE_W + cx] > INK) px += 1;
     }
-    out.push({ x0: s, x1: e, y0: t, y1: b, ink: px });
+    out.push({ x0: s, x1: e, y0: t, y1: b });
   }
   return out;
 }

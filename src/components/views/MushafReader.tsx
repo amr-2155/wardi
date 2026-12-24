@@ -39,7 +39,7 @@ import type { QuranData } from "@/hooks/useQuran";
 import type { WardData } from "@/hooks/useWardData";
 import { pageAyahs, pageDwellFactor, pageInfo, toArabicIndic } from "@/lib/quran/mushaf";
 import { ayahAt, loadAyahMap, peekAyahMap, rectsFor } from "@/lib/quran/ayahHit";
-import { HIGHLIGHT_RADIUS_PX, bandFill, bandPx } from "@/lib/quran/highlightStyle";
+import { HIGHLIGHT_FILL, HIGHLIGHT_RADIUS_PX, bandOpacity, bandPx } from "@/lib/quran/highlightStyle";
 import { AyahActionsSheet } from "@/components/views/AyahActionsSheet";
 import {
   loadMushafTheme,
@@ -3588,7 +3588,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                           width: `${(r[2] - r[0]) * 100}%`,
                           height: h,
                           borderRadius: HIGHLIGHT_RADIUS_PX,
-                          background: bandFill(),
+                          background: HIGHLIGHT_FILL,
+                          opacity: bandOpacity(),
                         }}
                       />
                     );
