@@ -22,6 +22,9 @@ export const MIN_BAND = 40;
 const BAND_GAP = 3;
 /** Word gaps stay under this; a bigger gap ends a text segment. */
 export const SEG_GAP = 80;
+/** A highlight run breaks where the gap is wider than a word space: the band
+    sits on the ayah's own words, never on the empty paper between them. */
+export const RUN_GAP = 16;
 
 export async function loadAlpha(pagesDir, n) {
   const { data: px, info } = await sharp(path.join(pagesDir, `${n}.webp`))
@@ -239,7 +242,38 @@ export function segments(a, band, meds) {
       if (top[cx] < t) t = top[cx];
       if (bottom[cx] > b) b = bottom[cx];
     }
-    out.push({ x0: s, x1: e, y0: t, y1: b });
+    /* The segment's own word runs: a highlight is drawn per run, so the band
+       covers the words and leaves the paper between them alone. */
+    const runs = [];
+    let rs = -1;
+    let re = -1;
+    let gap2 = 0;
+    const flush = () => {
+      if (rs < 0) return;
+      let rt = y1;
+      let rb = y0;
+      for (let q = rs; q <= re; q += 1) {
+        if (!ink[q]) continue;
+        if (top[q] < rt) rt = top[q];
+        if (bottom[q] > rb) rb = bottom[q];
+      }
+      runs.push({ x0: rs, x1: re, y0: rt, y1: rb });
+      rs = -1;
+      re = -1;
+      gap2 = 0;
+    };
+    for (let cx = s; cx <= e; cx += 1) {
+      if (ink[cx]) {
+        if (rs < 0) rs = cx;
+        re = cx;
+        gap2 = 0;
+      } else if (rs >= 0) {
+        gap2 += 1;
+        if (gap2 > RUN_GAP) flush();
+      }
+    }
+    flush();
+    out.push({ x0: s, x1: e, y0: t, y1: b, runs });
   }
   return out;
 }
