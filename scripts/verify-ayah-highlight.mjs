@@ -32,7 +32,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { analyzePage, loadAlpha, PAGE_W, PAGE_H, RUN_GAP } from "./lib/mushaf-lines.mjs";
+import { analyzePage, loadAlpha, PAGE_W, PAGE_H, SEG_GAP } from "./lib/mushaf-lines.mjs";
 
 const fileAt = process.argv.indexOf("--file");
 const FILE = fileAt > -1 ? process.argv[fileAt + 1] : path.join("public", "quran", "ayah-map.json");
@@ -48,7 +48,7 @@ const to = rangeAt > -1 ? Number(args[rangeAt + 2]) : 604;
 const EDGE_SLACK = 2;
 /** A word gap is a few pixels; ink closer than this to an edge means the band
  *  ends inside a word rather than between two. */
-const CUT = RUN_GAP - 2;
+const CUT = 14;
 /** Coverage an ayah must reach on every line it is printed on. */
 const COVERAGE_MIN = 0.995;
 

@@ -81,18 +81,52 @@ function buildPage(a, page, list) {
 
   /* The ayahs' expectations in the same order: each tap box stands for one
      printed line of that ayah. */
+  /* The tap geometry counts the opening basmala as a line, so on a page that
+     opens a surah (after Al-Fatiha, where the basmala is ayah 1 itself) every
+     box sits one ayah ahead of the words it covers. Dropping the basmala's box
+     and reading the boxes one ayah back puts each ayah back on its own words. */
+  const opensSurah = list.length > 0 && list[0].a === 1 && list[0].s > 1;
   const want = [];
-  list.forEach((entry, index) => {
-    const boxes = [...entry.r].sort((p, q) => p[1] - q[1] || q[2] - p[2]);
-    for (const box of boxes) want.push({ index, box });
-  });
+  const boxesOf = (entry) => [...entry.r].sort((p, q) => p[1] - q[1] || q[2] - p[2]);
+  if (opensSurah) {
+    for (let k = 1; k < list.length; k += 1) {
+      for (const box of boxesOf(list[k])) want.push({ index: k - 1, box });
+    }
+    const last = list.length - 1;
+    for (const box of boxesOf(list[last]).slice(-1)) want.push({ index: last, box });
+  } else {
+    list.forEach((entry, index) => {
+      for (const box of boxesOf(entry)) want.push({ index, box });
+    });
+  }
 
   /* Decoration is not text: the surah-title frame and the basmala band are
      printed segments too, but no ayah's tap box covers them, so they are not
      part of any ayah's words and get no highlight. */
   const pre = lines.map((l) => columnInk(a, l.band));
+  /* Where the opening basmala sits, if this page opens a surah after Al-Fatiha. */
+  let basmalaAt = null;
+  if (list.length && list[0].a === 1 && list[0].s > 1) {
+    for (let k = 0; k < segs.length; k += 1) {
+      const sg = segs[k];
+      const mid = (sg.seg.x0 + sg.seg.x1) / 2;
+      if (Math.abs(mid - PAGE_W / 2) < 70 && sg.seg.x1 - sg.seg.x0 < PAGE_W * 0.6) {
+        basmalaAt = k;
+        break;
+      }
+    }
+  }
   for (let k = segs.length - 1; k >= 0; k -= 1) {
     const sg = segs[k];
+    /* The basmala that opens a surah (any surah but Al-Fatiha, where it is ayah
+       1 itself) is a centred, short line that belongs to no ayah. Leaving it in
+       the sequence shifts every ayah after it by one line: page 2 put the
+       basmala on 2:2 and left 2:1 empty. Only the first such line is dropped,
+       and only on a page that opens a surah. */
+    if (basmalaAt !== null && k === basmalaAt) {
+      segs.splice(k, 1);
+      continue;
+    }
     const bandH = sg.line.band[1] - sg.line.band[0];
     const touched = want.some((w) => {
       /* The box must cover this printed line vertically as well as cross it
@@ -143,13 +177,25 @@ function buildPage(a, page, list) {
   }
   for (let k = 0; k < N; k += 1) if (owner[k] < 0) owner[k] = k > 0 ? owner[k - 1] : want[0]?.index ?? -1;
 
+  /* One continuous band per printed line: from the ayah's first word on that
+     line to its last, at one height for the whole page, so the band reads as a
+     single mark rather than blocks (Amr, 25 Dec: «موحد مفيش قطع أو فصل»). */
+  const bandHeights = lines.map((l) => l.band[1] - l.band[0]).sort((p, q) => p - q);
+  const lineH = bandHeights.length ? bandHeights[Math.floor(bandHeights.length / 2)] : 100;
   const perAyah = new Map();
   segs.forEach((s, k) => {
     const index = owner[k];
     if (index < 0) return;
     const arr = perAyah.get(index) ?? [];
-    const runs = s.seg.runs && s.seg.runs.length ? s.seg.runs : [{ x0: s.seg.x0, x1: s.seg.x1, y0: s.seg.y0, y1: s.seg.y1 }];
-    for (const run of runs) arr.push({ run });
+    const cy = (s.seg.y0 + s.seg.y1) / 2;
+    arr.push({
+      run: {
+        x0: s.seg.x0,
+        x1: s.seg.x1,
+        y0: Math.max(0, Math.round(cy - lineH / 2)),
+        y1: Math.min(PAGE_H - 1, Math.round(cy + lineH / 2)),
+      },
+    });
     perAyah.set(index, arr);
   });
 
@@ -179,6 +225,40 @@ function buildPage(a, page, list) {
       for (const r of sg.seg.runs) taken.add(`${r.y0}:${r.x0}`);
       return;
     }
+  });
+
+  /* An ayah whose line was merged with its neighbour's (an ornament the raster
+     does not separate) takes its own slice of that band, cut where its box ends
+     and the neighbour's begins. */
+  list.forEach((entry, index) => {
+    if (perAyah.has(index)) return;
+    let best = null;
+    for (const [other, arr] of perAyah) {
+      for (const g of arr) {
+        const bandH = g.run.y1 - g.run.y0;
+        for (const box of entry.r) {
+          const by0 = box[1] * PAGE_H;
+          const by1 = box[3] * PAGE_H;
+          if (Math.min(by1, g.run.y1) - Math.max(by0, g.run.y0) < bandH * 0.3) continue;
+          const bx0 = box[0] * PAGE_W;
+          const bx1 = box[2] * PAGE_W;
+          const ov = Math.min(bx1, g.run.x1) - Math.max(bx0, g.run.x0);
+          if (ov > 0 && (!best || ov > best.ov)) best = { ov, other, g, box, bx0, bx1 };
+        }
+      }
+    }
+    if (!best) return;
+    const own = list[best.other];
+    const ownBox = own.r[0];
+    const mineCx = (best.bx0 + best.bx1) / 2;
+    const theirsCx = ((ownBox[0] + ownBox[2]) / 2) * PAGE_W;
+    const edge = mineCx > theirsCx ? Math.max(best.g.run.x0, best.bx0) : Math.min(best.g.run.x1, best.bx1);
+    const cut = Math.max(best.g.run.x0 + 1, Math.min(best.g.run.x1 - 1, Math.round(edge)));
+    const mine = mineCx > theirsCx ? { x0: cut, x1: best.g.run.x1 } : { x0: best.g.run.x0, x1: cut };
+    const theirs = mineCx > theirsCx ? { x0: best.g.run.x0, x1: cut } : { x0: cut, x1: best.g.run.x1 };
+    if (mine.x1 - mine.x0 < 8 || theirs.x1 - theirs.x0 < 8) return;
+    best.g.run = { ...best.g.run, x0: theirs.x0, x1: theirs.x1 };
+    perAyah.set(index, [{ run: { ...best.g.run, x0: mine.x0, x1: mine.x1 } }]);
   });
 
   const changed = [];
