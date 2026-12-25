@@ -336,7 +336,7 @@ export function DhikrReciter({
                 </p>
 
                 {item.type === "quran" ? (
-                  <VersesMushaf text={item.text} />
+                  <VersesMushaf text={item.text} source={item.source} />
                 ) : (
                   <p className="break-words whitespace-pre-line text-ink text-dhikr">
                     {item.text}
