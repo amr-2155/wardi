@@ -60,9 +60,11 @@ export function VersesMushaf({
                 ornament and sets the digits inside it. The non-breaking spaces
                 keep a clear gap from the last letter and stop the mark wrapping
                 alone onto the next line. */}
-            {"\u00A0"}
-            <span className="mx-[0.12em] inline-flex h-[1.5em] w-[1.5em] items-center justify-center rounded-full border border-gold/70 align-middle text-[0.46em] font-black leading-none tabular-nums text-gold-strong">
-              {digits.format(part.n)}
+            <span className="whitespace-nowrap">
+              {"\u00A0"}
+              <span className="mx-[0.12em] inline-flex h-[1.5em] w-[1.5em] items-center justify-center rounded-full border border-gold/70 align-middle text-[0.46em] font-black leading-none tabular-nums text-gold-strong">
+                {digits.format(part.n)}
+              </span>
             </span>
           </span>
         ) : (
@@ -71,9 +73,11 @@ export function VersesMushaf({
       )}
       {tailAyah !== null && (
         <span>
-          {"\u00A0"}
-          <span className="mx-[0.12em] inline-flex h-[1.5em] w-[1.5em] items-center justify-center rounded-full border border-gold/70 align-middle text-[0.46em] font-black leading-none tabular-nums text-gold-strong">
-            {digits.format(tailAyah)}
+          <span className="whitespace-nowrap">
+            {"\u00A0"}
+            <span className="mx-[0.12em] inline-flex h-[1.5em] w-[1.5em] items-center justify-center rounded-full border border-gold/70 align-middle text-[0.46em] font-black leading-none tabular-nums text-gold-strong">
+              {digits.format(tailAyah)}
+            </span>
           </span>
         </span>
       )}
