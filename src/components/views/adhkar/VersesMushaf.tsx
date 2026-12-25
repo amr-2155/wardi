@@ -42,17 +42,17 @@ const ROSETTE = rosettePath();
 
 /** The ayah number inside the mushaf rosette. */
 function AyahMedallion({ n, label }: { n: number; label: string }) {
-  const size = label.length >= 3 ? 5.4 : 7.4;
+  const size = label.length >= 3 ? 5.8 : 7.9;
   return (
     <svg
       viewBox="0 0 24 24"
       style={{ height: "1.62em", width: "1.62em" }}
-      className="mx-[0.1em] inline-block shrink-0 align-middle text-gold"
+      className="mx-[0.1em] inline-block shrink-0 align-middle text-gold-strong"
       aria-label={label}
       role="img"
     >
-      <path d={ROSETTE} fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round" />
-      <circle cx="12" cy="12" r="6.1" fill="none" stroke="currentColor" strokeWidth="0.9" opacity="0.9" />
+      <path d={ROSETTE} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <circle cx="12" cy="12" r="6.1" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.95" />
       <text
         x="12"
         y="12.4"
@@ -61,7 +61,6 @@ function AyahMedallion({ n, label }: { n: number; label: string }) {
         fontSize={size}
         fontWeight="900"
         fill="currentColor"
-        className="text-gold-strong"
       >
         {label}
       </text>
