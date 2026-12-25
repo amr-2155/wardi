@@ -196,7 +196,7 @@ export function DhikrReciter({
       return inner.getBoundingClientRect().height <= room + 0.5;
     };
     if (fits(1)) return;
-    let lo = 0.3;
+    let lo = 0.85;
     let hi = 1;
     for (let i = 0; i < 9; i++) {
       const mid = (lo + hi) / 2;
@@ -238,7 +238,7 @@ export function DhikrReciter({
   });
 
   return (
-    <div className="flex h-[calc(100dvh-0.5rem)] flex-col animate-fade-up">
+    <div className="flex h-[calc(100dvh-7rem)] flex-col pb-[max(0.75rem,env(safe-area-inset-bottom))] animate-fade-up">
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
@@ -306,45 +306,32 @@ export function DhikrReciter({
                 it is centred, so short and long adhkar share the same shape. */}
             <div ref={fitBodyRef} className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto overscroll-contain">
               <div ref={fitInnerRef} className="flex shrink-0 flex-col justify-center px-5 pb-4 pt-3">
-            {/* Tasbih ring: the count left is the thing the reader actually
-                    looks at, so it gets the largest number on the page. */}
-                {target > 1 && (
-                  <div className="mt-2 flex shrink-0 flex-col items-center">
-                    <div
-                      role="progressbar"
-                      aria-valuemin={0}
-                      aria-valuemax={target}
-                      aria-valuenow={current}
-                      aria-label={t("adhkar.remaining", { n: digits.format(remaining) })}
-                    >
-                      <ProgressRing
-                        percent={percent}
-                        size={64}
-                        stroke={6}
-                        track="var(--surface-2)"
-                        label={
-                          <span className="flex flex-col items-center leading-none">
-                            <span className="text-[22px] font-black tabular-nums text-gold-strong">
-                              {digits.format(current)}
-                            </span>
-                          </span>
-                        }
-                      />
-                    </div>
-                    <p className="mt-1 text-[13px] font-bold text-muted">
-                      {stillOwed
-                        ? t("adhkar.remaining", { n: digits.format(remaining) })
-                        : t("adhkar.done")}
-                    </p>
+                {/* The same counter line in every card: how many are done
+                    out of the target, and what is left. A ring sitting at zero
+                    read as a broken circle, so the progress is a filled bar. */}
+                <div className="mb-3 flex shrink-0 flex-col items-center">
+                  <div className="flex items-center gap-2 text-[13px] font-bold text-muted">
+                    <span className="num-ltr tabular-nums">
+                      {digits.format(current)} / {digits.format(target)}
+                    </span>
+                    <span aria-hidden>·</span>
+                    <span>{stillOwed ? t("adhkar.remaining", { n: digits.format(remaining) }) : t("adhkar.done")}</span>
                   </div>
-                )}
+                  <div
+                    className="mt-1.5 h-1 w-24 overflow-hidden rounded-full bg-surface-2"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={target}
+                    aria-valuenow={current}
+                    aria-label={t("adhkar.remaining", { n: digits.format(remaining) })}
+                  >
+                    <div className="h-full rounded-full bg-gold transition-[width] duration-300" style={{ width: `${percent}%` }} />
+                  </div>
+                </div>
 
-
-                {item.title && (
-                  <p className="mb-3 text-center text-[13px] font-bold text-gold-strong">
-                    {item.title}
-                  </p>
-                )}
+                <p className="mb-3 min-h-[18px] text-center text-[13px] font-bold text-gold-strong">
+                  {item.title ?? ""}
+                </p>
 
                 {item.type === "quran" ? (
                   <VersesMushaf text={item.text} />
