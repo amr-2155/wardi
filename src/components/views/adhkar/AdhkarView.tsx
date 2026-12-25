@@ -23,7 +23,6 @@ import { ProgressRing } from "@/components/ProgressRing";
 import { DHIKR_CATEGORIES, DHIKR_ITEMS, getCategoryDhikr } from "@/data/adhkar";
 import type { DhikrCategoryId, DhikrItem } from "@/data/adhkar";
 import { DhikrReciter } from "@/components/views/adhkar/DhikrReciter";
-import { DhikrAudio } from "@/components/views/adhkar/DhikrAudio";
 import { VersesMushaf } from "@/components/views/adhkar/VersesMushaf";
 import {
   bumpDhikrCount,
@@ -36,7 +35,6 @@ import { loadDhikrFeedback, playCompletionFeedback, playDhikrTapFeedback, saveDh
 import { matchesAnyArabic } from "@/lib/arabicSearch";
 import { msUntilNextMidnight, todayKey } from "@/lib/dates";
 import { useLocale } from "@/lib/locale";
-import { stopAdhkarAudio } from "@/lib/adhkarAudio";
 
 const CATEGORY_ICONS: Record<DhikrCategoryId, React.ComponentType<{ size?: number; className?: string }>> = {
   morning: Sunrise,
@@ -135,7 +133,6 @@ export function AdhkarView({ onBack }: { onBack: () => void }) {
   /* A card in this list can start a recitation, and leaving the whole adhkar
      screen is not a reason to keep a voice talking from a screen the user can
      no longer see. Unmounting the list stops the shared player. */
-  useEffect(() => () => stopAdhkarAudio(), []);
 
   const toggleFavorite = useCallback((itemId: string) => {
     setFavorites((prev) =>
@@ -425,7 +422,6 @@ function AdhkarCategoryList({
           onClick={() => {
             /* A card's recording must not keep playing inside the recite
                page, which starts its own audio. */
-            stopAdhkarAudio();
             setReciting(true);
           }}
           className="mt-5 flex w-full items-center gap-3.5 rounded-3xl border border-gold/40 bg-gradient-to-l from-gold-soft to-surface p-4 text-start shadow-sm transition hover:border-gold/70 hover:shadow-md active:scale-[0.99] animate-fade-up focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -594,7 +590,6 @@ function DhikrCard({
             </span>
           )}
         </div>
-        <DhikrAudio item={item} variant="compact" />
         <button
           type="button"
           onClick={() => onToggleFavorite(item.id)}
@@ -632,7 +627,7 @@ function DhikrCard({
       </div>
 
       {item.note && (
-        <p className="mx-4 mt-3 break-words border-s-2 border-gold/40 ps-3 text-xs leading-6 text-muted">
+        <p className="mx-4 mt-3 break-words border-s-2 border-gold/40 ps-3 text-[11px] leading-5 text-muted">
           {item.note}
         </p>
       )}
@@ -640,11 +635,6 @@ function DhikrCard({
       {/* Only the excerpt cards carry this. The play button sits on this card,
           so the explanation of what the recording covers belongs here too, not
           only on the recite screen. */}
-      {item.audioNote && (
-        <p className="mx-4 mt-2 break-words text-[11px] leading-5 text-muted">
-          {item.audioNote}
-        </p>
-      )}
 
       <div className="mt-4 flex items-end justify-between gap-3 border-t border-line px-4 py-3">
         <div className="min-w-0">
@@ -661,7 +651,7 @@ function DhikrCard({
               onClick={toggle}
               aria-pressed={done}
               aria-label={actionLabel}
-              className={`flex h-16 min-w-16 flex-col items-center justify-center rounded-2xl px-3 transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              className={`flex h-14 min-w-14 flex-col items-center justify-center rounded-2xl px-3 transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 done
                   ? "bg-gold text-primary-deep shadow-[0_6px_16px_-8px_var(--gold)]"
                   : "bg-gold-soft text-gold-strong hover:bg-gold hover:text-primary-deep"
@@ -679,7 +669,7 @@ function DhikrCard({
             onClick={toggle}
             aria-pressed={done}
             aria-label={actionLabel}
-            className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
               done
                 ? "bg-gold text-primary-deep shadow-[0_6px_16px_-8px_var(--gold)]"
                 : "bg-gold-soft text-gold-strong hover:bg-gold hover:text-primary-deep"

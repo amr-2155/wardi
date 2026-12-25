@@ -131,8 +131,11 @@ body{background:var(--bg);min-height:100dvh;color:var(--ink);font-family:var(--f
   font-family:var(--font-quran-var), "Amiri Quran", serif;
   font-weight:400;
   font-synthesis:none;
-  font-size:1.425rem;
-  line-height:2.35;
+  /* The dhikr is the reason the screen exists: its words carry the card, so
+     they are set noticeably larger than everything around them, with the
+     leading the tashkeel needs at this size. */
+  font-size:1.75rem;
+  line-height:2.45;
   letter-spacing:0;
   word-spacing:.01em;
   text-align:start;
@@ -141,8 +144,8 @@ body{background:var(--bg);min-height:100dvh;color:var(--ink);font-family:var(--f
 /* Standalone surah text, read the way a mushaf page is read: centred, larger,
    with more air between the lines. */
 .text-dhikr-quran{
-  font-size:1.3125rem;
-  line-height:2.5;
+  font-size:1.625rem;
+  line-height:2.55;
   text-align:center;
 }
 

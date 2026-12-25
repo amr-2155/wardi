@@ -34,7 +34,7 @@ export function VersesMushaf({
     <p
       dir="rtl"
       lang="ar"
-      className={`break-words text-ink ${size === "sm" ? "text-dhikr" : "text-dhikr text-dhikr-quran"} text-justify leading-[2.35]`}
+      className={`break-words text-ink ${size === "sm" ? "text-dhikr" : "text-dhikr text-dhikr-quran"} text-justify`}
     >
       {parts.map((part, i) =>
         part.kind === "ayah" ? (

@@ -15,14 +15,7 @@ import { ProgressRing } from "@/components/ProgressRing";
 import type { DhikrItem } from "@/data/adhkar";
 import { loadDhikrFeedback, playCompletionFeedback, playDhikrTapFeedback } from "@/lib/dhikrFeedback";
 import { useLocale } from "@/lib/locale";
-import {
-  startWardAudio,
-  stopAdhkarAudio,
-  stopWardAudio,
-  useAdhkarAudio,
-} from "@/lib/adhkarAudio";
 import { resolveSwipeNav } from "@/lib/swipeNav";
-import { DhikrAudio } from "@/components/views/adhkar/DhikrAudio";
 import { VersesMushaf } from "@/components/views/adhkar/VersesMushaf";
 
 /**
@@ -78,31 +71,6 @@ export function DhikrReciter({
 
   const item = items[index];
 
-  /* Audio-driven counting: one finished recitation = one repetition. The
-     manual tap path stays untouched, so both work together. */
-  const audio = useAdhkarAudio();
-  const lastRepetitions = useRef(0);
-  useEffect(() => {
-    if (audio.dhikrId !== item.id) {
-      lastRepetitions.current = 0;
-      return;
-    }
-    if (audio.repetitions > lastRepetitions.current) {
-      const gained = audio.repetitions - lastRepetitions.current;
-      lastRepetitions.current = audio.repetitions;
-      for (let i = 0; i < gained; i++) onIncrement(item);
-      if (countOf(item) + gained >= (item.count ?? 1)) stopAdhkarAudio();
-    }
-  }, [audio.dhikrId, audio.repetitions, item, countOf, onIncrement]);
-  /* While the whole ward is being read through, the screen follows the voice:
-     each finished card brings the next one into view. Only the ward run moves
-     the index this way, and it never stops the audio it is following. */
-  const wardIndex = audio.wardIndex;
-  useEffect(() => {
-    if (wardIndex === null) return;
-    setIndex(Math.min(Math.max(0, wardIndex - 1), Math.max(0, items.length - 1)));
-  }, [wardIndex, items.length]);
-
   const isLast = index === items.length - 1;
 
   const target = item?.count ?? 1;
@@ -122,7 +90,6 @@ export function DhikrReciter({
       if (next < 0 || next >= items.length) return;
       /* The next page is a different dhikr: a recording from this one must not
          keep talking over it. */
-      stopAdhkarAudio();
       setDirection(delta);
       setLeaving(true);
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
@@ -156,12 +123,10 @@ export function DhikrReciter({
     /* Still repetitions left: stay on this dhikr. */
     if (remaining > 1) return;
     if (isLast) {
-      stopAdhkarAudio();
       setFinished(true);
       return;
     }
     /* A little longer than a page flip so the final tone is not cut off. */
-    stopAdhkarAudio();
     setDirection(1);
     setLeaving(true);
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
@@ -178,7 +143,6 @@ export function DhikrReciter({
     () => () => {
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       if (pressRef.current !== null) window.clearTimeout(pressRef.current);
-      stopAdhkarAudio();
     },
     []
   );
@@ -294,43 +258,6 @@ export function DhikrReciter({
           className="h-full rounded-full bg-gradient-to-l from-gold to-gold-strong transition-[width] duration-300 ease-out"
           style={{ width: `${pct}%` }}
         />
-      </div>
-
-      {/* One tap reads the whole ward: every card with a verified recording,
-          in order, in one voice. The same control stops it and says where the
-          run has reached. */}
-      <div className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-surface px-3 py-2.5">
-        <button
-          type="button"
-          onClick={() => {
-            if (audio.wardIndex !== null) stopWardAudio();
-            else startWardAudio(items);
-          }}
-          className={`flex h-9 items-center gap-1.5 rounded-xl px-3 text-[12px] font-black transition active:scale-95 ${
-            audio.wardIndex !== null
-              ? "bg-surface-2 text-ink/80"
-              : "bg-primary text-white"
-          }`}
-        >
-          {audio.wardIndex !== null ? <Square size={13} /> : <Play size={13} />}
-          {t(audio.wardIndex !== null ? "adhkar.stopWard" : "adhkar.playWard")}
-        </button>
-        <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-muted">
-          {audio.wardIndex !== null
-            ? t("adhkar.wardPlaying", {
-                i: digits.format(audio.wardIndex),
-                n: digits.format(audio.wardTotal ?? 0),
-              })
-            : audio.wardFinished
-              ? t("adhkar.wardDone")
-              : t("adhkar.playWardHint")}
-        </span>
-      </div>
-
-      {/* Listening: a real reciter for the Quran cards, an explicitly labelled
-          automatic reading for the hadith ones. No voice list, no TTS names. */}
-      <div className="[@media(max-height:780px)]:hidden">
-        <DhikrAudio item={item} repeat />
       </div>
 
       {/* page card — one fixed frame for every dhikr, so the screen never
