@@ -15,13 +15,13 @@ export interface MushafTheme {
   ink: string;
 }
 
+/* Three sheets only: white, ivory and dark. `loadMushafTheme` checks the
+   stored id against this list, so anyone who had one of the retired sheets
+   (yellow, sepia, midnight) opens on ivory instead. */
 export const MUSHAF_THEMES: MushafTheme[] = [
-  { id: "ivory", page: "#faf4e3", ink: "#463a20" },
-  { id: "yellow", page: "#f5e5ad", ink: "#4a3812" },
   { id: "white", page: "#ffffff", ink: "#23231f" },
-  { id: "sepia", page: "#efe2c6", ink: "#4a3a1c" },
+  { id: "ivory", page: "#faf4e3", ink: "#463a20" },
   { id: "dark", page: "#24201c", ink: "#f2efe4" },
-  { id: "midnight", page: "#000000", ink: "#f2efe4" },
 ];
 
 /* The reader opens on warm ivory paper, the calm cream-and-gold surface people
