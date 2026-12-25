@@ -291,11 +291,9 @@ export function DhikrReciter({
               <span className="rounded-full bg-gold-soft/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] text-gold-strong/85">
                 {item.type === "quran" ? t("adhkar.quran") : t("adhkar.sunnah")}
               </span>
-              {target > 1 && (
-                <span className="num-ltr rounded-full bg-surface-2/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] tabular-nums text-muted">
-                  {t("adhkar.progress", { current: digits.format(current), total: digits.format(target) })}
-                </span>
-              )}
+              <span className="num-ltr rounded-full bg-surface-2/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] tabular-nums text-muted">
+                {t("adhkar.progress", { current: digits.format(current), total: digits.format(target) })}
+              </span>
               <span className="ms-auto rounded-full bg-gold-soft/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] text-gold-strong/85">
                 {t(`adhkar.authenticity.${item.authenticity}`)}
               </span>
@@ -310,12 +308,16 @@ export function DhikrReciter({
                     out of the target, and what is left. A ring sitting at zero
                     read as a broken circle, so the progress is a filled bar. */}
                 <div className="mb-3 flex shrink-0 flex-col items-center">
-                  <div className="flex items-center gap-2 text-[13px] font-bold text-muted">
+                  <div className="flex items-center gap-3 text-[13px] font-bold text-muted">
                     <span className="num-ltr tabular-nums">
                       {digits.format(current)} / {digits.format(target)}
                     </span>
-                    <span aria-hidden>·</span>
-                    <span>{stillOwed ? t("adhkar.remaining", { n: digits.format(remaining) }) : t("adhkar.done")}</span>
+                    <span aria-hidden className="opacity-40">|</span>
+                    <span>
+                      {stillOwed
+                        ? t("adhkar.remaining", { n: digits.format(remaining) }).replace(/\u0651|\u064D/g, "")
+                        : t("adhkar.done")}
+                    </span>
                   </div>
                   <div
                     className="mt-1.5 h-1 w-24 overflow-hidden rounded-full bg-surface-2"
@@ -329,7 +331,7 @@ export function DhikrReciter({
                   </div>
                 </div>
 
-                <p className="mb-3 min-h-[18px] text-center text-[13px] font-bold text-gold-strong">
+                <p className="mb-3 min-h-[18px] text-center text-[13px] font-black text-ink">
                   {item.title ?? ""}
                 </p>
 
