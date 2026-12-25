@@ -196,7 +196,7 @@ export function DhikrReciter({
       return inner.getBoundingClientRect().height <= room + 0.5;
     };
     if (fits(1)) return;
-    let lo = 0.85;
+    let lo = 0.6;
     let hi = 1;
     for (let i = 0; i < 9; i++) {
       const mid = (lo + hi) / 2;
