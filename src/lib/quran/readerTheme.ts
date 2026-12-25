@@ -9,17 +9,19 @@ export const THEME_KEY = "ward:v2:mushaf:theme";
 
 export interface MushafTheme {
   id: MushafThemeId;
-  /** Default paper/page tone (used for the loading skeleton). */
+  /** The theme's own paper tone — the loading skeleton and the swatch use it. */
   page: string;
+  /** The theme's own printed-ink tone, so a swatch can show both. */
+  ink: string;
 }
 
 export const MUSHAF_THEMES: MushafTheme[] = [
-  { id: "ivory", page: "#f7f0dc" },
-  { id: "yellow", page: "#f3e3b3" },
-  { id: "white", page: "#ffffff" },
-  { id: "sepia", page: "#eee1c6" },
-  { id: "dark", page: "#24201c" },
-  { id: "midnight", page: "#000000" },
+  { id: "ivory", page: "#faf4e3", ink: "#463a20" },
+  { id: "yellow", page: "#f5e5ad", ink: "#4a3812" },
+  { id: "white", page: "#ffffff", ink: "#23231f" },
+  { id: "sepia", page: "#efe2c6", ink: "#4a3a1c" },
+  { id: "dark", page: "#24201c", ink: "#f2efe4" },
+  { id: "midnight", page: "#000000", ink: "#f2efe4" },
 ];
 
 /* The reader opens on warm ivory paper, the calm cream-and-gold surface people
