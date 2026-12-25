@@ -15,6 +15,60 @@ import { hasAyahMarkers, parseMushafParts } from "@/lib/mushafText";
  * The splitting itself lives in `@/lib/mushafText` so it can be tested without
  * a renderer.
  */
+
+/* The printed mushaf closes every ayah with a small gold rosette: a scalloped
+   outer ring, a thin inner circle, and the ayah number in the middle. A plain
+   bordered circle reads as a badge, so the ornament is drawn here instead. */
+function rosettePath(petals = 12, outer = 11.2, inner = 8.6, cx = 12, cy = 12): string {
+  const step = (Math.PI * 2) / petals;
+  let d = "";
+  for (let i = 0; i < petals; i += 1) {
+    const a0 = i * step;
+    const a1 = a0 + step / 2;
+    const a2 = a0 + step;
+    const x0 = cx + inner * Math.cos(a0);
+    const y0 = cy + inner * Math.sin(a0);
+    const xc = cx + outer * Math.cos(a1);
+    const yc = cy + outer * Math.sin(a1);
+    const x1 = cx + inner * Math.cos(a2);
+    const y1 = cy + inner * Math.sin(a2);
+    d += i === 0 ? `M${x0.toFixed(2)} ${y0.toFixed(2)}` : "";
+    d += `Q${xc.toFixed(2)} ${yc.toFixed(2)} ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  }
+  return `${d}Z`;
+}
+
+const ROSETTE = rosettePath();
+
+/** The ayah number inside the mushaf rosette. */
+function AyahMedallion({ n, label }: { n: number; label: string }) {
+  const size = label.length >= 3 ? 5.4 : 7.4;
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      style={{ height: "1.62em", width: "1.62em" }}
+      className="mx-[0.1em] inline-block shrink-0 align-middle text-gold"
+      aria-label={label}
+      role="img"
+    >
+      <path d={ROSETTE} fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round" />
+      <circle cx="12" cy="12" r="6.1" fill="none" stroke="currentColor" strokeWidth="0.9" opacity="0.9" />
+      <text
+        x="12"
+        y="12.4"
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fontSize={size}
+        fontWeight="900"
+        fill="currentColor"
+        className="text-gold-strong"
+      >
+        {label}
+      </text>
+    </svg>
+  );
+}
+
 export function VersesMushaf({
   text,
   source,
@@ -66,9 +120,7 @@ export function VersesMushaf({
                 alone onto the next line. */}
             <span className="whitespace-nowrap">
               {"\u00A0"}
-              <span className="mx-[0.12em] inline-flex h-[1.5em] w-[1.5em] items-center justify-center rounded-full border border-gold/70 align-middle text-[0.46em] font-black leading-none tabular-nums text-gold-strong">
-                {digits.format(part.n)}
-              </span>
+              <AyahMedallion n={part.n} label={digits.format(part.n)} />
             </span>
           </span>
         ) : (
@@ -79,9 +131,7 @@ export function VersesMushaf({
         <span>
           <span className="whitespace-nowrap">
             {"\u00A0"}
-            <span className="mx-[0.12em] inline-flex h-[1.5em] w-[1.5em] items-center justify-center rounded-full border border-gold/70 align-middle text-[0.46em] font-black leading-none tabular-nums text-gold-strong">
-              {digits.format(tailAyah)}
-            </span>
+            <AyahMedallion n={tailAyah} label={digits.format(tailAyah)} />
           </span>
         </span>
       )}
