@@ -148,13 +148,44 @@ export function medallions(a, band) {
       holes.push({ minx, maxx, miny, maxy, area, touch });
     }
   }
+  /* One ornament can hand back two holes when a printed rule crosses its
+     middle (the sajda lines do exactly that), or when a word touches the ring
+     and splits the opening. Two openings that share their columns and sit a
+     few rows apart are one medallion, so they are joined before the shape
+     tests rather than after them. */
+  const joinSplit = (list) => {
+    const out = [];
+    for (const h of list) {
+      let merged = false;
+      for (const o of out) {
+        const ox = Math.min(o.maxx, h.maxx) - Math.max(o.minx, h.minx) + 1;
+        const narrow = Math.min(o.maxx - o.minx, h.maxx - h.minx) + 1;
+        const gapY = Math.max(o.miny, h.miny) - Math.min(o.maxy, h.maxy);
+        const w = Math.max(o.maxx, h.maxx) - Math.min(o.minx, h.minx) + 1;
+        const hh = Math.max(o.maxy, h.maxy) - Math.min(o.miny, h.miny) + 1;
+        if (ox >= narrow * 0.6 && gapY <= 8 && gapY >= -6 && w <= 150 && hh <= 150) {
+          o.minx = Math.min(o.minx, h.minx);
+          o.maxx = Math.max(o.maxx, h.maxx);
+          o.miny = Math.min(o.miny, h.miny);
+          o.maxy = Math.max(o.maxy, h.maxy);
+          o.area += h.area;
+          merged = true;
+          break;
+        }
+      }
+      if (!merged) out.push({ ...h });
+    }
+    return out;
+  };
+  const joined = joinSplit(holes);
+
   const rowInk = (x, ya, yb) => {
     for (let y = Math.max(y0, ya); y <= Math.min(y1 - 1, yb); y += 1) if (a[y * PAGE_W + x] > INK) return true;
     return false;
   };
   const edgeRows = Math.max(5, Math.round(h * 0.3));
   const out = [];
-  for (const hole of holes) {
+  for (const hole of joined) {
     if (hole.touch || hole.area < 60) continue;
     const hw = hole.maxx - hole.minx + 1;
     const hh = hole.maxy - hole.miny + 1;
