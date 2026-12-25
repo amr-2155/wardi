@@ -20,6 +20,7 @@ export function VersesMushaf({
   source,
   size = "md",
   excerpt = false,
+  noAyahMark = false,
 }: {
   text: string;
   /** The card's source line, e.g. "القرآن الكريم — سورة البقرة (2:255)". */
@@ -29,6 +30,9 @@ export function VersesMushaf({
   /** A quote lifted from the middle of an ayah: it is marked with ellipses and
    *  carries no ayah number, because a number would claim the ayah ends there. */
   excerpt?: boolean;
+  /** Part of an ayah: the Uthmani wording is kept, the ayah medallion is not
+   *  drawn, because the ayah does not end there. */
+  noAyahMark?: boolean;
 }) {
   const { locale } = useLocale();
   const parts = useMemo(() => parseMushafParts(text), [text]);
@@ -43,8 +47,8 @@ export function VersesMushaf({
      single ayah: a whole ayah carries its own number instead. */
   const single = /\b(\d{1,3}):(\d{1,3})\b/.exec(source ?? "");
   const markerless = !hasAyahMarkers(text);
-  const quoted = excerpt || (markerless && !single);
-  const tailAyah = markerless && single && !excerpt ? Number(single[2]) : null;
+  const quoted = excerpt || (markerless && !single && !noAyahMark);
+  const tailAyah = markerless && single && !excerpt && !noAyahMark ? Number(single[2]) : null;
 
   return (
     <p
