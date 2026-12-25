@@ -258,7 +258,10 @@ async function buildPage(p) {
     }
     x0 = Math.max(X0, x0);
     x1 = Math.min(X1, x1);
-    return [x0 / PAGE_W, ly.top / PAGE_H, x1 / PAGE_W, ly.bottom / PAGE_H].map(
+    /* x1 and the bottom row are inclusive in the raster, exclusive in the
+       drawn band: the app spans (r[2]-r[0]) pixels, so the last printed column
+       has to be one past the last printed pixel. */
+    return [x0 / PAGE_W, ly.top / PAGE_H, (x1 + 1) / PAGE_W, (ly.bottom + 1) / PAGE_H].map(
       (v) => Math.round(v * 10000) / 10000,
     );
   };
