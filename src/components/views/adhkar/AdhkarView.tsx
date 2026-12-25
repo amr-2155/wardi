@@ -618,7 +618,7 @@ function DhikrCard({
           </p>
         )}
         {item.type === "quran" ? (
-          <VersesMushaf text={item.text} size="sm" />
+          <VersesMushaf text={item.text} source={item.source} size="sm" noAyahMark={item.noAyahMark} />
         ) : (
           <p className="break-words whitespace-pre-line text-ink text-dhikr">
             {item.text}
