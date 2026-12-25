@@ -65,7 +65,7 @@ export function DhikrReciter({
   const pressRef = useRef<number | null>(null);
 
   const digits = useMemo(
-    () => new Intl.NumberFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en"),
+    () => new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en"),
     [locale]
   );
 
@@ -238,7 +238,7 @@ export function DhikrReciter({
   });
 
   return (
-    <div className="mt-2 animate-fade-up">
+    <div className="flex h-[calc(100dvh-0.5rem)] flex-col animate-fade-up">
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
@@ -263,16 +263,16 @@ export function DhikrReciter({
       {/* page card — one fixed frame for every dhikr, so the screen never
           changes size when the reader moves to a longer or shorter text. Long
           adhkar are scaled to fit the frame, never scrolled. */}
-      <div className="relative mt-3 [perspective:1200px]">
+      <div className="relative mt-3 flex min-h-0 flex-1 flex-col [perspective:1200px]">
         <div
           key={item.id}
-          className={
+          className={`flex min-h-0 flex-1 flex-col ${
             leaving
               ? direction === 1
                 ? "animate-dhikr-leave"
                 : "animate-dhikr-leave-rev"
               : "animate-dhikr-arrive"
-          }
+          }`}
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
           onTouchCancel={onTouchCancel}
@@ -283,68 +283,65 @@ export function DhikrReciter({
         >
           <Card
             className={`
-              dhikr-card flex h-[clamp(190px,calc(100dvh-540px),430px)] flex-col overflow-hidden p-0 [@media(max-height:780px)]:h-[clamp(140px,calc(100dvh-410px),430px)]
+              dhikr-card flex min-h-0 flex-1 flex-col overflow-hidden p-0
               ${item.type === "quran" ? "bg-gold-soft/40" : ""}
             `}
           >
-            <span className="dhikr-corner" data-at="ts" aria-hidden />
-            <span className="dhikr-corner" data-at="te" aria-hidden />
-            <span className="dhikr-corner" data-at="bs" aria-hidden />
-            <span className="dhikr-corner" data-at="be" aria-hidden />
             <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-5 pt-5">
-              <span className="rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-black text-gold-strong">
+              <span className="rounded-full bg-gold-soft/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] text-gold-strong/85">
                 {item.type === "quran" ? t("adhkar.quran") : t("adhkar.sunnah")}
               </span>
               {target > 1 && (
-                <span className="num-ltr rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-black tabular-nums text-muted">
+                <span className="num-ltr rounded-full bg-surface-2/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] tabular-nums text-muted">
                   {t("adhkar.progress", { current: digits.format(current), total: digits.format(target) })}
                 </span>
               )}
-              <span className="ms-auto rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-black text-gold-strong">
+              <span className="ms-auto rounded-full bg-gold-soft/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] text-gold-strong/85">
                 {t(`adhkar.authenticity.${item.authenticity}`)}
               </span>
             </div>
             <div className="dhikr-rule mx-5 mt-3 shrink-0" aria-hidden />
 
-            {/* Tasbih ring: the count left is the thing the reader actually
-                looks at, so it gets the largest number on the page. */}
-            {target > 1 && (
-              <div className="mt-2 flex shrink-0 flex-col items-center">
-                <div
-                  role="progressbar"
-                  aria-valuemin={0}
-                  aria-valuemax={target}
-                  aria-valuenow={current}
-                  aria-label={t("adhkar.remaining", { n: remaining })}
-                >
-                  <ProgressRing
-                    percent={percent}
-                    size={64}
-                    stroke={6}
-                    track="var(--surface-2)"
-                    label={
-                      <span className="flex flex-col items-center leading-none">
-                        <span className="text-[22px] font-black tabular-nums text-gold-strong">
-                          {digits.format(current)}
-                        </span>
-                      </span>
-                    }
-                  />
-                </div>
-                <p className="mt-1 text-xs font-bold text-muted">
-                  {stillOwed
-                    ? t("adhkar.remaining", { n: remaining })
-                    : t("adhkar.done")}
-                </p>
-              </div>
-            )}
-
             {/* The body scrolls inside the fixed frame; when the dhikr is short
                 it is centred, so short and long adhkar share the same shape. */}
-            <div ref={fitBodyRef} className="flex min-h-0 flex-1 flex-col justify-center overflow-hidden">
+            <div ref={fitBodyRef} className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto overscroll-contain">
               <div ref={fitInnerRef} className="flex shrink-0 flex-col justify-center px-5 pb-4 pt-3">
+            {/* Tasbih ring: the count left is the thing the reader actually
+                    looks at, so it gets the largest number on the page. */}
+                {target > 1 && (
+                  <div className="mt-2 flex shrink-0 flex-col items-center">
+                    <div
+                      role="progressbar"
+                      aria-valuemin={0}
+                      aria-valuemax={target}
+                      aria-valuenow={current}
+                      aria-label={t("adhkar.remaining", { n: digits.format(remaining) })}
+                    >
+                      <ProgressRing
+                        percent={percent}
+                        size={64}
+                        stroke={6}
+                        track="var(--surface-2)"
+                        label={
+                          <span className="flex flex-col items-center leading-none">
+                            <span className="text-[22px] font-black tabular-nums text-gold-strong">
+                              {digits.format(current)}
+                            </span>
+                          </span>
+                        }
+                      />
+                    </div>
+                    <p className="mt-1 text-[13px] font-bold text-muted">
+                      {stillOwed
+                        ? t("adhkar.remaining", { n: digits.format(remaining) })
+                        : t("adhkar.done")}
+                    </p>
+                  </div>
+                )}
+
+
                 {item.title && (
-                  <p className="mb-3 text-center text-base font-black text-gold-strong">
+                  <p className="mb-3 text-center text-[13px] font-bold text-gold-strong">
                     {item.title}
                   </p>
                 )}
@@ -363,13 +360,19 @@ export function DhikrReciter({
                   </div>
                 )}
 
+                <div className="mt-5 shrink-0 border-t border-line/70" aria-hidden />
+
                 {item.note && (
-                  <p className="mt-4 break-words border-s-2 border-gold/40 ps-3 text-xs leading-6 text-muted">
+                  <p className="mt-3 break-words text-[14px] font-normal leading-[1.7] text-ink/75">
                     {item.note}
                   </p>
                 )}
 
-                <p className="mt-3 break-words text-[11px] text-muted">{item.source}</p>
+                <p className="mt-2 break-words text-[14px] font-normal leading-[1.7] text-ink/55">
+                  {locale === "ar"
+                    ? item.source.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)])
+                    : item.source}
+                </p>
               </div>
             </div>
           </Card>
@@ -389,7 +392,7 @@ export function DhikrReciter({
         }}
         onPointerDown={lightUp}
         className={`
-          mx-auto mt-2 flex h-12 w-44 items-center justify-center gap-2
+          mx-auto mt-2 flex h-10 w-36 items-center justify-center gap-1.5 text-[13px] font-bold
           rounded-3xl border transition-[transform,background-color,box-shadow,color] duration-200
           active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
           ${
