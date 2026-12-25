@@ -134,7 +134,7 @@ body{background:var(--bg);min-height:100dvh;color:var(--ink);font-family:var(--f
   /* The dhikr is the reason the screen exists: its words carry the card, so
      they are set noticeably larger than everything around them, with the
      leading the tashkeel needs at this size. */
-  font-size:1.75rem;
+  font-size:2rem;
   line-height:2.45;
   letter-spacing:0;
   word-spacing:.01em;

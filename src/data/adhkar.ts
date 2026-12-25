@@ -35,12 +35,6 @@ export type DhikrItem = {
   /** Display title for standalone surah cards (mushaf-style header). */
   title?: string;
   /**
-   * Where this card's words sit in the Quran, in reading order — the exact
-   * verse range a reciter recording must cover. Only Quran-type cards carry
-   * it.
-   */
-  audio?: DhikrAyahRef[];
-  /**
    * The id of this dhikr's recording in Hisn al-Muslim (حصن المسلم), whose
    * per-dhikr recitation is read by a real reciter credited inside the file's
    * own ID3 tags (see `src/lib/audio/hisnmuslim.ts`). Only hadith cards carry
@@ -50,19 +44,8 @@ export type DhikrItem = {
    * is reported as unavailable rather than voiced by a machine.
    */
   hisnId?: number;
-  /**
-   * Set only when the recording does NOT read exactly what the card shows —
-   * the card is an excerpt of a longer verse (the player reads the whole
-   * verse), or the Hisn recording follows the book's wording or adds a
-   * neighbouring phrase. The screen says so, rather than letting the reader
-   * wonder about extra or different words. Cards whose recording matches word
-   * for word carry no note.
-   */
-  audioNote?: string;
 };
 
-/** One verse of the Quran, as `surah:ayah`. */
-export type DhikrAyahRef = { surah: number; ayah: number };
 
 export const DHIKR_CATEGORIES: DhikrCategory[] = [
   { id: "morning", titleAr: "أذكار الصباح", titleEn: "Morning Adhkar" },
@@ -108,7 +91,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
     type: "quran",
     text: AYAT_AL_KURSI,
     source: "القرآن الكريم — سورة البقرة (2:255)",
-    audio: [{ surah: 2, ayah: 255 }],
     authenticity: "sahih",
     note: "النبي ﷺ: «من قالها حين يصبح أُجير من الجن حتى يمسي، ومن قالها حين يمسي أُجير من الجن حتى يصبح» (رواه النسائي وحسنه الألباني).",
   },
@@ -120,12 +102,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
     title: "سورة الإخلاص",
     text: SURAH_IKHLAS,
     source: "القرآن الكريم — سورة الإخلاص (112)",
-    audio: [
-      { surah: 112, ayah: 1 },
-      { surah: 112, ayah: 2 },
-      { surah: 112, ayah: 3 },
-      { surah: 112, ayah: 4 },
-    ],
     authenticity: "sahih",
     count: 3,
     note: "تُقرأ ثلاثًا مع المعوذتين؛ تكفي من كل شيء (رواه أبو داود والترمذي وصححه الألباني).",
@@ -138,13 +114,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
     title: "سورة الفلق",
     text: SURAH_FALAQ,
     source: "القرآن الكريم — سورة الفلق (113)",
-    audio: [
-      { surah: 113, ayah: 1 },
-      { surah: 113, ayah: 2 },
-      { surah: 113, ayah: 3 },
-      { surah: 113, ayah: 4 },
-      { surah: 113, ayah: 5 },
-    ],
     authenticity: "sahih",
     count: 3,
     note: "تُقرأ ثلاثًا مع أختيها صباحًا ومساءً.",
@@ -157,14 +126,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
     title: "سورة الناس",
     text: SURAH_NAS,
     source: "القرآن الكريم — سورة الناس (114)",
-    audio: [
-      { surah: 114, ayah: 1 },
-      { surah: 114, ayah: 2 },
-      { surah: 114, ayah: 3 },
-      { surah: 114, ayah: 4 },
-      { surah: 114, ayah: 5 },
-      { surah: 114, ayah: 6 },
-    ],
     authenticity: "sahih",
     count: 3,
     note: "تُقرأ ثلاثًا مع أختيها صباحًا ومساءً.",
@@ -172,7 +133,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "day-asbahna",
     hisnId: 77,
-    audioNote: "التسجيل بصيغة حصن المسلم نفسها، وقد يخالف البطاقة في لفظ «هذه الليلة/هذا اليوم».",
     category: "morning",
     times: "morning",
     type: "hadith",
@@ -183,7 +143,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "day-amsayna",
     hisnId: 77,
-    audioNote: "التسجيل بصيغة الصباح («أصبحنا»)، والبطاقة بصيغة المساء.",
     category: "evening",
     times: "evening",
     type: "hadith",
@@ -204,7 +163,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "day-bika-amsayna",
     hisnId: 78,
-    audioNote: "التسجيل بصيغة الصباح وينتهي بـ«وإليك النشور».",
     category: "evening",
     times: "evening",
     type: "hadith",
@@ -249,7 +207,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "day-amsaytu-ashhiduka",
     hisnId: 80,
-    audioNote: "التسجيل بصيغة الصباح («أصبحتُ»).",
     category: "evening",
     times: "evening",
     type: "hadith",
@@ -273,7 +230,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "day-ma-amsa",
     hisnId: 81,
-    audioNote: "التسجيل بصيغة الصباح («أصبحَ»).",
     category: "evening",
     times: "evening",
     type: "hadith",
@@ -355,7 +311,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "day-fitrah-amsayna",
     hisnId: 90,
-    audioNote: "التسجيل بصيغة الصباح («أصبحنا»).",
     category: "evening",
     times: "evening",
     type: "hadith",
@@ -463,9 +418,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
     type: "quran",
     text: "حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ، عَلَيْهِ تَوَكَّلْتُ، وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.",
     source: "القرآن الكريم — سورة التوبة (9:129)",
-    audio: [{ surah: 9, ayah: 129 }],
-    audioNote:
-      "التسجيل يقرأ الآية كاملة، ويبدأ قبل الذكر بقوله تعالى: ﴿فَإِن تَوَلَّوْا فَقُلْ﴾.",
     authenticity: "hasan",
     count: 7,
     note: "يُستحب سَبْعَ مرات؛ كما جاء أن من قالها حين يصبح وحين يمسي كفاه الله ما أهمّه (رواه أبو داود وحسّنه جمع من أهل العلم).",
@@ -478,10 +430,8 @@ export const DHIKR_ITEMS: DhikrItem[] = [
     type: "quran",
     text: DUA_YUNUS,
     source: "القرآن الكريم — سورة الأنبياء (21:87)",
-    audio: [{ surah: 21, ayah: 87 }],
-    audioNote: "التسجيل يقرأ الآية كاملة من أولها، ودعاء يونس في ختامها.",
     authenticity: "sahih",
-    count: 3,
+    count: 7,
     note: "دعاء يونس عليه السلام؛ ما دعا به مسلم في شيء إلا استجاب الله له.",
   },
 
@@ -494,10 +444,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
     title: "خواتيم سورة البقرة",
     text: BAQARAH_END,
     source: "القرآن الكريم — سورة البقرة (2:285-286)",
-    audio: [
-      { surah: 2, ayah: 285 },
-      { surah: 2, ayah: 286 },
-    ],
     authenticity: "muttafaq",
     note: "«من قرأ بالآيتين من آخر سورة البقرة في ليلة كفتاه» (رواه البخاري ومسلم).",
   },
@@ -518,7 +464,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
     type: "quran",
     text: AYAT_AL_KURSI,
     source: "القرآن الكريم — سورة البقرة (2:255)",
-    audio: [{ surah: 2, ayah: 255 }],
     authenticity: "sahih",
     note: "من قرأها عند النوم لم يزل عليه من الله حافظ ولا يقربه شيطان حتى يصبح (رواه البخاري).",
   },
@@ -529,12 +474,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
     title: "سورة الإخلاص",
     text: SURAH_IKHLAS,
     source: "القرآن الكريم — سورة الإخلاص (112)",
-    audio: [
-      { surah: 112, ayah: 1 },
-      { surah: 112, ayah: 2 },
-      { surah: 112, ayah: 3 },
-      { surah: 112, ayah: 4 },
-    ],
     authenticity: "muttafaq",
     count: 3,
     note: "كان ﷺ إذا أوى إلى فراشه نفث في كفيه بالمعوذات ومسح بهما جسده.",
@@ -546,13 +485,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
     title: "سورة الفلق",
     text: SURAH_FALAQ,
     source: "القرآن الكريم — سورة الفلق (113)",
-    audio: [
-      { surah: 113, ayah: 1 },
-      { surah: 113, ayah: 2 },
-      { surah: 113, ayah: 3 },
-      { surah: 113, ayah: 4 },
-      { surah: 113, ayah: 5 },
-    ],
     authenticity: "muttafaq",
     count: 3,
     note: "كان ﷺ إذا أوى إلى فراشه نفث في كفيه بالمعوذات ومسح بهما جسده.",
@@ -564,14 +496,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
     title: "سورة الناس",
     text: SURAH_NAS,
     source: "القرآن الكريم — سورة الناس (114)",
-    audio: [
-      { surah: 114, ayah: 1 },
-      { surah: 114, ayah: 2 },
-      { surah: 114, ayah: 3 },
-      { surah: 114, ayah: 4 },
-      { surah: 114, ayah: 5 },
-      { surah: 114, ayah: 6 },
-    ],
     authenticity: "muttafaq",
     count: 3,
     note: "كان ﷺ إذا أوى إلى فراشه نفث في كفيه بالمعوذات ومسح بهما جسده.",
@@ -623,14 +547,12 @@ export const DHIKR_ITEMS: DhikrItem[] = [
     type: "quran",
     text: AYAT_AL_KURSI,
     source: "القرآن الكريم — سورة البقرة (2:255)",
-    audio: [{ surah: 2, ayah: 255 }],
     authenticity: "sahih",
     note: "من قرأها دبر كل صلاة مكتوبة لم يمنعه من دخول الجنة إلا أن يموت (رواه النسائي وصححه الألباني).",
   },
   {
     id: "prayer-tasbih",
     hisnId: 69,
-    audioNote: "التسجيل يقرأ التسبيح ثم ختام المائة، دون عدّ الأذكار.",
     category: "after-prayer",
     type: "hadith",
     text: "سُبْحَانَ اللَّهِ (33)، الْحَمْدُ لِلَّهِ (33)، اللَّهُ أَكْبَرُ (34)، ثُمَّ يُتِمُّ الْمِائَةَ: لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
@@ -658,7 +580,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "day-innaka-asafat",
     hisnId: 61,
-    audioNote: "التسجيل يقول «إني أسألك… وأعوذ بك».",
     category: "evening",
     times: "both",
     type: "hadith",
@@ -671,7 +592,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "home-enter",
     hisnId: 18,
-    audioNote: "التسجيل يزيد في آخره: «ثم ليُسلّم على أهله».",
     category: "home",
     type: "hadith",
     text: "بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا.",
@@ -693,7 +613,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "mosque-enter",
     hisnId: 20,
-    audioNote: "التسجيل يبدأ بالاستعاذة ثم «اللهم افتح لي أبواب رحمتك».",
     category: "mosque",
     type: "hadith",
     text: "بِسْمِ اللَّهِ، اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ.",
@@ -703,7 +622,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "mosque-enter-istiaadha",
     hisnId: 20,
-    audioNote: "التسجيل يزيد بعده «اللهم افتح لي أبواب رحمتك».",
     category: "mosque",
     type: "hadith",
     text: "أَعُوذُ بِاللَّهِ الْعَظِيمِ، وَبِوَجْهِهِ الْكَرِيمِ، وَسُلْطَانِهِ الْقَدِيمِ، مِنَ الشَّيْطَانِ الرَّجِيمِ.",
@@ -714,7 +632,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "mosque-exit",
     hisnId: 21,
-    audioNote: "التسجيل يقرأ الدعاء كاملًا حتى «اللهم إني أسألك من فضلك».",
     category: "mosque",
     type: "hadith",
     text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ.",
@@ -726,7 +643,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "food-bismillah",
     hisnId: 178,
-    audioNote: "التسجيل يقرأ الحديث: «إذا أكل أحدكم طعامًا فليقل بسم الله…».",
     category: "food",
     type: "hadith",
     text: "بِسْمِ اللَّهِ.",
@@ -747,7 +663,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "food-milk",
     hisnId: 179,
-    audioNote: "التسجيل يقرأ دعاء الطعام كاملًا وفيه «ومن سقاه الله لبنًا…».",
     category: "food",
     type: "hadith",
     text: "اللَّهُمَّ بَارِكْ لَنَا فِيهِ وَزِدْنَا مِنْهُ.",
@@ -760,7 +675,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "travel-dua",
     hisnId: 207,
-    audioNote: "التسجيل يزيد في آخره: «وإذا رجع قالهنّ وزاد فيهنّ: آيبون…».",
     category: "travel",
     type: "hadith",
     text: "اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ.",
@@ -771,7 +685,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "travel-return",
     hisnId: 217,
-    audioNote: "التسجيل يبدأ بـ«يكبّر على كل شرف ثلاث تكبيرات…».",
     category: "travel",
     type: "hadith",
     text: "آيِبُونَ تَائِبُونَ عَابِدُونَ لِرَبِّنَا حَامِدُونَ.",
@@ -798,14 +711,11 @@ export const DHIKR_ITEMS: DhikrItem[] = [
     type: "quran",
     text: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ.",
     source: "القرآن الكريم — سورة آل عمران (3:173)",
-    audio: [{ surah: 3, ayah: 173 }],
-    audioNote: "التسجيل يقرأ الآية كاملة من أولها، والذكر في ختامها.",
     authenticity: "sahih",
   },
   {
     id: "general-lahawla",
     hisnId: 265,
-    audioNote: "التسجيل يقرأ الحديث: «الباقيات الصالحات: سبحان الله والحمد لله…».",
     category: "general",
     type: "hadith",
     text: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.",
