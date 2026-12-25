@@ -4522,33 +4522,15 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                       active ? "border-gold ring-2 ring-gold/50" : "border-line"
                     }`}
                   >
-                    {/* swatch preview — a mini page on the theme backdrop */}
-                    <div
-                      className="flex h-16 items-center justify-center"
-                      style={{
-                        background:
-                          th.id === "dark"
-                            ? "radial-gradient(120% 90% at 50% 0%, #1a1918 0%, #080807 100%)"
-                            : "radial-gradient(120% 90% at 50% 0%, #3a3522 0%, #16140e 100%)",
-                      }}
-                    >
+                    {/* The swatch is the theme's own paper and ink, so two
+                        warm themes never look like the same card. */}
+                    <div className="flex h-16 items-center justify-center" style={{ background: th.page }}>
                       <div
-                        className="h-10 w-7 rounded-sm"
-                        style={{
-                          background:
-                            th.id === "dark"
-                              ? "linear-gradient(180deg, #24201c, #181512)"
-                              : "linear-gradient(180deg,#f3e3b3,#ecd9a7)",
-                          boxShadow: "0 6px 14px -6px rgba(0,0,0,0.6)",
-                        }}
+                        className="h-10 w-7 rounded-sm ring-1"
+                        style={{ background: th.page, boxShadow: "0 6px 14px -6px rgba(0,0,0,0.45)", borderColor: `${th.ink}33` }}
                       >
-                        <div
-                          className="mx-1.5 mt-2.5 h-0.5 w-1/2 rounded-full"
-                          style={{
-                            background: th.id === "dark" ? "#e8cf93" : "#5a4a28",
-                            opacity: 0.55,
-                          }}
-                        />
+                        <div className="mx-1.5 mt-2.5 h-0.5 w-1/2 rounded-full" style={{ background: th.ink, opacity: 0.65 }} />
+                        <div className="mx-1.5 mt-1.5 h-0.5 w-2/3 rounded-full" style={{ background: th.ink, opacity: 0.4 }} />
                       </div>
                     </div>
                     <div className="flex items-center gap-2 px-3 py-2.5">
