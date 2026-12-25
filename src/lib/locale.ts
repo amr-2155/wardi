@@ -545,6 +545,13 @@ const AR: Record<string, string> = {
      sheet but never defined, so `t()` fell through to printing the raw key
      (e.g. "mushaf.searchAyah") in both languages. English is the source text. */
   "mushaf.appearanceHint": "اضبط المظهر لراحة القراءة",
+  "mushaf.customColors": "ألوان مخصصة",
+  "mushaf.customColorsHint": "اختر لون الورق والنص والتظليل — يتطبق على المصحف وحده",
+  "mushaf.colorPaper": "لون الورق",
+  "mushaf.colorInk": "لون النص",
+  "mushaf.colorAccent": "لون التظليل",
+  "mushaf.customReset": "رجوع لألوان الثيم",
+  "mushaf.customOn": "الألوان المخصصة شغالة",
   "mushaf.bookmarkRemove": "حذف العلامة",
   "mushaf.bookmarkRemoved": "تم حذف العلامة",
   "mushaf.bookmarksCount": "{{n}} علامة",
@@ -1663,6 +1670,13 @@ const EN: Record<string, string> = {
 
   /* W1/B2 - mirrors the Arabic block exactly. */
   "mushaf.appearanceHint": "Adjust the appearance for comfortable reading",
+  "mushaf.customColors": "Custom colours",
+  "mushaf.customColorsHint": "Pick the paper, the ink and the highlight — the mushaf only",
+  "mushaf.colorPaper": "Paper",
+  "mushaf.colorInk": "Text",
+  "mushaf.colorAccent": "Highlight",
+  "mushaf.customReset": "Back to the theme colours",
+  "mushaf.customOn": "Custom colours are on",
   "mushaf.bookmarkRemove": "Remove bookmark",
   "mushaf.bookmarkRemoved": "Bookmark removed",
   "mushaf.bookmarksCount": "{{n}} bookmarks",

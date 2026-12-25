@@ -44,7 +44,12 @@ import { AyahActionsSheet } from "@/components/views/AyahActionsSheet";
 import {
   loadMushafTheme,
   saveMushafTheme,
+  loadMushafCustom,
+  saveMushafCustom,
+  customVars,
+  DEFAULT_CUSTOM,
   MUSHAF_THEMES,
+  type MushafCustom,
   type MushafThemeId,
 } from "@/lib/quran/readerTheme";
 import { getGlobalId, resolveAyah } from "@/lib/quran/validate";
@@ -764,6 +769,10 @@ export function MushafReaderView({
   /* Resolved once on mount — the root element also carries data-mushaf-theme.
      A saved theme wins, otherwise we default to the warm yellow parchment. */
   const [mushafTheme, setMushafTheme] = useState<MushafThemeId>(() => loadMushafTheme());
+  /* A palette the reader mixed themselves. Null means "use the preset"; the
+     two never fight because the custom variables are inline on the shell and
+     only exist while this is set. */
+  const [mushafCustom, setMushafCustom] = useState<MushafCustom | null>(() => loadMushafCustom());
   /* Design skin (round 4 of the Quran page redesign). The same reader can be
      dressed in genuinely different directions; the value is read from ?skin=
      or a saved key on mount so a design round can be reviewed in the real app
@@ -3109,7 +3118,10 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
          re-flow the page or move the reading spot. `100dvh` (with a `100vh`
          fallback in CSS) keeps the layout correct when Android's system bars
          come and go. */
-      style={{ transition: "background 0.28s ease" }}
+      style={{
+        transition: "background 0.28s ease",
+        ...(mushafCustom ? customVars(mushafCustom) : null),
+      }}
     >
       {/* ── READER HEADER (overlay) ──────────────────────────────────────
           One centred pill carries the reading position on every state: the
@@ -4552,6 +4564,61 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                   </button>
                 );
               })}
+            </div>
+
+            {/* A palette the reader mixes themselves: paper, ink and the
+                accent the ayah band and the bars are drawn in. Each change is
+                applied to the open page immediately, so the sheet itself is
+                the preview. */}
+            <div className="mt-5 rounded-2xl border border-line p-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-sm font-black">{t("mushaf.customColors")}</p>
+                  <p className="mt-0.5 text-[11px] font-bold text-muted">{t("mushaf.customColorsHint")}</p>
+                </div>
+                {mushafCustom && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMushafCustom(null);
+                      saveMushafCustom(null);
+                    }}
+                    className="shrink-0 rounded-xl bg-surface-2 px-2.5 py-1.5 text-[11px] font-black text-muted transition active:scale-95"
+                  >
+                    {t("mushaf.customReset")}
+                  </button>
+                )}
+              </div>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {([
+                  ["paper", "mushaf.colorPaper"],
+                  ["ink", "mushaf.colorInk"],
+                  ["accent", "mushaf.colorAccent"],
+                ] as const).map(([key, label]) => {
+                  const value = (mushafCustom ?? DEFAULT_CUSTOM)[key];
+                  return (
+                    <label key={key} className="flex flex-col items-center gap-1 rounded-xl bg-surface p-2">
+                      <span
+                        className="h-8 w-full rounded-lg border border-line"
+                        style={{ background: value }}
+                        aria-hidden
+                      />
+                      <span className="text-[10px] font-black text-muted">{t(label)}</span>
+                      <input
+                        type="color"
+                        value={value}
+                        aria-label={t(label)}
+                        onChange={(e) => {
+                          const next = { ...(mushafCustom ?? DEFAULT_CUSTOM), [key]: e.target.value };
+                          setMushafCustom(next);
+                          saveMushafCustom(next);
+                        }}
+                        className="h-6 w-full cursor-pointer rounded-md border-0 bg-transparent p-0"
+                      />
+                    </label>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Page fit moved to the text-size sheet. It is the same setting,

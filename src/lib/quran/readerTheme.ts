@@ -75,3 +75,100 @@ export function saveMushafFit(id: MushafFitId): void {
     /* ignore */
   }
 }
+/* ── Custom mushaf colours ──────────────────────────────────────────────────
+   The presets cover the usual tastes; these let a reader pick the exact three
+   colours they want — the page, the ink, and the accent that the ayah band and
+   the bars are drawn in. They are stored apart from the preset id, so turning
+   a custom palette off returns to whichever preset was last chosen. */
+
+export interface MushafCustom {
+  /** Page paper. */
+  paper: string;
+  /** Printed text. */
+  ink: string;
+  /** Accent: the ayah highlight band, the bars and the page-number ring. */
+  accent: string;
+}
+
+export const CUSTOM_KEY = "ward:v2:mushaf:custom";
+
+export const DEFAULT_CUSTOM: MushafCustom = { paper: "#f7f0dc", ink: "#463a20", accent: "#a4834a" };
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
+function cleanHex(v: unknown, fallback: string): string {
+  return typeof v === "string" && HEX.test(v) ? v.toLowerCase() : fallback;
+}
+
+export function loadMushafCustom(): MushafCustom | null {
+  try {
+    const raw = localStorage.getItem(CUSTOM_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw) as Partial<MushafCustom>;
+    if (!p || typeof p !== "object") return null;
+    return {
+      paper: cleanHex(p.paper, DEFAULT_CUSTOM.paper),
+      ink: cleanHex(p.ink, DEFAULT_CUSTOM.ink),
+      accent: cleanHex(p.accent, DEFAULT_CUSTOM.accent),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveMushafCustom(c: MushafCustom | null): void {
+  try {
+    if (!c) localStorage.removeItem(CUSTOM_KEY);
+    else localStorage.setItem(CUSTOM_KEY, JSON.stringify(c));
+  } catch {
+    /* ignore */
+  }
+}
+
+/** 0 (black) .. 1 (white). */
+export function luminance(hex: string): number {
+  const h = cleanHex(hex, "#ffffff").slice(1);
+  const r = parseInt(h.slice(0, 2), 16) / 255;
+  const g = parseInt(h.slice(2, 4), 16) / 255;
+  const b = parseInt(h.slice(4, 6), 16) / 255;
+  const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function mix(hex: string, other: string, amount: number): string {
+  const a = cleanHex(hex, "#ffffff").slice(1);
+  const b = cleanHex(other, "#000000").slice(1);
+  const ch = (i: number) =>
+    Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - amount) + parseInt(b.slice(i, i + 2), 16) * amount)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${ch(0)}${ch(2)}${ch(4)}`;
+}
+
+/**
+ * The custom palette as the reader's own CSS variables. Everything the page and
+ * its bars are built from is derived here, so a custom palette behaves exactly
+ * like a preset — including the dark-page image inversion, which is decided by
+ * the paper's luminance rather than by a named theme.
+ */
+export function customVars(c: MushafCustom): Record<string, string> {
+  const dark = luminance(c.paper) < 0.35;
+  const accentStrong = dark ? mix(c.accent, "#ffffff", 0.35) : mix(c.accent, "#000000", 0.25);
+  return {
+    "--mpaper-top": mix(c.paper, "#ffffff", 0.04),
+    "--mpaper-bot": mix(c.paper, "#000000", 0.05),
+    "--mvignette": dark ? "transparent" : `${mix(c.ink, c.paper, 0.75)}2e`,
+    "--mink": c.ink,
+    "--mmuted": `${c.ink}99`,
+    "--mgold": c.accent,
+    "--mgold-strong": accentStrong,
+    "--mbar": dark ? "#0a0a0adb" : "#1e1a0ed1",
+    "--mbar-border": `${c.accent}55`,
+    "--mbar-ink": dark ? "#f7ecd0" : "#f7ecd0",
+    "--mbar-muted": "#f7ecd09e",
+    "--mbtn": dark ? "#ffffff17" : "#ffffff17",
+    "--mbtn-border": dark ? "#ffffff29" : "#ffffff24",
+    "--mimg-filter": dark ? "invert(.95) hue-rotate(180deg) saturate(.7) brightness(1.06)" : "none",
+    "color-scheme": dark ? "dark" : "light",
+  } as Record<string, string>;
+}
