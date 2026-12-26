@@ -44,6 +44,7 @@ public final class WardiWidgetRenderer {
 
   public static final String PREFS = "wardi_widget";
   public static final String KEY_PAYLOAD = "prayer_payload";
+  public static final String KEY_WARD = "ward_payload";
 
   /** Display order, including sunrise as the Fajr window boundary. */
   static final String[] ORDER = {"fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"};
@@ -82,6 +83,61 @@ public final class WardiWidgetRenderer {
         }
       }
     }
+  }
+
+
+  /**
+   * Redraw every placed ward widget. Nothing in here may throw: a widget that
+   * fails to draw must not take the app or the launcher down, so the whole pass
+   * is guarded and a bad payload simply leaves the static state on screen.
+   */
+  public static void updateWard(Context context) {
+    try {
+      AppWidgetManager manager = AppWidgetManager.getInstance(context);
+      String payload = context
+          .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+          .getString(KEY_WARD, null);
+      ComponentName target = new ComponentName(context, WardiWardWidget.class);
+      for (int id : manager.getAppWidgetIds(target)) {
+        try {
+          manager.updateAppWidget(id, renderWard(context, payload));
+        } catch (Exception e) {
+          android.util.Log.e("WardiWidget", "ward render failed", e);
+        }
+      }
+    } catch (Exception e) {
+      android.util.Log.e("WardiWidget", "ward update failed", e);
+    }
+  }
+
+  private static RemoteViews renderWard(Context context, String payloadText) {
+    RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.wardi_widget_ward);
+    try {
+      JSONObject root = payloadText == null ? null : new JSONObject(payloadText);
+      if (root == null) return views;
+
+      String range = root.optString("range", "");
+      int done = root.optInt("done", 0);
+      int total = root.optInt("total", 0);
+      int percent = root.optInt("percent", 0);
+      boolean complete = root.optBoolean("complete", false);
+      String title = root.optString("title", "");
+
+      if (!title.isEmpty()) views.setTextViewText(R.id.wardi_ward_title, title);
+      if (!range.isEmpty()) views.setTextViewText(R.id.wardi_ward_range, range);
+      views.setTextViewText(R.id.wardi_ward_count, done + " / " + total);
+      views.setProgressBar(R.id.wardi_ward_bar, 100, Math.max(0, Math.min(100, percent)), false);
+      if (complete) views.setTextViewText(R.id.wardi_ward_count, root.optString("doneLabel", ""));
+
+      Intent open = new Intent(context, MainActivity.class);
+      open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+      PendingIntent tap = PendingIntent.getActivity(
+          context, 41, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+      views.setOnClickPendingIntent(R.id.wardi_ward_root, tap);
+    } catch (Exception e) {
+      android.util.Log.e("WardiWidget", "ward payload unreadable", e);
+    }
+    return views;
   }
 
   private static int layoutFor(String className) {
