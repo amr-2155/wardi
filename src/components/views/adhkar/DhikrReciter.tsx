@@ -316,8 +316,12 @@ export function DhikrReciter({
               <span className="rounded-full bg-gold-soft/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] text-gold-strong/85">
                 {item.type === "quran" ? t("adhkar.quran") : t("adhkar.sunnah")}
               </span>
+              {/* The fraction is built from the two numbers directly, not from
+                  the translated "{{current}} / {{total}}" template: the i18n
+                  pass wraps interpolated values in bidi marks, which flipped
+                  the pair and read "1 / 0" for zero of one. */}
               <span className="num-ltr rounded-full bg-surface-2/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] tabular-nums text-muted">
-                {t("adhkar.progress", { current: digits.format(current), total: digits.format(target) })}
+                {digits.format(current)} / {digits.format(target)}
               </span>
               {item.type !== "quran" && (
                 <span className="ms-auto rounded-full bg-gold-soft/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] text-gold-strong/85">
