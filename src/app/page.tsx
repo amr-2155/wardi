@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import { MiniPlayer, OPEN_AUDIO_EVENT } from "@/components/views/audio/MiniPlayer";
+import { PlayerSheet } from "@/components/views/audio/PlayerSheet";
 import { TadabburSheet } from "@/components/TadabburSheet";
 import { HomeView } from "@/components/views/Home";
 import { LibraryView } from "@/components/views/Library";
@@ -40,6 +41,9 @@ export default function Page() {
   /* Bumped by the MiniPlayer expand button; Library listens and opens its
      audio sub-section. */
   const [openAudioSignal, setOpenAudioSignal] = useState(0);
+  /* The listening bar's expand button opens the full player over whatever
+     screen is showing, instead of walking the reader into the Library. */
+  const [playerOpen, setPlayerOpen] = useState(false);
   const [view, setView] = useState<FullViewId | null>(null);
   /* Remembers whether the Mushaf was opened for the full mushaf or just
      today's ward, so the reader boots in the matching mode. */
@@ -58,10 +62,7 @@ export default function Page() {
   const [showOnboarding, setShowOnboarding] = useState(() => !loadOnboarding().seen);
 
   useEffect(() => {
-    const open = () => {
-      setTab("library");
-      setOpenAudioSignal((n) => n + 1);
-    };
+    const open = () => setPlayerOpen(true);
     window.addEventListener(OPEN_AUDIO_EVENT, open);
     return () => window.removeEventListener(OPEN_AUDIO_EVENT, open);
   }, []);
@@ -281,6 +282,7 @@ export default function Page() {
                 across the tab screens; it hides itself while the full player is
                 on screen. */}
             {view === null && quranRoute === null && <MiniPlayer />}
+            <PlayerSheet open={playerOpen} onClose={() => setPlayerOpen(false)} />
             <BottomNav active={tab} onChange={setTab} onDark={tab === "home"} />
             <TadabburSheet
               open={showTadabbur}
