@@ -23,7 +23,7 @@ import { DatasetNotice } from "@/components/DatasetNotice";
 import { PrayerBar } from "@/components/PrayerBar";
 import { Chip, NumberField, Sheet } from "@/components/ui";
 import { SurahBadge, VerseText } from "@/components/quran";
-import { PaletteSwitcher } from "@/components/PaletteSwitcher";
+import { Palette } from "lucide-react";
 import { formatLocaleDate, useLocale } from "@/lib/locale";
 import { celebrateKhatma, celebrateWard } from "@/lib/haptics";
 import type { CarryoverChoice, FullViewId, WardDay } from "@/lib/types";
@@ -59,6 +59,7 @@ export function HomeView({
   quran,
   onOpen,
   onOpenLibrary,
+  onOpenSettings,
   onOpenTadabbur,
   onOpenAyah,
 }: {
@@ -68,6 +69,8 @@ export function HomeView({
   /* Home keeps four cards; the plan, the khatma and the statistics moved into
      the Library, and this one link is how a reader still finds them. */
   onOpenLibrary: () => void;
+  /** Settings is the one place the palette can be changed; this opens it. */
+  onOpenSettings: () => void;
   onOpenTadabbur: () => void;
   onOpenAyah: (ayahId: string) => void;
 }) {
@@ -126,7 +129,6 @@ export function HomeView({
   );
   /* The colour wheel hangs under the title while it is open. Home opens a gap
      for it so the wheel never sits on top of the next-prayer card. */
-  const [wheelOpen, setWheelOpen] = useState(false);
   const [carryoverReviewOpen, setCarryoverReviewOpen] = useState(false);
   /* The card opens by itself once a day, the first time the shortfall is on
      screen, and remembers whether he closed it: after that it stays one line
@@ -314,15 +316,18 @@ export function HomeView({
         <div className="wardi-canvas-rose" />
       </div>
 
-      {/* Colour switch: tap opens the wheel, a long press spins it live. It
-          lives above the screen content (not inside the animated header) so
-          the wheel is never hidden behind the cards under it. */}
+      {/* Colour shortcut: one source for the palette lives in Settings, so this
+          only opens that screen instead of offering a second place to change
+          it. */}
       <div className="absolute left-10 top-5 z-50">
-        <PaletteSwitcher
-          night={data.settings.theme === "dark"}
-          onTheme={(theme) => data.updateSetting("theme", theme)}
-          onOpenChange={setWheelOpen}
-        />
+        <button
+          type="button"
+          onClick={onOpenSettings}
+          aria-label={t("settings.palette")}
+          className="flex h-10 w-10 items-center justify-center rounded-2xl border border-line bg-surface/90 text-gold-strong shadow-sm backdrop-blur-sm transition active:scale-95"
+        >
+          <Palette size={17} strokeWidth={2.2} />
+        </button>
       </div>
 
       <div className="relative mx-auto w-full max-w-lg px-5 pb-32">
@@ -338,19 +343,11 @@ export function HomeView({
         </div>
       </header>
 
-      {/* The gap the open colour wheel occupies. Animated so the card slides
-         down out from under it instead of jumping. */}
-      <div
-        aria-hidden
-        className="transition-[height] duration-200 ease-out"
-        style={{ height: wheelOpen ? 62 : 0 }}
-      />
-
       {/* PRAYER BAR — the live next-prayer countdown and the in-app adhan /
          iqama banners. Mounted here so those alerts have somewhere to render:
          the provider produced them, but nothing displayed them. Renders nothing
          when prayer times are switched off. */}
-      <PrayerBar />
+      <PrayerBar onOpenPrayer={() => onOpen("prayer")} />
 
       {/* BEDTIME NUDGE — appears after the late-reminder time only while
           today's ward is still open, once a day, and goes away for good the
