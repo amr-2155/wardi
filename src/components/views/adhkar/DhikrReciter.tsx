@@ -18,6 +18,12 @@ import { useLocale } from "@/lib/locale";
 import { resolveSwipeNav } from "@/lib/swipeNav";
 import { VersesMushaf } from "@/components/views/adhkar/VersesMushaf";
 
+/* The smallest type size the card accepts before it starts tightening its
+   leading instead of shrinking further, and the absolute floor for a dhikr
+   longer than any frame (the last two verses of al-Baqarah). */
+const FIT_MIN = 0.78;
+const FIT_FLOOR = 0.4;
+
 /**
  * The recite screen: one dhikr per page, a tasbih ring for the repetitions,
  * and explicit page navigation.
@@ -181,9 +187,12 @@ export function DhikrReciter({
   };
 
   /* Fit the text to the card. The card never scrolls: a long dhikr is scaled
-     down until all of it shows, a short one stays at full size. The scale is
-     applied straight to the element (no state), so a page turn never flashes
-     an unscaled frame. */
+     down until all of it shows, a short one stays at full size. Two levers,
+     in the order a reader would accept them: the type shrinks, but only down
+     to a size that is still readable; then the leading and the gaps tighten;
+     only after that may the type go below that floor. The scale is applied
+     straight to the element (no state), so a page turn never flashes an
+     unscaled frame. */
   const fitBodyRef = useRef<HTMLDivElement | null>(null);
   const fitInnerRef = useRef<HTMLDivElement | null>(null);
   const fitText = useCallback(() => {
@@ -191,19 +200,35 @@ export function DhikrReciter({
     const inner = fitInnerRef.current;
     if (!box || !inner) return;
     const room = box.getBoundingClientRect().height;
+    if (!room) return;
     const fits = (z: number) => {
       inner.style.zoom = String(z);
       return inner.getBoundingClientRect().height <= room + 0.5;
     };
+    /* Largest scale in [lo, hi] that fits, leaving the element at that scale.
+       Null means even `lo` overflows. */
+    const fitWithin = (lo: number, hi: number): number | null => {
+      if (fits(hi)) return hi;
+      if (!fits(lo)) {
+        inner.style.zoom = String(lo);
+        return null;
+      }
+      let best = lo;
+      for (let i = 0; i < 10; i++) {
+        const mid = (best + hi) / 2;
+        if (fits(mid)) best = mid;
+        else hi = mid;
+      }
+      inner.style.zoom = String(best);
+      return best;
+    };
+    inner.classList.remove("dhikr-fit-tight");
+    inner.style.zoom = "1";
     if (fits(1)) return;
-    let lo = 0.6;
-    let hi = 1;
-    for (let i = 0; i < 9; i++) {
-      const mid = (lo + hi) / 2;
-      if (fits(mid)) lo = mid;
-      else hi = mid;
-    }
-    inner.style.zoom = String(lo);
+    if (fitWithin(FIT_MIN, 1) !== null) return;
+    inner.classList.add("dhikr-fit-tight");
+    if (fitWithin(FIT_MIN, 1) !== null) return;
+    fitWithin(FIT_FLOOR, FIT_MIN);
   }, []);
   const fitKey = `${item?.id ?? ""}|${stillOwed ? 1 : 0}|${target}|${locale}`;
   useLayoutEffect(() => {
@@ -238,7 +263,7 @@ export function DhikrReciter({
   });
 
   return (
-    <div className="flex h-[calc(100dvh-7rem-env(safe-area-inset-top))] flex-col pb-[max(0.75rem,env(safe-area-inset-bottom))] animate-fade-up">
+    <div className="fixed inset-0 z-40 mx-auto flex w-full max-w-lg flex-col bg-[var(--bg)] px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] animate-fade-up">
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
@@ -302,14 +327,16 @@ export function DhikrReciter({
             </div>
             <div className="dhikr-rule mx-5 mt-3 shrink-0" aria-hidden />
 
-            {/* The body scrolls inside the fixed frame; when the dhikr is short
-                it is centred, so short and long adhkar share the same shape. */}
-            <div ref={fitBodyRef} className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto overscroll-contain">
+            {/* The body never scrolls: it is scaled to fit the fixed frame, so
+                the whole dhikr — text, note, source and grade — is on screen
+                at once. Short adhkar are centred, so every page shares the
+                same shape. */}
+            <div ref={fitBodyRef} className="flex min-h-0 flex-1 flex-col justify-center overflow-hidden">
               <div ref={fitInnerRef} className="flex shrink-0 flex-col justify-center px-5 pb-4 pt-3">
                 {/* The same counter line in every card: how many are done
                     out of the target, and what is left. A ring sitting at zero
                     read as a broken circle, so the progress is a filled bar. */}
-                <div className="mb-3 flex shrink-0 flex-col items-center">
+                <div className="dhikr-lead mb-3 flex shrink-0 flex-col items-center">
                   <div className="flex items-center gap-3 text-[13px] font-bold text-muted">
                     <span className="num-ltr tabular-nums">
                       {digits.format(current)} / {digits.format(target)}
@@ -333,7 +360,7 @@ export function DhikrReciter({
                   </div>
                 </div>
 
-                <p className="mb-3 min-h-[18px] text-center text-[13px] font-black text-ink">
+                <p className="dhikr-lead mb-3 min-h-[18px] text-center text-[13px] font-black text-ink">
                   {item.title ?? ""}
                 </p>
 
@@ -351,15 +378,15 @@ export function DhikrReciter({
                   </div>
                 )}
 
-                <div className="mt-5 shrink-0 border-t border-line/70" aria-hidden />
+                <div className="dhikr-gap mt-5 shrink-0 border-t border-line/70" aria-hidden />
 
                 {item.note && (
-                  <p className="mt-3 break-words text-[14px] font-normal leading-[1.7] text-ink/75">
+                  <p className="dhikr-gap mt-3 break-words text-[13px] font-normal leading-[1.75] text-ink/75">
                     {item.note}
                   </p>
                 )}
 
-                <p className="mt-2 break-words text-[14px] font-normal leading-[1.7] text-ink/55">
+                <p className="dhikr-gap mt-2 break-words text-[12px] font-normal leading-[1.7] text-ink/50">
                   {locale === "ar"
                     ? item.source.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)])
                     : item.source}
