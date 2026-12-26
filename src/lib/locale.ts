@@ -20,6 +20,7 @@ const AR: Record<string, string> = {
   "nav.settings": "الإعدادات",
 
   "home.welcome": "أهلًا بك",
+  "ward.widgetDone": "خلصت ورد النهاردة ✓",
   "home.ward": "وردك",
   "home.progress": "الإحصائيات",
   "home.wardBtn": "وردي",
@@ -927,6 +928,7 @@ const EN: Record<string, string> = {
   "nav.settings": "Settings",
 
   "home.welcome": "Welcome",
+  "ward.widgetDone": "Today's ward is done ✓",
   "home.ward": "Your Ward",
   "home.progress": "Statistics",
   "home.wardBtn": "Wardi",
