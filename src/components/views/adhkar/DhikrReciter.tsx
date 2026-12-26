@@ -75,6 +75,20 @@ export function DhikrReciter({
     [locale]
   );
 
+  /* The count pair, drawn as three cells in an LTR flex row. Arabic-Indic
+     digits are "Arabic number" characters, so a pair separated by a spaced
+     slash inside an RTL paragraph was laid out right-to-left and "0 / 1" read
+     as "1 / 0". Cell order in an LTR flex row cannot flip. */
+  const fraction = (a: string, b: string) => (
+    <span dir="ltr" className="inline-flex items-baseline gap-1 tabular-nums">
+      <span>{a}</span>
+      <span aria-hidden className="opacity-50">
+        /
+      </span>
+      <span>{b}</span>
+    </span>
+  );
+
   const item = items[index];
 
   const isLast = index === items.length - 1;
@@ -317,11 +331,10 @@ export function DhikrReciter({
                 {item.type === "quran" ? t("adhkar.quran") : t("adhkar.sunnah")}
               </span>
               {/* The fraction is built from the two numbers directly, not from
-                  the translated "{{current}} / {{total}}" template: the i18n
-                  pass wraps interpolated values in bidi marks, which flipped
-                  the pair and read "1 / 0" for zero of one. */}
-              <span className="num-ltr rounded-full bg-surface-2/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] tabular-nums text-muted">
-                {digits.format(current)} / {digits.format(target)}
+                  the translated "{{current}} / {{total}}" template, and drawn
+                  as an LTR row so the pair cannot flip in RTL. */}
+              <span className="rounded-full bg-surface-2/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] text-muted">
+                {fraction(digits.format(current), digits.format(target))}
               </span>
               {item.type !== "quran" && (
                 <span className="ms-auto rounded-full bg-gold-soft/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] text-gold-strong/85">
@@ -342,8 +355,8 @@ export function DhikrReciter({
                     read as a broken circle, so the progress is a filled bar. */}
                 <div className="dhikr-lead mb-3 flex shrink-0 flex-col items-center">
                   <div className="flex items-center gap-3 text-[13px] font-bold text-muted">
-                    <span className="num-ltr tabular-nums">
-                      {digits.format(current)} / {digits.format(target)}
+                    <span className="tabular-nums">
+                      {fraction(digits.format(current), digits.format(target))}
                     </span>
                     <span aria-hidden className="opacity-40">|</span>
                     <span>
