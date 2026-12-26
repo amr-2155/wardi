@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ChevronDown, MapPin, Moon, Sun, Volume2, VolumeX, X } from "lucide-react";
+import { Bell, ChevronLeft, Moon, Sun, Volume2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePrayer, type PrayerAlert } from "@/components/providers/PrayerProvider";
 import { useLocale } from "@/lib/locale";
@@ -19,7 +19,7 @@ function PrayerIcon({ prayer }: { prayer: PrayerId }) {
   return isDay ? <Sun size={13} className="text-gold" /> : <Moon size={13} className="text-gold" />;
 }
 
-export function PrayerBar() {
+export function PrayerBar({ onOpenPrayer }: { onOpenPrayer: () => void }) {
   const { t, locale } = useLocale();
   const {
     settings,
@@ -35,34 +35,21 @@ export function PrayerBar() {
     testAdhan,
     stopPlayback,
   } = usePrayer();
-  const [userOpen, setUserOpen] = useState(false);
-  const [justOpened, setJustOpened] = useState(false);
-  const open = userOpen || !!alert;
 
   const arabicDigits = locale === "ar";
 
   const near = nearestPlace(coords.latitude, coords.longitude);
   const placeName = near ? (locale === "ar" ? near.place.ar : near.place.en) : null;
 
-  const toggleOpen = () => {
+  /* One tap on the card opens the prayer screen; the card itself only counts
+     down and shows where the next adhan lands. */
+  const openPrayer = () => {
     if (alert) {
       dismissAlert();
       return;
     }
-    if (userOpen) {
-      setUserOpen(false);
-      setJustOpened(false);
-    } else {
-      setUserOpen(true);
-    }
+    onOpenPrayer();
   };
-
-  useEffect(() => {
-    if (open && !justOpened) {
-      const id = window.setTimeout(() => setJustOpened(true), 40);
-      return () => window.clearTimeout(id);
-    }
-  }, [open, justOpened]);
 
   if (!settings.enabled) return null;
 
@@ -100,18 +87,15 @@ export function PrayerBar() {
       <div
         role="button"
         tabIndex={0}
-        onClick={toggleOpen}
+        onClick={openPrayer}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            toggleOpen();
+            openPrayer();
           }
         }}
-        aria-expanded={open}
         aria-label={t("prayer.barLabel")}
-        className={`w-full cursor-pointer overflow-hidden rounded-3xl border text-start transition-all duration-300 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-          open ? "border-gold/50 bg-surface shadow-lg" : "border-line bg-surface shadow-sm"
-        }`}
+        className="w-full cursor-pointer overflow-hidden rounded-3xl border border-line bg-surface text-start shadow-sm transition-all duration-300 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         {/* accent line */}
         <div className="h-[2px] w-full bg-gradient-to-l from-gold/60 via-gold/20 to-primary/10" />
@@ -168,10 +152,7 @@ export function PrayerBar() {
             </span>
           )}
 
-          <ChevronDown
-            size={16}
-            className={`shrink-0 text-muted transition-transform duration-300 ${open ? "rotate-180" : ""}`}
-          />
+          <ChevronLeft size={16} className="shrink-0 text-muted" />
         </div>
 
         {/* progress bar */}
@@ -184,146 +165,6 @@ export function PrayerBar() {
           </div>
         )}
 
-        {/* dropdown */}
-        <div
-          className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-          }`}
-        >
-          <div className="overflow-hidden">
-            <div className="border-t border-line px-3 pb-3 pt-2">
-              {/* location row */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  requestLocation();
-                }}
-                className="mb-2 flex min-h-12 w-full items-center gap-1.5 rounded-xl bg-surface-2 px-3 text-xs font-bold text-muted transition active:scale-[0.99]"
-              >
-                <MapPin size={12} className="text-gold-strong" />
-                {/* A place, not a coordinate pair: the numbers alone never told
-                    the reader which city these times belong to. The nearest
-                    listed city wins; with nothing close enough the row says so
-                    rather than inventing a name. */}
-                <span className="truncate font-black text-ink">
-                  {placeName ??
-                    (locationStatus === "ok" ? t("prayer.locCurrent") : t("prayer.locUnknown"))}
-                </span>
-                <span className="tabular-nums text-[10px] text-muted" dir="ltr">
-                  {coords.latitude.toFixed(2)}, {coords.longitude.toFixed(2)}
-                </span>
-                {locationStatus === "loading" && (
-                  <span className="ms-auto text-gold-strong">{t("prayer.locating")}</span>
-                )}
-                {locationStatus === "ok" && (
-                  <span className="ms-auto text-success">{t("prayer.autoLoc")}</span>
-                )}
-                {locationStatus === "denied" && (
-                  <span className="ms-auto text-danger">{t("prayer.manualLoc")}</span>
-                )}
-                <span className="ms-2 text-[10px] text-muted">{t("prayer.tapLocate")}</span>
-              </button>
-
-              {/* prayer list */}
-              <ul className="space-y-1">
-                {PRAYER_ORDER.map((p, i) => {
-                  const time = today?.[p];
-                  const isNow = current === p;
-                  const isNext = next?.prayer === p;
-                  const iqamaTime = iqama > 0 && time ? new Date(time.getTime() + iqama * 60000) : null;
-                  return (
-                    <li
-                      key={p}
-                      style={{ animationDelay: `${i * 45}ms` }}
-                      className={`flex items-center gap-3 rounded-2xl px-3 py-2 transition-colors ${
-                        isNext
-                          ? "bg-primary text-white"
-                          : isNow
-                            ? "bg-gold-soft text-primary-deep"
-                            : "hover:bg-surface-2"
-                      } ${justOpened ? "animate-fade-up" : ""}`}
-                    >
-                      <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${
-                          isNext ? "bg-white/15" : "bg-surface-2"
-                        }`}
-                      >
-                        <PrayerIcon prayer={p} />
-                      </span>
-                      <span
-                        className={`inline-flex flex-1 items-center justify-start gap-1.5 rounded-2xl text-start text-xs font-black ${
-                          isNext ? "text-white" : isNow ? "text-primary-deep" : "text-ink"
-                        }`}
-                      >
-                        {isNow && (
-                          <span
-                            className={`h-1.5 w-1.5 shrink-0 rounded-full animate-pulse-subtle ${
-                              isNext ? "bg-white" : "bg-gold"
-                            }`}
-                          />
-                        )}
-                        <span>{t(PRAYER_LABELS[p])}</span>
-                        {time && (
-                          <span
-                            className={`tabular-nums ${
-                              isNext ? "text-gold" : "text-gold-strong"
-                            }`}
-                          >
-                            · {formatTime(time, arabicDigits)}
-                          </span>
-                        )}
-                      </span>
-                      {iqamaTime && (
-                        <span
-                          className={`shrink-0 text-[10px] font-bold tabular-nums ${
-                            isNext ? "text-white/70" : "text-muted"
-                          }`}
-                        >
-                          {t("prayer.iqama")} · {formatTime(iqamaTime, arabicDigits)}
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-
-              {/* sound controls */}
-              <div className="mt-3 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    void testAdhan(next?.prayer ?? "fajr");
-                  }}
-                  className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gold text-xs font-black text-primary-deep transition active:scale-[0.98]"
-                >
-                  <Volume2 size={14} />
-                  {t("prayer.preview")}
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    stopPlayback();
-                  }}
-                  disabled={!playing}
-                  className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-2 text-xs font-bold text-muted transition active:scale-[0.98] disabled:opacity-40"
-                >
-                  <VolumeX size={14} />
-                  {t("prayer.stopSound")}
-                </button>
-              </div>
-
-              {playing && (
-                <p className="mt-2 flex items-center justify-center gap-1.5 text-xs font-bold text-success">
-                  <Bell size={11} />
-                  {t("prayer.adhanPlaying")}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
       </div>
 
       {alert && <AlertBanner alert={alert} onClose={dismissAlert} />}
