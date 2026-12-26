@@ -121,12 +121,10 @@ function listDownloadedSurahs(): { number: number; name: string; sizeMb: string 
 
 export function SettingsView({
   data,
-  planFocusSignal = 0,
 }: {
   data: WardData;
   /* Bumped when the Library's plan row is pressed: the plan lives in this
      screen, so arriving here must land on it instead of at the top. */
-  planFocusSignal?: number;
 }) {
   const { t, locale, setLocale } = useLocale();
   const [accent, setAccent] = useAccent();
@@ -136,16 +134,6 @@ export function SettingsView({
   /** A validated plan awaiting the user's explicit confirmation. */
   const [pending, setPending] = useState<ImportPlan | null>(null);
   const [audioStats, setAudioStats] = useState(() => audioCacheStats());
-  const planAnchorRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (planFocusSignal <= 0) return;
-    /* A frame later: the section this anchor sits in opens on the same render,
-       so scrolling before it has been laid out would measure the folded page. */
-    const id = window.setTimeout(() => {
-      planAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 80);
-    return () => window.clearTimeout(id);
-  }, [planFocusSignal]);
   const [clearedAudio, setClearedAudio] = useState(false);
   /** Where the last export landed, or a failure flag. The Android WebView has
       no download handler, so the file is written natively there and this line
@@ -331,9 +319,6 @@ export function SettingsView({
         title={t("settings.secDisplay")}
         subtitle={t("settings.subDisplay")}
         icon={<Palette size={17} strokeWidth={2.4} />}
-        /* The plan lives in this section, so arriving from the Library's plan
-           row opens it rather than leaving it folded. */
-        defaultOpen={planFocusSignal > 0}
       >
 
 <SettingsGroup title={t("settings.secLook")} icon={<Palette size={15} strokeWidth={2.4} />}>
