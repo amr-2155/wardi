@@ -66,6 +66,20 @@
                 android:resource="@xml/wardi_prayer_widget_next" />
         </receiver>
 
+        <!-- Today's ward. Draws only from the payload the app pushes, and every
+             draw path is guarded so a bad payload cannot break the launcher. -->
+        <receiver
+            android:name=".WardiWardWidget"
+            android:exported="true"
+            android:label="@string/wardi_widget_ward_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/wardi_ward_widget_info" />
+        </receiver>
+
         <receiver
             android:name=".WardiPrayerWidgetOverview"
             android:exported="true"
