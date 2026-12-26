@@ -238,7 +238,7 @@ export function DhikrReciter({
   });
 
   return (
-    <div className="flex h-[calc(100dvh-7rem)] flex-col pb-[max(0.75rem,env(safe-area-inset-bottom))] animate-fade-up">
+    <div className="flex h-[calc(100dvh-7rem-env(safe-area-inset-top))] flex-col pb-[max(0.75rem,env(safe-area-inset-bottom))] animate-fade-up">
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
@@ -294,9 +294,11 @@ export function DhikrReciter({
               <span className="num-ltr rounded-full bg-surface-2/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] tabular-nums text-muted">
                 {t("adhkar.progress", { current: digits.format(current), total: digits.format(target) })}
               </span>
-              <span className="ms-auto rounded-full bg-gold-soft/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] text-gold-strong/85">
-                {t(`adhkar.authenticity.${item.authenticity}`)}
-              </span>
+              {item.type !== "quran" && (
+                <span className="ms-auto rounded-full bg-gold-soft/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] text-gold-strong/85">
+                  {t(`adhkar.authenticity.${item.authenticity}`)}
+                </span>
+              )}
             </div>
             <div className="dhikr-rule mx-5 mt-3 shrink-0" aria-hidden />
 
