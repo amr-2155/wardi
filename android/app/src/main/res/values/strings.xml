@@ -18,4 +18,8 @@
     <string name="wardi_widget_view_all">عرض جميع المواقيت</string>
     <string name="wardi_widget_open">افتح وردًا لتحديث المواقيت</string>
     <string name="wardi_widget_open_short">افتح وردًا</string>
+    <string name="wardi_widget_ward_title">وردي — ورد النهاردة</string>
+    <string name="wardi_widget_ward_empty">افتح وردي لتعرف وردك النهاردة</string>
+    <string name="wardi_widget_ward_desc">ورد النهاردة: الصفحات اللي خلصتها والمتبقي</string>
+    <string name="wardi_widget_ward_label">وردي — الورد</string>
 </resources>
