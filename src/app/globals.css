@@ -135,7 +135,7 @@ body{background:var(--bg);min-height:100dvh;color:var(--ink);font-family:var(--f
      they are set noticeably larger than everything around them, with the
      leading the tashkeel needs at this size. */
   font-size:2rem;
-  line-height:2.45;
+  line-height:2.2;
   letter-spacing:0;
   word-spacing:.01em;
   text-align:start;
@@ -1615,6 +1615,15 @@ body{
   height:1px;
   background:linear-gradient(to left, transparent, color-mix(in oklab, var(--gold) 65%, transparent), transparent);
 }
+
+/* A dhikr too long for its card: the type has already reached the smallest
+   readable size, so the card gives up its air first — tighter leading, smaller
+   gaps — before the type is allowed to shrink any further. Applied by the fit
+   engine in DhikrReciter, only on the pages that need it. */
+.dhikr-fit-tight .text-dhikr{ line-height:1.9 }
+.dhikr-fit-tight .text-dhikr-quran{ line-height:2.02 }
+.dhikr-fit-tight .dhikr-gap{ margin-top:.4rem }
+.dhikr-fit-tight .dhikr-lead{ margin-bottom:.45rem }
 
 /* Motion: short, spring-flavoured, and every keyframe lands on transform:none
    so a screen root can never become a containing block for a fixed sheet. */
