@@ -162,20 +162,3 @@ export type SeerahEvent = {
  * Universally-agreed Hijri milestones only: no debated exact dates and no
  * overlap with the occasions radar (Mawlid, Isra, Qadr, Eids, Arafah).
  */
-export const SEERAH_EVENTS: SeerahEvent[] = [
-  { id: "hijra-era", month: 1, day: 1, titleKey: "seerah.hijraTitle", descKey: "seerah.hijraDesc" },
-  { id: "musa", month: 1, day: 10, titleKey: "seerah.musaTitle", descKey: "seerah.musaDesc" },
-  { id: "quba", month: 3, day: 8, titleKey: "seerah.qubaTitle", descKey: "seerah.qubaDesc" },
-  { id: "arrival", month: 3, day: 12, titleKey: "seerah.arrivalTitle", descKey: "seerah.arrivalDesc" },
-  { id: "badr", month: 9, day: 17, titleKey: "seerah.badrTitle", descKey: "seerah.badrDesc" },
-  { id: "fath", month: 9, day: 20, titleKey: "seerah.fathTitle", descKey: "seerah.fathDesc" },
-];
-
-export type SeerahHit = { event: SeerahEvent; daysAway: number };
-
-/** The next Seerah milestone from today (exact-day hit has daysAway 0). */
-export function seerahNext(now = new Date()): SeerahHit | null {
-  const hits = walkDated(SEERAH_EVENTS, (e, hp) => hp.month === e.month && hp.day === e.day, now);
-  const first = hits[0];
-  return first ? { event: first.entry, daysAway: first.daysAway } : null;
-}
