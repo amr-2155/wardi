@@ -92,6 +92,17 @@ export const DUA_YUNUS =
 export const DHIKR_ITEMS: DhikrItem[] = [
   /* ── Morning & Evening ── */
   {
+    id: "day-aman-arrasul",
+    category: "morning",
+    times: "both",
+    type: "quran",
+    title: "خواتيم سورة البقرة",
+    text: BAQARAH_END,
+    source: "القرآن الكريم — سورة البقرة (2:285-286)",
+    authenticity: "muttafaq",
+    note: "«من قرأ بالآيتين من آخر سورة البقرة في ليلة كفتاه» (رواه البخاري ومسلم).",
+  },
+  {
     id: "day-ayatal-kursi",
     category: "morning",
     times: "both",
@@ -466,6 +477,16 @@ export const DHIKR_ITEMS: DhikrItem[] = [
     text: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.",
     source: "رواه البخاري",
     authenticity: "sahih",
+  },
+  {
+    id: "evening-ayatal-kursi",
+    category: "evening",
+    times: "evening",
+    type: "quran",
+    text: AYAT_AL_KURSI,
+    source: "القرآن الكريم — سورة البقرة (2:255)",
+    authenticity: "sahih",
+    note: "النبي ﷺ: «من قالها حين يمسي أُجير من الجن حتى يصبح» (رواه النسائي وحسنه الألباني).",
   },
   {
     id: "sleep-ayatal-kursi",
