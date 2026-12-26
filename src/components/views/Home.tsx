@@ -35,6 +35,7 @@ import { TAFSIR } from "@/data/quran";
 import { isLastTenNights, isRamadan, todayHijri, upcomingOccasions } from "@/lib/hijri";
 import { dayKey, hifzStreak, loadHifz, todayView, type HifzChapter } from "@/lib/hifz";
 import { bedtimeDue, dismissBedtime } from "@/lib/bedtime";
+import { syncWardWidget } from "@/lib/wardWidgetSync";
 
 /** The carryover card's saved state, with the local day it belongs to. */
 function readCarryoverCard(): { day: string; open: boolean } | null {
@@ -242,6 +243,29 @@ export function HomeView({
   const wardDay = quran.wardDay;
 
   const todayPercent = Math.max(0, Math.min(100, data.todayPercent));
+
+  /* Push today's ward to the home-screen widget. The app owns the numbers; the
+     widget only draws them, and a failure there never reaches the screen. */
+  useEffect(() => {
+    const total = Math.max(0, data.dailyPages);
+    const done = Math.max(0, total - Math.max(0, data.remainingPages));
+    void syncWardWidget({
+      title: t("home.ward"),
+      range: `${t("mushaf.wardFrom")} ${data.startPage} ← ${data.endPage}`,
+      done,
+      total,
+      percent: Math.round(todayPercent),
+      complete: total > 0 && done >= total,
+      doneLabel: t("ward.widgetDone"),
+    });
+  }, [
+    data.dailyPages,
+    data.remainingPages,
+    data.startPage,
+    data.endPage,
+    todayPercent,
+    t,
+  ]);
 
   /* Streak milestone badge: shown inside the completion card once the streak
      crosses a celebrated threshold. */
