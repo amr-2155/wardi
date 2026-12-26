@@ -55,7 +55,6 @@ export function LibraryView({
   const hijriLabel = useMemo(() => formatHijri(todayHijri(), locale), [locale]);
   const [query, setQuery] = useState("");
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
-  const [section, setSection] = useState<"search" | "bookmarks" | "index">("search");
   /* The MiniPlayer expand button bumps openAudioSignal, and page.tsx remounts
      this view with the signal as key: the lazy initializer then opens the
      audio sub-section directly, with no effect and no extra render. Ordinary
@@ -63,7 +62,6 @@ export function LibraryView({
   const [subSection, setSubSection] = useState<"verses" | "audio">(() =>
     openAudioSignal > 0 ? "audio" : "verses"
   );
-  const [indexTab, setIndexTab] = useState<"surahs" | "juz">("surahs");
   /* Pages the reader saved with its one-tap bookmark (round 28). Read once
      per mount from the mushaf sessions (storage is unreadable at prerender,
      so the lazy initializer falls back to empty). */
@@ -249,10 +247,7 @@ export function LibraryView({
             tone="solid"
             title={t("home.featureIndexTitle")}
             subtitle={t("home.featureIndexSub")}
-            onPress={() => {
-              setSection("index");
-              sectionsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-            }}
+            onPress={() => onOpen("mushaf", "quran")}
           />
         </div>
       </section>
@@ -292,32 +287,6 @@ export function LibraryView({
         </button>
       )}
 
-      {/* DAILY AYAH + TADABBUR STOP — the personal curated picks sit right
-          under the resume card; the ready-made lists come after. */}
-      {dailyVisible && dailyAyah && (
-        <button
-          type="button"
-          onClick={onOpenDaily}
-          className="mt-3 flex w-full items-center gap-3 rounded-[22px] border border-gold/40 bg-gold-soft p-4 text-start shadow-sm transition active:scale-[0.99] animate-fade-up"
-        >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold text-primary-deep">
-            <Sparkles size={19} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[11px] font-bold text-gold-strong">{t("library.dailyVerse")}</span>
-            <span className="mt-0.5 block text-sm font-black text-ink">
-              {dailyAyah.chapter.name} · {t("library.verse")} {dailyAyah.verse.number}
-            </span>
-          </span>
-          <span className="shrink-0 rounded-full bg-surface px-3 py-1.5 text-[10px] font-black text-gold-strong shadow-sm ring-1 ring-gold/20">
-            {t("library.openTadabbur")}
-          </span>
-        </button>
-      )}
-
-      {/* The random reflection card is gone: the verse of the day and the
-          per-ayah reflection already give a reader a way in. */}
-
       {/* READY LISTS — curated reference sets; every text renders from the
           verified dataset, nothing is stored twice. */}
       <h2 className="mb-2 mt-6 px-1 text-[11px] font-black text-muted">{t("library.listsLabel")}</h2>
@@ -344,22 +313,8 @@ export function LibraryView({
         />
       </div>
 
-      {/* SECTIONS */}
-      <div className="mt-5" ref={sectionsRef}>
-        <SegmentControl<"search" | "bookmarks" | "index">
-          options={[
-            { value: "search", label: t("library.searchTab") },
-            { value: "bookmarks", label: `${t("library.bookmarksTab")} (${quran.bookmarks.length + savedPages.length})` },
-            { value: "index", label: t("library.indexTab") },
-          ]}
-          value={section}
-          onChange={(val) => setSection(val)}
-        />
-      </div>
-
-      {/* AUDIO SUB-SECTION (only when search is active) */}
-      {section === "search" && (
-        <div className="mt-4">
+      {/* AUDIO SUB-SECTION — the verses/audio switch for the search screen. */}
+      <div className="mt-4">
           <SegmentControl<"verses" | "audio">
             options={[
               { value: "verses", label: t("library.versesTab") },
@@ -368,12 +323,10 @@ export function LibraryView({
             value={subSection}
             onChange={(val) => setSubSection(val)}
           />
-        </div>
-      )}
+      </div>
 
       {/* CONTENT */}
-      {section === "search" ? (
-        subSection === "audio" ? (
+      {subSection === "audio" ? (
           <div className="mt-4">
             <p className="mb-2 text-[11px] text-muted">{t("library.audioDesc")}</p>
             <RecitersView />
@@ -456,153 +409,7 @@ export function LibraryView({
             </div>
           </>
         )
-      ) : section === "index" ? (
-        // INDEX — surahs and juz, straight from the bundled dataset.
-        <>
-          {quran.datasetStatus !== "verified" ? (
-            <div className="mt-5">
-              <DatasetNotice quran={quran} />
-            </div>
-          ) : (
-            <>
-              <div className="mt-4">
-                <SegmentControl<"surahs" | "juz">
-                  options={[
-                    { value: "surahs", label: t("library.surahsTab") },
-                    { value: "juz", label: t("library.juzTab") },
-                  ]}
-                  value={indexTab}
-                  onChange={(val) => setIndexTab(val)}
-                />
-              </div>
-              <div className="mt-4 flex flex-col gap-2">
-                {indexTab === "surahs"
-                  ? surahRows.map((c, i) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => onOpenAyah(`${c.id}:1`)}
-                        className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-start shadow-sm transition active:scale-[0.99] animate-fade-up"
-                        style={{ animationDelay: `${Math.min(i, 12) * 25}ms` }}
-                      >
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-[12px] font-black text-gold-strong">
-                          {String(c.id)}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-black text-ink">{c.name}</span>
-                          <span className="mt-0.5 block text-[10px] text-muted">
-                            {t(c.place === "makkah" ? "library.makkah" : "library.madinah")}
-                            {" · "}
-                            {String(c.ayahCount)} {t("library.ayahsCount")}
-                            {" · "}
-                            {t("library.pageShort")} {String(c.page)}
-                          </span>
-                        </span>
-                        <ChevronLeft size={15} className="shrink-0 text-muted rtl:rotate-180" />
-                      </button>
-                    ))
-                  : juzRows.map((j, i) => (
-                      <button
-                        key={j.juz}
-                        type="button"
-                        onClick={() => onOpenAyah(j.ref)}
-                        className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-start shadow-sm transition active:scale-[0.99] animate-fade-up"
-                        style={{ animationDelay: `${Math.min(i, 12) * 25}ms` }}
-                      >
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-[12px] font-black text-primary-ink">
-                          {String(j.juz)}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-black text-ink">
-                            {t("library.juzLabel")} {String(j.juz)}
-                          </span>
-                          <span className="mt-0.5 block text-[10px] text-muted">
-                            {t("library.startsFrom")} {j.name} · {t("library.verse")} {String(j.ayah)}
-                            {" · "}
-                            {t("library.pageShort")} {String(j.page)}
-                          </span>
-                        </span>
-                        <ChevronLeft size={15} className="shrink-0 text-muted rtl:rotate-180" />
-                      </button>
-                    ))}
-              </div>
-            </>
-          )}
-        </>
-      ) : (
-        // BOOKMARKS
-        <>
-          {/* Saved refs exist but cannot be rendered without Quran text. That
-              used to be a blank screen under a "(3)" tab label. */}
-          {quran.datasetStatus !== "verified" ? (
-            <div className="mt-5">
-              <DatasetNotice quran={quran} />
-            </div>
-          ) : quran.bookmarks.length === 0 && savedPages.length === 0 ? (
-            <Card className="mt-10 p-10 text-center text-muted animate-fade-up">
-              <Bookmark size={30} className="mx-auto mb-3" />
-              {t("library.noBookmarks")}
-              <p className="mt-2 max-w-[240px] text-[11px] text-muted">{t("library.bookmarksHint")}</p>
-            </Card>
-          ) : (
-            <div className="mt-5 flex flex-col gap-2.5">
-              {savedPages.length > 0 && (
-                <>
-                  <p className="text-[11px] font-black text-muted">{t("library.savedPages")}</p>
-                  {savedPages.map((pg) => {
-                    const info =
-                      quran.dataset && quran.meta ? pageInfo(quran.dataset, quran.meta, pg) : null;
-                    return (
-                      <button
-                        key={`page-${pg}`}
-                        type="button"
-                        data-saved-page={pg}
-                        onClick={() => {
-                          saveQuranResumePage(pg);
-                          onOpen("mushaf", "quran");
-                        }}
-                        className="flex w-full items-center gap-3 rounded-[22px] border border-gold/30 bg-gold-soft p-3.5 text-start shadow-sm transition active:scale-[0.99]"
-                      >
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold text-primary-deep">
-                          <Bookmark size={18} fill="currentColor" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-black">
-                            {t("mushaf.pageNumber", { page: String(pg) })}
-                          </span>
-                          {info && (
-                            <span className="block truncate text-[11px] font-bold text-muted">
-                              {t("mushaf.surah", { name: info.surah })}
-                            </span>
-                          )}
-                        </span>
-                      </button>
-                    );
-                  })}
-                  {quran.bookmarks.length > 0 && (
-                    <p className="mt-2 text-[11px] font-black text-muted">{t("library.savedAyahs")}</p>
-                  )}
-                </>
-              )}
-              {quran.bookmarks.map((ref, i) => {
-                const resolved = quran.getAyah(ref);
-                if (!resolved) return null;
-                return (
-                  <VerseCard
-                    key={ref}
-                    resolved={resolved}
-                    match={undefined}
-                    bookmark={true}
-                    onClick={() => onOpenAyah(ref)}
-                    color="gold"
-                    delay={i * 60}
-                  />
-                );
-              })}
-            </div>
-          )}
-        </>
-      )}
+      }
 
       <Sheet open={duaOpen} onClose={() => setDuaOpen(false)} title={t("library.duasTitle")}>
         {quran.datasetStatus !== "verified" ? (
@@ -798,59 +605,3 @@ function FeatureRow({
   );
 }
 
-function FeatureCard({
-  icon,
-  tone,
-  title,
-  subtitle,
-  badge,
-  done = false,
-  onPress,
-  wide = false,
-}: {
-  icon: React.ReactNode;
-  tone: keyof typeof FEATURE_TONES;
-  title: string;
-  subtitle: string;
-  badge?: string;
-  done?: boolean;
-  onPress?: () => void;
-  /* Span the full grid row (odd tile counts leave a hole otherwise). */
-  wide?: boolean;
-}) {
-  const body = (
-    <>
-      <span
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${FEATURE_TONES[tone]}`}
-      >
-        {icon}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5">
-          <span className="truncate text-sm font-black text-ink">{title}</span>
-          {done && <Check size={14} strokeWidth={3} className="shrink-0 text-success" />}
-        </span>
-        <span className="mt-0.5 block text-[10px] leading-4 text-muted">{subtitle}</span>
-      </span>
-      {badge && (
-        <span className="mt-2 w-full rounded-full bg-surface-2 px-2 py-1 text-center text-[9px] font-black text-muted">
-          {badge}
-        </span>
-      )}
-    </>
-  );
-
-  const className = `flex flex-col items-start gap-2.5 rounded-[22px] border border-line bg-surface p-4 text-start shadow-sm transition ${
-    onPress ? "active:scale-[0.97]" : ""
-  } ${wide ? "col-span-2" : ""}`;
-
-  if (!onPress) {
-    return <div className={className}>{body}</div>;
-  }
-
-  return (
-    <button type="button" onClick={onPress} className={className}>
-      {body}
-    </button>
-  );
-}
