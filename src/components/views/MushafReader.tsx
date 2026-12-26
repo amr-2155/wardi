@@ -4165,6 +4165,8 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               </div>
             )}
 
+            {isQuranMode ? (
+              <>
             <div className="mt-3 grid grid-cols-3 gap-2.5">
               <div className="rounded-2xl bg-surface-soft p-3 text-center">
                 <p className="text-xs font-bold text-muted">
@@ -4226,6 +4228,37 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               <ArrowLeft size={16} className="rotate-180 rtl:rotate-0" />
               {t(isQuranMode ? "mushaf.continueReading" : "mushaf.continueReading")}
             </button>
+
+              </>
+            ) : (
+              /* One question, in the reader where the page is: start today's
+                 ward from here. Everything else about the plan lives in the
+                 Progress tab, so this sheet does not repeat it. */
+              <>
+                <p className="mt-4 text-center text-sm font-black text-ink">
+                  {t("mushaf.startWardHere", { page: String(page ?? range.start) })}
+                </p>
+                <div className="mt-3 flex gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      data.updateSetting("currentPage", page ?? range.start);
+                      setWardOpen(false);
+                    }}
+                    className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-gold text-sm font-black text-primary-deep shadow-[0_16px_40px_-16px_rgba(177,138,62,0.7)] transition active:scale-[0.98]"
+                  >
+                    {t("mushaf.startWardConfirm")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWardOpen(false)}
+                    className="flex h-12 flex-1 items-center justify-center rounded-2xl border border-line bg-surface-2 text-sm font-bold text-muted transition active:scale-[0.98]"
+                  >
+                    {t("ui.cancel")}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
