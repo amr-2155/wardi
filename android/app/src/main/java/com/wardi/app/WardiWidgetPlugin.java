@@ -55,6 +55,35 @@ public class WardiWidgetPlugin extends Plugin {
     call.resolve();
   }
 
+
+  /** Today's ward, pushed by the app: pages, done and left. */
+  @PluginMethod
+  public void syncWardWidget(PluginCall call) {
+    String payload = call.getString("payload");
+    if (payload == null || payload.trim().isEmpty()) {
+      call.reject("empty payload");
+      return;
+    }
+    try {
+      new JSONObject(payload);
+    } catch (Exception error) {
+      call.reject("invalid payload");
+      return;
+    }
+    try {
+      getContext()
+          .getSharedPreferences(WardiWidgetRenderer.PREFS, Context.MODE_PRIVATE)
+          .edit()
+          .putString(WardiWidgetRenderer.KEY_WARD, payload)
+          .apply();
+      WardiWidgetRenderer.updateWard(getContext());
+      call.resolve();
+    } catch (Exception error) {
+      /* A widget that cannot draw must never fail the app that fed it. */
+      call.resolve();
+    }
+  }
+
   /** Redraw from the last stored payload (locale/theme change, app resume). */
   @PluginMethod
   public void refreshWidgets(PluginCall call) {
