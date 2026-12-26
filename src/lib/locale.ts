@@ -909,7 +909,7 @@ const AR: Record<string, string> = {
   "audio.downloadedSize": "{{size}} ميجا",
   "audio.deleteDownload": "حذف التحميل",
   "audio.expandPlayer": "فتح المشغل",
-  "audio.nowPlaying": "يعتمد الآن",
+  "audio.nowPlaying": "الاستماع الآن",
   "audio.error": "خطأ في التشغيل",
   "audio.retry": "إعادة المحاولة",
   "audio.resume": "استئناف",
