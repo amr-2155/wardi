@@ -627,7 +627,7 @@ function DhikrCard({
       </div>
 
       {item.note && (
-        <p className="mx-4 mt-3 break-words border-s-2 border-gold/40 ps-3 text-[11px] leading-5 text-muted">
+        <p className="mx-4 mt-3 break-words border-s-2 border-gold/40 ps-3 text-[12.5px] leading-[1.7] text-muted">
           {item.note}
         </p>
       )}
@@ -639,7 +639,7 @@ function DhikrCard({
       <div className="mt-4 flex items-end justify-between gap-3 border-t border-line px-4 py-3">
         <div className="min-w-0">
           <p className="text-[10px] font-bold tracking-wide text-muted">{t("adhkar.source")}</p>
-          <p className="mt-1 break-words text-xs font-bold leading-5 text-ink">{item.source}</p>
+          <p className="mt-1 break-words text-[11.5px] font-semibold leading-5 text-ink/70">{item.source}</p>
           {/* A grade describes a narration, not an ayah: Quranic cards carry no
               authenticity badge at all. */}
           {item.type !== "quran" && (
