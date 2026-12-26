@@ -192,7 +192,7 @@ export function AdhkarView({ onBack }: { onBack: () => void }) {
   const subtitle = category ? "" : t("adhkar.subtitle");
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-lg px-5 pb-32 animate-fade-slide-up">
+    <div className="mx-auto min-h-dvh w-full max-w-lg px-5 pb-32 pt-[max(1.25rem,env(safe-area-inset-top))] animate-fade-slide-up">
       <header className="animate-fade-up">
         <ScreenHeader
           title={title}
@@ -640,9 +640,13 @@ function DhikrCard({
         <div className="min-w-0">
           <p className="text-[10px] font-bold tracking-wide text-muted">{t("adhkar.source")}</p>
           <p className="mt-1 break-words text-xs font-bold leading-5 text-ink">{item.source}</p>
-          <span className="mt-1.5 inline-block rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-black text-gold-strong">
-            {t(`adhkar.authenticity.${item.authenticity}`)}
-          </span>
+          {/* A grade describes a narration, not an ayah: Quranic cards carry no
+              authenticity badge at all. */}
+          {item.type !== "quran" && (
+            <span className="mt-1.5 inline-block rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-black text-gold-strong">
+              {t(`adhkar.authenticity.${item.authenticity}`)}
+            </span>
+          )}
         </div>
         {isMulti ? (
           <div className="flex shrink-0 flex-col items-center gap-1">
