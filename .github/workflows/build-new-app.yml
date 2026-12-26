@@ -102,8 +102,8 @@ jobs:
             "$BT/aapt2" dump badging "$APK" | head -3 | tee /tmp/badging.txt
           fi
           grep -q "package: name='com.wardi.new'" /tmp/badging.txt
-          grep -q "versionCode='27'" /tmp/badging.txt
-          grep -q "versionName='1.0.26'" /tmp/badging.txt
+          grep -q "versionCode='28'" /tmp/badging.txt
+          grep -q "versionName='1.0.27'" /tmp/badging.txt
 
       - name: Rename the APK
         run: cp android/app/build/outputs/apk/release/app-release-unsigned.apk wardi-new-1.0.21-unsigned.apk
