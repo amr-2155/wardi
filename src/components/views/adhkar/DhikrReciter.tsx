@@ -349,30 +349,30 @@ export function DhikrReciter({
               ${item.type === "quran" ? "bg-gold-soft/40" : ""}
             `}
           >
-            <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-5 pt-5">
-              <span className="rounded-full bg-gold-soft/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] text-gold-strong/85">
+            <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-[var(--card-pad)] pt-5">
+              <span className="card-badge bg-gold-soft/70 text-gold-strong/90">
                 {item.type === "quran" ? t("adhkar.quran") : t("adhkar.sunnah")}
               </span>
               {/* The fraction is built from the two numbers directly, not from
                   the translated "{{current}} / {{total}}" template, and drawn
                   as an LTR row so the pair cannot flip in RTL. */}
-              <span className="rounded-full bg-surface-2/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] text-muted">
+              <span className="card-badge bg-surface-2/70 text-muted">
                 {fraction(digits.format(current), digits.format(target))}
               </span>
               {item.type !== "quran" && (
-                <span className="ms-auto rounded-full bg-gold-soft/70 px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] text-gold-strong/85">
+                <span className="card-badge ms-auto bg-gold-soft/70 text-gold-strong/90">
                   {t(`adhkar.authenticity.${item.authenticity}`)}
                 </span>
               )}
             </div>
-            <div className="dhikr-rule mx-5 mt-3 shrink-0" aria-hidden />
+            <div className="card-rule mx-[var(--card-pad)] mt-3 shrink-0" aria-hidden />
 
             {/* The body never scrolls: it is scaled to fit the fixed frame, so
                 the whole dhikr — text, note, source and grade — is on screen
                 at once. Short adhkar are centred, so every page shares the
                 same shape. */}
             <div ref={fitBodyRef} className="flex min-h-0 flex-1 flex-col justify-center overflow-hidden">
-              <div ref={fitInnerRef} className="flex shrink-0 flex-col justify-center px-5 pb-4 pt-3">
+              <div ref={fitInnerRef} className="flex shrink-0 flex-col justify-center px-[var(--card-pad)] pb-4 pt-3">
                 {/* The same counter line in every card: how many are done
                     out of the target, and what is left. A ring sitting at zero
                     read as a broken circle, so the progress is a filled bar. */}
@@ -389,7 +389,7 @@ export function DhikrReciter({
                 </div>
 
                 {item.title && (
-                  <p className="dhikr-lead mb-3 text-center text-[15px] font-black text-ink">
+                  <p className="card-title dhikr-lead mb-3 text-center">
                     {item.title}
                   </p>
                 )}
@@ -408,18 +408,18 @@ export function DhikrReciter({
                   </div>
                 )}
 
-                <div className="dhikr-gap mt-5 shrink-0 border-t border-line/70" aria-hidden />
+                <div className="card-rule shrink-0" aria-hidden />
 
                 {item.note && (
-                  <div className="dhikr-gap mt-3" style={{ minHeight: 45 }}>
-                    <p ref={noteRef} className="break-words text-[14px] font-normal leading-[1.6] text-ink/70">
+                  <div className="dhikr-gap mt-3" style={{ minHeight: 42 }}>
+                    <p ref={noteRef} className="card-note break-words">
                       {item.note}
                     </p>
                   </div>
                 )}
 
-                <div className="dhikr-gap mt-2" style={{ minHeight: 21 }}>
-                  <p ref={sourceRef} className="break-words text-[13px] font-normal leading-[1.6] text-ink/50">
+                <div className="dhikr-gap mt-2" style={{ minHeight: 19 }}>
+                  <p ref={sourceRef} className="card-source break-words">
                     {locale === "ar"
                       ? item.source.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)])
                       : item.source}
