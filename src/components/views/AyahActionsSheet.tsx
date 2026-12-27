@@ -9,9 +9,8 @@ import { TafsirPanel } from "@/components/TafsirPanel";
 import { TafsirSections } from "@/components/TafsirSections";
 import { Sheet } from "@/components/ui";
 import { useLocale } from "@/lib/locale";
-import { buildTafsirModel, isTafsirAIEnabled } from "@/lib/tafsir";
+import { buildTafsirModel } from "@/lib/tafsir";
 import { usePublishedTafsirSource } from "@/hooks/usePublishedTafsirSource";
-import { useTafsirGeneration } from "@/hooks/useTafsirGeneration";
 import type { QuranData } from "@/hooks/useQuran";
 import { ShareVerseSheet } from "@/components/ShareVerseSheet";
 
@@ -106,7 +105,6 @@ export function AyahActionsSheet({
   };
 
   const publishedSource = usePublishedTafsirSource(Boolean(ayahRef), ayahRef);
-  const generation = useTafsirGeneration(ayahRef, quran.dataset, publishedSource.entries);
 
   if (!ayahRef) return null;
 
@@ -118,7 +116,7 @@ export function AyahActionsSheet({
      dataset stays as the final fallback so nothing that worked disappears. */
   const tafsirModel = buildTafsirModel(ayahRef, quran.dataset, publishedSource.entries);
   const shownModel =
-    tafsirModel.status === "unavailable" ? (generation.model ?? tafsirModel) : tafsirModel;
+    tafsirModel;
   const related = ayahRef ? quran.getRelated(ayahRef) : null;
   const bookmarked = ayahRef ? quran.isBookmarked(ayahRef) : false;
   /* Why there is no source, phrased honestly instead of a generic
@@ -265,28 +263,6 @@ export function AyahActionsSheet({
                   <p className="mt-1 text-[11px] leading-5 text-muted">
                     {t(tafsirNotice)}
                   </p>
-                  {isTafsirAIEnabled() && (
-                    <div className="mt-3">
-                      <button
-                        type="button"
-                        onClick={generation.generate}
-                        disabled={generation.state === "loading"}
-                        className="flex h-9 items-center gap-2 rounded-xl border border-gold/40 bg-gold-soft px-3 text-[11px] font-black text-gold-strong transition active:scale-[0.98] disabled:opacity-60"
-                      >
-                        <Sparkles size={13} />
-                        {t(
-                          generation.state === "loading"
-                            ? "tafsir.generating"
-                            : "tafsir.action.generate"
-                        )}
-                      </button>
-                      {generation.state === "error" && (
-                        <p className="mt-2 text-[11px] leading-5 text-danger">
-                          {t("tafsir.generatedError")}
-                        </p>
-                      )}
-                    </div>
-                  )}
                 </div>
               )}
             </section>
