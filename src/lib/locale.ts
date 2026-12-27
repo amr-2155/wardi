@@ -278,6 +278,7 @@ const AR: Record<string, string> = {
   "quran.dataMismatch": "لم يجتز نص المصحف فحص السلامة، لذلك لم يتم عرضه.",
   "quran.dataError": "تعذّر تحميل نص المصحف. أعد فتح التطبيق أو حاول لاحقًا.",
   "quran.context": "القراءة في السياق",
+  "quran.openInMushaf": "افتحها في المصحف",
   "quran.endOfSurah": "نهاية سورة {{name}} — {{count}} آية",
 
   "settings.title": "الإعدادات",
@@ -1189,6 +1190,7 @@ const EN: Record<string, string> = {
   "quran.dataMismatch": "The Quran text failed its integrity check, so it was not shown.",
   "quran.dataError": "Could not load the Quran text. Please reopen the app or try again later.",
   "quran.context": "Read in Context",
+  "quran.openInMushaf": "Open in the mushaf",
   "quran.endOfSurah": "End of Surah {{name}} — {{count}} ayahs",
 
   "settings.title": "Settings",
