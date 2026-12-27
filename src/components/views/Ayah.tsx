@@ -214,7 +214,7 @@ export function AyahView({
           className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface-2 text-[11px] font-bold text-ink transition active:scale-95"
         >
           <BookMarked size={16} />
-          {t("quran.context")}
+          {t("quran.openInMushaf")}
           <ArrowRight size={13} className="rotate-180" />
         </button>
       </div>
