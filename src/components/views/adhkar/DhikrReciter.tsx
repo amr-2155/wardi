@@ -387,12 +387,12 @@ export function DhikrReciter({
                 <div className="dhikr-gap mt-5 shrink-0 border-t border-line/70" aria-hidden />
 
                 {item.note && (
-                  <p className="dhikr-gap mt-3 break-words text-[15px] font-normal leading-[1.7] text-ink/75">
+                  <p className="dhikr-gap mt-3 line-clamp-1 break-words text-[14px] font-normal leading-[1.6] text-ink/70">
                     {item.note}
                   </p>
                 )}
 
-                <p className="dhikr-gap mt-2 break-words text-[14px] font-normal leading-[1.65] text-ink/55">
+                <p className="dhikr-gap mt-2 line-clamp-1 break-words text-[13px] font-normal leading-[1.6] text-ink/50">
                   {locale === "ar"
                     ? item.source.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)])
                     : item.source}
