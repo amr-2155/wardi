@@ -171,13 +171,11 @@ export function HifzView({
 
       {/* REVIEW — what is due today */}
       <SectionLabel>{t("hifz.review")}</SectionLabel>
-      <Card className="mt-2 p-2">
-        {view.due.length === 0 ? (
-          <p className="px-3 py-4 text-center text-[11px] font-bold text-muted">
-            {t("hifz.reviewEmpty")}
-          </p>
-        ) : (
-          view.due.map((segment) => (
+      {view.due.length === 0 ? (
+        <p className="mb-5 mt-2 px-1 text-[11px] font-bold text-muted">{t("hifz.reviewEmpty")}</p>
+      ) : (
+        <Card className="mt-2 p-2">
+          {view.due.map((segment) => (
             <div
               key={segment.id}
               className="flex items-center gap-2 rounded-2xl p-2.5"
@@ -213,17 +211,19 @@ export function HifzView({
                 {t("hifz.reviewed")}
               </button>
             </div>
-          ))
-        )}
-      </Card>
+          ))}
+        </Card>
+      )}
 
       {/* SETTINGS — the plan is his */}
       <SectionLabel>{t("hifz.settings")}</SectionLabel>
       <Card className="mt-2 space-y-4 p-4">
         <div>
           <div className="flex items-center justify-between gap-3">
-            <p className="text-xs font-bold">{t("hifz.ayahsPerDay")}</p>
-            <p className="text-sm font-black text-gold-strong">{state.plan.ayahsPerDay}</p>
+            <p className="text-xs font-bold">
+              {t("hifz.ayahsPerDay")}{" "}
+              <span className="text-sm font-black text-gold-strong">{state.plan.ayahsPerDay}</span>
+            </p>
           </div>
           <div className="mt-2 flex gap-1.5">
             {[1, 2, 3, 5, 7, 10].map((n) => (
@@ -245,8 +245,10 @@ export function HifzView({
 
         <div>
           <div className="flex items-center justify-between gap-3">
-            <p className="text-xs font-bold">{t("hifz.reviewsPerDay")}</p>
-            <p className="text-sm font-black text-gold-strong">{state.plan.reviewsPerDay}</p>
+            <p className="text-xs font-bold">
+              {t("hifz.reviewsPerDay")}{" "}
+              <span className="text-sm font-black text-gold-strong">{state.plan.reviewsPerDay}</span>
+            </p>
           </div>
           <div className="mt-2 flex gap-1.5">
             {[0, 5, 10, 20, 40].map((n) => (
