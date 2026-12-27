@@ -11,7 +11,6 @@ import { HifzView } from "@/components/views/Hifz";
 import { ProgressView } from "@/components/views/Progress";
 import { SettingsView } from "@/components/views/Settings";
 import { AyahView } from "@/components/views/Ayah";
-import { QuranReaderView } from "@/components/views/QuranReader";
 import { MushafReaderView } from "@/components/views/MushafReader";
 import { PrayerView } from "@/components/views/PrayerView";
 import { AdhkarView } from "@/components/views/adhkar/AdhkarView";
@@ -24,14 +23,12 @@ import { useQuran } from "@/hooks/useQuran";
 import { useWardData } from "@/hooks/useWardData";
 import { useLocale } from "@/lib/locale";
 import { loadOnboarding } from "@/lib/onboarding";
+import { globalIdOf } from "@/lib/quran/progress";
 import { getLaunchScreen, onLaunchRequest } from "@/lib/widgetNavigation";
 import type { FullViewId, TabId } from "@/lib/types";
 import type { ReaderMode } from "@/components/SegmentedControl";
 
-type QuranRoute =
-  | { mode: "ayah"; ayahId: string }
-  | { mode: "reader"; chapterId: number; highlightAyah?: string }
-  | null;
+type QuranRoute = { mode: "ayah"; ayahId: string } | null;
 
 export default function Page() {
   const { t } = useLocale();
@@ -109,20 +106,16 @@ export default function Page() {
           quran={quran}
           ayahId={quranRoute.ayahId}
           onBack={() => setQuranRoute(null)}
-          onOpenContext={(chapterId, highlightAyah) =>
-            setQuranRoute({ mode: "reader", chapterId, highlightAyah })
-          }
-          onOpenAyah={(ayahId) => setQuranRoute({ mode: "ayah", ayahId })}
-        />
-      );
-    }
-    if (quranRoute?.mode === "reader") {
-      return (
-        <QuranReaderView
-          quran={quran}
-          chapterId={quranRoute.chapterId}
-          highlightAyah={quranRoute.highlightAyah}
-          onBack={() => setQuranRoute(null)}
+          onOpenContext={(chapterId, highlightAyah) => {
+            const ref = `${chapterId}:${highlightAyah}`;
+            const gid = quran.dataset ? globalIdOf(quran.dataset, ref) : null;
+            const page = gid === null ? undefined : quran.meta?.pageByAyah[gid - 1];
+            const firstGid = quran.dataset ? globalIdOf(quran.dataset, `${chapterId}:1`) : null;
+            const chapterPage = firstGid === null ? undefined : quran.meta?.pageByAyah[firstGid - 1];
+            setMushafTarget({ page: page ?? chapterPage ?? 1, ref });
+            setQuranRoute(null);
+            setView("mushaf");
+          }}
           onOpenAyah={(ayahId) => setQuranRoute({ mode: "ayah", ayahId })}
         />
       );
