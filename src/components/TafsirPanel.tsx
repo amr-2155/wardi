@@ -166,7 +166,7 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
     <div className="flex flex-col gap-3">
       {/* VERSE (canonical) */}
       <div className="rounded-2xl border border-gold/30 bg-surface p-4 text-center">
-        <VerseText text={context.verseText} className="text-lg leading-[2.2]" />
+        <VerseText text={context.verseText} className="text-lg leading-[1.8]" />
         <p className="mt-2 text-[11px] font-bold text-muted">
           {t("tadabbur.verseOf", { name: context.chapterName, number: context.ayahNumber })}
         </p>
@@ -212,7 +212,7 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
 
       {entry.overview && (
         <Section icon={BookOpen} title={t("tafsir.section.overview")}>
-          <p className="text-sm leading-7 text-ink">{entry.overview}</p>
+          <p className="text-[13.5px] leading-[1.7] text-ink">{entry.overview}</p>
         </Section>
       )}
 
@@ -231,7 +231,7 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
 
       {entry.context && (
         <Section icon={AlignRight} title={t("tafsir.section.context")}>
-          <p className="text-sm leading-7 text-ink">{entry.context}</p>
+          <p className="text-[13.5px] leading-[1.7] text-ink">{entry.context}</p>
         </Section>
       )}
 
@@ -240,7 +240,7 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
           {entry.revelation.status === "none" ? (
             <p className="text-[11px] leading-6 text-muted">{t("tafsir.revelation.none")}</p>
           ) : (
-            <p className="text-sm leading-7 text-ink">{entry.revelation.text}</p>
+            <p className="text-[13.5px] leading-[1.7] text-ink">{entry.revelation.text}</p>
           )}
         </Section>
       )}
@@ -249,7 +249,7 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
         <Section icon={ScrollText} title={t("tafsir.section.detailed")}>
           <div className="flex flex-col gap-2">
             {entry.detailed.map((p, i) => (
-              <p key={i} className="text-sm leading-7 text-ink">
+              <p key={i} className="text-[13.5px] leading-[1.7] text-ink">
                 {p}
               </p>
             ))}
@@ -261,7 +261,7 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
         <Section icon={FileText} title={t("tadabbur.section.live")}>
           <ul className="flex flex-col gap-2">
             {entry.practice.map((step, i) => (
-              <li key={i} className="flex gap-2 text-sm leading-7 text-ink">
+              <li key={i} className="flex gap-2 text-[13.5px] leading-[1.7] text-ink">
                 <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-strong" />
                 {step}
               </li>
@@ -274,7 +274,7 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
         <Section icon={Sparkles} title={t("tafsir.section.benefits")}>
           <ul className="flex flex-col gap-2">
             {entry.benefits.map((b, i) => (
-              <li key={i} className="flex gap-2 text-sm leading-7 text-ink">
+              <li key={i} className="flex gap-2 text-[13.5px] leading-[1.7] text-ink">
                 <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-strong" />
                 <span>
                   <span className="font-black text-primary-ink">{benefitLabel(b, t)}: </span>
@@ -289,7 +289,7 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
       {entry.scholars && (entry.scholars.summary || entry.scholars.views?.length) && (
         <Section icon={Scale} title={t("tafsir.section.scholars")}>
           {entry.scholars.summary && (
-            <p className="text-sm leading-7 text-ink">{entry.scholars.summary}</p>
+            <p className="text-[13.5px] leading-[1.7] text-ink">{entry.scholars.summary}</p>
           )}
           {entry.scholars.views && entry.scholars.views.length > 0 && (
             <ul className="mt-2 flex flex-col gap-2">
@@ -336,7 +336,7 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
         <Section icon={Compass} title={t("tafsir.section.reflection")}>
           <ol className="flex list-decimal flex-col gap-2 ps-5">
             {entry.reflection.map((q, i) => (
-              <li key={i} className="text-sm leading-7 text-primary-ink">
+              <li key={i} className="text-[13.5px] leading-[1.7] text-primary-ink">
                 {q}
               </li>
             ))}
@@ -352,7 +352,7 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
 
       {entry.summary && (
         <Section icon={FileText} title={t("tafsir.section.summary")}>
-          <p className="text-sm leading-7 text-ink">{entry.summary}</p>
+          <p className="text-[13.5px] leading-[1.7] text-ink">{entry.summary}</p>
         </Section>
       )}
 
@@ -420,7 +420,7 @@ function Section({
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold-strong">
           <Icon size={14} />
         </span>
-        <h4 className="text-xs font-black text-ink">{title}</h4>
+        <h4 className="card-title">{title}</h4>
       </div>
       {children}
     </section>
