@@ -598,13 +598,13 @@ function DhikrCard({
       }`}
       style={{ animationDelay: `${delay}ms` }}
     >
-      <div className="flex items-center justify-between gap-2 px-4 pt-4">
+      <div className="flex items-center justify-between gap-2 px-[var(--card-pad)] pt-5">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-black text-gold-strong">
+          <span className="card-badge bg-gold-soft text-gold-strong">
             {item.type === "quran" ? t("adhkar.quran") : t("adhkar.sunnah")}
           </span>
           {isMulti && (
-            <span className="num-ltr rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-black tabular-nums text-muted">
+            <span className="card-badge num-ltr bg-surface-2 tabular-nums text-muted">
               {t("adhkar.multiplier")}{numStr(target)}
             </span>
           )}
@@ -628,11 +628,11 @@ function DhikrCard({
         className={
           item.type === "quran"
             ? "mx-3 mt-3 rounded-2xl border border-gold/40 bg-gold-soft/40 px-4 py-5 text-dhikr-quran"
-            : "px-4 pt-4"
+            : "px-[var(--card-pad)] pt-4"
         }
       >
         {item.title && (
-          <p className="mb-3 text-center text-sm font-black text-gold-strong">
+          <p className="card-title mb-3 text-center">
             {item.title}
           </p>
         )}
@@ -646,7 +646,7 @@ function DhikrCard({
       </div>
 
       {item.note && (
-        <p className="mx-4 mt-3 break-words border-s-2 border-gold/40 ps-3 text-[14px] leading-[1.65] text-ink/70">
+        <p className="card-note mx-[var(--card-pad)] mt-3 break-words border-s-2 border-gold/40 ps-3">
           {item.note}
         </p>
       )}
@@ -655,13 +655,14 @@ function DhikrCard({
           so the explanation of what the recording covers belongs here too, not
           only on the recite screen. */}
 
-      <div className="mt-4 flex items-end justify-between gap-3 border-t border-line px-4 py-3">
+      <div className="card-rule mx-[var(--card-pad)] shrink-0" aria-hidden />
+      <div className="flex items-end justify-between gap-3 px-[var(--card-pad)] pb-4">
         <div className="min-w-0">
-          <p className="break-words text-[13px] font-semibold leading-[1.65] text-ink/60">{item.source}</p>
+          <p className="card-source break-words">{item.source}</p>
           {/* A grade describes a narration, not an ayah: Quranic cards carry no
               authenticity badge at all. */}
           {item.type !== "quran" && (
-            <span className="mt-1.5 inline-block rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-black text-gold-strong">
+            <span className="card-badge mt-1.5 bg-gold-soft text-gold-strong">
               {t(`adhkar.authenticity.${item.authenticity}`)}
             </span>
           )}
