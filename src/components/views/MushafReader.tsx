@@ -2085,8 +2085,17 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
   }, [chrome, hideChrome, showChrome]);
 
   const onDoubleTap = useCallback(() => {
+    /* Amr, 2026-12-27: while نزول is running, one tap pauses it; a double tap
+       picks the same page up again at the same speed. The page and the speed
+       are state, so resuming is only clearing the pause — nothing restarts at
+       the first page and no setting is rewritten. Zoom stays the double tap
+       for a reader with no نزول session running. */
+    if (autoScrollOn && !isQuranMode && !isDone) {
+      setAutoPaused(false);
+      return;
+    }
     toggleZoom();
-  }, [toggleZoom]);
+  }, [autoScrollOn, isQuranMode, isDone, setAutoPaused, toggleZoom]);
 
   const handleTap = useCallback(() => {    const now = Date.now();
     if (now - lastTapTime.current < DOUBLE_TAP_MS) {
