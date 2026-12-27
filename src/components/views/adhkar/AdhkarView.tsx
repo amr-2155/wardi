@@ -16,9 +16,11 @@ import {
   Sunrise,
   Sunset,
   UtensilsCrossed,
+  Vibrate,
+  Volume2,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Card, ScreenHeader, Toggle } from "@/components/ui";
+import { Card, ScreenHeader } from "@/components/ui";
 import { ProgressRing } from "@/components/ProgressRing";
 import { DHIKR_CATEGORIES, DHIKR_ITEMS, getCategoryDhikr } from "@/data/adhkar";
 import type { DhikrCategoryId, DhikrItem } from "@/data/adhkar";
@@ -409,6 +411,7 @@ function AdhkarCategoryList({
     );
   }
 
+  const doneCount = items.filter((item) => countOf(item) >= (item.count ?? 1)).length;
   const visible = items.filter((item) => {
     if (favoritesOnly && !favoriteIds.has(item.id)) return false;
     return matchesAnyArabic([item.text, item.source, item.note], query);
@@ -424,82 +427,98 @@ function AdhkarCategoryList({
                page, which starts its own audio. */
             setReciting(true);
           }}
-          className="mt-5 flex w-full items-center gap-3.5 rounded-3xl border border-gold/40 bg-gradient-to-l from-gold-soft to-surface p-4 text-start shadow-sm transition hover:border-gold/70 hover:shadow-md active:scale-[0.99] animate-fade-up focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="mt-5 w-full rounded-3xl border border-gold/40 bg-gradient-to-l from-gold-soft to-surface p-3.5 text-start shadow-sm transition hover:border-gold/70 hover:shadow-md active:scale-[0.99] animate-fade-up focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           style={{ animationDelay: "40ms" }}
         >
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gold text-primary-deep shadow-[0_6px_16px_-8px_var(--gold)]">
-            <Sunrise size={22} />
-          </span>
-          <span className="flex-1">
-            <span className="block text-[15px] font-black leading-tight text-ink">
+          <span className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold text-primary-deep">
+              <Sunrise size={19} />
+            </span>
+            <span className="flex-1 text-[15px] font-black leading-tight text-ink">
               {t("adhkar.startRecite")}
             </span>
-            <span className="mt-1 block text-xs font-bold text-muted">
-              {t("adhkar.completedCount", {
-                n: numStr(items.filter((item) => countOf(item) >= (item.count ?? 1)).length),
-                total: numStr(items.length),
-              })}
+            {/* The count pair is drawn as an LTR row: Arabic-Indic digits
+                around a spaced slash flip in an RTL paragraph. */}
+            <span dir="ltr" className="inline-flex shrink-0 items-baseline gap-1 text-[13px] font-black tabular-nums text-gold-strong">
+              <span>{new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en").format(doneCount)}</span>
+              <span aria-hidden className="opacity-40">/</span>
+              <span>{new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en").format(items.length)}</span>
+            </span>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold text-primary-deep">
+              <ChevronLeft size={16} className="ltr:rotate-180" />
             </span>
           </span>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold text-primary-deep">
-            <ChevronLeft size={18} className="ltr:rotate-180" />
+          <span className="mt-3 block h-1.5 w-full overflow-hidden rounded-full bg-gold/20">
+            <span
+              className="block h-full rounded-full bg-gold-strong transition-[width] duration-300"
+              style={{ width: `${items.length ? (doneCount / items.length) * 100 : 0}%` }}
+            />
           </span>
         </button>
       )}
-      <div
-        className="mt-5 flex min-h-12 items-center gap-2 rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm animate-fade-up"
-        style={{ animationDelay: "60ms" }}
-      >
-        <Search size={17} className="shrink-0 text-muted" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("adhkar.searchPlaceholder")}
-          className="w-full bg-transparent text-sm font-bold text-ink outline-none placeholder:font-normal placeholder:text-muted"
-          aria-label={t("adhkar.searchPlaceholder")}
-        />
-      </div>
 
-      <div className="mt-3 flex gap-1.5 animate-fade-up" style={{ animationDelay: "100ms" }}>
+      {/* Search and the one filter that earns its place share a row: the
+          previous stack of search + chips + a feedback card pushed the first
+          dhikr card below the fold on every phone. */}
+      <div className="mt-5 flex items-center gap-2 animate-fade-up" style={{ animationDelay: "60ms" }}>
+        <div className="flex min-h-11 flex-1 items-center gap-2 rounded-2xl border border-line bg-surface px-3.5 py-2.5 shadow-sm">
+          <Search size={17} className="shrink-0 text-muted" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("adhkar.searchPlaceholder")}
+            className="w-full bg-transparent text-sm font-bold text-ink outline-none placeholder:font-normal placeholder:text-muted"
+            aria-label={t("adhkar.searchPlaceholder")}
+          />
+        </div>
         <button
           type="button"
           onClick={() => setFavoritesOnly((v) => !v)}
           aria-pressed={favoritesOnly}
-          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+          aria-label={t("adhkar.favorites")}
+          className={`flex h-11 shrink-0 items-center gap-1.5 rounded-2xl px-3.5 text-xs font-bold transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
             favoritesOnly
               ? "bg-gold text-primary-deep"
-              : "bg-surface-2 text-ink hover:bg-gold-soft hover:text-gold-strong"
+              : "border border-line bg-surface text-ink hover:bg-gold-soft hover:text-gold-strong"
           }`}
         >
-          <Heart size={13} fill={favoritesOnly ? "currentColor" : "none"} />
+          <Heart size={14} fill={favoritesOnly ? "currentColor" : "none"} />
           {t("adhkar.favorites")}
         </button>
-        <span className="rounded-full bg-gold-soft px-3 py-1.5 text-xs font-bold text-gold-strong">
-          {t("adhkar.dailyReset")}
-        </span>
       </div>
 
-      {/* COMPLETION FEEDBACK â€” vibration first, because it is the channel that
-          reaches you when the phone is in a pocket or held to your ear; the
-          chime is optional. Both fire once, on the last repetition. */}
-      <Card className="mt-3 p-4 animate-fade-up" style={{ animationDelay: "120ms" }}>
-        <p className="mb-2 text-[11px] font-bold text-muted">{t("adhkar.feedbackTitle")}</p>
-        <div className="space-y-2">
-          <Toggle
-            checked={feedback.haptic}
-            onChange={(v) => setFeedbackKey("haptic", v)}
-            label={t("adhkar.completeHaptic")}
-            description={t("adhkar.completeHapticDesc")}
-          />
-          <Toggle
-            checked={feedback.sound}
-            onChange={(v) => setFeedbackKey("sound", v)}
-            label={t("adhkar.completeSound")}
-            description={t("adhkar.completeSoundDesc")}
-          />
-        </div>
-      </Card>
+      {/* Completion feedback as two switches, not a card: it is a setting, and
+          its two long descriptions were the tallest block above the content. */}
+      <div className="mt-2.5 flex items-center gap-2 animate-fade-up" style={{ animationDelay: "100ms" }}>
+        <button
+          type="button"
+          onClick={() => setFeedbackKey("haptic", !feedback.haptic)}
+          aria-pressed={feedback.haptic}
+          aria-label={`${t("adhkar.completeHaptic")} — ${t("adhkar.completeHapticDesc")}`}
+          className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-bold transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+            feedback.haptic ? "bg-gold-soft text-gold-strong" : "bg-surface-2 text-muted"
+          }`}
+        >
+          <Vibrate size={14} />
+          {t("adhkar.completeHaptic")}
+          <span aria-hidden className={`ms-0.5 h-1.5 w-1.5 rounded-full ${feedback.haptic ? "bg-gold-strong" : "bg-muted/40"}`} />
+        </button>
+        <button
+          type="button"
+          onClick={() => setFeedbackKey("sound", !feedback.sound)}
+          aria-pressed={feedback.sound}
+          aria-label={`${t("adhkar.completeSound")} — ${t("adhkar.completeSoundDesc")}`}
+          className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-bold transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+            feedback.sound ? "bg-gold-soft text-gold-strong" : "bg-surface-2 text-muted"
+          }`}
+        >
+          <Volume2 size={14} />
+          {t("adhkar.completeSound")}
+          <span aria-hidden className={`ms-0.5 h-1.5 w-1.5 rounded-full ${feedback.sound ? "bg-gold-strong" : "bg-muted/40"}`} />
+        </button>
+        <span className="ms-auto text-[11.5px] font-bold text-muted/80">{t("adhkar.dailyReset")}</span>
+      </div>
 
       <div className="mt-4 flex flex-col gap-3">
         {visible.length === 0 ? (
@@ -627,7 +646,7 @@ function DhikrCard({
       </div>
 
       {item.note && (
-        <p className="mx-4 mt-3 break-words border-s-2 border-gold/40 ps-3 text-[12.5px] leading-[1.7] text-muted">
+        <p className="mx-4 mt-3 break-words border-s-2 border-gold/40 ps-3 text-[15px] leading-[1.65] text-ink/75">
           {item.note}
         </p>
       )}
@@ -638,8 +657,7 @@ function DhikrCard({
 
       <div className="mt-4 flex items-end justify-between gap-3 border-t border-line px-4 py-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold tracking-wide text-muted">{t("adhkar.source")}</p>
-          <p className="mt-1 break-words text-[11.5px] font-semibold leading-5 text-ink/70">{item.source}</p>
+          <p className="break-words text-[14px] font-semibold leading-[1.65] text-ink/65">{item.source}</p>
           {/* A grade describes a narration, not an ayah: Quranic cards carry no
               authenticity badge at all. */}
           {item.type !== "quran" && (
