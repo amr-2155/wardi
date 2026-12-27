@@ -11,10 +11,9 @@ import { TafsirSections } from "@/components/TafsirSections";
 import { ScreenHeader } from "@/components/ui";
 import { DatasetNotice } from "@/components/DatasetNotice";
 import { useLocale, type Locale } from "@/lib/locale";
-import { buildTafsirModel, isTafsirAIEnabled, type TafsirResult } from "@/lib/tafsir";
+import { buildTafsirModel, type TafsirResult } from "@/lib/tafsir";
 import { getDraftTafsir, isTafsirDraftPreviewEnabled } from "@/lib/tafsir/drafts";
 import { usePublishedTafsirSource } from "@/hooks/usePublishedTafsirSource";
-import { useTafsirGeneration } from "@/hooks/useTafsirGeneration";
 import type { QuranData } from "@/hooks/useQuran";
 import { getGlobalId, parseAyahRef, sha256Text } from "@/lib/quran/validate";
 import { ShareVerseSheet } from "@/components/ShareVerseSheet";
@@ -51,11 +50,10 @@ export function AyahView({
   const publishedSource = usePublishedTafsirSource(true, ayahId);
   /* Reviewed rich entry first, then the pinned published edition. */
   const tafsirModel = buildTafsirModel(ayahId, quran.dataset, publishedSource.entries);
-  const generation = useTafsirGeneration(ayahId, quran.dataset, publishedSource.entries);
   /* A curated or published source always beats a generated draft, including a
      draft that started before the async source finished loading. */
   const shownModel =
-    tafsirModel.status === "unavailable" ? (generation.model ?? tafsirModel) : tafsirModel;
+    tafsirModel;
   /* Draft review preview (?tafsirDrafts=1): shows an unreviewed draft through
      the real article renderer so wording can be judged exactly as readers
      would see it. A shipped reviewed entry always wins; drafts never merge
@@ -308,28 +306,6 @@ export function AyahView({
           <div className="rounded-2xl border border-line bg-surface-2 p-4">
             <p className="text-xs font-black text-ink">{t("tadabbur.noTafsirTitle")}</p>
             <p className="mt-1 text-[11px] leading-5 text-muted">{t(tafsirNotice)}</p>
-            {isTafsirAIEnabled() && (
-              <div className="mt-3">
-                <button
-                  type="button"
-                  onClick={generation.generate}
-                  disabled={generation.state === "loading"}
-                  className="flex h-10 items-center gap-2 rounded-xl border border-gold/40 bg-gold-soft px-3 text-xs font-black text-gold-strong transition active:scale-[0.98] disabled:opacity-60"
-                >
-                  <Sparkles size={14} />
-                  {t(
-                    generation.state === "loading"
-                      ? "tafsir.generating"
-                      : "tafsir.action.generate"
-                  )}
-                </button>
-                {generation.state === "error" && (
-                  <p className="mt-2 text-[11px] leading-5 text-danger">
-                    {t("tafsir.generatedError")}
-                  </p>
-                )}
-              </div>
-            )}
           </div>
         </section>
       )}
