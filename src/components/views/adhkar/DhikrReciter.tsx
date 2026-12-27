@@ -244,17 +244,41 @@ export function DhikrReciter({
     fitWithin(FIT_FLOOR, FIT_MIN);
   }, []);
   const fitKey = `${item?.id ?? ""}|${stillOwed ? 1 : 0}|${target}|${locale}`;
+  /* The note and the source keep a fixed height in every card, so the card
+     shape never depends on how long the narration is. A note that does not fit
+     is set smaller — 14 → 13 → 12 — and only then allowed a third line. It is
+     never cut with an ellipsis: the words of a hadith are not decoration. */
+  const noteRef = useRef<HTMLParagraphElement | null>(null);
+  const sourceRef = useRef<HTMLParagraphElement | null>(null);
+  const fitSecondary = useCallback(() => {
+    const fit = (el: HTMLParagraphElement | null, sizes: number[], ratio: number, lines: number) => {
+      if (!el) return;
+      for (const s of sizes) {
+        el.style.fontSize = `${s}px`;
+        if (el.scrollHeight <= s * ratio * lines + 0.5) return;
+      }
+    };
+    fit(noteRef.current, [14, 13, 12], 1.6, 2);
+    fit(sourceRef.current, [13, 12, 11], 1.6, 1);
+  }, []);
   useLayoutEffect(() => {
     fitText();
+    fitSecondary();
     const box = fitBodyRef.current;
     if (!box || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(fitText);
+    const ro = new ResizeObserver(() => {
+      fitSecondary();
+      fitText();
+    });
     ro.observe(box);
     if (typeof document !== "undefined" && document.fonts?.ready) {
-      void document.fonts.ready.then(fitText);
+      void document.fonts.ready.then(() => {
+        fitSecondary();
+        fitText();
+      });
     }
     return () => ro.disconnect();
-  }, [fitText, fitKey, finished]);
+  }, [fitText, fitSecondary, fitKey, finished]);
 
   if (finished) {
     return <DoneScreen title={title} onExit={onExit} />;
@@ -387,16 +411,20 @@ export function DhikrReciter({
                 <div className="dhikr-gap mt-5 shrink-0 border-t border-line/70" aria-hidden />
 
                 {item.note && (
-                  <p className="dhikr-gap mt-3 line-clamp-1 break-words text-[14px] font-normal leading-[1.6] text-ink/70">
-                    {item.note}
-                  </p>
+                  <div className="dhikr-gap mt-3" style={{ minHeight: 45 }}>
+                    <p ref={noteRef} className="break-words text-[14px] font-normal leading-[1.6] text-ink/70">
+                      {item.note}
+                    </p>
+                  </div>
                 )}
 
-                <p className="dhikr-gap mt-2 line-clamp-1 break-words text-[13px] font-normal leading-[1.6] text-ink/50">
-                  {locale === "ar"
-                    ? item.source.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)])
-                    : item.source}
-                </p>
+                <div className="dhikr-gap mt-2" style={{ minHeight: 21 }}>
+                  <p ref={sourceRef} className="break-words text-[13px] font-normal leading-[1.6] text-ink/50">
+                    {locale === "ar"
+                      ? item.source.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)])
+                      : item.source}
+                  </p>
+                </div>
               </div>
             </div>
           </Card>
