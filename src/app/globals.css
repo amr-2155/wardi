@@ -2121,3 +2121,15 @@ svg.wardi-icon{
     drop-shadow(0 -1px 0 color-mix(in oklab, var(--gold) 68%, transparent))
     drop-shadow(0 1px 1px rgba(0,0,0,.45));
 }
+
+/* Settings: one surface per section. Inside an open section the felt cards
+   drop their border, fill and shadow, so a section never draws a card inside a
+   card; a hairline divider separates the groups instead. */
+.settings-flat .felt-card{
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
+.settings-flat .felt-card + .felt-card{
+  border-top:1px solid color-mix(in oklab, var(--ink) 10%, transparent);
+}
