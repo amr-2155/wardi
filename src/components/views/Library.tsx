@@ -484,10 +484,10 @@ function VerseCard({
       type="button"
       onClick={onClick}
       className="verse-card animate-fade-up"
-      style={{ animationDelay: `${delay}ms` }}
+      style={{ animationDelay: `${delay}ms`, padding: "var(--card-pad)" }}
     >
       <div className="mb-2 flex items-center justify-between">
-        <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-black ${accentClass}`}>
+        <span className={`card-badge ${accentClass}`}>
           {resolved.chapter.name} · {resolved.verse.number}
         </span>
         {match?.matchedTopic && (
@@ -495,7 +495,7 @@ function VerseCard({
         )}
         {bookmark && <Bookmark size={13} className="text-gold-strong" fill="currentColor" />}
       </div>
-      <VerseText text={resolved.verse.text} className="text-base leading-[2.1]" />
+      <VerseText text={resolved.verse.text} className="text-base leading-[1.75]" />
     </button>
   );
 }
