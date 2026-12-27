@@ -1,9 +1,7 @@
 "use client";
 
-import { Bell, BookOpen, CalendarRange, Check, ChevronDown, Clock3, Database, Download, Music, Palette, Share2, Trash2, TrendingUp, Upload, Volume2 } from "lucide-react";
+import { Bell, BookOpen, CalendarRange, Check, ChevronDown, ChevronLeft, Clock3, Database, Download, Music, Palette, Share2, Trash2, TrendingUp, Upload, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { PrayerSettingsPanel } from "@/components/PrayerSettingsPanel";
-import { RemindersSettingsPanel } from "@/components/RemindersSettingsPanel";
 import { Card, NumberField, SegmentControl } from "@/components/ui";
 import {
   audioCacheStats,
@@ -121,8 +119,12 @@ function listDownloadedSurahs(): { number: number; name: string; sizeMb: string 
 
 export function SettingsView({
   data,
+  onOpenPrayer,
 }: {
   data: WardData;
+  /* Prayer and reminder settings moved to the prayer screen; this tab keeps a
+     single door to them instead of a second copy of every switch. */
+  onOpenPrayer: () => void;
   /* Bumped when the Library's plan row is pressed: the plan lives in this
      screen, so arriving here must land on it instead of at the top. */
 }) {
@@ -572,8 +574,20 @@ export function SettingsView({
         icon={<Bell size={17} strokeWidth={2.4} />}
       >
 <SettingsGroup title={t("settings.secPrayer")} icon={<Clock3 size={15} strokeWidth={2.4} />}>
-      <PrayerSettingsPanel />
-      <RemindersSettingsPanel data={data} />
+        <button
+          type="button"
+          onClick={onOpenPrayer}
+          className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 text-start transition active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-ink">
+            <Clock3 size={17} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="card-title block">{t("settings.openPrayer")}</span>
+            <span className="mt-0.5 block text-[12px] text-muted">{t("settings.openPrayerHint")}</span>
+          </span>
+          <ChevronLeft size={16} className="shrink-0 text-muted ltr:rotate-180" />
+        </button>
       </SettingsGroup>
       </SettingsSection>
 
