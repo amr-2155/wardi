@@ -135,7 +135,7 @@ body{background:var(--bg);min-height:100dvh;color:var(--ink);font-family:var(--f
      they are set noticeably larger than everything around them, with the
      leading the tashkeel needs at this size. */
   font-size:2rem;
-  line-height:2.2;
+  line-height:var(--lh-body,1.65);
   letter-spacing:0;
   word-spacing:.01em;
   text-align:start;
@@ -145,8 +145,65 @@ body{background:var(--bg);min-height:100dvh;color:var(--ink);font-family:var(--f
    with more air between the lines. */
 .text-dhikr-quran{
   font-size:1.625rem;
-  line-height:2.55;
+  line-height:1.72;
   text-align:center;
+}
+
+/* ==========================================================================
+   Card typography — one scale for every card in the app.
+
+   A card has four voices: a title, the body (dhikr or verse), the note that
+   carries the narration, and the source. Their sizes, leading, weights and the
+   gaps between them are tokens, so no card can drift from another, and the
+   body is always the heaviest and the largest thing on the card.
+   ========================================================================== */
+:root{
+  --card-pad:22px;
+  --type-title:15px;
+  --type-note:14px;
+  --type-source:13px;
+  --lh-title:1.45;
+  --lh-note:1.5;
+  --lh-source:1.4;
+  --lh-body:1.65;
+  --gap-title:12px;
+  --gap-block:14px;
+}
+.card-title{
+  font-size:var(--type-title);
+  line-height:var(--lh-title);
+  font-weight:800;
+  letter-spacing:-0.01em;
+  color:color-mix(in oklab, var(--ink) 88%, transparent);
+  text-wrap:balance;
+}
+.card-note{
+  font-size:var(--type-note);
+  line-height:var(--lh-note);
+  font-weight:400;
+  color:color-mix(in oklab, var(--ink) 68%, transparent);
+  text-wrap:pretty;
+}
+.card-source{
+  font-size:var(--type-source);
+  line-height:var(--lh-source);
+  font-weight:500;
+  color:color-mix(in oklab, var(--ink) 50%, transparent);
+}
+.card-badge{
+  display:inline-flex;
+  align-items:center;
+  height:22px;
+  padding:0 10px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:0;
+}
+.card-rule{
+  height:1px;
+  background:color-mix(in oklab, var(--gold) 45%, transparent);
+  margin-block:var(--gap-block);
 }
 
 /* A fraction like "0 / 56" is a run of Latin digits inside an RTL paragraph.
