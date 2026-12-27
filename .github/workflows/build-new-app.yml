@@ -102,7 +102,7 @@ jobs:
             "$BT/aapt2" dump badging "$APK" | head -3 | tee /tmp/badging.txt
           fi
           grep -q "package: name='com.wardi.new'" /tmp/badging.txt
-          grep -q "versionCode='22'" /tmp/badging.txt
+          grep -q "versionCode='31'" /tmp/badging.txt
           grep -q "versionName='1.0.30'" /tmp/badging.txt
 
       - name: Rename the APK
