@@ -182,6 +182,19 @@ export function ProgressView({ data }: { data: WardData }) {
 
       {/* KHATMA MAP - one cell per page, coloured from real history. Cells
           are decorative; the summary line carries the same fact as text. */}
+      {covered.size === 0 ? (
+        <section className="mt-3 rounded-[26px] border border-line bg-surface px-4 py-3 shadow-sm">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[11px] font-black text-muted">{t("khatma.mapTitle")}</p>
+            <p className="text-[10px] font-bold text-muted">
+              {t("khatma.mapSummary", { done: 0, total })}
+            </p>
+          </div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+            <div className="h-full rounded-full bg-gold" style={{ width: "0%" }} />
+          </div>
+        </section>
+      ) : (
       <section className="mt-3 rounded-[26px] border border-line bg-surface p-4 shadow-sm">
         <div className="mb-1 flex items-center justify-between px-1">
           <p className="text-[11px] font-black text-muted">{t("khatma.mapTitle")}</p>
@@ -219,6 +232,7 @@ export function ProgressView({ data }: { data: WardData }) {
           </span>
         </div>
       </section>
+      )}
 
       <button
         type="button"
@@ -237,6 +251,12 @@ export function ProgressView({ data }: { data: WardData }) {
         <SummaryCard label={t("history.totalPages")} value={`${data.totalRead}`} unit={t("week.pages")} />
       </div>
 
+      {weekPages === 0 && data.totalRead === 0 && data.streak === 0 ? (
+        <Card className="mt-3 px-4 py-5 text-center">
+          <p className="text-[11px] font-bold text-muted">{t("progress.weekEmpty")}</p>
+        </Card>
+      ) : (
+        <>
       <Card className="mt-3 flex flex-wrap items-center justify-between gap-3 p-4">
         <Stat icon={<Flame size={16} />} value={data.streak} label={t("stats.currentStreak")} />
         <Stat icon={<Trophy size={16} />} value={data.bestStreak} label={t("stats.bestStreak")} />
@@ -268,6 +288,8 @@ export function ProgressView({ data }: { data: WardData }) {
           ))}
         </div>
       </Card>
+      </>
+      )}
 
       <button
         type="button"
