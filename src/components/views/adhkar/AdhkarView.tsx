@@ -645,20 +645,27 @@ function DhikrCard({
         )}
       </div>
 
+      {/* The divider between the words and the narration is a hairline across
+          the card, with equal air above and below it. It used to be a vertical
+          gold bar pinned to the side of the note, which read as part of the
+          sentence rather than as a divider. */}
       {item.note && (
-        <p className="card-note mx-[var(--card-pad)] mt-3 break-words border-s-2 border-gold/40 ps-3">
-          {item.note}
-        </p>
+        <>
+          <div className="card-rule mx-[var(--card-pad)]" aria-hidden />
+          <p className="card-note mx-[var(--card-pad)] break-words">
+            {item.note}
+          </p>
+        </>
       )}
 
       {/* Only the excerpt cards carry this. The play button sits on this card,
           so the explanation of what the recording covers belongs here too, not
           only on the recite screen. */}
 
-      <div className="card-rule mx-[var(--card-pad)] shrink-0" aria-hidden />
-      <div className="flex items-end justify-between gap-3 px-[var(--card-pad)] pb-4">
+      <div className="mt-4 flex items-end justify-between gap-3 border-t border-line px-[var(--card-pad)] py-3">
         <div className="min-w-0">
-          <p className="card-source break-words">{item.source}</p>
+          <p className="text-[11.5px] font-bold tracking-wide text-muted">{t("adhkar.source")}</p>
+          <p className="card-source mt-1 break-words">{item.source}</p>
           {/* A grade describes a narration, not an ayah: Quranic cards carry no
               authenticity badge at all. */}
           {item.type !== "quran" && (
