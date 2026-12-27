@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { DHIKR_ITEMS } from "@/data/adhkar";
-import { loadAdhkarCounts, loadNiyyahItems } from "@/lib/adhkarStore";
+import { loadAdhkarCounts } from "@/lib/adhkarStore";
 import { todayKey } from "@/lib/dates";
 
 export type EssentialsSummary = {
@@ -11,7 +11,6 @@ export type EssentialsSummary = {
   adhkarTotal: number;
   adhkarComplete: boolean;
   /** How many intentions the user has written down. */
-  niyyahCount: number;
   loaded: boolean;
 };
 
@@ -27,7 +26,6 @@ export function useDailyEssentials(): EssentialsSummary {
     adhkarDone: 0,
     adhkarTotal: DHIKR_ITEMS.length,
     adhkarComplete: false,
-    niyyahCount: 0,
     loaded: false,
   });
 
@@ -47,7 +45,6 @@ export function useDailyEssentials(): EssentialsSummary {
       adhkarDone: done,
       adhkarTotal: DHIKR_ITEMS.length,
       adhkarComplete: done === DHIKR_ITEMS.length && DHIKR_ITEMS.length > 0,
-      niyyahCount: loadNiyyahItems().length,
       loaded: true,
     });
   }, []);
