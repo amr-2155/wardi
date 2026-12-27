@@ -841,7 +841,7 @@ export function HomeView({
             <button
               type="button"
               onClick={() => dailyRef && onOpenAyah(dailyRef)}
-              className="mt-2 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-2xl bg-surface-2 text-[11px] font-bold text-ink ring-1 ring-line transition active:scale-95"
+              className="mt-1 flex w-full items-center justify-center gap-1.5 py-1.5 text-[11px] font-bold text-muted transition active:opacity-70"
             >
               <IconRead size={15} />
               {t("tadabbur.fullTafsir")}
