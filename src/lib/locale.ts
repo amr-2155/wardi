@@ -17,6 +17,7 @@ const AR: Record<string, string> = {
   "progress.planTitle": "خطة الورد",
   "progress.planSub": "{{n}} صفحة في اليوم · الختمة {{k}}",
   "progress.weekSection": "أسبوعك",
+  "progress.weekEmpty": "لسه مفيش قراءة مسجّلة — أول ما تقرأ وردك هتلاقي أرقام الأسبوع هنا.",
   "nav.settings": "الإعدادات",
 
   "home.welcome": "أهلًا بك",
@@ -929,6 +930,7 @@ const EN: Record<string, string> = {
   "progress.planTitle": "Ward plan",
   "progress.planSub": "{{n}} pages a day · khatma {{k}}",
   "progress.weekSection": "Your week",
+  "progress.weekEmpty": "No reading recorded yet — your week shows up here as soon as you read.",
   "nav.settings": "Settings",
 
   "home.welcome": "Welcome",
