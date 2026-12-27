@@ -1,6 +1,5 @@
 import type { QuranDataset } from "@/lib/quran/types";
-import { generateTafsir, selectTafsir } from "./core";
-import { createRemoteProvider } from "./provider";
+import { selectTafsir } from "./core";
 import { REVIEWED_TAFSIR } from "./sources";
 import type { RichTafsirEntry, TafsirResult } from "./types";
 
@@ -42,26 +41,6 @@ export function buildTafsirModel(
     dataset,
     curated: REVIEWED_TAFSIR,
     published,
-    aiEnabled: Boolean(createRemoteProvider()),
+    aiEnabled: false,
   });
-}
-
-/** Async path used by an explicit "generate" action when a proxy is configured. */
-export function generateTafsirLive(
-  ref: string,
-  dataset: QuranDataset | null,
-  published: RichTafsirEntry[] = []
-): Promise<TafsirResult> {
-  return generateTafsir({
-    ref,
-    dataset,
-    curated: REVIEWED_TAFSIR,
-    published,
-    provider: createRemoteProvider(),
-  });
-}
-
-/** Whether this build has a trusted proxy, so the UI can offer generation. */
-export function isTafsirAIEnabled(): boolean {
-  return Boolean(createRemoteProvider());
 }
