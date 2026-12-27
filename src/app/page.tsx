@@ -47,7 +47,18 @@ export default function Page() {
   const [view, setView] = useState<FullViewId | null>(null);
   /* Remembers whether the Mushaf was opened for the full mushaf or just
      today's ward, so the reader boots in the matching mode. */
-  const [mushafMode, setMushafMode] = useState<ReaderMode>("ward");
+  /* Dev-only switch: ?mode=ward|quran forces the mode the reader opens in, so
+     the ward-mode screens can be captured in the static preview. It is never
+     written to storage and does nothing without the query string. */
+  const devMushafMode = (() => {
+    try {
+      const m = new URLSearchParams(window.location.search).get("mode");
+      return m === "ward" || m === "quran" ? (m as ReaderMode) : null;
+    } catch {
+      return null;
+    }
+  })();
+  const [mushafMode, setMushafMode] = useState<ReaderMode>(devMushafMode ?? "ward");
   /* Where the memorisation plan sent him: the reader opens on that printed page
      with that ayah lit, then the target is cleared so a later open from Home
      behaves normally. */
@@ -181,7 +192,7 @@ export default function Page() {
           );
         }
         if (view === "prayer") {
-          return <PrayerView onBack={() => setView(null)} />;
+          return <PrayerView onBack={() => setView(null)} data={data} />;
         }
         if (view === "adhkar") {
           return <AdhkarView onBack={() => setView(null)} />;
@@ -225,7 +236,8 @@ export default function Page() {
                   }
                   if (v === "mushaf") {
                     setMushafTarget(null);
-                    if (mode) setMushafMode(mode);
+                    const wanted = devMushafMode ?? mode;
+                    if (wanted) setMushafMode(wanted);
                   }
                   setView(v);
                 }}
@@ -271,7 +283,7 @@ export default function Page() {
               />
             )}
             {tab === "settings" && (
-              <SettingsView data={data} />
+              <SettingsView data={data} onOpenPrayer={() => setView("prayer")} />
             )}
             </div>
             {/* Fixed chrome: outside the animated wrapper so it pins to the
