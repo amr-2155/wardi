@@ -237,11 +237,11 @@ export function SettingsView({
       >
 <SettingsGroup title={t("settings.audioCache.section")} icon={<Download size={15} strokeWidth={2.4} />}>
         <Card className="p-4">
-          <div className="flex items-center gap-2 text-sm font-bold">
+          <div className="card-title flex items-center gap-2">
             <Music size={16} className="text-gold-strong" />
             {t("settings.audioCache.title")}
           </div>
-          <p className="mt-1 text-[11px] leading-5 text-muted">
+          <p className="mt-1 text-[12.5px] leading-[1.6] text-muted">
             {t("settings.audioCache.desc")}
           </p>
           <p className="mt-2 text-xs font-black text-ink">
@@ -323,7 +323,7 @@ export function SettingsView({
 
 <SettingsGroup title={t("settings.secLook")} icon={<Palette size={15} strokeWidth={2.4} />}>
         <Card className="p-4">
-          <div className="mb-3 flex items-center gap-2 text-sm font-bold">
+          <div className="mb-3 card-title flex items-center gap-2">
             <Palette size={16} className="text-gold-strong" />
             {t("settings.appearance")}
           </div>
@@ -551,7 +551,7 @@ export function SettingsView({
 
         {/* DANGER */}
         <Card className="mt-3 border border-danger/20 p-4">
-          <div className="mb-3 flex items-center gap-2 text-sm font-bold text-danger">
+          <div className="mb-3 card-title flex items-center gap-2 text-danger">
             <Trash2 size={16} />
             {t("settings.dangerZone")}
           </div>
