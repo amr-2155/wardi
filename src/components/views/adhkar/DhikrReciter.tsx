@@ -100,7 +100,6 @@ export function DhikrReciter({
      until its last repetition, so the session is a real tasbih counter instead
      of one tap satisfying 100 at once. */
   const stillOwed = remaining > 0;
-  const percent = target > 0 ? Math.min(100, (current / target) * 100) : 0;
 
   /** Move to another page without counting anything. */
   const go = useCallback(
@@ -353,33 +352,23 @@ export function DhikrReciter({
                 {/* The same counter line in every card: how many are done
                     out of the target, and what is left. A ring sitting at zero
                     read as a broken circle, so the progress is a filled bar. */}
-                <div className="dhikr-lead mb-3 flex shrink-0 flex-col items-center">
-                  <div className="flex items-center gap-3 text-[13px] font-bold text-muted">
-                    <span className="tabular-nums">
-                      {fraction(digits.format(current), digits.format(target))}
-                    </span>
-                    <span aria-hidden className="opacity-40">|</span>
-                    <span>
-                      {stillOwed
-                        ? t("adhkar.remaining", { n: digits.format(remaining) }).replace(/\u0651|\u064D/g, "")
-                        : t("adhkar.done")}
-                    </span>
-                  </div>
-                  <div
-                    className="mt-1.5 h-1 w-24 overflow-hidden rounded-full bg-surface-2"
-                    role="progressbar"
-                    aria-valuemin={0}
-                    aria-valuemax={target}
-                    aria-valuenow={current}
-                    aria-label={t("adhkar.remaining", { n: digits.format(remaining) })}
-                  >
-                    <div className="h-full rounded-full bg-gold transition-[width] duration-300" style={{ width: `${percent}%` }} />
-                  </div>
+                {/* One line, not three: the chip above already carries the
+                    count, so this only says how much is left. The extra
+                    fraction and the bar it sat on were a third copy of the
+                    same number and ate the room the words need. */}
+                <div className="dhikr-lead mb-3 flex shrink-0 items-center justify-center">
+                  <span className="text-[14px] font-bold text-muted">
+                    {stillOwed
+                      ? t("adhkar.remaining", { n: digits.format(remaining) }).replace(/\u0651|\u064D/g, "")
+                      : t("adhkar.done")}
+                  </span>
                 </div>
 
-                <p className="dhikr-lead mb-3 min-h-[18px] text-center text-[13px] font-black text-ink">
-                  {item.title ?? ""}
-                </p>
+                {item.title && (
+                  <p className="dhikr-lead mb-3 text-center text-[15px] font-black text-ink">
+                    {item.title}
+                  </p>
+                )}
 
                 {item.type === "quran" ? (
                   <VersesMushaf text={item.text} source={item.source} noAyahMark={item.noAyahMark} />
@@ -398,12 +387,12 @@ export function DhikrReciter({
                 <div className="dhikr-gap mt-5 shrink-0 border-t border-line/70" aria-hidden />
 
                 {item.note && (
-                  <p className="dhikr-gap mt-3 break-words text-[13px] font-normal leading-[1.75] text-ink/75">
+                  <p className="dhikr-gap mt-3 break-words text-[15px] font-normal leading-[1.7] text-ink/75">
                     {item.note}
                   </p>
                 )}
 
-                <p className="dhikr-gap mt-2 break-words text-[12px] font-normal leading-[1.7] text-ink/50">
+                <p className="dhikr-gap mt-2 break-words text-[14px] font-normal leading-[1.65] text-ink/55">
                   {locale === "ar"
                     ? item.source.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)])
                     : item.source}
