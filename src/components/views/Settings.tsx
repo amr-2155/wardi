@@ -695,7 +695,7 @@ function SettingsSection({
           className={"shrink-0 text-muted transition-transform duration-200 " + (open ? "rotate-180" : "")}
         />
       </button>
-      {open && <div className="mt-3 animate-fade-up">{children}</div>}
+      {open && <div className="settings-flat mt-3 animate-fade-up">{children}</div>}
     </section>
   );
 }
