@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, BookOpenCheck, Check, Compass, MapPin, Moon, Navigation2, Sun, Volume2, VolumeX } from "lucide-react";
-import { Card, SectionLabel } from "@/components/ui";
+import { ArrowLeft, BookOpenCheck, Check, MapPin, Moon, Navigation2, Settings2, Sun, Volume2, VolumeX } from "lucide-react";
+import { Card, SectionLabel, Sheet } from "@/components/ui";
+import { PrayerSettingsPanel } from "@/components/PrayerSettingsPanel";
+import { RemindersSettingsPanel } from "@/components/RemindersSettingsPanel";
+import type { WardData } from "@/hooks/useWardData";
 import { PrayerSky } from "@/components/PrayerSky";
 import { AFTER_PRAYERS, loadAfterPrayer, toggleAfterPrayer } from "@/lib/afterPrayer";
 import { todayKey } from "@/lib/dates";
@@ -63,7 +66,11 @@ function LocationState({ status }: { status: LocationStatus }) {
   return <span className="text-danger">{t("prayer.manualLoc")}</span>;
 }
 
-export function PrayerView({ onBack }: { onBack: () => void }) {
+export function PrayerView({ onBack, data }: { onBack: () => void; data: WardData }) {
+  /* Prayer and reminder settings live here and only here: the Settings tab
+     points at this screen instead of carrying a second copy of the same
+     switches. */
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const { t, locale } = useLocale();
   const {
     settings,
@@ -135,9 +142,14 @@ export function PrayerView({ onBack }: { onBack: () => void }) {
               {formatLocaleDate(locale, localDateKey(now))}
             </p>
           </div>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink">
-            <Compass size={18} />
-          </span>
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            aria-label={t("prayer.settings")}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <Settings2 size={18} />
+          </button>
         </div>
       </header>
 
@@ -382,6 +394,14 @@ export function PrayerView({ onBack }: { onBack: () => void }) {
           </Card>
         </section>
       </div>
+      {/* The one place prayer and reminder settings live. Reached from the
+          gear in this screen's header and from the Settings tab's button. */}
+      <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} title={t("prayer.settings")}>
+        <div className="space-y-4 pb-2">
+          <PrayerSettingsPanel />
+          <RemindersSettingsPanel data={data} />
+        </div>
+      </Sheet>
     </>
   );
 }
