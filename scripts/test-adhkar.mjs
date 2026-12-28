@@ -95,6 +95,13 @@ const bare = (t) =>
    fold cannot serve both, so a comparison accepts either reading. */
 const bareAlef = (t) => bare(t.replace(/\u0670/g, "\u0627"));
 
+/* The same passage can spell the superscript alef two ways in one verse
+   (إِلَـٰهَ keeps it short, سُبْحَـٰنَكَ writes it out), so the wording
+   comparison drops the alef family from both sides altogether: what is left is
+   the consonants the dua is recognised by. */
+const bareConsonants = (t) =>
+  bareAlef(t).replace(/[\u0627\u0622\u0671]/g, "");
+
 /**
  * The looser key, which also erases how the salutation was written.
  *
@@ -565,9 +572,12 @@ check("E10: the short repeated adhkar sit back to back for memorisation", () => 
 check("E11: the dua of Yunus reads as one marked verse", () => {
   const item = adhkar.DHIKR_ITEMS.find((i) => i.id === "day-dua-yunus");
   assert.ok(item, "the dua of Yunus must exist");
-  const yunus = bare("لا إله إلا أنت سبحانك إني كنت من الظالمين");
-  assert.ok(bare(item.text).includes(yunus) || bareAlef(item.text).includes(yunus),
-    "the wording must be the Quranic dua");
+  assert.ok(
+    bareConsonants(item.text).includes(
+      bareConsonants("لا إله إلا أنت سبحانك إني كنت من الظالمين")
+    ),
+    "the wording must be the Quranic dua"
+  );
   assert.equal(item.type, "quran", "it is Quran 21:87");
   assert.equal(item.count, 3, "it is repeated three times");
   const numbers = mushafText
