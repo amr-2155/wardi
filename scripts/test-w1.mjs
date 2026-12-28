@@ -380,6 +380,10 @@ const STORAGE_LITERAL =
    into a dumping ground for keys nobody classified. */
 const EXEMPT_KEYS = new Map([
   [
+    "ward:v2:backup:auto",
+    "automatic-backup bookkeeping (last run time, kept file names): losing it only means one extra copy is written on the next launch",
+  ],
+  [
     "ward:sw-purged-v2",
     "one-shot service-worker purge marker: not user data, and re-running the purge is harmless",
   ],
