@@ -469,8 +469,10 @@ check("E2: the Done bar is a full-width primary bar that reacts to a press", () 
     "the fill must grow from the start edge");
   assert.match(RECITER, /current \/ Math\.max\(1, target\)/,
     "the fill must be the count over the target");
-  assert.match(RECITER, /num-ltr absolute end-5[^"]*tabular-nums/,
+  assert.match(RECITER, /absolute start-5 text-\[18px\] font-black text-white/,
     "the count must sit on the far edge");
+  assert.match(RECITER, /fraction\(digits\.format\(current\), digits\.format\(target\)\)/,
+    "the count pair must go through the direction-safe helper");
 });
 
 check("E3: every repetition ticks; the last one gets the distinct resolution", () => {
