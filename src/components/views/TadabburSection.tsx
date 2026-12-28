@@ -29,6 +29,15 @@ const SECTION_DEFS: SectionDef[] = [
   { key: "simple", icon: Lightbulb, labelKey: "tadabbur.section.simple", subKey: "tadabbur.section.simpleSub" },
   { key: "live", icon: Sprout, labelKey: "tadabbur.section.live", subKey: "tadabbur.section.liveSub" },
   { key: "reflect", icon: Sparkles, labelKey: "tadabbur.section.reflect", subKey: "tadabbur.section.reflectSub" },
+
+/* One tint per section: the four chips read as four different things at a
+   glance instead of four copies of the same grey square. */
+const SECTION_TINT: Record<string, string> = {
+  tafsir: "bg-primary-soft text-primary-ink",
+  simple: "bg-gold-soft text-gold-strong",
+  live: "bg-success-soft text-success",
+  reflect: "bg-primary-soft text-primary",
+};
 ];
 
 function getTafsirForRef(ref: string): TafsirEntry | null {
@@ -240,18 +249,24 @@ export function TadabburSection({
               const isOpen = openSections.has(section.key);
               const Icon = section.icon;
               return (
-                <div key={section.key} className="border-b border-line last:border-b-0">
+                <div key={section.key} className="border-b border-line/80 last:border-b-0">
                   <button
                     type="button"
                     onClick={() => toggleSection(section.key)}
-                    className="focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary flex w-full items-center gap-3 px-5 py-3.5 text-right"
+                    className="focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary flex w-full items-center gap-3 px-4 py-3.5 text-right transition active:bg-primary-soft/40"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary-soft">
-                      <Icon size={15} className="text-primary-ink" />
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[14px] shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_6px_14px_-10px_rgba(0,0,0,0.45)] ${SECTION_TINT[section.key]}`}
+                    >
+                      <Icon size={17} strokeWidth={2.1} />
                     </span>
-                    <span className="flex-1">
-                      <span className="text-sm font-black">{t(section.labelKey)}</span>
-                      <span className="me-2 text-xs font-bold text-muted">{t(section.subKey)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-black leading-6 text-ink">
+                        {t(section.labelKey)}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[11px] font-bold leading-5 text-muted">
+                        {t(section.subKey)}
+                      </span>
                     </span>
                     <ChevronDown
                       size={16}
