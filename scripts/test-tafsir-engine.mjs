@@ -474,23 +474,24 @@ check("C6: reviewed coverage is deduplicated and full articles win", () => {
   assert.equal(unique.size, richEntries.length + summary.SUMMARY_TAFSIR.length - overlap.length);
 });
 
-check("C6: the optional generator is reachable from both ayah screens", () => {
+check("C6: the generation path stays closed — the reviewed source is the only one", () => {
+  /* 2026-12-26: the live generator was closed and its hook deleted
+     ("generation path closed"). What is pinned now is that it cannot come back
+     quietly: no hook file, no generation call in either ayah screen, and the
+     index exports the reviewed source alone. */
+  assert.ok(!existsSync(join(ROOT, "src/hooks/useTafsirGeneration.ts")),
+    "the generation hook was deleted on purpose");
   const index = readSrc("src/lib/tafsir/index.ts");
-  assert.match(index, /export function isTafsirAIEnabled/);
-  assert.match(index, /provider: createRemoteProvider\(\)/);
   assert.match(index, /curated: REVIEWED_TAFSIR/);
-  const hook = readSrc("src/hooks/useTafsirGeneration.ts");
-  assert.match(hook, /generateTafsirLive\(ref, dataset, published\)/);
-  assert.match(hook, /if \(!ref\) return/);
+  assert.ok(!/isTafsirAIEnabled|createRemoteProvider|generateTafsirLive/.test(index),
+    "the index must not export a live generation path");
   for (const file of [
     "src/components/views/Ayah.tsx",
     "src/components/views/AyahActionsSheet.tsx",
   ]) {
     const src = readSrc(file);
-    assert.match(src, /useTafsirGeneration\(/, file);
-    assert.match(src, /isTafsirAIEnabled\(\)/, file);
-    assert.match(src, /generation\.generate/, file);
-    assert.match(src, /generation\.state === "loading"/, file);
+    assert.ok(!/useTafsirGeneration|generation\.generate/.test(src),
+      `${file} still generates tafsir on the device`);
   }
   assert.match(readSrc("src/components/TafsirPanel.tsx"), /entry\.practice/);
 });
@@ -658,10 +659,6 @@ check("C7: reviewed text wins; published text wins over generation", async () =>
 });
 
 check("C7: both ayah screens load the source and prefer it over stale drafts", () => {
-  const hook = readSrc("src/hooks/useTafsirGeneration.ts");
-  assert.match(hook, /generateTafsirLive\(ref, dataset, published\)/);
-  assert.match(hook, /record\.published === published/);
-  assert.match(hook, /prev\.id === id/, "an older request must not overwrite a newer result");
   const sourceHook = readSrc("src/hooks/usePublishedTafsirSource.ts");
   assert.match(sourceHook, /useEffect\(/);
   assert.match(sourceHook, /enabled = true/, "the load must be gated before an ayah tap");
@@ -673,12 +670,6 @@ check("C7: both ayah screens load the source and prefer it over stale drafts", (
   assert.match(ayah, /usePublishedTafsirSource\(true, ayahId\)/, "Ayah.tsx");
   assert.match(ayah, /publishedSource\.entries/, "Ayah.tsx");
   assert.match(ayah, /publishedSource\.state === "loading"/, "Ayah.tsx");
-  assert.match(
-    ayah,
-    /tafsirModel\.status === "unavailable" \? \(generation\.model \?\? tafsirModel\)/,
-    "Ayah.tsx"
-  );
-
   const sheet = readSrc("src/components/views/AyahActionsSheet.tsx");
   assert.match(
     sheet,
@@ -687,11 +678,6 @@ check("C7: both ayah screens load the source and prefer it over stale drafts", (
   );
   assert.match(sheet, /publishedSource\.entries/, "AyahActionsSheet.tsx");
   assert.match(sheet, /publishedSource\.state === "loading"/, "AyahActionsSheet.tsx");
-  assert.match(
-    sheet,
-    /tafsirModel\.status === "unavailable" \? \(generation\.model \?\? tafsirModel\)/,
-    "AyahActionsSheet.tsx"
-  );
 
   const panel = readSrc("src/components/TafsirPanel.tsx");
   assert.match(panel, /entry\.reviewStatus === "published"/);
