@@ -447,19 +447,28 @@ check("E1: the VIBRATE permission is declared, or the pulse is silently dropped"
     "navigator.vibrate does nothing without android.permission.VIBRATE in the WebView");
 });
 
-check("E2: the Done button starts faded and lights on press", () => {
-  /* The lit branch must be conditional. A gold button that is always gold is
-     exactly what the screenshot showed: no feedback, so no confidence the tap
-     registered. */
-  assert.match(RECITER, /pressed\s*\?\s*"border-gold bg-gold text-primary-deep/,
-    "the lit style must be behind the `pressed` flag");
-  assert.match(RECITER, /border-gold\/25 bg-gold-soft\/60 text-gold-strong\/75/,
-    "the resting style must be the faded one");
+check("E2: the Done bar is a full-width primary bar that reacts to a press", () => {
+  /* Amr replaced the faded pill with a bar under the card (28 Dec): full width,
+     the card's own corner radius, the app's primary colour, a gold fill that
+     counts up from the right, and the count on the far edge. The old check
+     pinned the faded resting style, which is exactly what he asked to remove. */
+  assert.match(RECITER, /mt-3 flex h-16 w-full shrink-0 items-center justify-center overflow-hidden rounded-3xl/,
+    "Done must be a full-width bar under the card, at the card's corner radius");
+  assert.match(RECITER, /border-gold\/35 bg-primary/,
+    "the bar must rest in the app's primary colour, not a faded one");
+  assert.match(RECITER, /pressed \? "brightness-110" : ""/,
+    "a press must still brighten the bar");
   assert.match(RECITER, /setPressed\(true\)/, "a press must set the lit state");
   assert.match(RECITER, /window\.setTimeout\([\s\S]{0,120}setPressed\(false\)/,
-    "the glow must fall back to faded on its own");
+    "the brighten must fall back on its own");
   assert.match(RECITER, /onPointerDown=\{lightUp\}/,
     "pointer-down must light it before the click resolves");
+  assert.match(RECITER, /absolute inset-y-0 start-0 transition-\[width\]/,
+    "the fill must grow from the start edge");
+  assert.match(RECITER, /current \/ Math\.max\(1, target\)/,
+    "the fill must be the count over the target");
+  assert.match(RECITER, /num-ltr absolute end-5[^"]*tabular-nums/,
+    "the count must sit on the far edge");
 });
 
 check("E3: every repetition ticks; the last one gets the distinct resolution", () => {
