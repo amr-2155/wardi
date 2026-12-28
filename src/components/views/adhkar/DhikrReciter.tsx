@@ -422,7 +422,6 @@ export function DhikrReciter({
                   </p>
                 </div>
               </div>
-            </div>
           </Card>
         </div>
       </div>
