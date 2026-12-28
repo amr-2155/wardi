@@ -37,9 +37,11 @@ export function ProgressView({ data }: { data: WardData }) {
   /* Tadabbur sessions live beside the journal rather than in WardData, so this
      reads them on mount the same way the reflection card reads the journal. */
   const [tadabburSessions, setTadabburSessions] = useState(0);
+  /* eslint-disable react-hooks/set-state-in-effect -- hydration-safe one-time load from localStorage */
   useEffect(() => {
     setTadabburSessions(loadTadabburSessions().count);
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   /* Finished khatmas, from the log. */
   const finished = new Map<number, { date: string; pages: number }>();
