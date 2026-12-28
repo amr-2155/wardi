@@ -298,6 +298,7 @@ export function LibraryView({
                         key={ref}
                         resolved={resolved}
                         match={match}
+                        query={deferredQuery}
                         onClick={() => openOnPage(ref)}
                         delay={i * 60}
                       />
@@ -467,6 +468,7 @@ export function LibraryView({
 function VerseCard({
   resolved,
   match,
+  query,
   onClick,
   bookmark = false,
   color = "primary",
@@ -474,6 +476,8 @@ function VerseCard({
 }: {
   resolved: { verse: Verse; chapter: Chapter };
   match: QuranSearchResult | undefined;
+  /** The typed search, marked inside the verse so the match is visible. */
+  query?: string;
   onClick: () => void;
   bookmark?: boolean;
   color?: "primary" | "gold";
@@ -496,7 +500,11 @@ function VerseCard({
         )}
         {bookmark && <Bookmark size={13} className="text-gold-strong" fill="currentColor" />}
       </div>
-      <VerseText text={resolved.verse.text} className="text-base leading-[1.75]" />
+      <VerseText
+        text={resolved.verse.text}
+        className="text-base leading-[1.75]"
+        highlight={query}
+      />
     </button>
   );
 }

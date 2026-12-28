@@ -370,7 +370,7 @@ export function HomeView({
       {bedtime && (
         <section
           aria-label={t("bedtime.title")}
-          className="wardi-glass animate-fade-up mt-3 rounded-[22px] border-gold/30 p-4"
+          className="wardi-glass animate-fade-up mt-3 rounded-[24px] border-gold/25 p-4"
         >
           <div className="flex items-start gap-3">
             <span className="icon-well flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-gold-strong">
@@ -570,7 +570,7 @@ export function HomeView({
             </div>
           </section>
         ) : (
-          <div className="animate-fade-up wardi-glass mt-3 rounded-[20px] border-line-2">
+          <div className="animate-fade-up wardi-glass mt-3 rounded-[24px] border-line-2">
             <button
               type="button"
               onClick={() => setCarryoverReviewOpen((v) => !v)}
@@ -611,7 +611,7 @@ export function HomeView({
         ))}
 
       {/* HERO */}
-      <section className="wardi-hero animate-rise-in relative overflow-hidden rounded-[30px] p-5 text-ink">
+      <section className="wardi-hero animate-rise-in relative overflow-hidden rounded-[24px] p-5 text-ink">
         <div aria-hidden className="wardi-hero-pattern" />
         <div className="pointer-events-none absolute -end-20 -top-24 h-56 w-56 animate-hero-drift rounded-full bg-primary/15 blur-3xl" />
 
@@ -730,7 +730,7 @@ export function HomeView({
 
       {/* RAMADAN BANNER — seasonal, renders only inside Hijri month 9. */}
       {isRamadan(hijriNow) && (
-        <section className="animate-rise-in mt-4 overflow-hidden rounded-[26px] bg-gradient-to-l from-[#0e2b21] to-[#1e5240] p-4 text-ink shadow-md">
+        <section className="animate-rise-in mt-4 overflow-hidden rounded-[24px] bg-gradient-to-l from-[#0e2b21] to-[#1e5240] p-4 text-ink shadow-md">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-white">
               <IconMoonStar size={20} />
@@ -767,7 +767,7 @@ export function HomeView({
             <WardSteps wardDay={wardDay} />
           </div>
 
-          <div className="relative overflow-hidden rounded-[26px] border border-line bg-surface p-5 shadow-[0_26px_54px_-32px_rgba(0,0,0,0.85)]">
+          <div className="relative overflow-hidden rounded-[24px] border border-line bg-surface p-5 shadow-[0_26px_54px_-32px_rgba(0,0,0,0.85)]">
             <div aria-hidden className="wardi-card-pattern" />
             <div className="text-center">
               <div className="mb-3 flex justify-center">
@@ -848,7 +848,7 @@ export function HomeView({
       <button
         type="button"
         onClick={() => onOpen("hifz")}
-        className="wardi-glass mt-3 flex w-full items-center gap-3 rounded-[20px] p-3.5 text-start transition active:scale-[0.98]"
+        className="wardi-glass mt-3 flex w-full items-center gap-3 rounded-[24px] p-3.5 text-start transition active:scale-[0.98]"
       >
         <span className="icon-well flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-gold-strong">
           <IconHifz size={19} />

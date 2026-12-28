@@ -3,6 +3,7 @@
 import { Bookmark, Copy, ExternalLink, Share2, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useLocale } from "@/lib/locale";
+import { highlightSegments } from "@/lib/quran/highlight";
 import type { RelatedAyah, RelationType } from "@/lib/quran/types";
 import { DATASET_META } from "@/lib/quran/store";
 
@@ -39,11 +40,34 @@ export function SurahBadge({ name, count }: { name: string; count?: number }) {
 export function VerseText({
   text,
   className = "text-xl sm:text-2xl leading-[2.3]",
+  highlight,
 }: {
   text: string;
   className?: string;
+  /**
+   * The text the reader typed. When given, the matched run is marked so a
+   * result shows why it matched instead of asking them to scan the verse for
+   * the word they just typed. Marking never changes the text itself: the
+   * segments are the same characters, only wrapped.
+   */
+  highlight?: string;
 }) {
-  return <p className={`font-quran ${className}`}>{text}</p>;
+  if (!highlight || !highlight.trim()) {
+    return <p className={`font-quran ${className}`}>{text}</p>;
+  }
+  return (
+    <p className={`font-quran ${className}`}>
+      {highlightSegments(text, highlight).map((seg, i) =>
+        seg.hit ? (
+          <mark key={i} className="rounded bg-gold/40 text-inherit">
+            {seg.t}
+          </mark>
+        ) : (
+          <span key={i}>{seg.t}</span>
+        )
+      )}
+    </p>
+  );
 }
 
 export function AyahMetaFooter() {
