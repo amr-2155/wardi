@@ -16,6 +16,10 @@
  *    direction needs setting.
  */
 
+import { Capacitor } from "@capacitor/core"
+import { Directory, Filesystem } from "@capacitor/filesystem"
+import { Share } from "@capacitor/share"
+
 export type ShareCardTheme = "light" | "dark";
 
 /** The two shapes the app offers: a 9:16 story and a 1:1 square post. */
@@ -365,6 +369,60 @@ export async function createVerseCardUrl(input: VerseCardInput): Promise<string 
  * Share the card as an image, falling back to `onFallback` (a text share) when
  * the platform has no file share — most notably the in-app WebView.
  */
+/** How long the WebView share may stay silent before we fall back to text. */
+const SHARE_TIMEOUT_MS = 8000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("share timed out")), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+}
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(reader.error || new Error("read failed"));
+    reader.onload = () => {
+      const result = String(reader.result || "");
+      const comma = result.indexOf(",");
+      resolve(comma >= 0 ? result.slice(comma + 1) : result);
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+
+/**
+ * Share the card through the native Android bridge.
+ *
+ * The WebView's own `navigator.share({ files })` reports that it can share a
+ * file and then never settles on Android, which left the sheet stuck on
+ * "generating" forever. Writing the PNG to the cache and handing its URI to the
+ * native share sheet is the path that actually opens the chooser.
+ */
+async function shareCardNatively(file: File, title: string): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return false;
+  try {
+    const data = await blobToBase64(file);
+    const path = file.name || `wardi-${Date.now()}.png`;
+    await Filesystem.writeFile({ path, data, directory: Directory.Cache, recursive: true });
+    const { uri } = await Filesystem.getUri({ path, directory: Directory.Cache });
+    await Share.share({ title, text: title, files: [uri], dialogTitle: title });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function shareVerseCard(
   input: VerseCardInput,
   onFallback: () => Promise<void>
@@ -375,12 +433,13 @@ export async function shareVerseCard(
       await onFallback();
       return;
     }
+    if (await shareCardNatively(file, input.reference)) return;
     const nav = navigator as Navigator & {
       canShare?: (data: ShareData) => boolean;
       share?: (data: ShareData) => Promise<void>;
     };
     if (nav.share && nav.canShare?.({ files: [file] })) {
-      await nav.share({ files: [file], title: input.reference });
+      await withTimeout(nav.share({ files: [file], title: input.reference }), SHARE_TIMEOUT_MS);
       return;
     }
   } catch {
