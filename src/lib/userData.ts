@@ -57,6 +57,10 @@ export const USER_DATA_KEYS: readonly UserDataKey[] = [
   { key: "ward:v2:bookmarks", category: "bookmarks", format: "json" },
   { key: "ward:v2:wardday", category: "wardDay", format: "json" },
   { key: "ward:v2:journal", category: "journal", format: "json" },
+  /* Finished reflection sessions (lib/storage.ts). Saved beside the journal and
+     carried in every backup: the number on the progress screen is his record of
+     work done, not a derived count. */
+  { key: "ward:v2:tadabbur-sessions", category: "journal", format: "json" },
   { key: "ward:v2:quran-progress", category: "quranProgress", format: "json" },
 
   // --- Preferences (accent, onboarding, adhkar feedback) ---
