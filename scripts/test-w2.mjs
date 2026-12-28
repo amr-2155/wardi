@@ -200,7 +200,7 @@ const FROZEN_HASHES = {
      `ward:v2:prayer:method-fix-1`, the one-time flag that stops the
      location-aware calculation-method default from re-running on every load.
      Same category/format discipline as every other key; covered by test-w1. */
-  "src/lib/userData.ts": "bae7e6f92e4de27e", // re-pinned 2026-12-19 (registered the pre-sleep nudge dismissal key as user data: backup + delete-all now cover it)
+  "src/lib/userData.ts": "329119507dd347f9", // re-pinned 2026-12-28 (1.0.33: registered ward:v2:mushaf:custom, the reader's saved paper/ink theme, as user data so backup and delete-all cover it)
   /* Re-pinned 2026-11-17: import validation follows the registry's declared
      format instead of demanding JSON from every key. Corrupt JSON is still
      rejected; only the intentionally-bare string preferences are exempt from
@@ -334,7 +334,7 @@ const FROZEN_HASHES = {
      reads juz + page of 604; the header's ayahs card became a descend button
      that starts the gradual walk, and the walk now moves by real elapsed time
      on five speeds (1 is the slowest; since round 41 level 2 is the default). */
-  "src/components/views/MushafReader.tsx": "2b191f20d70641ea", // re-pinned 2026-12-23 (1.0.16: fixed page band — the reader no longer measures the bars on a chrome toggle, no padding transition, no re-fit timers; the page cannot resize or shake on a tap)
+  "src/components/views/MushafReader.tsx": "6dd211fe557b7503", // re-pinned 2026-12-28 (1.0.33: long-pressing a surah in the index fans its real actions out — open / listen / video — over the list; a plain tap still opens the surah, and the fan lives in its own SurahActionFan component so the reader body is unchanged)
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for

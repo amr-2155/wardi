@@ -63,6 +63,9 @@ export const USER_DATA_KEYS: readonly UserDataKey[] = [
   { key: "ward:v2:accent:v1", category: "settings", format: "json" },
   { key: "ward:v2:onboarding:v1", category: "settings", format: "json" },
   { key: "ward:v2:dhikr-feedback:v1", category: "settings", format: "json" },
+  /* The reader's custom paper/ink theme (lib/quran/readerTheme.ts). A saved
+     preference, so a backup carries it and delete-all clears it. */
+  { key: "ward:v2:mushaf:custom", category: "settings", format: "json" },
 
   // --- Progress + daily state ---
   { key: "ward:v2:freezes:v1", category: "progress", format: "json" },
