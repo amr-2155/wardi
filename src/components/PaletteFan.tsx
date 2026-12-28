@@ -22,10 +22,10 @@ const CHOICES: { id: Choice; nameKey: string; dot: string; edge: string }[] = [
    above a button anchored to the bottom of the screen. */
 const SPREADS = {
   down: [
-    [72, 6],
-    [62, 36],
-    [41, 59],
-    [12, 71],
+    [58, 0],
+    [114, 6],
+    [170, 6],
+    [226, 0],
   ],
   up: [
     [-138, -4],
