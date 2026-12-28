@@ -113,12 +113,12 @@ export function DhikrCardLab({
             {item.title && <p className="card-title mb-2 text-center">{item.title}</p>}
             {body}
             <div className="mt-3">{left}</div>
-            {item.note && (
-              <div className="mt-3 border-t border-line/70 pt-3">
-                <p className="card-note break-words">{item.note}</p>
-              </div>
-            )}
-            <p className="card-source mt-2 break-words">{sourceText}</p>
+          </div>
+          {/* the narration and the reference stay on the page, below the
+              scrolling text, so they are readable without hunting */}
+          <div className="mt-3 shrink-0 border-t border-line/70 pt-3">
+            {item.note && <p className="card-note mb-1 break-words">{item.note}</p>}
+            <p className="card-source break-words">{sourceText}</p>
           </div>
         </div>
 
