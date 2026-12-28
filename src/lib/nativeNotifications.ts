@@ -22,7 +22,7 @@
 
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
-import { PRAYERS_ADHAN, type PrayerId, type PrayerTimes } from "./prayer";
+import { PRAYERS_ADHAN, computePrayerTimes, type PrayerId, type PrayerTimes } from "./prayer";
 import type { PrayerSettings } from "./prayerSettings";
 import { getLocaleFromStorage, t as translate } from "./locale";
 import { minutesBefore } from "./reminderTime";
@@ -201,6 +201,10 @@ async function clearPrayerNotifications(): Promise<void> {
 
 export interface NativeScheduleInput {
   times: PrayerTimes;
+  /** Coordinates for the days after today; without them only today is armed. */
+  coords?: { latitude: number; longitude: number };
+  /** How many days to arm, today included. */
+  days?: number;
   settings: PrayerSettings;
   formatTime: (d: Date) => string;
 }
@@ -227,27 +231,48 @@ export async function schedulePrayerNotifications(
     extra: { kind: NativePrayerEventKind; prayer: PrayerId };
   }> = [];
 
+  /* Arm the days ahead, not just the hours left in this one.
+   *
+   * Scheduling only "today's remaining" meant that a phone left closed
+   * overnight had no alarm for Fajr at all -- nothing was late, nothing was
+   * dropped, it was simply never armed. Seven days is the horizon: long enough
+   * that a reader who opens the app once a week never loses an adhan, short
+   * enough that a moved city or a changed method re-arms quickly. */
+  const horizon = Math.max(1, Math.min(7, input.days ?? 7));
+  const dayList: PrayerTimes[] = [times];
+  if (input.coords) {
+    for (let d = 1; d < horizon; d += 1) {
+      const day = new Date();
+      day.setDate(day.getDate() + d);
+      dayList.push(computePrayerTimes(day, input.coords, settings.method, settings.asr));
+    }
+  }
+
+  dayList.forEach((dayTimes, dayIndex) => {
+  /* Ten ids per day keeps each day inside its own band: the four bases are
+     1000 apart and a week needs 70 slots. */
+  const off = dayIndex * 10;
   PRAYERS_ADHAN.forEach((p, i) => {
-    const t = times[p].getTime();
+    const t = dayTimes[p].getTime();
     const name = prayerName(p);
 
     if (settings.adhanEnabled && t > now) {
       toSchedule.push({
-        id: ID_ADHAN + i,
+        id: ID_ADHAN + off + i,
         title: label("adhan.title", { prayer: name }),
-        body: label("adhan.playingBody", { prayer: name, time: formatTime(times[p]) }),
+        body: label("adhan.playingBody", { prayer: name, time: formatTime(dayTimes[p]) }),
         at: new Date(t),
         extra: { kind: "adhan", prayer: p },
       });
     }
     if (settings.preAdhanReminderEnabled && settings.prePrayerPerPrayer[p]) {
-      const at = minutesBefore(times[p], settings.preAdhanLeadMin).getTime();
+      const at = minutesBefore(dayTimes[p], settings.preAdhanLeadMin).getTime();
       if (at > now) {
         // `reminder.*` is the daily WARD reminder ({{n}}/{{from}}/{{to}}).
         // The pre-adhan reminder has its own {{prayer}} keys; using the ward
         // body here shipped a notification with literal {{n}}/{{from}}/{{to}}.
         toSchedule.push({
-          id: ID_PRE + i,
+          id: ID_PRE + off + i,
           title: label("prayer.reminderTitle"),
           body: label("prayer.reminderBody", { prayer: name }),
           at: new Date(at),
@@ -261,7 +286,7 @@ export async function schedulePrayerNotifications(
         const at = iqama - settings.iqamaReminderLeadMin * 60000;
         if (at > now) {
           toSchedule.push({
-            id: ID_IQAMA_REMINDER + i,
+            id: ID_IQAMA_REMINDER + off + i,
             title: label("iqama.reminderTitle"),
             body: label("iqama.soonBody", { prayer: name }),
             at: new Date(at),
@@ -271,7 +296,7 @@ export async function schedulePrayerNotifications(
       }
       if (settings.adhanEnabled && iqama > now) {
         toSchedule.push({
-          id: ID_IQAMA + i,
+          id: ID_IQAMA + off + i,
           title: label("iqama.title"),
           body: label("iqama.body", { prayer: name }),
           at: new Date(iqama),
@@ -279,6 +304,7 @@ export async function schedulePrayerNotifications(
         });
       }
     }
+  });
   });
 
   if (toSchedule.length === 0) return new Set<string>();

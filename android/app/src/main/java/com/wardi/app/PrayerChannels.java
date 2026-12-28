@@ -48,6 +48,15 @@ final class PrayerChannels {
     channel.setDescription(description);
     channel.enableVibration(true);
     channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+    /* The adhan is a call to prayer, not a message: it has to be heard in
+       do-not-disturb the way the phone's own alarm is. This needs the policy
+       access the app already asks for; without it the system ignores the flag
+       rather than failing, so the catch is belt and braces. */
+    try {
+      channel.setBypassDnd(true);
+    } catch (SecurityException ignored) {
+      // no policy access yet: the adhan still plays, it just respects DND
+    }
     AudioAttributes attrs = new AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ALARM)
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)

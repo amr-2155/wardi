@@ -579,6 +579,8 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
     nativeSigRef.current = sig;
     void schedulePrayerNotifications({
       times: today,
+      coords,
+      days: 7,
       settings,
       formatTime: (d: Date) => formatTime(d, getLocaleFromStorage() === "ar"),
     }).then((events) => {
