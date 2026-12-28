@@ -420,8 +420,12 @@ check("F4: the notice carries no hardcoded Arabic", () => {
 check("G1: no new persistence key", () => {
   const src = read("src/lib/storage.ts");
   const keys = [...src.matchAll(/const (?:V2|LEGACY)_\w+ = "([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(keys.length, 10, `storage key count changed: ${keys.length}`);
+  /* 11 since 1.0.35: `ward:v2:tadabbur-sessions` joins the journal — the count
+     of finished reflections the progress screen shows. Nothing dataset-related
+     was added, which is what this guard is for. */
+  assert.equal(keys.length, 11, `storage key count changed: ${keys.length}`);
   assert.ok(keys.includes("ward:v2:journal"));
+  assert.ok(keys.includes("ward:v2:tadabbur-sessions"));
   assert.ok(!keys.some((k) => /dataset|status|offline/i.test(k)), "no new persistence key");
 });
 
