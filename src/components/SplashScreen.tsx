@@ -94,7 +94,7 @@ export function SplashScreen({ data }: { data: WardData }) {
       </div>
 
       {/* The four themes, reachable from the very first screen. */}
-      <div className="relative mt-8">
+      <div className="relative mt-16">
         <PaletteFanButton data={data} spread="up" tone="onPrimary" onOpenChange={setHeld} />
       </div>
     </div>
