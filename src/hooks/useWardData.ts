@@ -12,6 +12,11 @@ import {
 } from "@/lib/wardReminder";
 import { scheduleLateWardReminder } from "@/lib/wardLateReminder";
 import {
+  lastAutoBackupAt,
+  runAutoBackup,
+  type AutoBackupOutcome,
+} from "@/lib/autoBackup";
+import {
   applyBackup,
   createBackup,
   parseBackup,
@@ -146,6 +151,10 @@ export type WardData = {
   resetApp: () => void;
   applyTheme: (theme: ThemeMode) => void;
   exportJSON: () => string;
+  /** Write an automatic backup now, bypassing the weekly gate. */
+  backupNow: () => Promise<AutoBackupOutcome>;
+  /** When the last automatic backup ran, or null when none has yet. */
+  lastBackupAt: number | null;
   /**
    * Phase 1 of import: parse + validate. Pure, never writes. Returns a plan
    * the UI can show for confirmation, or a typed rejection.
@@ -844,6 +853,8 @@ export function useWardData(): WardData {
     if (!window.confirm("هل تريد بدء ختمة جديدة والبدء من صفحة 1؟")) return;
     if (!window.confirm("سيتم إنهاء الختمة الحالية. هل أنت متأكد؟")) return;
 
+    void runAutoBackup({ settings, history, progress }, { force: true });
+
     // Capture the abandoned khatma in history before the position is lost.
     // Without this, restarting mid-khatma erased the record of everything
     // already read in it. Never clobbers a real entry for today: a day the
@@ -882,6 +893,7 @@ export function useWardData(): WardData {
     if (!window.confirm("سيتم حذف كل بياناتك المحفوظة على هذا الجهاز نهائيًا. لا يمكن التراجع.")) {
       return;
     }
+    void runAutoBackup({ settings, history, progress }, { force: true });
     const leftover = clearAllData();
     setSettings({ ...DEFAULT_SETTINGS });
     setHistory([]);
@@ -907,6 +919,31 @@ export function useWardData(): WardData {
     [settings, history, progress]
   );
 
+  /* Automatic backups. The weekly one runs once per launch -- the gate on how
+     fresh the last copy is lives inside runAutoBackup -- and the destructive
+     paths below force one first, so the copy that gets replaced always exists
+     before it is replaced. */
+  const [lastBackupAt, setLastBackupAt] = useState<number | null>(null);
+  const autoBackupOnce = useRef(false);
+
+  const runBackup = useCallback(
+    async (force: boolean) => {
+      const outcome = await runAutoBackup({ settings, history, progress }, { force });
+      setLastBackupAt(lastAutoBackupAt());
+      return outcome;
+    },
+    [settings, history, progress]
+  );
+
+  useEffect(() => {
+    if (!loaded || autoBackupOnce.current) return;
+    autoBackupOnce.current = true;
+    setLastBackupAt(lastAutoBackupAt());
+    void runBackup(false);
+  }, [loaded, runBackup]);
+
+  const backupNow = useCallback(() => runBackup(true), [runBackup]);
+
   /** Phase 1 — validate only. Performs no writes. */
   const previewImport = useCallback((text: string): ImportResult => parseBackup(text), []);
 
@@ -914,6 +951,7 @@ export function useWardData(): WardData {
   const confirmImport = useCallback((result: ImportResult): boolean => {
     if (!result || result.ok !== true) return false;
     const plan: ImportPlan = result;
+    void runAutoBackup({ settings, history, progress }, { force: true });
     applyBackup(plan);
     setSettings(plan.settings);
     setHistory(plan.history);
@@ -967,6 +1005,8 @@ export function useWardData(): WardData {
     resetApp,
     applyTheme,
     exportJSON,
+    backupNow,
+    lastBackupAt,
     previewImport,
     confirmImport,
     residueAfterReset,

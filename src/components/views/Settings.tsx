@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BookOpen, CalendarRange, Check, ChevronDown, ChevronLeft, Clock3, Database, Download, Music, Palette, Share2, Trash2, TrendingUp, Upload, Volume2 } from "lucide-react";
+import { Archive, Bell, BookOpen, CalendarRange, Check, ChevronDown, ChevronLeft, Clock3, Database, Download, Music, Palette, Share2, Trash2, TrendingUp, Upload, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Card, NumberField, SegmentControl } from "@/components/ui";
 import {
@@ -145,6 +145,10 @@ export function SettingsView({
   /** Result of the last share attempt, so the line under it is never a lie. */
   const [shareStatus, setShareStatus] = useState<"opened" | "failed" | null>(null);
   const [downloads, setDownloads] = useState(listDownloadedSurahs);
+  /** Automatic-backup feedback: the copy happens on its own, so this button
+      exists to take one now rather than to be the only way to get one. */
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [backupDone, setBackupDone] = useState(false);
   const auto = data.settings.autoIncrease;
   const steps = planTimeline(data.settings, 12);
   const currentIndex = currentPlanIndex(data.settings, data.today);
@@ -164,6 +168,21 @@ export function SettingsView({
 
   const handleRemoveDownload = (surah: number) => {
     void removeSurahFromCache(surah).then(refreshAudioState); // all reciters: freeing storage
+  };
+
+  const handleBackupNow = async () => {
+    if (backupBusy) return;
+    setBackupBusy(true);
+    setBackupDone(false);
+    try {
+      const outcome = await data.backupNow();
+      setBackupDone(outcome.ran);
+      if (outcome.ran) {
+        window.setTimeout(() => setBackupDone(false), 3000);
+      }
+    } finally {
+      setBackupBusy(false);
+    }
   };
 
   const handleExport = async () => {
@@ -423,6 +442,35 @@ export function SettingsView({
       </SettingsGroup>
 <SettingsGroup title={t("settings.dataSection")} icon={<Database size={15} strokeWidth={2.4} />}>
         <Card className="space-y-3 p-4">
+          {/* The app writes this copy itself, so the line reports what exists
+              on the device rather than asking the reader to remember a step. */}
+          <div className="rounded-2xl border border-line bg-surface-2 px-3 py-2.5">
+            <p className="text-[11.5px] font-bold text-ink">{t("settings.autoBackupTitle")}</p>
+            <p className="mt-1 text-[10.5px] leading-4 text-muted">
+              {data.lastBackupAt
+                ? t("settings.autoBackupLast", {
+                    when: formatLocaleDate(
+                      locale,
+                      `${new Date(data.lastBackupAt).getFullYear()}-${String(
+                        new Date(data.lastBackupAt).getMonth() + 1
+                      ).padStart(2, "0")}-${String(new Date(data.lastBackupAt).getDate()).padStart(2, "0")}`
+                    ),
+                  })
+                : t("settings.autoBackupNever")}
+            </p>
+            <button
+              type="button"
+              onClick={() => void handleBackupNow()}
+              className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-surface text-[11px] font-bold text-ink transition active:scale-[0.98]"
+            >
+              <Archive size={15} /> {backupBusy ? t("settings.backupWorking") : t("settings.backupNow")}
+            </button>
+            {backupDone && (
+              <p className="mt-2 text-center text-[10.5px] font-bold text-muted">
+                {t("settings.backupDone")}
+              </p>
+            )}
+          </div>
           <button
             type="button"
             onClick={() => void handleExport()}
