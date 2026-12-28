@@ -227,11 +227,29 @@ export function DhikrCardRhythm({
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center justify-center px-[var(--card-pad)] pb-4 pt-3">
-            <button type="button" onClick={onDone}
-              className={`flex items-center justify-center gap-1.5 rounded-3xl bg-gold font-black text-primary-deep shadow-[0_10px_22px_-14px_var(--gold)] transition active:scale-95 ${r.done}`}>
-              <Check size={18} strokeWidth={3} />
-              {isLast && !stillOwed ? t("adhkar.finish") : t("adhkar.done")}
+          {/* The counter IS the button: one full-width target that fills as
+              the repetitions land, with the count inside it. A thumb reaching
+              for a small pill loses the place in the text; a bar across the
+              bottom of the card is found without looking. */}
+          <div className="shrink-0 px-[var(--card-pad)] pb-4 pt-3">
+            <button
+              type="button"
+              onClick={onDone}
+              aria-label={isLast && !stillOwed ? t("adhkar.finish") : t("adhkar.done")}
+              className="relative flex h-[60px] w-full items-center justify-between overflow-hidden rounded-2xl border border-gold/70 bg-gold-soft/70 px-4 transition active:scale-[0.99]"
+            >
+              <span
+                aria-hidden
+                className="absolute inset-y-0 start-0 bg-gold transition-[width] duration-300 ease-out"
+                style={{ width: `${Math.min(100, Math.round((current / Math.max(1, target)) * 100))}%` }}
+              />
+              <span className="relative flex items-center gap-2 text-[17px] font-black text-primary-deep">
+                <Check size={22} strokeWidth={3} />
+                {isLast && !stillOwed ? t("adhkar.finish") : t("adhkar.done")}
+              </span>
+              <span className="relative num-ltr text-[17px] font-black tabular-nums text-primary-deep">
+                {digits.format(current)} / {digits.format(target)}
+              </span>
             </button>
           </div>
         </Card>
