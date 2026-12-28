@@ -53,7 +53,7 @@ export function PaletteFanButton({
   onOpenChange?: (open: boolean) => void;
 }) {
   const [accent, setAccent] = useAccent();
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -107,7 +107,7 @@ export function PaletteFanButton({
       {open && (
         <button
           type="button"
-          aria-label={locale === "ar" ? "إغلاق" : "Close"}
+          aria-label={t("ui.close")}
           onClick={() => setOpen(false)}
           className="fixed inset-0 z-40 cursor-default bg-transparent"
           tabIndex={-1}

@@ -381,6 +381,9 @@ const AR: Record<string, string> = {
   "settings.growthPerPeriod": "كل مدة",
   "settings.khatmaIncrease.amount": "كم صفحة تزيد عند كل ختمة؟",
   "reading.progressOf": "أنجزت {{done}} من {{total}} صفحة",
+  "mushaf.fanOpen": "فتح",
+  "mushaf.fanListen": "استماع",
+  "mushaf.fanVideo": "فيديو",
 
   /* W2: overwrite confirmation shown before a backup replaces live data. */
   "settings.importConfirm.warning": "سيتم استبدال بياناتك الحالية بالكامل بالنسخة المختارة.",
@@ -1295,6 +1298,9 @@ const EN: Record<string, string> = {
   "settings.growthPerPeriod": "Every period",
   "settings.khatmaIncrease.amount": "How many pages to add per khatma?",
   "reading.progressOf": "{{done}} of {{total}} pages done",
+  "mushaf.fanOpen": "Open",
+  "mushaf.fanListen": "Listen",
+  "mushaf.fanVideo": "Video",
 
   /* W2: overwrite confirmation shown before a backup replaces live data. */
   "settings.importConfirm.warning":

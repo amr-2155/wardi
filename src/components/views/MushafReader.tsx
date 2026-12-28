@@ -2148,11 +2148,12 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
   }, [chrome, hideChrome, showChrome]);
 
   const onDoubleTap = useCallback(() => {
-    /* Amr, 2026-12-27: while نزول is running, one tap pauses it; a double tap
+    /* Amr, 2026-12-27: while the hands-free descent is running, one tap
+       pauses it; a double tap
        picks the same page up again at the same speed. The page and the speed
        are state, so resuming is only clearing the pause — nothing restarts at
        the first page and no setting is rewritten. Zoom stays the double tap
-       for a reader with no نزول session running. */
+       for a reader with no descent session running. */
     if (autoScrollOn && !isQuranMode && !isDone) {
       setAutoPaused(false);
       return;
@@ -4911,7 +4912,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                 actions={[
                   {
                     key: "open",
-                    label: locale === "ar" ? "فتح" : "Open",
+                    label: t("mushaf.fanOpen"),
                     icon: <BookOpen size={18} />,
                     dx: -76,
                     dy: -18,
@@ -4923,7 +4924,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                   },
                   {
                     key: "listen",
-                    label: locale === "ar" ? "استماع" : "Listen",
+                    label: t("mushaf.fanListen"),
                     icon: <Headphones size={18} />,
                     dx: 0,
                     dy: -44,
@@ -4938,7 +4939,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                     ? [
                         {
                           key: "video",
-                          label: locale === "ar" ? "فيديو" : "Video",
+                          label: t("mushaf.fanVideo"),
                           icon: <PlayCircle size={18} />,
                           dx: 76,
                           dy: -18,
