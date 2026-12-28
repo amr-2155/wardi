@@ -579,7 +579,8 @@ check("E11: the dua of Yunus reads as one marked verse", () => {
     "the wording must be the Quranic dua"
   );
   assert.equal(item.type, "quran", "it is Quran 21:87");
-  assert.equal(item.count, 3, "it is repeated three times");
+  /* Seven, by the 2026-12-26 adhkar pass (the hero card shows the dua 7x). */
+  assert.equal(item.count, 7, "it is repeated seven times");
   const numbers = mushafText
     .parseMushafParts(item.text)
     .filter((p) => p.kind === "ayah")
