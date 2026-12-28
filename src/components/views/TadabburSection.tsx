@@ -31,6 +31,7 @@ const SECTION_DEFS: SectionDef[] = [
   { key: "simple", icon: Lightbulb, labelKey: "tadabbur.section.simple", subKey: "tadabbur.section.simpleSub" },
   { key: "live", icon: Footprints, labelKey: "tadabbur.section.live", subKey: "tadabbur.section.liveSub" },
   { key: "reflect", icon: MessageCircleQuestion, labelKey: "tadabbur.section.reflect", subKey: "tadabbur.section.reflectSub" },
+];
 
 /* One tint per section: the four chips read as four different things at a
    glance instead of four copies of the same grey square. */
@@ -40,7 +41,6 @@ const SECTION_TINT: Record<string, string> = {
   live: "bg-success-soft text-success",
   reflect: "bg-primary-soft text-primary",
 };
-];
 
 function getTafsirForRef(ref: string): TafsirEntry | null {
   return TAFSIR.find((entry) => entry.ref === ref) ?? null;
