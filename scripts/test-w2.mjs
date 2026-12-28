@@ -461,7 +461,7 @@ const W2_KEY_GROUPS = {
     "settings.reminderStatus.scheduled", "settings.reminderStatus.permissionDenied",
     "settings.reminderStatus.unsupported", "settings.reminderStatus.error",
     "settings.reminderStatus.reapply",
-    "settings.khatmaIncrease.title", "settings.khatmaIncrease.desc", "settings.khatmaIncrease.amount",
+    "settings.khatmaIncrease.amount",
     "settings.importConfirm.warning", "settings.importConfirm.historyEntries",
     "settings.importConfirm.khatmaNumber", "settings.importConfirm.categories",
     "settings.importConfirm.exportedAt", "settings.importConfirm.accept",
