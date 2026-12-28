@@ -4687,57 +4687,6 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               className="mt-4 h-12 w-full rounded-2xl border border-line bg-surface-soft px-4 text-sm font-bold text-ink outline-none transition placeholder:text-muted/70 focus:ring-2 focus:ring-gold/60"
             />
 
-            {surahFan && (
-              <SurahActionFan
-                name={surahFan.name}
-                actions={[
-                  {
-                    key: "open",
-                    label: locale === "ar" ? "فتح" : "Open",
-                    icon: <BookOpen size={18} />,
-                    dx: -76,
-                    dy: -18,
-                    onPick: () => {
-                      setSurahFan(null);
-                      setIndexOpen(false);
-                      goTo(surahFan.start);
-                    },
-                  },
-                  {
-                    key: "listen",
-                    label: locale === "ar" ? "استماع" : "Listen",
-                    icon: <Headphones size={18} />,
-                    dx: 0,
-                    dy: -44,
-                    onPick: () => {
-                      setSurahFan(null);
-                      setIndexOpen(false);
-                      goTo(surahFan.start);
-                      void audio.actions.loadSurah(surahFan.id, 1);
-                    },
-                  },
-                  ...(videoForSurah(surahFan.id)
-                    ? [
-                        {
-                          key: "video",
-                          label: locale === "ar" ? "فيديو" : "Video",
-                          icon: <PlayCircle size={18} />,
-                          dx: 76,
-                          dy: -18,
-                          onPick: () => {
-                            setSurahFan(null);
-                            setIndexOpen(false);
-                            goTo(surahFan.start);
-                            setVideoSheetOpen(true);
-                          },
-                        },
-                      ]
-                    : []),
-                ]}
-                onClose={() => setSurahFan(null)}
-              />
-            )}
-
             <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-1">
               {searchQuery.trim().length === 0 && recentSearches.length > 0 && (
                 <div className="mb-2">
@@ -4953,6 +4902,57 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                 onChange={(e) => setIndexQuery(e.target.value)}
                 placeholder={t("mushaf.indexSearch")}
                 className="mt-3 h-12 w-full rounded-2xl border border-line bg-surface-soft px-4 text-sm font-bold text-ink outline-none transition placeholder:text-muted/70 focus:ring-2 focus:ring-gold/60"
+              />
+            )}
+
+            {surahFan && (
+              <SurahActionFan
+                name={surahFan.name}
+                actions={[
+                  {
+                    key: "open",
+                    label: locale === "ar" ? "فتح" : "Open",
+                    icon: <BookOpen size={18} />,
+                    dx: -76,
+                    dy: -18,
+                    onPick: () => {
+                      setSurahFan(null);
+                      setIndexOpen(false);
+                      goTo(surahFan.start);
+                    },
+                  },
+                  {
+                    key: "listen",
+                    label: locale === "ar" ? "استماع" : "Listen",
+                    icon: <Headphones size={18} />,
+                    dx: 0,
+                    dy: -44,
+                    onPick: () => {
+                      setSurahFan(null);
+                      setIndexOpen(false);
+                      goTo(surahFan.start);
+                      void audio.actions.loadSurah(surahFan.id, 1);
+                    },
+                  },
+                  ...(videoForSurah(surahFan.id)
+                    ? [
+                        {
+                          key: "video",
+                          label: locale === "ar" ? "فيديو" : "Video",
+                          icon: <PlayCircle size={18} />,
+                          dx: 76,
+                          dy: -18,
+                          onPick: () => {
+                            setSurahFan(null);
+                            setIndexOpen(false);
+                            goTo(surahFan.start);
+                            setVideoSheetOpen(true);
+                          },
+                        },
+                      ]
+                    : []),
+                ]}
+                onClose={() => setSurahFan(null)}
               />
             )}
 

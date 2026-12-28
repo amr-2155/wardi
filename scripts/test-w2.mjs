@@ -335,7 +335,7 @@ const FROZEN_HASHES = {
      reads juz + page of 604; the header's ayahs card became a descend button
      that starts the gradual walk, and the walk now moves by real elapsed time
      on five speeds (1 is the slowest; since round 41 level 2 is the default). */
-  "src/components/views/MushafReader.tsx": "6dd211fe557b7503", // re-pinned 2026-12-28 (1.0.33: long-pressing a surah in the index fans its real actions out — open / listen / video — over the list; a plain tap still opens the surah, and the fan lives in its own SurahActionFan component so the reader body is unchanged)
+  "src/components/views/MushafReader.tsx": "2353875c3d49793b", // re-pinned 2026-12-28 (1.0.33: long-pressing a surah in the index fans its real actions out — open / listen / video — over the list; a plain tap still opens the surah, and the fan lives in its own SurahActionFan component so the reader body is unchanged)
    /* Re-pinned 2026-11-18 (missing-change audit): a manual swipe or page flip
       no longer silently resumes auto-scroll — only the explicit Resume control
       does; a wheel/trackpad interaction pauses the same way; and completion for
