@@ -243,9 +243,18 @@ export function DhikrCardRhythm({
                 className="absolute inset-y-0 start-0 bg-gold transition-[width] duration-300 ease-out"
                 style={{ width: `${Math.min(100, Math.round((current / Math.max(1, target)) * 100))}%` }}
               />
-              <span className="relative flex items-center gap-2 text-[17px] font-black text-primary-deep">
-                <Check size={22} strokeWidth={3} />
-                {isLast && !stillOwed ? t("adhkar.finish") : t("adhkar.done")}
+              <span className="relative flex items-center gap-2.5">
+                <Check size={22} strokeWidth={3} className="text-primary-deep" />
+                <span className="flex flex-col items-start leading-tight">
+                  <span className="text-[17px] font-black text-primary-deep">
+                    {isLast && !stillOwed ? t("adhkar.finish") : t("adhkar.done")}
+                  </span>
+                  {/* Says what the bar does, so nobody has to guess that the
+                      whole width is the counter. */}
+                  <span className="text-[11px] font-bold text-primary-deep/70">
+                    {t("adhkar.tapCounts")}
+                  </span>
+                </span>
               </span>
               <span className="relative num-ltr text-[17px] font-black tabular-nums text-primary-deep">
                 {digits.format(current)} / {digits.format(target)}
