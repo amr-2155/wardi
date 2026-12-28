@@ -294,3 +294,18 @@ export function wardEndPage(startPage: number, pages: number, totalPages: number
 export function khatmaTargetDate(today: string, days: number): string {
   return addDays(today, Math.max(1, Math.floor(days)) - 1);
 }
+
+/**
+ * Rough minutes for a ward of `pages`, at an unhurried mushaf pace.
+ *
+ * Pages answer "how much", which is what the plan is built on; a reader
+ * deciding whether to start now asks a different question, and minutes answer
+ * that one. Two and a half minutes a page is the pace of reading a printed
+ * madani page with tartil, without stopping for tafsir.
+ */
+export const MINUTES_PER_PAGE = 2.5;
+
+export function estimateMinutes(pages: number): number {
+  if (!Number.isFinite(pages) || pages <= 0) return 0;
+  return Math.max(1, Math.round(pages * MINUTES_PER_PAGE));
+}

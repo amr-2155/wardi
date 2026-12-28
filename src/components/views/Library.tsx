@@ -12,6 +12,9 @@ import type { FullViewId } from "@/lib/types";
 import type { ReaderMode } from "@/components/SegmentedControl";
 import type { QuranData } from "@/hooks/useQuran";
 import type { Chapter, Verse, QuranSearchResult } from "@/lib/quran/types";
+
+/** The last few text searches, so a word is never typed twice. */
+const LIBRARY_RECENT_KEY = "ward:v2:library:recent-searches";
 import { fromArabicIndic, pageInfo } from "@/lib/quran/mushaf";
 import { refFromGlobalId } from "@/lib/quran/progress";
 import { getGlobalId } from "@/lib/quran/validate";
@@ -90,6 +93,18 @@ export function LibraryView({
       return null;
     }
   });
+  const [recentSearches, setRecentSearches] = useState<string[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(LIBRARY_RECENT_KEY);
+      const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter((x): x is string => typeof x === "string").slice(0, 6)
+        : [];
+    } catch {
+      return [];
+    }
+  });
+  const [savedOpen, setSavedOpen] = useState(false);
   const sectionsRef = useRef<HTMLDivElement>(null);
   const essentials = useDailyEssentials();
 
@@ -120,6 +135,21 @@ export function LibraryView({
       return;
     }
     onOpenAyahPage(page, ref);
+  };
+
+  /** Keep the term the reader actually searched, newest first. */
+  const rememberSearch = (term: string) => {
+    const q = term.trim();
+    if (q.length < 2) return;
+    setRecentSearches((prev) => {
+      const next = [q, ...prev.filter((x) => x !== q)].slice(0, 6);
+      try {
+        window.localStorage.setItem(LIBRARY_RECENT_KEY, JSON.stringify(next));
+      } catch {
+        // storage best-effort
+      }
+      return next;
+    });
   };
 
   const dailyAyah = quran.getAyah(quran.daily?.ref ?? "");
@@ -246,6 +276,45 @@ export function LibraryView({
               />
             </div>
 
+            {/* Recent searches: one tap back to a word already searched. */}
+            {query.trim().length === 0 && recentSearches.length > 0 && (
+              <div className="mt-3">
+                <p className="mb-1.5 text-[10.5px] font-bold text-muted">
+                  {t("library.recentSearches")}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {recentSearches.map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => setQuery(term)}
+                      className="rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-bold text-ink transition active:scale-95"
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Saved ayahs. The bookmark button on an ayah saved it, but there
+                was no screen that read the saves back. */}
+            {quran.bookmarks.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSavedOpen(true)}
+                className="mt-3 flex w-full items-center justify-between rounded-2xl border border-line bg-surface-2 px-3.5 py-2.5 text-start transition active:scale-[0.99]"
+              >
+                <span className="flex items-center gap-2 text-[11.5px] font-bold text-ink">
+                  <Bookmark size={14} className="text-gold-strong" fill="currentColor" />
+                  {t("library.savedTitle")}
+                </span>
+                <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-black text-gold-strong">
+                  {quran.bookmarks.length}
+                </span>
+              </button>
+            )}
+
             {/* TOPICS */}
             <div className="mt-4">
               <p className="mb-2 text-[11px] font-bold text-muted">{t("library.browseTopics")}</p>
@@ -299,7 +368,10 @@ export function LibraryView({
                         resolved={resolved}
                         match={match}
                         query={deferredQuery}
-                        onClick={() => openOnPage(ref)}
+                        onClick={() => {
+                          rememberSearch(deferredQuery);
+                          openOnPage(ref);
+                        }}
                         delay={i * 60}
                       />
                     );
@@ -433,6 +505,31 @@ export function LibraryView({
             })}
           </div>
         )}
+      </Sheet>
+
+      <Sheet open={savedOpen} onClose={() => setSavedOpen(false)} title={t("library.savedTitle")}>
+        <div className="-mx-5 flex max-h-[72dvh] flex-col gap-2.5 overflow-y-auto px-5 pb-2">
+          {quran.bookmarks.length === 0 ? (
+            <p className="py-6 text-center text-[11px] text-muted">{t("library.savedEmpty")}</p>
+          ) : (
+            quran.bookmarks.map((ref, i) => {
+              const resolved = quran.getAyah(ref);
+              if (!resolved) return null;
+              return (
+                <VerseCard
+                  key={ref}
+                  resolved={resolved}
+                  match={undefined}
+                  onClick={() => {
+                    setSavedOpen(false);
+                    openOnPage(ref);
+                  }}
+                  delay={Math.min(i, 10) * 40}
+                />
+              );
+            })
+          )}
+        </div>
       </Sheet>
 
       <Sheet open={sajdaOpen} onClose={() => setSajdaOpen(false)} title={t("library.sajdaTitle")}>

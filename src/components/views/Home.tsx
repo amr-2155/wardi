@@ -36,6 +36,7 @@ import { isLastTenNights, isRamadan, todayHijri, upcomingOccasions } from "@/lib
 import { dayKey, hifzStreak, loadHifz, todayView, type HifzChapter } from "@/lib/hifz";
 import { bedtimeDue, dismissBedtime } from "@/lib/bedtime";
 import { syncWardWidget } from "@/lib/wardWidgetSync";
+import { estimateMinutes } from "@/lib/ward";
 
 /** The carryover card's saved state, with the local day it belongs to. */
 function readCarryoverCard(): { day: string; open: boolean } | null {
@@ -645,6 +646,10 @@ export function HomeView({
               <span className="text-[38px] font-black leading-none">{numStr(data.remainingPages)}</span>
               <span className="text-[13px] font-bold text-ink/75">{t("home.pagesWord")}</span>
             </div>
+            {/* Pages say how much; minutes say whether it fits right now. */}
+            <p className="mt-1 text-[10.5px] font-bold text-ink/55">
+              {t("home.estimate", { n: numStr(estimateMinutes(data.todayPages)) })}
+            </p>
           </div>
           {/* A ring sitting at zero is a hole, not a progress bar: it appears
               once there is something to show. */}
