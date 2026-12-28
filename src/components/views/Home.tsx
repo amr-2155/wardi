@@ -18,12 +18,12 @@ import {
   IconWardBook,
 } from "@/components/wardi-icons";
 import { useEffect, useMemo, useState } from "react";
+import { PaletteFanButton } from "@/components/PaletteFan";
 import { ProgressRing } from "@/components/ProgressRing";
 import { DatasetNotice } from "@/components/DatasetNotice";
 import { PrayerBar } from "@/components/PrayerBar";
 import { Chip, NumberField, Sheet } from "@/components/ui";
 import { SurahBadge, VerseText } from "@/components/quran";
-import { Palette } from "lucide-react";
 import { formatLocaleDate, useLocale } from "@/lib/locale";
 import { celebrateKhatma, celebrateWard } from "@/lib/haptics";
 import type { CarryoverChoice, FullViewId, WardDay } from "@/lib/types";
@@ -340,18 +340,10 @@ export function HomeView({
         <div className="wardi-canvas-rose" />
       </div>
 
-      {/* Colour shortcut: one source for the palette lives in Settings, so this
-          only opens that screen instead of offering a second place to change
-          it. */}
+      {/* Colour shortcut: the same four themes Settings offers, fanned out in
+          place so the reader never leaves the screen to change one. */}
       <div className="absolute left-10 top-5 z-50">
-        <button
-          type="button"
-          onClick={onOpenSettings}
-          aria-label={t("settings.palette")}
-          className="flex h-10 w-10 items-center justify-center rounded-2xl border border-line bg-surface/90 text-gold-strong shadow-sm backdrop-blur-sm transition active:scale-95"
-        >
-          <Palette size={17} strokeWidth={2.2} />
-        </button>
+        <PaletteFanButton data={data} spread="down" />
       </div>
 
       <div className="relative mx-auto w-full max-w-lg px-5 pb-32">

@@ -126,7 +126,7 @@ export default function Page() {
   if (!data.loaded) {
     return (
       <>
-        <SplashScreen />
+        <SplashScreen data={data} />
         <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-bg text-ink">
           <span className="animate-glow-pulse flex h-20 w-20 items-center justify-center rounded-[26px] bg-gold text-3xl font-black text-primary-deep shadow-lg shadow-gold/25">
             و
@@ -140,7 +140,7 @@ export default function Page() {
 
   return (
     <>
-      <SplashScreen />
+      <SplashScreen data={data} />
       <PrayerProvider>
       <AudioPlayerProvider>
       {(() => {

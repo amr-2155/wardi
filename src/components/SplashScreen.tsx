@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useLocale } from "@/lib/locale";
+import { PaletteFanButton } from "@/components/PaletteFan";
+import type { WardData } from "@/hooks/useWardData";
 
 /* How long the branded opening screen stays on screen. The last ~0.4s is the
    fade-out, so the visible hold is just under three seconds. */
@@ -14,18 +16,27 @@ const FADE_MS = 420;
  * explaining what the app does. It is purely presentational — the app loads
  * behind it and the overlay removes itself, so it can never block navigation.
  */
-export function SplashScreen() {
+export function SplashScreen({ data }: { data: WardData }) {
   const { locale, t } = useLocale();
   const [phase, setPhase] = useState<"shown" | "leaving" | "gone">("shown");
+  /* Opening the palette fan holds the screen: a reader choosing a theme is
+     not done with the opening screen yet. Closing it resumes what is left. */
+  const [held, setHeld] = useState(false);
+  const remaining = useRef(SPLASH_MS);
 
   useEffect(() => {
-    const leave = window.setTimeout(() => setPhase("leaving"), SPLASH_MS - FADE_MS);
-    const gone = window.setTimeout(() => setPhase("gone"), SPLASH_MS);
+    if (held || phase === "gone") return;
+    const startedAt = Date.now();
+    const leave = window.setTimeout(() => setPhase("leaving"), Math.max(0, remaining.current - FADE_MS));
+    const gone = window.setTimeout(() => setPhase("gone"), remaining.current);
     return () => {
       window.clearTimeout(leave);
       window.clearTimeout(gone);
+      remaining.current = Math.max(600, remaining.current - (Date.now() - startedAt));
     };
-  }, []);
+    /* phase is driven by these timers, not by the effect's inputs. */
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [held]);
 
   if (phase === "gone") return null;
 
@@ -80,6 +91,11 @@ export function SplashScreen() {
             transformOrigin: locale === "ar" ? "right" : "left",
           }}
         />
+      </div>
+
+      {/* The four themes, reachable from the very first screen. */}
+      <div className="relative mt-8">
+        <PaletteFanButton data={data} spread="up" tone="onPrimary" onOpenChange={setHeld} />
       </div>
     </div>
   );

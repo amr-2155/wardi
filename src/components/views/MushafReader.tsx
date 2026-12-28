@@ -699,6 +699,16 @@ export function MushafReaderView({
   const [indexOpen, setIndexOpen] = useState(false);
   const [indexTab, setIndexTab] = useState<"surahs" | "juz">("surahs");
   const [indexQuery, setIndexQuery] = useState("");
+  /* Long-pressing a surah fans its real actions out over the index instead of
+     leaving the reader to guess that a tap is the only thing the row does. */
+  const [surahFan, setSurahFan] = useState<{
+    id: number;
+    name: string;
+    start: number;
+    count: number;
+  } | null>(null);
+  const surahPressTimer = useRef<number | null>(null);
+  const surahPressFired = useRef(false);
   const [bookmarksOpen, setBookmarksOpen] = useState(false);
   /* The floating circular tools menu (FAB). It replaces the old bottom
      transport/guide rows: one explicit surface, opened on demand. */
@@ -4597,7 +4607,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
           onClick={() => setSearchOpen(false)}
         >
           <div
-            className="animate-sheet-up flex max-h-[82dvh] w-full max-w-3xl flex-col rounded-t-3xl border-t border-line/70 bg-surface px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5"
+            className="animate-sheet-up relative flex max-h-[82dvh] w-full max-w-3xl flex-col rounded-t-3xl border-t border-line/70 bg-surface px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5"
             onClick={(e) => e.stopPropagation()}
             dir={locale === "ar" ? "rtl" : "ltr"}
           >
@@ -4623,6 +4633,83 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               placeholder={t("mushaf.searchHint")}
               className="mt-4 h-12 w-full rounded-2xl border border-line bg-surface-soft px-4 text-sm font-bold text-ink outline-none transition placeholder:text-muted/70 focus:ring-2 focus:ring-gold/60"
             />
+
+            {surahFan && (
+              <div
+                className="absolute inset-0 z-20 flex items-end justify-center rounded-t-3xl bg-black/30 backdrop-blur-[2px]"
+                onClick={() => setSurahFan(null)}
+              >
+                <div
+                  className="relative mb-6 w-full px-6 text-center"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <p className="mb-8 inline-block rounded-full bg-surface px-3.5 py-1.5 font-quran text-sm font-black text-ink shadow-[0_10px_30px_-14px_rgba(0,0,0,0.5)]">
+                    {surahFan.name}
+                  </p>
+                  <div className="relative mx-auto h-24 w-64">
+                    {[
+                      {
+                        key: "open",
+                        icon: <BookOpen size={18} />,
+                        label: locale === "ar" ? "فتح" : "Open",
+                        dx: -76,
+                        dy: -18,
+                        onPick: () => {
+                          const f = surahFan;
+                          setSurahFan(null);
+                          setIndexOpen(false);
+                          goTo(f.start);
+                        },
+                      },
+                      {
+                        key: "listen",
+                        icon: <Headphones size={18} />,
+                        label: locale === "ar" ? "استماع" : "Listen",
+                        dx: 0,
+                        dy: -44,
+                        onPick: () => {
+                          const f = surahFan;
+                          setSurahFan(null);
+                          setIndexOpen(false);
+                          goTo(f.start);
+                          void audio.actions.loadSurah(f.id, 1);
+                        },
+                      },
+                      {
+                        key: "video",
+                        icon: <PlayCircle size={18} />,
+                        label: locale === "ar" ? "فيديو" : "Video",
+                        dx: 76,
+                        dy: -18,
+                        onPick: () => {
+                          const f = surahFan;
+                          setSurahFan(null);
+                          setIndexOpen(false);
+                          goTo(f.start);
+                          setVideoSheetOpen(true);
+                        },
+                      },
+                    ]
+                      .filter((a) => a.key !== "video" || videoForSurah(surahFan.id))
+                      .map((a) => (
+                        <button
+                          key={a.key}
+                          type="button"
+                          onClick={a.onPick}
+                          aria-label={a.label}
+                          className="absolute left-1/2 top-1/2 flex h-14 w-14 flex-col items-center justify-center gap-0.5 rounded-full border border-gold/45 bg-surface text-gold-strong shadow-[0_16px_34px_-16px_rgba(0,0,0,0.6)] transition active:scale-95"
+                          style={{
+                            transform: `translate(calc(-50% + ${a.dx}px), calc(-50% + ${a.dy}px))`,
+                          }}
+                        >
+                          {a.icon}
+                          <span className="text-[9px] font-black leading-none text-ink">{a.label}</span>
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-1">
               {searchQuery.trim().length === 0 && recentSearches.length > 0 && (
@@ -4854,7 +4941,26 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                       <button
                         key={r.id}
                         type="button"
+                        onPointerDown={() => {
+                          surahPressFired.current = false;
+                          surahPressTimer.current = window.setTimeout(() => {
+                            surahPressFired.current = true;
+                            setSurahFan({ id: r.id, name: r.name, start: r.start, count: r.count });
+                          }, 420);
+                        }}
+                        onPointerUp={() => {
+                          if (surahPressTimer.current) window.clearTimeout(surahPressTimer.current);
+                          surahPressTimer.current = null;
+                        }}
+                        onPointerLeave={() => {
+                          if (surahPressTimer.current) window.clearTimeout(surahPressTimer.current);
+                          surahPressTimer.current = null;
+                        }}
                         onClick={() => {
+                          if (surahPressFired.current) {
+                            surahPressFired.current = false;
+                            return;
+                          }
                           setIndexOpen(false);
                           goTo(r.start);
                         }}
