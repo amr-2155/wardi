@@ -94,7 +94,9 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "day-aman-arrasul",
     category: "morning",
-    times: "both",
+    /* Morning only: the evening list carries the same two verses under its own
+       entry (evening-aman-arrasul), and "both" made the evening show them twice. */
+    times: "morning",
     type: "quran",
     title: "خواتيم سورة البقرة",
     text: BAQARAH_END,
