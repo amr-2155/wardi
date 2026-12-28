@@ -298,13 +298,25 @@ check("E3: completion and the journal write happen in one handler", () => {
   const handler = /const markStepDone = useCallback\(\(\) => \{([\s\S]*?)\n  \}, \[[^\]]*\]\);/.exec(src)?.[1];
   assert.ok(handler, "markStepDone not found");
   assert.ok(/saveTadabburJournal\(next\)/.test(handler), "must persist the journal");
-  assert.ok(/completeTadabbur\(\)/.test(handler), "must advance Quran progress");
+  /* 1.0.35: the completion is `finishSession()`, which records the session and
+     then advances Quran progress — one handler, same order. */
+  assert.ok(/finishSession\(\)/.test(handler), "must advance Quran progress");
   // Order matters: the journal must be written before the completion that
   // re-renders the completed card, so a failure cannot leave progress
   // advanced with nothing recorded.
   assert.ok(
-    handler.indexOf("saveTadabburJournal(next)") < handler.indexOf("completeTadabbur()"),
+    handler.indexOf("saveTadabburJournal(next)") < handler.indexOf("finishSession()"),
     "journal write must precede the progress update"
+  );
+  /* And the session count is written before the progress update, in the one
+     place both paths go through. */
+  const finish = /const finishSession = useCallback\(\(\) => \{([\s\S]*?)\n  \}, \[[^\]]*\]\);/.exec(src)?.[1];
+  assert.ok(finish, "finishSession not found");
+  assert.ok(/recordTadabburSession\(/.test(finish), "the session must be counted");
+  assert.ok(/completeTadabbur\(\)/.test(finish), "the day must be marked complete");
+  assert.ok(
+    finish.indexOf("recordTadabburSession(") < finish.indexOf("completeTadabbur()"),
+    "the count must be saved before the completion re-renders the card"
   );
 });
 
