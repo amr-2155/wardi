@@ -275,10 +275,14 @@ check("T11: the default timeout is finite and not aggressive", () => {
 check("T12: no dependency, storage key, route or scope creep", () => {
   const pkg = JSON.parse(read("package.json"));
   /* `adhan` is declared because src/lib/prayer.ts imports it; it was already in
-     use, only missing from the manifest. The guard still catches new packages. */
+     use, only missing from the manifest. The guard still catches new packages.
+     `@capacitor/filesystem` and `@capacitor/share` are the backup leaving the
+     phone through the share sheet: no web API can write the file or hand it to
+     Android. */
   assert.deepEqual(Object.keys(pkg.dependencies).sort(), [
     "@capacitor/android", "@capacitor/cli", "@capacitor/core",
-    "@capacitor/local-notifications", "adhan", "lucide-react", "next", "react", "react-dom",
+    "@capacitor/filesystem", "@capacitor/local-notifications", "@capacitor/share",
+    "adhan", "lucide-react", "next", "react", "react-dom",
   ]);
   const storage = read("src/lib/storage.ts");
   const keys = [...storage.matchAll(/const (?:V2|LEGACY)_\w+ = "([^"]+)"/g)].map((m) => m[1]);
