@@ -17,7 +17,6 @@ import { loadDhikrFeedback, playCompletionFeedback, playDhikrTapFeedback } from 
 import { useLocale } from "@/lib/locale";
 import { resolveSwipeNav } from "@/lib/swipeNav";
 import { VersesMushaf } from "@/components/views/adhkar/VersesMushaf";
-import { DhikrCardRhythm, type CardRhythm } from "@/components/views/adhkar/DhikrCardRhythm";
 
 /* The smallest type size the card accepts before it starts tightening its
    leading instead of shrinking further, and the absolute floor for a dhikr
@@ -76,13 +75,6 @@ export function DhikrReciter({
     [locale]
   );
 
-  /* Which of the three proposed card compositions to render, if any. Read once
-     from the URL so the screen can be compared without a build flag. */
-  const rhythm = useMemo<CardRhythm | null>(() => {
-    if (typeof window === "undefined") return null;
-    const raw = new URLSearchParams(window.location.search).get("card");
-    return raw === "dense" || raw === "roomy" ? raw : null;
-  }, []);
 
   /* The count pair, drawn as three cells in an LTR flex row. Arabic-Indic
      digits are "Arabic number" characters, so a pair separated by a spaced
@@ -297,34 +289,6 @@ export function DhikrReciter({
      guarded by the caller, but rendering `item.id` on undefined would throw. */
   if (!item) return null;
 
-  /* Design lab: `?card=1|2|3` renders one of the three proposed compositions
-     instead of the current card, so they can be compared on the real screen.
-     Temporary — it goes away once the reader picks one. */
-  if (rhythm) {
-    return (
-      <DhikrCardRhythm
-        rhythm={rhythm}
-        item={item}
-        title={title}
-        index={index}
-        total={items.length}
-        current={current}
-        target={target}
-        remaining={remaining}
-        stillOwed={stillOwed}
-        digits={digits}
-        progress={((index + 1) / items.length) * 100}
-        onDone={() => {
-          lightUp();
-          advance();
-        }}
-        onPrev={() => go(-1)}
-        onNext={() => go(1)}
-        onExit={onExit}
-      />
-    );
-  }
-
   /* Off-by-one: the old expression showed (n-1)/n on the final card and never
      reached 100%, while the counter beside it read n/n. */
   const pct = ((index + 1) / items.length) * 100;
@@ -404,20 +368,16 @@ export function DhikrReciter({
             </div>
             <div className="card-rule mx-[var(--card-pad)] mt-3 shrink-0" aria-hidden />
 
-            {/* The body never scrolls: it is scaled to fit the fixed frame, so
-                the whole dhikr — text, note, source and grade — is on screen
-                at once. Short adhkar are centred, so every page shares the
-                same shape. */}
-            <div ref={fitBodyRef} className="flex min-h-0 flex-1 flex-col justify-center overflow-hidden">
-              <div ref={fitInnerRef} className="flex shrink-0 flex-col justify-center px-[var(--card-pad)] pb-4 pt-3">
-                {/* The same counter line in every card: how many are done
-                    out of the target, and what is left. A ring sitting at zero
-                    read as a broken circle, so the progress is a filled bar. */}
+            {/* The card's height is shared out instead of pooling in one band
+                (Amr, 28 Dec): the lead and the title hold the top, the words
+                take the middle and grow into it, and the narration and the
+                source sit on the bottom edge. The order is untouched and the
+                card still never scrolls. */}
+            <div className="flex min-h-0 flex-1 flex-col justify-between overflow-hidden">
+              <div className="shrink-0 px-[var(--card-pad)] pt-3">
                 {/* One line, not three: the chip above already carries the
-                    count, so this only says how much is left. The extra
-                    fraction and the bar it sat on were a third copy of the
-                    same number and ate the room the words need. */}
-                <div className="dhikr-lead mb-3 flex shrink-0 items-center justify-center">
+                    count, so this only says how much is left. */}
+                <div className="dhikr-lead mb-3 flex items-center justify-center">
                   <span className="text-[14px] font-bold text-muted">
                     {stillOwed
                       ? t("adhkar.remaining", { n: digits.format(remaining) }).replace(/\u0651|\u064D/g, "")
@@ -426,26 +386,37 @@ export function DhikrReciter({
                 </div>
 
                 {item.title && (
-                  <p className="card-title dhikr-lead mb-3 text-center">
+                  <p className="card-title dhikr-lead mb-0 text-center">
                     {item.title}
                   </p>
                 )}
+              </div>
 
-                {item.type === "quran" ? (
-                  <VersesMushaf text={item.text} source={item.source} noAyahMark={item.noAyahMark} />
-                ) : (
-                  <p className="break-words whitespace-pre-line text-ink text-dhikr">
-                    {item.text}
-                  </p>
-                )}
+              {/* The measured block: only the words live here, so they are
+                  given the whole middle of the card to grow into. */}
+              <div
+                ref={fitBodyRef}
+                className="flex min-h-0 flex-1 flex-col justify-center overflow-hidden px-[var(--card-pad)] py-3"
+              >
+                <div ref={fitInnerRef} className="flex shrink-0 flex-col justify-center">
+                  {item.type === "quran" ? (
+                    <VersesMushaf text={item.text} source={item.source} noAyahMark={item.noAyahMark} />
+                  ) : (
+                    <p className="break-words whitespace-pre-line text-ink text-dhikr">
+                      {item.text}
+                    </p>
+                  )}
 
-                {target > 1 && !stillOwed && (
-                  <div className="mt-4 flex flex-col items-center">
-                    <p className="text-xs font-bold text-muted">{t("adhkar.doneToday")}</p>
-                  </div>
-                )}
+                  {target > 1 && !stillOwed && (
+                    <div className="mt-4 flex flex-col items-center">
+                      <p className="text-xs font-bold text-muted">{t("adhkar.doneToday")}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
 
-                <div className="card-rule shrink-0" aria-hidden />
+              <div className="shrink-0 px-[var(--card-pad)] pb-4">
+                <div className="card-rule dhikr-rule-strong shrink-0" aria-hidden />
 
                 {item.note && (
                   <div className="dhikr-gap mt-3" style={{ minHeight: 42 }}>
@@ -460,7 +431,7 @@ export function DhikrReciter({
                     {locale === "ar"
                       ? /* Arabic-Indic digits live at U+0660..U+0669; deriving them from the
        code point keeps this file free of Arabic string literals. */
-                      item.source.replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)))
+                        item.source.replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)))
                       : item.source}
                   </p>
                 </div>
@@ -473,8 +444,10 @@ export function DhikrReciter({
 
 
 
-      {/* Done button: muted until pressed, then it lights up. The `pressed`
-          window keeps that glow visible for ~0.3s after a quick tap. */}
+      {/* Done is the bar under the card (Amr, 28 Dec): the card's own width
+          and corner radius, the app's primary colour, and a gold fill that
+          counts up from the right. The pale pill it replaces read as switched
+          off, and a thumb reaching for it lost the place in the text. */}
       <button
         type="button"
         onClick={() => {
@@ -482,24 +455,50 @@ export function DhikrReciter({
           advance();
         }}
         onPointerDown={lightUp}
-        className={`
-          mx-auto mt-2 flex h-10 w-36 items-center justify-center gap-1.5 text-[13px] font-bold
-          rounded-3xl border transition-[transform,background-color,box-shadow,color] duration-200
-          active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
-          ${
-            pressed
-              ? "border-gold bg-gold text-primary-deep shadow-[0_16px_34px_-14px_var(--gold)]"
-              : "border-gold/25 bg-gold-soft/60 text-gold-strong/75 shadow-none"
-          }
-        `}
+        aria-label={isLast && !stillOwed ? t("adhkar.finish") : t("adhkar.done")}
+        className={`relative mt-3 flex h-16 w-full shrink-0 items-center justify-center overflow-hidden rounded-3xl border border-gold/35 bg-primary px-5 transition active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+          pressed ? "brightness-110" : ""
+        }`}
+        style={{
+          boxShadow: "0 16px 28px -22px color-mix(in oklab, var(--ink) 72%, transparent)",
+        }}
       >
-        <Check size={18} strokeWidth={3} />
-        {isLast && !stillOwed ? t("adhkar.finish") : t("adhkar.done")}
+        <span
+          aria-hidden
+          className="absolute inset-y-0 start-0 transition-[width] duration-300 ease-out"
+          style={{
+            width: `${Math.min(100, Math.max(0, (current / Math.max(1, target)) * 100))}%`,
+            background:
+              "linear-gradient(to left, var(--gold-strong), color-mix(in oklab, var(--gold-strong) 82%, var(--primary)))",
+            boxShadow: "inset -2px 0 0 0 color-mix(in oklab, var(--gold) 45%, transparent)",
+          }}
+        />
+        <span className="relative flex items-center gap-2 text-[18px] font-black text-white">
+          <Check size={20} strokeWidth={3} />
+          {isLast && !stillOwed ? t("adhkar.finish") : t("adhkar.done")}
+        </span>
+        <span className="num-ltr absolute end-5 text-[18px] font-black tabular-nums text-white">
+          {digits.format(current)} / {digits.format(target)}
+        </span>
       </button>
 
       {/* Page controls: forward even if the dhikr is unfinished, and back to
           re-read. RTL shows "previous" on the right, like a book. */}
       <div className="mt-3 flex items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={() => go(1)}
+          disabled={isLast}
+          aria-label={t("adhkar.next")}
+          className={`flex h-11 min-w-11 items-center justify-center gap-1 rounded-2xl px-3 text-[11px] font-black transition active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+            !isLast
+              ? "bg-surface-2 text-ink hover:bg-gold/20"
+              : "bg-surface-2 text-muted opacity-30"
+          }`}
+        >
+          {t("adhkar.next")}
+          <ChevronLeft size={17} className="ltr:rotate-180" />
+        </button>
         <button
           type="button"
           onClick={() => go(-1)}
@@ -517,20 +516,6 @@ export function DhikrReciter({
         <span className="num-ltr min-w-12 text-center text-xs font-black tabular-nums text-muted">
           {digits.format(index + 1)}/{digits.format(items.length)}
         </span>
-        <button
-          type="button"
-          onClick={() => go(1)}
-          disabled={isLast}
-          aria-label={t("adhkar.next")}
-          className={`flex h-11 min-w-11 items-center justify-center gap-1 rounded-2xl px-3 text-[11px] font-black transition active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-            !isLast
-              ? "bg-surface-2 text-ink hover:bg-gold/20"
-              : "bg-surface-2 text-muted opacity-30"
-          }`}
-        >
-          {t("adhkar.next")}
-          <ChevronLeft size={17} className="ltr:rotate-180" />
-        </button>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import type { CSSProperties } from "react";
 import { useLocale } from "@/lib/locale";
 import { hasAyahMarkers, parseMushafParts } from "@/lib/mushafText";
 
@@ -46,7 +47,7 @@ function AyahMedallion({ n, label }: { n: number; label: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      style={{ height: "1.62em", width: "1.62em" }}
+      style={{ height: "var(--ayah-mark, 1.62em)", width: "var(--ayah-mark, 1.62em)" }}
       className="mx-[0.1em] inline-block shrink-0 align-middle text-gold-strong"
       aria-label={label}
       role="img"
@@ -108,6 +109,10 @@ export function VersesMushaf({
       dir="rtl"
       lang="ar"
       className={`break-words text-ink ${size === "sm" ? "text-dhikr" : "text-dhikr text-dhikr-quran"} text-justify`}
+      /* FROZEN with the type it sits in (Amr, 28 Dec 2026): the rosette is
+         sized in em so it follows the words, and 1.92em on the recite screen is
+         the size he settled on. Do not retune it in a later visual pass. */
+      style={{ "--ayah-mark": size === "sm" ? "1.62em" : "1.92em" } as CSSProperties}
     >
       {quoted && <span aria-hidden>{"\u00AB\u2026 "}</span>}
       {parts.map((part, i) =>

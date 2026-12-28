@@ -127,6 +127,10 @@ body{background:var(--bg);min-height:100dvh;color:var(--ink);font-family:var(--f
 
 /* Dhikr / Quran body text: Naskh, generous leading, no synthetic bold (the
    family ships 400 only, and a faked bold smears the diacritics). */
+/* FROZEN (Amr, 28 Dec 2026): «خلي الخط زي ده والقرآن زي ده». The family, the
+   size, the leading and the look of the recited words are settled — do not
+   change .text-dhikr or .text-dhikr-quran for a later visual pass. Anything
+   new gets built around them. */
 .text-dhikr{
   font-family:var(--font-quran-var), "Amiri Quran", serif;
   font-weight:400;
@@ -144,9 +148,21 @@ body{background:var(--bg);min-height:100dvh;color:var(--ink);font-family:var(--f
 /* Standalone surah text, read the way a mushaf page is read: centred, larger,
    with more air between the lines. */
 .text-dhikr-quran{
-  font-size:1.625rem;
+  /* A step larger than the old 1.625rem (Amr, 28 Dec): the verse should carry
+     the card. Long passages still scale down through the fit engine, so this
+     only ever makes the short ones bigger. */
+  font-size:1.85rem;
   line-height:1.72;
   text-align:center;
+}
+
+/* The rule above the narration, a shade clearer than the hairline under the
+   badges: it has to separate the words being recited from the words about
+   them without becoming a box. */
+.dhikr-card .card-rule.dhikr-rule-strong{
+  height:2px;
+  border-radius:2px;
+  background:color-mix(in oklab, var(--gold) 62%, transparent);
 }
 
 /* ==========================================================================

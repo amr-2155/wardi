@@ -4,8 +4,8 @@
 # signing key. It installs next to the installed Wardi and shares nothing with
 # it - no data migration, no upgrade path.
 #
-# The APK is built unsigned here and signed outside the runner, so no key ever
-# lives in this repository or in its Actions secrets.
+# The APK is signed here with the preview key from Actions secrets
+# (WARDI_NEW_KEYSTORE_B64): no key file ever lives in the repository.
 name: Build Wardi New trial APK
 
 on:
@@ -85,15 +85,43 @@ jobs:
           echo "bundled page images: $count"
           test "$count" -eq 604
 
-      - name: Assemble the release APK (unsigned - signed outside the runner)
+      # The preview key lives in Actions secrets (WARDI_NEW_*), never on a
+      # machine: the old one was a /tmp file and a wiped environment took it
+      # with it. Without the secret the job fails loudly instead of shipping an
+      # APK nobody can update over.
+      - name: Restore the preview signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.WARDI_NEW_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.WARDI_NEW_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.WARDI_NEW_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.WARDI_NEW_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::WARDI_NEW_KEYSTORE_B64 is not set: the com.wardi.new key must live in Actions secrets."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/wardi-new.p12"
+          keytool -list -keystore "$RUNNER_TEMP/wardi-new.p12" -storetype PKCS12 \
+            -storepass "$STORE_PASSWORD" | tail -3
+          {
+            echo "WARDI_KEYSTORE=$RUNNER_TEMP/wardi-new.p12"
+            echo "WARDI_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "WARDI_KEY_ALIAS=$KEY_ALIAS"
+            echo "WARDI_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Assemble the signed release APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease -x lintVitalRelease --no-daemon
+          APK=$(ls app/build/outputs/apk/release/app-release*.apk | grep -v -- -unsigned | head -1)
+          echo "built: $APK"
+          cp "$APK" ../wardi-new-1.0.36.apk
 
       - name: Prove the identity of the build
         run: |
-          APK=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          APK=wardi-new-1.0.36.apk
           ls -l "$APK"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           if [ -x "$BT/aapt" ]; then
@@ -102,23 +130,22 @@ jobs:
             "$BT/aapt2" dump badging "$APK" | head -3 | tee /tmp/badging.txt
           fi
           grep -q "package: name='com.wardi.new'" /tmp/badging.txt
-          grep -q "versionCode='36'" /tmp/badging.txt
-          grep -q "versionName='1.0.35'" /tmp/badging.txt
-
-      - name: Rename the APK
-        run: cp android/app/build/outputs/apk/release/app-release-unsigned.apk wardi-new-1.0.35-unsigned.apk
+          grep -q "versionCode='37'" /tmp/badging.txt
+          grep -q "versionName='1.0.36'" /tmp/badging.txt
+          "$BT/apksigner" verify --print-certs "$APK" | tee /tmp/certs.txt
+          grep -q "CN=Wardi New" /tmp/certs.txt
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: wardi-new-1.0.35-unsigned
-          path: wardi-new-1.0.35-unsigned.apk
+          name: wardi-new-1.0.36
+          path: wardi-new-1.0.36.apk
 
-      - name: Attach the unsigned APK to a CI pre-release
+      - name: Attach the APK to a CI pre-release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: new-app-visual
-          name: Wardi New 1.0.21 (com.wardi.new) - highlight and reader fixes
-          body: "Unsigned trial build of the new visual direction as a separate app: applicationId com.wardi.new, label «وردي جديد». Signed with its own key after the build, so it installs next to the installed Wardi and shares nothing with it."
+          name: Wardi New 1.0.36 (com.wardi.new) - adhkar card and Done bar
+          body: "Trial build of the new visual direction as a separate app: applicationId com.wardi.new, label «وردي جديد», signed in CI with the preview key from Actions secrets (WARDI_NEW_KEYSTORE_B64), so it installs next to the installed Wardi and shares nothing with it."
           prerelease: true
-          files: wardi-new-1.0.35-unsigned.apk
+          files: wardi-new-1.0.36.apk
