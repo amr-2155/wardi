@@ -637,10 +637,14 @@ check("E1: no new dependency was added", () => {
   const pkg = JSON.parse(read("package.json"));
   /* `adhan` is not a new dependency: src/lib/prayer.ts has always imported it
      and the manifest was simply missing it, which broke clean installs. It is
-     listed here so the guard still catches anything genuinely new. */
+     listed here so the guard still catches anything genuinely new.
+     `@capacitor/filesystem` and `@capacitor/share` are the backup leaving the
+     phone through the share sheet (Amr, 2026-12): the sheet has to write the
+     file and hand it to Android, and no web API can do either. */
   assert.deepEqual(Object.keys(pkg.dependencies).sort(), [
     "@capacitor/android", "@capacitor/cli", "@capacitor/core",
-    "@capacitor/local-notifications", "adhan", "lucide-react", "next", "react", "react-dom",
+    "@capacitor/filesystem", "@capacitor/local-notifications", "@capacitor/share",
+    "adhan", "lucide-react", "next", "react", "react-dom",
   ]);
   assert.deepEqual(Object.keys(pkg.devDependencies).sort(), [
     "@tailwindcss/postcss", "@types/node", "@types/react", "@types/react-dom",
