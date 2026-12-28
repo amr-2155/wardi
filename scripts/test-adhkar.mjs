@@ -76,9 +76,16 @@ const hisnmuslim = await import(pathToFileURL(join(OUT, "lib", "audio", "hisnmus
 /* ------------------------------------------------------------------ */
 
 /** Diacritics, tatweel and Quranic marks carry no identity. */
+/* Uthmani spelling is the text we ship, so the comparison has to fold the
+   orthographic variants it uses instead of asking the text to change:
+   alef wasla and alef with madda both read as a plain alef, and a standalone
+   hamza carries no letter of its own (ءَامَنَ == آمَنَ). */
 const bare = (t) =>
   t
     .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/\u0671/g, "\u0627")
+    .replace(/\u0622/g, "\u0627")
+    .replace(/\u0621/g, "")
     .replace(/[^\p{L}\p{N}]/gu, "");
 
 /**
@@ -471,7 +478,11 @@ check("E6: Quran passages render as a mushaf through one shared parser", () => {
   const renderer = read(MUSHAF_RENDERER);
   assert.match(renderer, /parseMushafParts/, "the renderer must use the shared, tested split");
   assert.match(renderer, /from "@\/lib\/mushafText"/, "the split must come from the pure module");
-  assert.match(renderer, /rounded-full border border-gold\/60/, "verse numbers must be medallions, not a list");
+  /* The medallion moved into the shared AyahMedallion component (it draws the
+     U+06DD ornament with the digits inside), so the check follows the renderer
+     to that component instead of matching a class string that no longer lives
+     here. */
+  assert.match(renderer, /<AyahMedallion/, "verse numbers must be medallions, not a list");
   assert.match(VIEW, /<VersesMushaf text=\{item\.text\} size="sm" \/>/,
     "the card list must render Quran through the mushaf component");
   assert.match(RECITER, /<VersesMushaf text=\{item\.text\} \/>/,
