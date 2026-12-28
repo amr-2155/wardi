@@ -21,6 +21,7 @@ import type { QuranData } from "@/hooks/useQuran";
 import type { WardDay, TadabburJournalEntry } from "@/lib/types";
 import {
   loadTadabburJournal,
+  recordTadabburSession,
   saveTadabburJournal,
 } from "@/lib/storage";
 
@@ -79,6 +80,21 @@ export function TadabburSection({
 
   const tafsir = useMemo(() => (candidate ? getTafsirForRef(candidate) : null), [candidate]);
 
+  /* Every section is drawn from the same curated entry, so the attribution is
+     said once at the end of the card instead of repeated under each section.
+     If a section ever reads from a different source, its own line stays beside
+     it and the footer stops claiming to cover the whole card: the attribution
+     is never weakened to save a line. */
+  const sectionSources = useMemo(() => {
+    const map: Record<string, string> = {};
+    if (tafsir) for (const section of SECTION_DEFS) map[section.key] = tafsir.tafsirSource;
+    return map;
+  }, [tafsir]);
+  const sharedSource = useMemo(() => {
+    const unique = [...new Set(Object.values(sectionSources))];
+    return unique.length === 1 ? unique[0] : null;
+  }, [sectionSources]);
+
   /* eslint-disable react-hooks/set-state-in-effect -- hydration-safe one-time load from localStorage */
   useEffect(() => {
     setJournal(loadTadabburJournal());
@@ -125,6 +141,14 @@ export function TadabburSection({
     setTimerDone(false);
   }, []);
 
+  /* One finished reflection is one session. Counted right here, beside the
+     journal write and completeTadabbur(), so the number on the progress screen
+     and the day's completion can never disagree. */
+  const finishSession = useCallback(() => {
+    recordTadabburSession(candidate, new Date().toISOString().slice(0, 10));
+    completeTadabbur();
+  }, [candidate, completeTadabbur]);
+
   const markStepDone = useCallback(() => {
     setStepDone(true);
     setJustCompleted(true);
@@ -143,8 +167,8 @@ export function TadabburSection({
        action that has to advance Quran-side progress too. The minimal
        TadabburSheet used to own this call; keeping it here means the journal
        write and the progress update can never drift apart. */
-    completeTadabbur();
-  }, [candidate, personalNote, journal, completeTadabbur]);
+    finishSession();
+  }, [candidate, personalNote, journal, finishSession]);
 
   const saveNote = useCallback(() => {
     const entry: TadabburJournalEntry = {
@@ -161,8 +185,8 @@ export function TadabburSection({
     /* With no curated entry there is no separate "apply the step" button, so
        writing the note is the action that finishes the reflection. Without this
        the reflection could be written but never counted in the day. */
-    if (!tafsir) completeTadabbur();
-  }, [candidate, personalNote, stepDone, journal, tafsir, completeTadabbur]);
+    if (!tafsir) finishSession();
+  }, [candidate, personalNote, stepDone, journal, tafsir, finishSession]);
 
   const hadPreviousJournal = useMemo(
     () => journal.some((e) => e.ref === candidate),
@@ -277,7 +301,16 @@ export function TadabburSection({
                   </button>
                   {isOpen && (
                     <div className="animate-fade-up px-5 pb-4">
-                      <SectionContent sectionKey={section.key} tafsir={tafsir} t={t} />
+                      <SectionContent
+                        sectionKey={section.key}
+                        tafsir={tafsir}
+                        t={t}
+                        ownSource={
+                          sectionSources[section.key] !== sharedSource
+                            ? sectionSources[section.key]
+                            : null
+                        }
+                      />
                     </div>
                   )}
                 </div>
@@ -435,6 +468,17 @@ export function TadabburSection({
                 <p className="mt-1 text-xs text-muted">{t("tadabbur.retake")}</p>
               </div>
             )}
+
+            {/* SOURCE — once, at the end of the card, for every section */}
+            {tafsir && (
+              <div className="border-t border-line px-5 py-3">
+                <p className="text-[11px] font-bold text-muted">
+                  {sharedSource
+                    ? t("tadabbur.sourceAll", { source: sharedSource })
+                    : t("tadabbur.sourceMixed")}
+                </p>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -446,19 +490,24 @@ function SectionContent({
   sectionKey,
   tafsir,
   t,
+  ownSource,
 }: {
   sectionKey: string;
   tafsir: TafsirEntry;
   t: (key: string) => string;
+  /** Set only when this section's source differs from the card's shared one. */
+  ownSource: string | null;
 }) {
   switch (sectionKey) {
     case "tafsir":
       return (
         <div>
           <p className="text-sm leading-7 text-ink">{tafsir.simplifiedMeaning}</p>
-          <p className="mt-2 text-xs font-bold text-muted">
-            {t("tadabbur.source")} {tafsir.tafsirSource}
-          </p>
+          {ownSource && (
+            <p className="mt-2 text-xs font-bold text-muted">
+              {t("tadabbur.source")} {ownSource}
+            </p>
+          )}
         </div>
       );
     case "simple":
