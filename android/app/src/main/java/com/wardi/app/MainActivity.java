@@ -24,6 +24,9 @@ public class MainActivity extends BridgeActivity {
     // no download handler, so the export goes through this plugin instead.
     registerPlugin(WardiBackupPlugin.class);
     registerPlugin(TafsirAudioPlugin.class);
+    // The in-app adhan on the alarm stream, so it is as loud as the
+    // notification the OS posts for the same prayer.
+    registerPlugin(AdhanPlayerPlugin.class);
     // Auto-silent at prayer time: the OS-side half (DND access, ringer
     // save/restore, alarm bookkeeping). The web app owns the times.
     registerPlugin(SilentModePlugin.class);

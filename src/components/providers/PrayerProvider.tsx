@@ -50,6 +50,7 @@ import { playPrayerAlert } from "@/lib/prayerVoice";
 import { scheduleWhiteDaysReminders, whiteDaysScheduleSignature } from "@/lib/whiteDaysReminder";
 import { syncPrayerWidget } from "@/lib/prayerWidgetSync";
 import { useLocale } from "@/lib/locale";
+import { nativeAdhanAvailable, playAdhanNatively, stopAdhanNatively } from "@/lib/nativeAdhan";
 
 export type PrayerAlertKind = "adhan" | "reminder" | "iqama" | "iqamaReminder";
 
@@ -220,6 +221,9 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
       a.pause();
       a.currentTime = 0;
     }
+    /* The native player is a separate audio session: stopping only the WebView
+       one left the adhan talking from the alarm stream. */
+    void stopAdhanNatively();
     setPlaying(false);
   }, []);
 
@@ -342,6 +346,15 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
          Android. `nativeCoveredRef` recorded exactly this and was never read;
          now the ticker defers to the native layer. */
       if (nativeCovers("adhan", prayer)) return;
+      /* On the phone the adhan plays natively on the alarm stream; the WebView
+         player below stays for the browser and for an older native build. */
+      if (nativeAdhanAvailable()) {
+        const file = s.adhanSoundId === "sheikh-maadi" ? "adhan_maadi" : "adhan";
+        if (await playAdhanNatively(file)) {
+          setPlaying(true);
+          return;
+        }
+      }
       const sound = ADHAN_SOUNDS.find((x) => x.id === s.adhanSoundId) ?? ADHAN_SOUNDS[0];
       const audio = ensureAudio();
       audio.volume = 1;
