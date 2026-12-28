@@ -107,7 +107,8 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   {
     id: "day-ayatal-kursi",
     category: "morning",
-    times: "both",
+    /* Morning only: the evening list has its own copy of Ayat al-Kursi. */
+    times: "morning",
     type: "quran",
     text: AYAT_AL_KURSI,
     source: "القرآن الكريم — سورة البقرة (2:255)",
