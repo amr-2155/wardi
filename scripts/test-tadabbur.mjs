@@ -423,7 +423,7 @@ check("H2: the tadabbur translation key inventory is unchanged", () => {
     "tadabbur.source", "tadabbur.section.tafsir", "tadabbur.section.tafsirSub",
     "tadabbur.section.fromSource", "tadabbur.section.simple", "tadabbur.section.simpleSub",
     "tadabbur.section.live", "tadabbur.section.liveSub", "tadabbur.section.reflect",
-    "tadabbur.section.reflectSub", "tadabbur.noData", "tadabbur.loading",
+    "tadabbur.section.reflectSub", "tadabbur.loading",
     /* Added with the fallback path: only 24 ayahs have a curated tafsir entry,
        so the sheet now renders without one and says so instead of vanishing.
        These two carry that message, in both languages. */
