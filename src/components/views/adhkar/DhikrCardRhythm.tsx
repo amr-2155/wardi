@@ -91,6 +91,15 @@ export function DhikrCardRhythm({
 }) {
   const { t, locale } = useLocale();
   const r = RHYTHMS[rhythm];
+  const isLast = index === total - 1;
+  const counter = t("adhkar.pageCounter", {
+    i: digits.format(index + 1),
+    n: digits.format(total),
+  });
+  const sourceText =
+    locale === "ar"
+      ? item.source.replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)))
+      : item.source;
   /* The body must fit the card whole: no scroll, no clipped line. The scale is
      found by binary search against the height the card actually leaves for it,
      so the longest dhikr (the last two verses of al-Baqarah) and the shortest
