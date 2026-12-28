@@ -368,7 +368,7 @@ export function DhikrReciter({
                 header and the foot leave, so a short dhikr is not stranded at
                 the top with a hole above it. The old «remaining» line went
                 with it — the chip above already carries the count, and when the
-                dhikr was finished it printed a second «تم» right above the
+                dhikr was finished it printed a second "Done" right above the
                 button that says the same thing. */}
             <div
               ref={fitBodyRef}
