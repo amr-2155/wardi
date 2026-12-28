@@ -649,8 +649,6 @@ const ARABIC_INVENTORY = {
     "out of the approved W2 scope: reciter genre labels",
   "src/components/TadabburSheet.tsx":
     "out of the approved W2 scope: copy notice (the full-tafsir CTA is now localized)",
-  "src/components/views/adhkar/DhikrReciter.tsx":
-    "Arabic-Indic digit table for the counter, not user-facing copy",
 };
 
 function arabicFilesIn(dir, out = []) {
