@@ -286,7 +286,8 @@ check("T12: no dependency, storage key, route or scope creep", () => {
   ]);
   const storage = read("src/lib/storage.ts");
   const keys = [...storage.matchAll(/const (?:V2|LEGACY)_\w+ = "([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(keys.length, 10, `storage key count changed: ${keys.length}`);
+  /* 11 since 1.0.35: ward:v2:tadabbur-sessions (finished reflections). */
+  assert.equal(keys.length, 11, `storage key count changed: ${keys.length}`);
   /* store.ts keeps exactly its original cache keys -- no new persistence. */
   const store = read(STORE);
   assert.deepEqual(
