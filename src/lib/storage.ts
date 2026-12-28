@@ -18,6 +18,7 @@ const V2_DAILY = "ward:v2:daily";
 const V2_BOOKMARKS = "ward:v2:bookmarks";
 const V2_WARD_DAY = "ward:v2:wardday";
 const V2_JOURNAL = "ward:v2:journal";
+const V2_TADABBUR_SESSIONS = "ward:v2:tadabbur-sessions";
 const V2_QURAN_PROGRESS = "ward:v2:quran-progress";
 const LEGACY_SETTINGS = "ward-settings";
 const LEGACY_HISTORY = "ward-history";
@@ -319,6 +320,51 @@ export function loadTadabburJournal(): TadabburJournalEntry[] {
   } catch {
     return [];
   }
+}
+
+/* Tadabbur sessions: how many reflections he has actually finished. Stored
+   beside the journal because it is the same act, but counted separately from
+   it: the journal keeps one entry per ayah, while a session is one ayah
+   finished on one day. Re-saving a note on the same ayah therefore cannot
+   inflate the count. */
+export type TadabburSessions = { count: number; keys: string[] };
+
+export function sanitizeTadabburSessions(raw: unknown): TadabburSessions {
+  if (!raw || typeof raw !== "object") return { count: 0, keys: [] };
+  const r = raw as Record<string, unknown>;
+  const keys = Array.isArray(r.keys)
+    ? r.keys.filter((k): k is string => typeof k === "string").slice(-400)
+    : [];
+  const count =
+    typeof r.count === "number" && Number.isFinite(r.count) && r.count >= 0
+      ? Math.floor(r.count)
+      : keys.length;
+  return { count, keys };
+}
+
+export function loadTadabburSessions(): TadabburSessions {
+  try {
+    return sanitizeTadabburSessions(JSON.parse(localStorage.getItem(V2_TADABBUR_SESSIONS) ?? "null"));
+  } catch {
+    return { count: 0, keys: [] };
+  }
+}
+
+/** Records one finished reflection. Returns the state as it now stands. */
+export function recordTadabburSession(ref: string, date: string): TadabburSessions {
+  const current = loadTadabburSessions();
+  const key = `${date}|${ref}`;
+  if (current.keys.includes(key)) return current;
+  const next: TadabburSessions = {
+    count: current.count + 1,
+    keys: [...current.keys, key].slice(-400),
+  };
+  try {
+    localStorage.setItem(V2_TADABBUR_SESSIONS, JSON.stringify(next));
+  } catch {
+    /* storage is best-effort */
+  }
+  return next;
 }
 
 export function saveTadabburJournal(entries: TadabburJournalEntry[]): void {
