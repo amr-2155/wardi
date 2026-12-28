@@ -59,7 +59,13 @@ export function VerseText({
     <p className={`font-quran ${className}`}>
       {highlightSegments(text, highlight).map((seg, i) =>
         seg.hit ? (
-          <mark key={i} className="rounded bg-gold/40 text-inherit">
+          <mark
+            key={i}
+            /* A highlighter band along the baseline, not a box: a full inline
+               background on Quranic text swallows the harakat above the
+               letters. */
+            className="bg-transparent text-inherit shadow-[inset_0_-0.42em_0_var(--gold-soft)]"
+          >
             {seg.t}
           </mark>
         ) : (
