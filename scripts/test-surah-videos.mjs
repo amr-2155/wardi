@@ -97,12 +97,10 @@ check("V3: the watch URL is built from the id, not stored twice", () => {
 });
 
 check("V4: both readers offer it, and it opens outside the app", () => {
-  const reader = read("src/components/views/QuranReader.tsx");
-  assert.ok(reader.includes("videoForSurah(chapterId)"), "the surah reader must look up its own video");
   /* 1.5.22: the button opens a sheet with two choices: the YouTube app, or
-     YouTube's own embedded player. The external open lives in the sheet. */
-  assert.ok(reader.includes("SurahVideoSheet"), "the surah reader must offer the two-choice sheet");
-  assert.ok(reader.includes('t("quran.surahVideo")'), "the button must be labelled");
+     YouTube's own embedded player. The external open lives in the sheet. The
+     text reader that used to carry it was folded into the mushaf reader, which
+     the block below pins. */
   const sheet = read("src/components/SurahVideoSheet.tsx");
   assert.ok(sheet.includes("openExternal(watchUrl(video))"), "the sheet must open the link externally");
   assert.ok(sheet.includes("quran.videoFailed"), "a failed open must say so");
