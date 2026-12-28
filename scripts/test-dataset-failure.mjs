@@ -163,12 +163,14 @@ check("A3: the notice component itself is reachable", () => {
   const importers = REACHABLE_SRC.filter((f) =>
     new RegExp(`from\\s+["']@/components/DatasetNotice["']`).test(f.src)
   );
-  assert.ok(importers.length >= 4, `expected the notice on every Quran text surface, found ${importers.length}`);
+  /* Three surfaces since 2026-12-28: the text reader that used to carry the
+     notice (QuranReader.tsx) was folded into MushafReader.tsx, which draws the
+     page images rather than dataset text. */
+  assert.ok(importers.length >= 3, `expected the notice on every Quran text surface, found ${importers.length}`);
   assert.deepEqual(importers.map((f) => f.rel).sort(), [
     "src/components/views/Ayah.tsx",
     "src/components/views/Home.tsx",
     "src/components/views/Library.tsx",
-    "src/components/views/QuranReader.tsx",
   ]);
 });
 
@@ -271,7 +273,6 @@ check("C3: no Quran text can render while the dataset is not verified", () => {
   for (const rel of [
     "src/components/views/Library.tsx",
     "src/components/views/Ayah.tsx",
-    "src/components/views/QuranReader.tsx",
   ]) {
     const src = read(rel);
     assert.ok(
@@ -367,14 +368,10 @@ check("E3: Ayah blames the reference only when the data is fine", () => {
   assert.ok(/DatasetNotice/.test(src), "Ayah must show the notice instead");
 });
 
-check("E4: Quran reader blames the chapter only when the data is fine", () => {
-  const src = read("src/components/views/QuranReader.tsx");
-  const idx = src.indexOf('t("quran.notFound")');
-  assert.ok(idx > -1);
-  const before = src.slice(Math.max(0, idx - 500), idx);
-  assert.ok(/quran\.datasetStatus === "verified"/.test(before), "notFound must be gated on verified");
-  assert.ok(/DatasetNotice/.test(src));
-});
+/* E4 pinned the text reader's "surah not found" gate. That reader is gone
+   (folded into MushafReader, which draws page images and has no not-found
+   path), so the check went with it rather than pinning a screen that no
+   longer exists. */
 
 check("E5: Home explains the missing daily ayah instead of dropping it", () => {
   const src = read("src/components/views/Home.tsx");
