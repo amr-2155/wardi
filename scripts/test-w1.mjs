@@ -240,6 +240,8 @@ const SEED = {
   "ward:v2:adhkar-counts": JSON.stringify({ a: 3 }),
   "ward:v2:adhkar-favorites": JSON.stringify(["a"]),
   "ward:v2:niyyah": JSON.stringify({ text: "n" }),
+  /* 1.0.35: finished reflection sessions, carried in the backup like the journal. */
+  "ward:v2:tadabbur-sessions": JSON.stringify({ count: 1, keys: ["2026-12-01|2:255"] }),
   "ward:v2:hifz": JSON.stringify({
     plan: { version: 1, ayahsPerDay: 3, reviewsPerDay: 10, order: "from-end", paused: false },
     progress: { version: 1, cursor: { surah: 114, ayah: 1 }, finished: false, segments: [], history: [] },
