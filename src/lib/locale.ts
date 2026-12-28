@@ -18,6 +18,8 @@ const AR: Record<string, string> = {
   "progress.planSub": "{{n}} صفحة في اليوم · الختمة {{k}}",
   "progress.weekSection": "أسبوعك",
   "progress.weekEmpty": "لسه مفيش قراءة مسجّلة — أول ما تقرأ وردك هتلاقي أرقام الأسبوع هنا.",
+  "progress.tadabburSessions": "جلسات التدبر",
+  "progress.tadabburSessionsUnit": "جلسة مكتملة",
   "nav.settings": "الإعدادات",
 
   "home.welcome": "أهلًا بك",
@@ -199,6 +201,8 @@ const AR: Record<string, string> = {
   "tadabbur.completed": "أُنجز التدبر",
   "tadabbur.retake": "يمكنك إعادة التدبر في أي وقت.",
   "tadabbur.source": "المصدر:",
+  "tadabbur.sourceAll": "المصدر: {{source}} — لكل الأقسام.",
+  "tadabbur.sourceMixed": "كل قسم مكتوب جنبه مصدره.",
   "tadabbur.section.tafsir": "المعنى الميسر",
   "tadabbur.section.tafsirSub": "التفسير الميسر",
   /* W2: the per-section source credit, e.g. "from Easy Tafsir". */
@@ -933,6 +937,8 @@ const EN: Record<string, string> = {
   "progress.planSub": "{{n}} pages a day · khatma {{k}}",
   "progress.weekSection": "Your week",
   "progress.weekEmpty": "No reading recorded yet — your week shows up here as soon as you read.",
+  "progress.tadabburSessions": "Reflection sessions",
+  "progress.tadabburSessionsUnit": "completed sessions",
   "nav.settings": "Settings",
 
   "home.welcome": "Welcome",
@@ -1114,6 +1120,8 @@ const EN: Record<string, string> = {
   "tadabbur.completed": "Tadabbur Completed",
   "tadabbur.retake": "You can reflect again anytime.",
   "tadabbur.source": "Source:",
+  "tadabbur.sourceAll": "Source: {{source}} — all sections.",
+  "tadabbur.sourceMixed": "Each section names its own source.",
   "tadabbur.section.tafsir": "Easy Tafsir",
   "tadabbur.section.tafsirSub": "Simplified interpretation",
   /* W2: the per-section source credit, e.g. "from Easy Tafsir". */
