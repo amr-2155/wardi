@@ -418,6 +418,15 @@ const SHARE_DEADLINE_MS = 12000;
 /** What a share attempt actually produced, for the sheet to report honestly. */
 export type ShareOutcome = "image" | "text" | "canceled";
 
+/** Run the caller's text share, swallowing a failure of the fallback itself. */
+async function safeFallback(onFallback: () => Promise<void>): Promise<void> {
+  try {
+    await onFallback();
+  } catch {
+    // nothing left to try; the outcome still tells the sheet what happened
+  }
+}
+
 /** The last native failure, kept so the UI can show a reason instead of nothing. */
 let lastNativeError: string | null = null;
 
@@ -502,7 +511,7 @@ export async function shareVerseCard(
       const file = await createVerseCard(input);
       if (!file) {
         lastNativeError = "card:null";
-        await onFallback();
+        await safeFallback(onFallback);
         return "text";
       }
       const native = await shareCardNatively(file, input.reference);
@@ -519,7 +528,7 @@ export async function shareVerseCard(
     } catch (err) {
       lastNativeError = String((err as { message?: string })?.message || err).slice(0, 120);
     }
-    await onFallback();
+    await safeFallback(onFallback);
     return "text";
   })();
 
@@ -529,7 +538,7 @@ export async function shareVerseCard(
     attempt,
     after(SHARE_DEADLINE_MS).then(async () => {
       lastNativeError = "deadline";
-      await onFallback();
+      await safeFallback(onFallback);
       return "text" as ShareOutcome;
     }),
   ]);
@@ -641,7 +650,7 @@ export async function shareWeekCard(
   try {
     const file = await createWeekCard(input);
     if (!file) {
-      await onFallback();
+      await safeFallback(onFallback);
       return "text";
     }
     const native = await shareCardNatively(file, input.headline);
@@ -658,6 +667,6 @@ export async function shareWeekCard(
   } catch {
     // fall through to the text path
   }
-  await onFallback();
+  await safeFallback(onFallback);
   return "text";
 }
