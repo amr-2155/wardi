@@ -107,7 +107,13 @@ export function DhikrCardRhythm({
          title sit above it with their own, tighter leading. */
       const target = (paras[paras.length - 1] as HTMLElement | undefined) ?? inner;
       const lineHeight = target ? parseFloat(getComputedStyle(target).lineHeight) : NaN;
-      const room = box.parentElement ? box.parentElement.clientHeight : box.clientHeight;
+      /* Measure the space the card actually leaves for the text: with an
+         explicit height already applied the box reports that height back, so
+         the measurement is taken with the height released first. */
+      const applied = box.style.height;
+      box.style.height = "";
+      const room = box.clientHeight;
+      box.style.height = applied;
       if (!Number.isFinite(lineHeight) || lineHeight <= 0 || room <= lineHeight) {
         setBodyHeight(null);
         return;
