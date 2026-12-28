@@ -86,6 +86,7 @@ const bare = (t) =>
     .replace(/\u0671/g, "\u0627")
     .replace(/\u0622/g, "\u0627")
     .replace(/\u0621/g, "")
+    .replace(/\u0649/g, "\u064A")
     .replace(/[^\p{L}\p{N}]/gu, "");
 
 /**
@@ -483,7 +484,7 @@ check("E6: Quran passages render as a mushaf through one shared parser", () => {
      to that component instead of matching a class string that no longer lives
      here. */
   assert.match(renderer, /<AyahMedallion/, "verse numbers must be medallions, not a list");
-  assert.match(VIEW, /<VersesMushaf text=\{item\.text\} size="sm" \/>/,
+  assert.match(VIEW, /<VersesMushaf text=\{item\.text\}[^/]*size="sm"/,
     "the card list must render Quran through the mushaf component");
   assert.match(RECITER, /<VersesMushaf text=\{item\.text\} \/>/,
     "the recite screen must render Quran through the mushaf component");
