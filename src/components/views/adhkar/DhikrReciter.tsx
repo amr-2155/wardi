@@ -17,7 +17,7 @@ import { loadDhikrFeedback, playCompletionFeedback, playDhikrTapFeedback } from 
 import { useLocale } from "@/lib/locale";
 import { resolveSwipeNav } from "@/lib/swipeNav";
 import { VersesMushaf } from "@/components/views/adhkar/VersesMushaf";
-import { DhikrCardLab, type CardVariant } from "@/components/views/adhkar/DhikrCardLab";
+import { DhikrCardRhythm, type CardRhythm } from "@/components/views/adhkar/DhikrCardRhythm";
 
 /* The smallest type size the card accepts before it starts tightening its
    leading instead of shrinking further, and the absolute floor for a dhikr
@@ -78,10 +78,10 @@ export function DhikrReciter({
 
   /* Which of the three proposed card compositions to render, if any. Read once
      from the URL so the screen can be compared without a build flag. */
-  const labVariant = useMemo<CardVariant | null>(() => {
+  const rhythm = useMemo<CardRhythm | null>(() => {
     if (typeof window === "undefined") return null;
-    const raw = Number(new URLSearchParams(window.location.search).get("card"));
-    return raw === 1 || raw === 2 || raw === 3 ? (raw as CardVariant) : null;
+    const raw = new URLSearchParams(window.location.search).get("card");
+    return raw === "dense" || raw === "roomy" ? raw : null;
   }, []);
 
   /* The count pair, drawn as three cells in an LTR flex row. Arabic-Indic
@@ -300,10 +300,10 @@ export function DhikrReciter({
   /* Design lab: `?card=1|2|3` renders one of the three proposed compositions
      instead of the current card, so they can be compared on the real screen.
      Temporary — it goes away once the reader picks one. */
-  if (labVariant) {
+  if (rhythm) {
     return (
-      <DhikrCardLab
-        variant={labVariant}
+      <DhikrCardRhythm
+        rhythm={rhythm}
         item={item}
         title={title}
         index={index}
@@ -313,6 +313,7 @@ export function DhikrReciter({
         remaining={remaining}
         stillOwed={stillOwed}
         digits={digits}
+        progress={((index + 1) / items.length) * 100}
         onDone={() => {
           lightUp();
           advance();
