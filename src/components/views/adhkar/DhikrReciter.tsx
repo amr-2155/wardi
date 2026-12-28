@@ -463,8 +463,8 @@ export function DhikrReciter({
           {isLast && !stillOwed ? t("adhkar.finish") : t("adhkar.done")}
         </span>
         {/* The count pair goes through the same helper the header chip uses.
-            «٠ / ١» inside an RTL paragraph splits into two number runs around
-            the spaces and renders as «١ / ٠» — the direction property on the
+            "0 / 1" inside an RTL paragraph splits into two number runs around
+            the spaces and renders as "1 / 0" — the direction property on the
             span is not enough; the dir attribute on a wrapper is. */}
         <span className="absolute start-5 text-[18px] font-black text-white">
           {fraction(digits.format(current), digits.format(target))}
