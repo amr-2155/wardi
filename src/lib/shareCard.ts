@@ -124,26 +124,42 @@ function resolveFontFamily(cssVar: string): string {
   return family && family !== "serif" ? family : "serif";
 }
 
+/** How long the card may wait for its faces before it is drawn anyway. */
+const FONT_BUDGET_MS = 1200;
+
+/** A promise that settles after `ms`, used only to bound another wait. */
+function after(ms: number): Promise<null> {
+  return new Promise<null>((resolve) => setTimeout(() => resolve(null), ms));
+}
+
 /**
  * Force the faces to be ready before any text is measured or drawn.
  *
- * Returns nothing; failures are swallowed because the caller has a text
- * fallback and a missing face must not break sharing.
+ * Every wait here is bounded. On an Android WebView a font request can stay
+ * pending for good -- the face is served from the app bundle, the request never
+ * settles, and a plain `await` on it left the share sheet stuck on its
+ * generating state with no card and no error. `Promise.allSettled` keeps one
+ * slow family from blocking the others, and the race guarantees the card is
+ * drawn with whatever is ready inside the budget. Arabic shaping stays correct
+ * on the fallback face; only the letterform differs.
  */
 async function ensureFontsLoaded(families: string[]): Promise<void> {
   if (typeof document === "undefined" || !("fonts" in document)) return;
-  try {
-    await Promise.all(
-      families.flatMap((family) => [
-        document.fonts.load(`400 40px ${family}`),
-        document.fonts.load(`700 24px ${family}`),
-        document.fonts.load(`800 30px ${family}`),
-      ])
-    );
-    await document.fonts.ready;
-  } catch {
-    // best-effort: drawing with a fallback face is better than not sharing
-  }
+  const loading = (async () => {
+    try {
+      await Promise.allSettled(
+        families.flatMap((family) => [
+          document.fonts.load(`400 40px ${family}`),
+          document.fonts.load(`700 24px ${family}`),
+          document.fonts.load(`800 30px ${family}`),
+        ])
+      );
+      await document.fonts.ready;
+    } catch {
+      // best-effort: drawing with a fallback face is better than not sharing
+    }
+  })();
+  await Promise.race([loading, after(FONT_BUDGET_MS)]);
 }
 
 /** Greedy word wrap. Arabic breaks on spaces, and the canvas measures the
@@ -318,6 +334,21 @@ async function render(
 }
 
 /**
+ * An ASCII file name for a generated card.
+ *
+ * The name has to survive two hops that both read it as data, not as a label:
+ * the native filesystem write and Android's share intent (which takes the MIME
+ * type from the extension). Arabic letters in the name broke the second hop.
+ */
+function cardFileName(prefix: string): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${prefix}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(
+    d.getHours()
+  )}${p(d.getMinutes())}${p(d.getSeconds())}.png`;
+}
+
+/**
  * Build the PNG. Returns null when the environment cannot produce one, so the
  * caller can drop to the text share instead of failing.
  */
@@ -335,8 +366,11 @@ export async function createVerseCard(input: VerseCardInput): Promise<File | nul
       canvas.toBlob((b) => resolve(b), "image/png")
     );
     if (!blob) return null;
-    const safeRef = input.reference.replace(/[^\w؀-ۿ -]/g, "").trim().replace(/\s+/g, "-");
-    return new File([blob], `wardi-${safeRef || "verse"}.png`, { type: "image/png" });
+    /* The name is deliberately ASCII. It travels through the native filesystem
+       and then through Android's share intent, which reads the MIME type from
+       the extension: a name carrying Arabic letters made that lookup fail, so
+       the intent went out as a generic binary instead of image/png. */
+    return new File([blob], cardFileName("wardi-verse"), { type: "image/png" });
   } catch {
     return null;
   }
@@ -371,6 +405,26 @@ export async function createVerseCardUrl(input: VerseCardInput): Promise<string 
  */
 /** How long the WebView share may stay silent before we fall back to text. */
 const SHARE_TIMEOUT_MS = 8000;
+/**
+ * The whole share, from the first pixel to the chooser opening.
+ *
+ * This is the sheet's guarantee that it can never sit on its generating state:
+ * whatever stalls below -- fonts, the canvas, the filesystem write, the native
+ * bridge -- the reader gets either the chooser or the text share within this
+ * budget, and the sheet closes.
+ */
+const SHARE_DEADLINE_MS = 12000;
+
+/** What a share attempt actually produced, for the sheet to report honestly. */
+export type ShareOutcome = "image" | "text" | "canceled";
+
+/** The last native failure, kept so the UI can show a reason instead of nothing. */
+let lastNativeError: string | null = null;
+
+/** The reason the last share fell back to text, or null when nothing failed. */
+export function lastShareError(): string | null {
+  return lastNativeError;
+}
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -408,44 +462,77 @@ function blobToBase64(blob: Blob): Promise<string> {
  * file and then never settles on Android, which left the sheet stuck on
  * "generating" forever. Writing the PNG to the cache and handing its URI to the
  * native share sheet is the path that actually opens the chooser.
+ *
+ * The three outcomes are kept apart on purpose: a dismissed chooser is the
+ * reader's decision and must not be answered with a text share they did not
+ * ask for, while a real failure has to fall through to the text path.
  */
-async function shareCardNatively(file: File, title: string): Promise<boolean> {
-  if (!Capacitor.isNativePlatform()) return false;
+async function shareCardNatively(
+  file: File,
+  title: string
+): Promise<"shared" | "canceled" | "unavailable"> {
+  if (!Capacitor.isNativePlatform()) return "unavailable";
   try {
+    const can = await Share.canShare().catch(() => ({ value: true }));
+    if (can && can.value === false) {
+      lastNativeError = "canShare:false";
+      return "unavailable";
+    }
     const data = await blobToBase64(file);
-    const path = file.name || `wardi-${Date.now()}.png`;
+    const path = cardFileName("wardi-card");
     await Filesystem.writeFile({ path, data, directory: Directory.Cache, recursive: true });
     const { uri } = await Filesystem.getUri({ path, directory: Directory.Cache });
     await Share.share({ title, text: title, files: [uri], dialogTitle: title });
-    return true;
-  } catch {
-    return false;
+    lastNativeError = null;
+    return "shared";
+  } catch (err) {
+    const message = String((err as { message?: string })?.message || err);
+    if (/cancel/i.test(message)) return "canceled";
+    lastNativeError = message.slice(0, 120);
+    return "unavailable";
   }
 }
 
 export async function shareVerseCard(
   input: VerseCardInput,
   onFallback: () => Promise<void>
-): Promise<void> {
-  try {
-    const file = await createVerseCard(input);
-    if (!file) {
+): Promise<ShareOutcome> {
+  const attempt = (async (): Promise<ShareOutcome> => {
+    try {
+      const file = await createVerseCard(input);
+      if (!file) {
+        lastNativeError = "card:null";
+        await onFallback();
+        return "text";
+      }
+      const native = await shareCardNatively(file, input.reference);
+      if (native === "shared") return "image";
+      if (native === "canceled") return "canceled";
+      const nav = navigator as Navigator & {
+        canShare?: (data: ShareData) => boolean;
+        share?: (data: ShareData) => Promise<void>;
+      };
+      if (nav.share && nav.canShare?.({ files: [file] })) {
+        await withTimeout(nav.share({ files: [file], title: input.reference }), SHARE_TIMEOUT_MS);
+        return "image";
+      }
+    } catch (err) {
+      lastNativeError = String((err as { message?: string })?.message || err).slice(0, 120);
+    }
+    await onFallback();
+    return "text";
+  })();
+
+  /* The deadline is a guard, not a race to win: when it fires the reader still
+     gets the text share, and the sheet is told the image did not happen. */
+  return Promise.race([
+    attempt,
+    after(SHARE_DEADLINE_MS).then(async () => {
+      lastNativeError = "deadline";
       await onFallback();
-      return;
-    }
-    if (await shareCardNatively(file, input.reference)) return;
-    const nav = navigator as Navigator & {
-      canShare?: (data: ShareData) => boolean;
-      share?: (data: ShareData) => Promise<void>;
-    };
-    if (nav.share && nav.canShare?.({ files: [file] })) {
-      await withTimeout(nav.share({ files: [file], title: input.reference }), SHARE_TIMEOUT_MS);
-      return;
-    }
-  } catch {
-    // fall through to the text path
-  }
-  await onFallback();
+      return "text" as ShareOutcome;
+    }),
+  ]);
 }
 
 export type WeekCardInput = {
@@ -550,23 +637,27 @@ export async function createWeekCard(input: WeekCardInput): Promise<File | null>
 export async function shareWeekCard(
   input: WeekCardInput,
   onFallback: () => Promise<void>
-): Promise<void> {
+): Promise<ShareOutcome> {
   try {
     const file = await createWeekCard(input);
     if (!file) {
       await onFallback();
-      return;
+      return "text";
     }
+    const native = await shareCardNatively(file, input.headline);
+    if (native === "shared") return "image";
+    if (native === "canceled") return "canceled";
     const nav = navigator as Navigator & {
       canShare?: (data: ShareData) => boolean;
       share?: (data: ShareData) => Promise<void>;
     };
     if (nav.share && nav.canShare?.({ files: [file] })) {
       await nav.share({ files: [file], title: input.headline });
-      return;
+      return "image";
     }
   } catch {
     // fall through to the text path
   }
   await onFallback();
+  return "text";
 }

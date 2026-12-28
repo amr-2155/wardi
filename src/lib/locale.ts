@@ -372,6 +372,7 @@ const AR: Record<string, string> = {
   "share.square": "مربع ١:١",
   "share.squareHint": "بوست فيسبوك أو تويتر",
   "share.generating": "بيتجهّز…",
+  "share.failed": "الصورة مش راضية تتجهّز على الجهاز ده — بعتنا الآية كنص",
   "settings.language": "اللغة",
 
   /* W2: reminder status surfaced by the OS scheduler. Each branch is a
@@ -1296,6 +1297,7 @@ const EN: Record<string, string> = {
   "share.square": "Square 1:1",
   "share.squareHint": "Facebook or X post",
   "share.generating": "Preparing…",
+  "share.failed": "The image could not be prepared on this device — the verse was shared as text",
   "settings.language": "Language",
 
   /* W2: reminder status surfaced by the OS scheduler. Each branch is a
