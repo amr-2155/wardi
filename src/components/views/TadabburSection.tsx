@@ -5,10 +5,12 @@ import {
   Check,
   ChevronDown,
   Clock3,
+  Footprints,
   Lightbulb,
+  MessageCircleQuestion,
+  Sprout,
   PenLine,
   Sparkles,
-  Sprout,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SurahBadge, VerseText } from "@/components/quran";
@@ -27,8 +29,8 @@ type SectionDef = { key: string; icon: typeof BookOpen; labelKey: string; subKey
 const SECTION_DEFS: SectionDef[] = [
   { key: "tafsir", icon: BookOpen, labelKey: "tadabbur.section.tafsir", subKey: "tadabbur.section.tafsirSub" },
   { key: "simple", icon: Lightbulb, labelKey: "tadabbur.section.simple", subKey: "tadabbur.section.simpleSub" },
-  { key: "live", icon: Sprout, labelKey: "tadabbur.section.live", subKey: "tadabbur.section.liveSub" },
-  { key: "reflect", icon: Sparkles, labelKey: "tadabbur.section.reflect", subKey: "tadabbur.section.reflectSub" },
+  { key: "live", icon: Footprints, labelKey: "tadabbur.section.live", subKey: "tadabbur.section.liveSub" },
+  { key: "reflect", icon: MessageCircleQuestion, labelKey: "tadabbur.section.reflect", subKey: "tadabbur.section.reflectSub" },
 
 /* One tint per section: the four chips read as four different things at a
    glance instead of four copies of the same grey square. */

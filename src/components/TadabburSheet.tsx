@@ -144,7 +144,7 @@ export function TadabburSheet({
               <button
                 type="button"
                 onClick={() => audio.actions.pause()}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gold text-sm font-black text-primary-deep transition active:scale-[0.98]"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_10px_22px_-14px_rgba(0,0,0,0.6)] transition active:scale-[0.98]"
               >
                 <Pause size={17} />
                 {t("audio.pause")}
@@ -154,7 +154,7 @@ export function TadabburSheet({
                 type="button"
                 onClick={() => void handleListen()}
                 disabled={busy}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gold text-sm font-black text-primary-deep transition active:scale-[0.98] disabled:opacity-50"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_10px_22px_-14px_rgba(0,0,0,0.6)] transition active:scale-[0.98] disabled:opacity-50"
               >
                 <Play size={17} />
                 {busy ? t("mushaf.listenLoading") : t("audio.play")}
