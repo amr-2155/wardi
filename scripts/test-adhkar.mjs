@@ -82,7 +82,8 @@ const hisnmuslim = await import(pathToFileURL(join(OUT, "lib", "audio", "hisnmus
    hamza carries no letter of its own (ءَامَنَ == آمَنَ). */
 const bare = (t) =>
   t
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/\u0670/g, "\u0627")
+    .replace(/[\u064B-\u065F\u0640]/g, "")
     .replace(/\u0671/g, "\u0627")
     .replace(/\u0622/g, "\u0627")
     .replace(/\u0621/g, "")
@@ -486,7 +487,7 @@ check("E6: Quran passages render as a mushaf through one shared parser", () => {
   assert.match(renderer, /<AyahMedallion/, "verse numbers must be medallions, not a list");
   assert.match(VIEW, /<VersesMushaf text=\{item\.text\}[^/]*size="sm"/,
     "the card list must render Quran through the mushaf component");
-  assert.match(RECITER, /<VersesMushaf text=\{item\.text\} \/>/,
+  assert.match(RECITER, /<VersesMushaf text=\{item\.text\}[^/]*\/>/,
     "the recite screen must render Quran through the mushaf component");
 });
 
