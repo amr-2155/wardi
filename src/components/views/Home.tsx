@@ -355,7 +355,6 @@ export function HomeView({
             {t("home.welcome")}
           </div>
           <h1 className="mt-0.5 text-[27px] font-black tracking-tight text-ink">{t("nav.home")}</h1>
-          <span aria-hidden className="wardi-rule-gold mt-2" />
         </div>
       </header>
 
@@ -635,34 +634,36 @@ export function HomeView({
 
         <div className="relative mt-4 flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] text-ink/78">{t("mushaf.wardFrom")}</p>
-            <div className="mt-1 flex items-baseline gap-2">
-              <span className="text-[40px] font-black leading-none">{numStr(data.startPage)}</span>
-              {/* The arrow follows the reading direction: left in Arabic, right
-                  in English. It pointed left in both. */}
-              <span aria-hidden className="text-[15px] leading-none text-primary">
-                {locale === "ar" ? "←" : "→"}
-              </span>
-              <span className="text-[40px] font-black leading-none text-ink/80">{numStr(data.endPage)}</span>
-            </div>
-            <p className="mt-1.5 text-[11px] font-bold text-ink/75">
-              {t("home.remainingToday", { n: data.remainingPages })}
+            {/* One sentence instead of three competing numbers (Amr, 28 Dec):
+                where today's ward runs, then how much of it is left as the one
+                big figure on the card. */}
+            <p className="text-[11px] font-bold text-ink/70">
+              {t("home.wardToday", { from: numStr(data.startPage), to: numStr(data.endPage) })}
             </p>
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <span className="text-[11px] font-bold text-ink/75">{t("home.remainingLabel")}</span>
+              <span className="text-[38px] font-black leading-none">{numStr(data.remainingPages)}</span>
+              <span className="text-[13px] font-bold text-ink/75">{t("home.pagesWord")}</span>
+            </div>
           </div>
-<div className="ring-inset">
-                      <ProgressRing
-            percent={todayPercent}
-            animated
-            drawMs={700}
-            showDot
-            size={106}
-            stroke={8}
-            track="color-mix(in oklab, var(--ink) 14%, transparent)"
-            bar="var(--gold)"
-            className="shrink-0"
-            label={<span className="text-lg font-black text-ink">{todayPercent}%</span>}
-          />
-          </div>
+          {/* A ring sitting at zero is a hole, not a progress bar: it appears
+              once there is something to show. */}
+          {todayPercent > 0 && (
+            <div className="ring-inset">
+              <ProgressRing
+                percent={todayPercent}
+                animated
+                drawMs={700}
+                showDot
+                size={96}
+                stroke={8}
+                track="color-mix(in oklab, var(--ink) 14%, transparent)"
+                bar="var(--gold)"
+                className="shrink-0"
+                label={<span className="text-base font-black text-ink">{todayPercent}%</span>}
+              />
+            </div>
+          )}
         </div>
 
 
@@ -703,7 +704,7 @@ export function HomeView({
             <>
               {/* Read now opens the FULL mushaf; the ward button opens
                   ONLY today's ward pages (e.g. 25/30 pages). */}
-              <div className="flex items-stretch gap-2">
+              <div className="flex items-stretch gap-3">
                 <button
                   type="button"
                   onClick={() => onOpen("mushaf", "quran")}
@@ -715,7 +716,7 @@ export function HomeView({
                 <button
                   type="button"
                   onClick={() => onOpen("mushaf", "ward")}
-                  className="flex h-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line-2 bg-ink/10 px-3 text-[10px] font-black text-ink/80 transition active:scale-95"
+                  className="flex h-14 w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line-2 bg-ink/10 text-[10px] font-black text-ink/80 transition active:scale-95"
                 >
                   <IconWardBook size={16} />
                   {t("home.wardBtn")}

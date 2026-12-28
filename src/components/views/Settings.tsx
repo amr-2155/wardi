@@ -246,7 +246,7 @@ export function SettingsView({
           <p className="mt-1 text-[12.5px] leading-[1.6] text-muted">
             {t("settings.audioCache.desc")}
           </p>
-          <p className="mt-2 text-xs font-black text-ink">
+          <p className="mt-2 text-[12.5px] font-normal text-muted">
             {audioStats.count === 0
               ? t("settings.audioCache.empty")
               : t("settings.audioCache.stats", {

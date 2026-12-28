@@ -1526,13 +1526,13 @@ input[type=number]{appearance:textfield}
    corner. It never sits under a line of text: the header is a single column
    of two short lines, and the motif lives past their end. */
 .wardi-canvas-rose{
-  position:absolute; inset-inline-end:-3rem; top:-4.5rem;
-  height:13rem; width:13rem; opacity:.4; pointer-events:none;
+  position:absolute; inset-inline-end:-2.5rem; top:-3.5rem;
+  height:9rem; width:9rem; opacity:.22; pointer-events:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23B0486A' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='100' cy='86' r='30'/%3E%3Cpath d='M100 56c14 0 24 12 24 30s-10 30-24 30-24-12-24-30 10-30 24-30z'/%3E%3Cpath d='M76 86c0-18 10-30 24-30M124 86c0 18-10 30-24 30'/%3E%3Cpath d='M70 118c-18 2-30 12-34 30 20 2 32-8 34-30z'/%3E%3Cpath d='M130 118c18 2 30 12 34 30-20 2-32-8-34-30z'/%3E%3Cpath d='M96 120c-10 14-8 30 4 44 12-14 14-30-4-44z'/%3E%3C/g%3E%3C/svg%3E");
   background-size:contain; background-repeat:no-repeat;
 }
 .dark .wardi-canvas-rose{
-  opacity:.32;
+  opacity:.16;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23C9D3F0' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='100' cy='86' r='30'/%3E%3Cpath d='M100 56c14 0 24 12 24 30s-10 30-24 30-24-12-24-30 10-30 24-30z'/%3E%3Cpath d='M76 86c0-18 10-30 24-30M124 86c0 18-10 30-24 30'/%3E%3Cpath d='M70 118c-18 2-30 12-34 30 20 2 32-8 34-30z'/%3E%3Cpath d='M130 118c18 2 30 12 34 30-20 2-32-8-34-30z'/%3E%3Cpath d='M96 120c-10 14-8 30 4 44 12-14 14-30-4-44z'/%3E%3C/g%3E%3C/svg%3E");
 }
 

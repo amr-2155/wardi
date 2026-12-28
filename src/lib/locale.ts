@@ -35,6 +35,11 @@ const AR: Record<string, string> = {
      cover the literals that had no existing key. */
   "home.editWard": "تعديل الورد",
   "home.remainingToday": "متبقي {{n}} صفحة النهاردة",
+  /* The ward card states where today's ward runs and how much is left, instead
+     of three numbers competing (Amr, 28 Dec). */
+  "home.wardToday": "وردك اليوم: الصفحات {{from}}–{{to}}",
+  "home.remainingLabel": "متبقي",
+  "home.pagesWord": "صفحة",
   "home.reviewToday": "مراجعة اليوم",
   "home.readNow": "اقرأ الآن",
   "bedtime.title": "ورد النهاردة لسه مفتوح",
@@ -956,6 +961,9 @@ const EN: Record<string, string> = {
      cover the literals that had no existing key. */
   "home.editWard": "Edit ward",
   "home.remainingToday": "{{n}} pages left today",
+  "home.wardToday": "Today's ward: pages {{from}}–{{to}}",
+  "home.remainingLabel": "left",
+  "home.pagesWord": "pages",
   "home.reviewToday": "Review today",
   "home.readNow": "Read now",
   "bedtime.title": "Today's ward is still open",

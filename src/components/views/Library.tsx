@@ -213,6 +213,105 @@ export function LibraryView({
         </div>
       </header>
 
+      {/* AUDIO SUB-SECTION — the verses/audio switch for the search screen. */}
+      <div className="mt-4">
+          <SegmentControl<"verses" | "audio">
+            options={[
+              { value: "verses", label: t("library.versesTab") },
+              { value: "audio", label: t("library.audioTab") },
+            ]}
+            value={subSection}
+            onChange={(val) => setSubSection(val)}
+          />
+      </div>
+
+      {/* CONTENT */}
+      {subSection === "audio" ? (
+          <div className="mt-4">
+            <p className="mb-2 text-[11px] text-muted">{t("library.audioDesc")}</p>
+            <RecitersView />
+          </div>
+        ) : (
+          <>
+            {/* SEARCH */}
+            <div className="mt-4 flex items-center gap-2 rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm">
+              <Search size={17} className="shrink-0 text-muted" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t("library.searchPlaceholder")}
+                className="w-full bg-transparent text-sm font-bold text-ink outline-none placeholder:font-normal placeholder:text-muted"
+                aria-label={t("library.searchPlaceholder")}
+              />
+            </div>
+
+            {/* TOPICS */}
+            <div className="mt-4">
+              <p className="mb-2 text-[11px] font-bold text-muted">{t("library.browseTopics")}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {topics.map((topic, i) => (
+                  <button
+                    key={topic.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedTopic(selectedTopic === topic.name ? null : topic.name);
+                      setQuery("");
+                    }}
+                    className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition active:scale-95 animate-fade-up ${
+                      selectedTopic === topic.name
+                        ? "bg-primary text-white"
+                        : "bg-surface-2 text-ink hover:bg-primary-soft hover:text-primary-ink"
+                    }`}
+                    style={{ animationDelay: `${i * 40}ms` }}
+                  >
+                    {topic.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* RESULTS. Without Quran text the list would render as an empty
+                body -- every row resolves to null -- or claim "no results",
+                so the real reason is stated first. */}
+            <div className="mt-5 flex flex-col gap-2.5">
+              {quran.datasetStatus !== "verified" && <DatasetNotice quran={quran} />}
+              {quran.datasetStatus === "verified" && deferredQuery.trim().length > 0 && !refQuery && (
+                <p className="text-[11px] text-muted">
+                  {results.length > 0
+                    ? `${results.length} ${t("library.resultsFor")} «${deferredQuery}»`
+                    : `${t("library.noResults")} «${deferredQuery}»`}
+                </p>
+              )}
+              {quran.datasetStatus === "verified" && selectedTopic && !showResults && (
+                <TopicEmpty t={t} />
+              )}
+              {quran.datasetStatus === "verified" &&
+                showResults &&
+                (listRefs.length > 0 ? (
+                  listRefs.map((ref, i) => {
+                    const resolved = quran.getAyah(ref);
+                    if (!resolved) return null;
+                    const match = results.find((r) => r.ref === ref);
+                    return (
+                      <VerseCard
+                        key={ref}
+                        resolved={resolved}
+                        match={match}
+                        onClick={() => openOnPage(ref)}
+                        delay={i * 60}
+                      />
+                    );
+                  })
+                ) : (
+                  <TopicEmpty t={t} />
+                ))}
+            </div>
+          </>
+        )
+      }
+
+
       {/* DAILY ESSENTIALS — the entry points for the adhkar, prayer, intention
           and reading screens. These four views were fully built and fully
           translated but no control in the app ever opened them; they live in
@@ -312,104 +411,6 @@ export function LibraryView({
           delay={100}
         />
       </div>
-
-      {/* AUDIO SUB-SECTION — the verses/audio switch for the search screen. */}
-      <div className="mt-4">
-          <SegmentControl<"verses" | "audio">
-            options={[
-              { value: "verses", label: t("library.versesTab") },
-              { value: "audio", label: t("library.audioTab") },
-            ]}
-            value={subSection}
-            onChange={(val) => setSubSection(val)}
-          />
-      </div>
-
-      {/* CONTENT */}
-      {subSection === "audio" ? (
-          <div className="mt-4">
-            <p className="mb-2 text-[11px] text-muted">{t("library.audioDesc")}</p>
-            <RecitersView />
-          </div>
-        ) : (
-          <>
-            {/* SEARCH */}
-            <div className="mt-4 flex items-center gap-2 rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm">
-              <Search size={17} className="shrink-0 text-muted" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("library.searchPlaceholder")}
-                className="w-full bg-transparent text-sm font-bold text-ink outline-none placeholder:font-normal placeholder:text-muted"
-                aria-label={t("library.searchPlaceholder")}
-              />
-            </div>
-
-            {/* TOPICS */}
-            <div className="mt-4">
-              <p className="mb-2 text-[11px] font-bold text-muted">{t("library.browseTopics")}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {topics.map((topic, i) => (
-                  <button
-                    key={topic.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedTopic(selectedTopic === topic.name ? null : topic.name);
-                      setQuery("");
-                    }}
-                    className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition active:scale-95 animate-fade-up ${
-                      selectedTopic === topic.name
-                        ? "bg-primary text-white"
-                        : "bg-surface-2 text-ink hover:bg-primary-soft hover:text-primary-ink"
-                    }`}
-                    style={{ animationDelay: `${i * 40}ms` }}
-                  >
-                    {topic.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* RESULTS. Without Quran text the list would render as an empty
-                body -- every row resolves to null -- or claim "no results",
-                so the real reason is stated first. */}
-            <div className="mt-5 flex flex-col gap-2.5">
-              {quran.datasetStatus !== "verified" && <DatasetNotice quran={quran} />}
-              {quran.datasetStatus === "verified" && deferredQuery.trim().length > 0 && !refQuery && (
-                <p className="text-[11px] text-muted">
-                  {results.length > 0
-                    ? `${results.length} ${t("library.resultsFor")} «${deferredQuery}»`
-                    : `${t("library.noResults")} «${deferredQuery}»`}
-                </p>
-              )}
-              {quran.datasetStatus === "verified" && selectedTopic && !showResults && (
-                <TopicEmpty t={t} />
-              )}
-              {quran.datasetStatus === "verified" &&
-                showResults &&
-                (listRefs.length > 0 ? (
-                  listRefs.map((ref, i) => {
-                    const resolved = quran.getAyah(ref);
-                    if (!resolved) return null;
-                    const match = results.find((r) => r.ref === ref);
-                    return (
-                      <VerseCard
-                        key={ref}
-                        resolved={resolved}
-                        match={match}
-                        onClick={() => openOnPage(ref)}
-                        delay={i * 60}
-                      />
-                    );
-                  })
-                ) : (
-                  <TopicEmpty t={t} />
-                ))}
-            </div>
-          </>
-        )
-      }
 
       <Sheet open={duaOpen} onClose={() => setDuaOpen(false)} title={t("library.duasTitle")}>
         {quran.datasetStatus !== "verified" ? (

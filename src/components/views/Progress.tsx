@@ -246,7 +246,7 @@ export function ProgressView({ data }: { data: WardData }) {
       <button
         type="button"
         onClick={data.startNewKhatma}
-        className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-sm font-black text-white transition active:scale-[0.98]"
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-line bg-surface py-3 text-sm font-bold text-ink transition active:scale-[0.98]"
       >
         <Plus size={18} />
         {t("khatma.startNew")}
