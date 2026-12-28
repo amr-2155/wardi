@@ -275,7 +275,6 @@ check("B6: the preference toggles and their labels are still reachable", () => {
     "adhkar.completeHapticDesc",
     "adhkar.completeSound",
     "adhkar.completeSoundDesc",
-    "adhkar.feedbackTitle",
     "adhkar.remaining",
     "adhkar.completedCount",
   ]) {

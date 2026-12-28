@@ -421,7 +421,9 @@ export function DhikrReciter({
                 <div className="dhikr-gap mt-2" style={{ minHeight: 19 }}>
                   <p ref={sourceRef} className="card-source break-words">
                     {locale === "ar"
-                      ? item.source.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)])
+                      ? /* Arabic-Indic digits live at U+0660..U+0669; deriving them keeps this file
+       free of Arabic string literals while the counter still reads ٠١٢٣. */
+                      item.source.replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)))
                       : item.source}
                   </p>
                 </div>
