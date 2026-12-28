@@ -31,7 +31,6 @@ import {
   PlayCircle,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
