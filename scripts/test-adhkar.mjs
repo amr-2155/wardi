@@ -57,7 +57,6 @@ execFileSync(
     join(ROOT, "src", "lib", "arabicSearch.ts"),
     join(ROOT, "src", "lib", "mushafText.ts"),
     join(ROOT, "src", "lib", "swipeNav.ts"),
-    join(ROOT, "src", "lib", "audio", "hisnmuslim.ts"),
     "--outDir", OUT,
     "--module", "commonjs", "--moduleResolution", "node",
     "--target", "es2019", "--esModuleInterop", "--skipLibCheck", "--types", "node",
@@ -69,7 +68,6 @@ const adhkar = await import(pathToFileURL(join(OUT, "data", "adhkar.js")).href);
 const arabicSearch = await import(pathToFileURL(join(OUT, "lib", "arabicSearch.js")).href);
 const mushafText = await import(pathToFileURL(join(OUT, "lib", "mushafText.js")).href);
 const swipeNav = await import(pathToFileURL(join(OUT, "lib", "swipeNav.js")).href);
-const hisnmuslim = await import(pathToFileURL(join(OUT, "lib", "audio", "hisnmuslim.js")).href);
 
 /* ------------------------------------------------------------------ */
 /* Arabic-aware duplicate keys                                          */
@@ -569,7 +567,7 @@ check("E10: the short repeated adhkar sit back to back for memorisation", () => 
   assert.equal(counts["day-awdhu-kalimat"], 3, "the refuge dhikr is repeated three times");
 });
 
-check("E11: the dua of Yunus reads as one marked verse", () => {
+check("E11: the dua of Yunus is the Quranic wording, said seven times", () => {
   const item = adhkar.DHIKR_ITEMS.find((i) => i.id === "day-dua-yunus");
   assert.ok(item, "the dua of Yunus must exist");
   assert.ok(
@@ -581,121 +579,41 @@ check("E11: the dua of Yunus reads as one marked verse", () => {
   assert.equal(item.type, "quran", "it is Quran 21:87");
   /* Seven, by the 2026-12-26 adhkar pass (the hero card shows the dua 7x). */
   assert.equal(item.count, 7, "it is repeated seven times");
-  const numbers = mushafText
-    .parseMushafParts(item.text)
-    .filter((p) => p.kind === "ayah")
-    .map((p) => p.n);
-  assert.deepEqual(numbers, [87], "the medallion must read 87");
+  /* The card shows part of the ayah as the dua itself, so the dataset opts out
+     of the medallion (`noAyahMark`) — a number would claim the ayah ends where
+     the card stops. The reference belongs on the source line instead, and the
+     renderer must be told not to draw the mark. */
+  assert.equal(item.noAyahMark, true, "the dua is part of 21:87, so it carries no ayah medallion");
+  assert.match(item.source, /21\s*:\s*87/, "the source line must name al-Anbiya 21:87");
+  assert.ok(!mushafText.hasAyahMarkers(item.text), "an inline marker would draw the medallion anyway");
 });
 
 /* ------------------------------------------------------------------ */
-/* F. The 2026-11 request set: listening, swipe, removals               */
+/* F. Swipe paging, and the adhkar player that was removed              */
 /* ------------------------------------------------------------------ */
-/* The screen now has to play a real reciter for the Quran cards, say nothing
-   false about the hadith ones, remove the stars / voice counter / TTS voice
-   list, and let a horizontal swipe turn pages without eating a tap. Each
-   promise below is pinned to executable logic or to source it must contain. */
+/* The screen used to play a real reciter for the Quran cards. On 2026-12-25
+   the reader had the recordings removed outright: the player, the reciter
+   picker and the per-ayah lookup were deleted, not hidden behind a flag. A
+   dead play button would be worse than none, so what is pinned here is the
+   absence — and the swipe rules that must survive it. */
 
-const AUDIO_LIB = read("src/lib/adhkarAudio.ts");
-const AUDIO_UI = read("src/components/views/adhkar/DhikrAudio.tsx");
 const SWIPE_LIB = read("src/lib/swipeNav.ts");
-const QURAN_COM = read("src/lib/audio/quran-com.ts");
-const HISN_LIB = read("src/lib/audio/hisnmuslim.ts");
 
-/** The verses each Quran card actually quotes, in reading order. */
-const EXPECTED_AUDIO = {
-  "day-ayatal-kursi": [[2, 255]],
-  "day-ikhlas": [[112, 1], [112, 2], [112, 3], [112, 4]],
-  "day-falaq": [[113, 1], [113, 2], [113, 3], [113, 4], [113, 5]],
-  "day-nas": [[114, 1], [114, 2], [114, 3], [114, 4], [114, 5], [114, 6]],
-  "day-hasbiyallah": [[9, 129]],
-  "day-dua-yunus": [[21, 87]],
-  "evening-aman-arrasul": [[2, 285], [2, 286]],
-  "sleep-ayatal-kursi": [[2, 255]],
-  "sleep-ikhlas": [[112, 1], [112, 2], [112, 3], [112, 4]],
-  "sleep-falaq": [[113, 1], [113, 2], [113, 3], [113, 4], [113, 5]],
-  "sleep-nas": [[114, 1], [114, 2], [114, 3], [114, 4], [114, 5], [114, 6]],
-  "prayer-ayatal-kursi": [[2, 255]],
-  "general-hasbunallah": [[3, 173]],
-};
-
-check("F1: every Quran card names the exact verses it quotes, and no other card does", () => {
-  const quran = adhkar.DHIKR_ITEMS.filter((i) => i.type === "quran");
-  assert.equal(quran.length, Object.keys(EXPECTED_AUDIO).length,
-    `the expected map covers ${Object.keys(EXPECTED_AUDIO).length} Quran cards, the dataset has ${quran.length}`);
-  for (const item of quran) {
-    const expected = EXPECTED_AUDIO[item.id];
-    assert.ok(expected, `${item.id} is a Quran card with no expected audio reference`);
-    const actual = (item.audio ?? []).map((r) => [r.surah, r.ayah]);
-    assert.deepEqual(actual, expected, `${item.id} points at the wrong verses`);
+check("F1: the adhkar player is gone, and no card pretends to play", () => {
+  for (const gone of ["src/lib/adhkarAudio.ts", "src/components/views/adhkar/DhikrAudio.tsx"]) {
+    assert.ok(!existsSync(join(ROOT, ...gone.split("/"))),
+      `${gone} is back: the player was removed on purpose`);
   }
-  for (const item of adhkar.DHIKR_ITEMS.filter((i) => i.type === "hadith")) {
-    assert.equal(item.audio, undefined,
-      `${item.id} is a hadith: claiming a verse reference would attach Quran reciter audio to words he did not say`);
+  for (const [name, src] of [["reciter", RECITER], ["view", VIEW]]) {
+    assert.ok(!/DhikrAudio|toggleDhikrAudio|stopAdhkarAudio|canPlayDhikr/.test(src),
+      `${name} still wires an adhkar player`);
+    assert.ok(!/ADHKAR_RECITER_IDS|saveAdhkarReciter|loadAdhkarReciter|adhkar-reciter/.test(src),
+      `${name} still offers a reciter choice`);
   }
-  /* And every audio card must be Quran — while a Hisn recording id must be the
-     hadith's: the two sources never mix. */
   for (const item of adhkar.DHIKR_ITEMS) {
-    if (item.audio) assert.equal(item.type, "quran", `${item.id} is not Quran but carries audio refs`);
-    if (item.hisnId !== undefined) {
-      assert.equal(item.type, "hadith", `${item.id} is not a hadith but carries a Hisn recording id`);
-    }
+    assert.equal(item.audio, undefined,
+      `${item.id} still points at a recording that nothing can play`);
   }
-});
-
-check("F2: the recording is looked up per ayah, from the Quran.com provider", () => {
-  assert.match(AUDIO_LIB, /quranComProvider\.getSurahAudioQueue\(reciterId, surah\)/,
-    "the player must ask the real provider for the reciter/surah queue");
-  assert.match(AUDIO_LIB, /candidate\.ayah === ref\.ayah/,
-    "the player must pick the track of the exact ayah");
-  assert.ok(!/quran\.mp3|\.mp3["']/.test(AUDIO_LIB), "a generic or hardcoded file would not match the card");
-  assert.match(AUDIO_LIB, /queueIndex \+= 1/, "verses must play in order");
-  assert.match(QURAN_COM, /audio\.qurancdn\.com/, "the verified CDN must be the source");
-});
-
-check("F3: only reciters that exist in the provider table can be offered", () => {
-  const ids = [...QURAN_COM.matchAll(/\n\s{2}(\d+): \{ name: "([^"]+)"/g)].map((m) => m[1]);
-  assert.ok(ids.length >= 10, `reciter table looks truncated: ${ids.length}`);
-  const offered = AUDIO_LIB.match(/ADHKAR_RECITER_IDS = \[([^\]]+)\]/);
-  assert.ok(offered, "the offered reciter list is missing");
-  const offeredIds = [...offered[1].matchAll(/"(\d+)"/g)].map((m) => m[1]);
-  /* Nine since 1.5.6: the reader asked to choose the calm voice by ear, and
-     every one of these was checked to serve all 21 adhkar verses. */
-  assert.deepEqual(
-    offeredIds,
-    ["7", "3", "4", "9", "5", "2", "6", "10", "12"],
-    "the verified nine must be exactly these",
-  );
-  for (const id of offeredIds) {
-    assert.ok(ids.includes(id), `reciter ${id} is offered but missing from RECITER_MAP`);
-  }
-  assert.match(QURAN_COM, /export function getReciterInfo/, "names must come from the same table as the ids");
-  assert.match(AUDIO_UI, /adhkarReciters\(locale\)/, "the picker must render those names");
-});
-
-check("F4: every recording is a real recitation — no synthesized voice anywhere in playback", () => {
-  /* The user rejected the automatic reading outright. It must be gone, not
-     merely hidden behind a flag: no TTS import, no "synthetic" state, no
-     machine voice attributed to a sheikh. */
-  assert.ok(!/dhikrTts|speakDhikr|isTtsSupported/.test(AUDIO_LIB),
-    "the playback path must not synthesize speech");
-  assert.ok(!/synthetic/i.test(AUDIO_LIB), "the synthetic fallback must be gone, not hidden");
-  assert.ok(!LOCALE.includes("adhkar.audioSynthetic"), "the automatic-reading wording must be removed");
-  /* The hadith cards play their own Hisn al-Muslim recording. */
-  assert.match(AUDIO_LIB, /hisnAudioUrl\(/, "a hadith card must play its Hisn recording");
-  assert.match(HISN_LIB, /hisnmuslim\.com\/audio\/ar\//, "the verified host must be the source");
-  assert.match(HISN_LIB, /export function hisnAudioUrl/, "the URL must be a pure, testable builder");
-  assert.equal(hisnmuslim.hisnAudioUrl(79), "https://www.hisnmuslim.com/audio/ar/79.mp3",
-    "the builder must produce the exact file a card requests");
-  /* A card with no verified recording offers no control at all. */
-  assert.match(AUDIO_UI, /if \(!canPlayDhikr\(item\)\) return null;/,
-    "no verified recording must mean no control — not a dead button and not a machine voice");
-  assert.match(AUDIO_LIB, /export function canPlayDhikr/, "the playability rule must be one exported function");
-  /* A hadith card now plays a clip cut from a chapter recording, so the credit
-     must name the reciter of the clip it actually plays. */
-  assert.match(AUDIO_UI, /ADHKAR_CLIP_RECITERS/, "the credit must name the clip's reciter");
-  assert.match(AUDIO_UI, /adhkar\.audioCreditAlafasy/, "an Alafasy clip must carry the Alafasy credit");
-  assert.match(AUDIO_UI, /adhkar\.audioCreditShuwayir/, "a Shuway'ir clip must carry the Shuway'ir credit");
 });
 
 check("F5: swipe decides next/prev exactly, and never mistakes a tap or a scroll", () => {
@@ -733,10 +651,6 @@ check("F6: the card is wired to that logic, with scroll and taps left intact", (
     "navigation must stop at both ends");
   assert.match(RECITER, /disabled=\{index === 0\}/, "the first page must not go back");
   assert.match(RECITER, /disabled=\{isLast\}/, "the last page must not go past the end");
-  /* The recite screen plays the dhikr on repeat so the counter can follow the
-     voice; the control is still the shared DhikrAudio button. */
-  assert.match(RECITER, /onClick=\{\(\) => toggleDhikrAudio\(item\)\}|<DhikrAudio item=\{item\}( repeat)? \/>/,
-    "audio controls must be real buttons the swipe handler leaves alone");
 });
 
 check("F7: the removed elements are gone from both screens", () => {
@@ -750,99 +664,6 @@ check("F7: the removed elements are gone from both screens", () => {
   for (const key of ["adhkar.voiceChooseVoice", "adhkar.voiceCount", "adhkar.voiceListening"]) {
     assert.ok(!LOCALE.includes(key), `${key} is still shipped after the feature was removed`);
   }
-});
-
-check("F8: only one recording can play, and it stops when the page changes", () => {
-  assert.match(AUDIO_LIB, /let audio: HTMLAudioElement \| null = null/,
-    "one shared element is what makes overlap impossible");
-  assert.match(AUDIO_LIB, /function silenceElement\(\)[\s\S]{0,220}audio\.pause\(\)/,
-    "starting another dhikr must pause the previous one");
-  const start = AUDIO_LIB.slice(AUDIO_LIB.indexOf("async function start"));
-  assert.match(start, /silenceElement\(\)/, "every new dhikr must stop the previous audio");
-  assert.match(RECITER, /const go = useCallback\([\s\S]{0,400}stopAdhkarAudio\(\)/,
-    "a page turn must stop the current recording");
-  assert.match(RECITER, /stopAdhkarAudio\(\);\s*\n\s*\},\s*\n\s*\[\]\s*\n\s*\);/,
-    "leaving the recite screen must stop the audio");
-  assert.match(VIEW, /useEffect\(\(\) => \(\) => stopAdhkarAudio\(\), \[\]\)/,
-    "leaving the adhkar list must stop a card's recording");
-  assert.match(VIEW, /stopAdhkarAudio\(\);[\s\S]{0,80}setReciting\(true\)/,
-    "entering the recite screen must stop a card's recording first");
-  assert.match(AUDIO_LIB, /publish\(\{ status: "paused" \}\)/, "pause must be a real state");
-  assert.match(AUDIO_LIB, /if \(!isOnline\(\)\)[\s\S]{0,120}error: "offline"/,
-    "offline must be detected before blaming the file");
-  assert.match(AUDIO_UI, /adhkar\.audioOffline/, "the Arabic offline message must be reachable");
-});
-
-check("F9: the reciter choice is remembered across launches", () => {
-  assert.match(AUDIO_LIB, /ward:v2:adhkar-reciter:v1/, "the choice needs a stable storage key");
-  assert.match(AUDIO_LIB, /export function loadAdhkarReciter/, "the choice must be loaded");
-  assert.match(AUDIO_LIB, /export function saveAdhkarReciter/, "the choice must be stored");
-  assert.match(AUDIO_UI, /saveAdhkarReciter\(event\.target\.value\)/, "the picker must persist the choice");
-  assert.match(AUDIO_LIB, /ADHKAR_RECITER_IDS as readonly string\[\]\)\.includes\(raw\)/,
-    "a corrupt or removed id must fall back instead of breaking playback");
-});
-
-/* The three cards that are an excerpt of the verse they play. Verified against
-   the Quran.com uthmani text: every other Quran card matches its verse(s) word
-   for word, these three are a suffix (9:129), or a closing part (21:87, 3:173).
-   Their recording is the whole verse, so the screen has to say so. */
-const EXCERPT_CARDS = ["day-hasbiyallah", "day-dua-yunus", "general-hasbunallah"];
-
-check("F10: a recording that says more or other than the card says so, and only those do", () => {
-  for (const item of adhkar.DHIKR_ITEMS) {
-    if (item.type === "quran") {
-      const flagged = EXCERPT_CARDS.includes(item.id);
-      if (flagged) {
-        assert.ok(item.audioNote, `${item.id} plays a whole verse but shows an excerpt with no note`);
-        assert.match(item.audioNote, /كاملة/, `${item.id} must say the recording reads the verse in full`);
-        assert.ok(!/[A-Za-z]/.test(item.audioNote), `${item.id} note must be Arabic, like every other note in the dataset`);
-        assert.ok(item.audio && item.audio.length > 0, `${item.id} must still point at the verse it plays`);
-      } else {
-        assert.equal(item.audioNote, undefined,
-          `${item.id} is not an excerpt, so a note about the recording would be false`);
-      }
-      continue;
-    }
-    /* Hadith: a note is allowed only when there really is a recording, and it
-       must be Arabic like every other note in the dataset. */
-    if (item.audioNote !== undefined) {
-      assert.ok(typeof item.hisnId === "number",
-        `${item.id} carries a recording note but no Hisn recording id`);
-      assert.ok(!/[A-Za-z]/.test(item.audioNote), `${item.id} note must be Arabic`);
-      assert.ok(item.audioNote.length > 5, `${item.id} note is too short to explain anything`);
-    }
-  }
-  /* The note is worthless if no screen renders it: it must be on the recite
-     panel AND on the card, because playback can start from either. */
-  assert.match(AUDIO_UI, /item\.audioNote/, "the recite panel must render the note");
-  assert.match(VIEW, /item\.audioNote/, "the card must render the note beside its play button");
-});
-
-/* The two hadith cards whose wording has no recording in Hisn al-Muslim: the
-   phrase is absent, so they stay silent and are reported rather than given an
-   unrelated file or a machine voice. */
-const HISN_UNAVAILABLE = ["day-huda-tuqa-afaf", "general-istighfar100"];
-
-check("F11: every hadith card either plays a verified recording or is explicitly unavailable", () => {
-  const hadith = adhkar.DHIKR_ITEMS.filter((i) => i.type === "hadith");
-  const missing = hadith.filter((i) => typeof i.hisnId !== "number").map((i) => i.id).sort();
-  assert.deepEqual(missing, [...HISN_UNAVAILABLE].sort(),
-    `the set of unrecorded hadith cards changed: ${missing.join(", ") || "none"}`);
-  let recorded = 0;
-  for (const item of hadith) {
-    if (typeof item.hisnId !== "number") {
-      assert.equal(item.audioNote, undefined, `${item.id} has no recording, so it must carry no recording note`);
-      continue;
-    }
-    recorded += 1;
-    assert.ok(Number.isInteger(item.hisnId) && item.hisnId > 0 && item.hisnId < 300,
-      `${item.id} has an implausible Hisn id: ${item.hisnId}`);
-    assert.equal(hisnmuslim.hisnAudioUrl(item.hisnId),
-      `https://www.hisnmuslim.com/audio/ar/${item.hisnId}.mp3`,
-      `${item.id} builds the wrong recording URL`);
-  }
-  assert.equal(recorded, hadith.length - HISN_UNAVAILABLE.length,
-    "a recorded hadith card was lost");
 });
 
 /* ------------------------------------------------------------------ */
