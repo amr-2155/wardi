@@ -15,8 +15,9 @@ import {
   Trophy,
   ChevronDown,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { loadDedications, saveDedication, type DedicationMap } from "@/lib/dedications";
+import { loadTadabburSessions } from "@/lib/storage";
 import { ProgressRing } from "@/components/ProgressRing";
 import { Card } from "@/components/ui";
 import { PlanSettings } from "@/components/PlanSettings";
@@ -33,6 +34,12 @@ import type { WardData } from "@/hooks/useWardData";
 export function ProgressView({ data }: { data: WardData }) {
   const [planOpen, setPlanOpen] = useState(false);
   const { t, locale } = useLocale();
+  /* Tadabbur sessions live beside the journal rather than in WardData, so this
+     reads them on mount the same way the reflection card reads the journal. */
+  const [tadabburSessions, setTadabburSessions] = useState(0);
+  useEffect(() => {
+    setTadabburSessions(loadTadabburSessions().count);
+  }, []);
 
   /* Finished khatmas, from the log. */
   const finished = new Map<number, { date: string; pages: number }>();
@@ -250,6 +257,17 @@ export function ProgressView({ data }: { data: WardData }) {
         <SummaryCard label={t("history.wardDays")} value={`${data.totalDays}`} unit={t("week.days")} />
         <SummaryCard label={t("history.totalPages")} value={`${data.totalRead}`} unit={t("week.pages")} />
       </div>
+
+      <Card className="mt-3 flex items-center justify-between gap-3 p-4">
+        <div className="flex items-center gap-2">
+          <Sparkles size={16} className="text-gold-strong" />
+          <span className="text-[11px] font-black text-ink">{t("progress.tadabburSessions")}</span>
+        </div>
+        <div className="text-end">
+          <p className="text-lg font-black">{tadabburSessions}</p>
+          <p className="text-[10px] text-muted">{t("progress.tadabburSessionsUnit")}</p>
+        </div>
+      </Card>
 
       {weekPages === 0 && data.totalRead === 0 && data.streak === 0 ? (
         <Card className="mt-3 px-4 py-5 text-center">
