@@ -118,7 +118,7 @@ export function DhikrCardLab({
               scrolling text, so they are readable without hunting */}
           <div className="mt-3 shrink-0 border-t border-line/70 pt-3">
             {item.note && <p className="card-note mb-1 break-words">{item.note}</p>}
-            <p className="card-source break-words">{sourceText}</p>
+            <p className="card-source break-words" style={{ fontSize: 14, lineHeight: 1.45 }}>{sourceText}</p>
           </div>
         </div>
 
@@ -170,7 +170,7 @@ export function DhikrCardLab({
           </div>
           <div className="shrink-0 border-t border-line/80 px-5 pb-3 pt-3">
             {item.note && <p className="card-note mb-1 break-words">{item.note}</p>}
-            <p className="card-source break-words">{sourceText}</p>
+            <p className="card-source break-words" style={{ fontSize: 14, lineHeight: 1.45 }}>{sourceText}</p>
           </div>
           <div className="flex shrink-0 items-center justify-between border-t border-line/80 px-5 py-3">
             <div className="flex items-center gap-2">
@@ -227,7 +227,7 @@ export function DhikrCardLab({
         </div>
         <div className="shrink-0 border-t border-line/70 px-4 py-3">
           {item.note && <p className="card-note mb-1.5 break-words">{item.note}</p>}
-          <p className="card-source break-words text-end">{sourceText}</p>
+          <p className="card-source break-words text-end" style={{ fontSize: 14, lineHeight: 1.45 }}>{sourceText}</p>
           <button type="button" onClick={onDone}
             className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gold-soft text-[14px] font-black text-gold-strong transition active:scale-[0.99]">
             <Check size={18} strokeWidth={3} />
