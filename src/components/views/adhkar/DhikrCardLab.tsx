@@ -12,12 +12,12 @@ import { VersesMushaf } from "@/components/views/adhkar/VersesMushaf";
  * palette tokens (--gold, --ink, --surface), the same Arabic text with its
  * tashkeel untouched. What changes is the composition:
  *
- *   1. صفحة الكتاب  — no card frame: one paper page, hairline rules, a single
- *      full-width «تم» bar, page numbers as a quiet row.
- *   2. لوحة مركّزة   — a gold spine down the page edge, the dhikr as the hero,
- *      the narration in a footer strip, and «تم» as a round button beside it.
- *   3. شبكة هادئة    — a tinted header band carrying the badges, a fixed body
- *      that scrolls inside, and a wide soft «تم» inside the card.
+ *   1. Book page  — no card frame: one paper page, hairline rules, a single
+ *      full-width the Done button bar, page numbers as a quiet row.
+ *   2. Focused panel  — a gold spine down the page edge, the dhikr as the hero,
+ *      the narration in a footer strip, and the Done button as a round button beside it.
+ *   3. Calm grid  — a tinted header band carrying the badges, a fixed body
+ *      that scrolls inside, and a wide soft the Done button inside the card.
  *
  * All three keep the same rules: equal card heights, long text scrolls inside
  * the card, notes and the source never below 14px, RTL by logical properties.
