@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { Card } from "@/components/ui";
 import type { DhikrItem } from "@/data/adhkar";
@@ -22,6 +23,9 @@ import { VersesMushaf } from "@/components/views/adhkar/VersesMushaf";
  */
 export type CardRhythm = "dense" | "roomy";
 
+/* The bottom of the scrolling text fades instead of stopping on a hard edge. */
+const FADE = "linear-gradient(to bottom, #000 calc(100% - 20px), transparent 100%)";
+
 const RHYTHMS: Record<
   CardRhythm,
   { vars: CSSProperties; body: string; badge: string; done: string; lead: string }
@@ -41,7 +45,7 @@ const RHYTHMS: Record<
     } as CSSProperties,
     body: "text-[1.85rem] leading-[1.58]",
     badge: "h-6 px-2.5 text-[12px] font-black",
-    done: "h-10 w-36 text-[13px]",
+    done: "h-11 w-40 text-[14px]",
     lead: "mb-2",
   },
   roomy: {
@@ -59,7 +63,7 @@ const RHYTHMS: Record<
     } as CSSProperties,
     body: "text-[2.15rem] leading-[1.78]",
     badge: "h-[26px] px-3 text-[13px] font-black",
-    done: "h-12 w-full text-[14px]",
+    done: "h-12 w-full text-[15px]",
     lead: "mb-3",
   },
 };
@@ -86,6 +90,35 @@ export function DhikrCardRhythm({
 }) {
   const { t, locale } = useLocale();
   const r = RHYTHMS[rhythm];
+  const bodyBoxRef = useRef<HTMLDivElement | null>(null);
+  const [bodyHeight, setBodyHeight] = useState<number | null>(null);
+
+  /* Snap the scrolling window to a whole number of text lines. A card that
+     clips at an arbitrary pixel cuts the last line in half, which reads as a
+     broken word; measuring the line box and rounding the window down to it
+     means the bottom edge always lands between two lines. */
+  useLayoutEffect(() => {
+    const box = bodyBoxRef.current;
+    if (!box) return;
+    const snap = () => {
+      const inner = box.firstElementChild as HTMLElement | null;
+      const paras = inner ? [...inner.querySelectorAll("p")] : [];
+      /* The body is the last paragraph: the remaining-count line and the card
+         title sit above it with their own, tighter leading. */
+      const target = (paras[paras.length - 1] as HTMLElement | undefined) ?? inner;
+      const lineHeight = target ? parseFloat(getComputedStyle(target).lineHeight) : NaN;
+      const room = box.parentElement ? box.parentElement.clientHeight : box.clientHeight;
+      if (!Number.isFinite(lineHeight) || lineHeight <= 0 || room <= lineHeight) {
+        setBodyHeight(null);
+        return;
+      }
+      setBodyHeight(Math.max(lineHeight, Math.floor(room / lineHeight) * lineHeight));
+    };
+    snap();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(snap) : null;
+    observer?.observe(box.parentElement ?? box);
+    return () => observer?.disconnect();
+  }, [rhythm, item.id]);
   const isLast = index === total - 1;
   const counter = t("adhkar.pageCounter", {
     i: digits.format(index + 1),
@@ -138,7 +171,18 @@ export function DhikrCardRhythm({
           </div>
           <div className="card-rule mx-[var(--card-pad)] mt-3 shrink-0" aria-hidden />
 
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[var(--card-pad)] pb-3 pt-3">
+          <div
+            ref={bodyBoxRef}
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[var(--card-pad)] pb-3 pt-3"
+            style={{
+              /* The visible area ends on a whole line (height snapped to the
+                 text's own line box) and the last sliver fades, so the reader
+                 sees that the dhikr continues instead of a line cut in half. */
+              height: bodyHeight ?? undefined,
+              maskImage: FADE,
+              WebkitMaskImage: FADE,
+            }}
+          >
             <div className={`dhikr-lead flex items-center justify-center ${r.lead}`}>
               <span className="text-[14px] font-bold text-muted">
                 {stillOwed
@@ -164,7 +208,7 @@ export function DhikrCardRhythm({
 
           <div className="flex shrink-0 items-center justify-center px-[var(--card-pad)] pb-4 pt-3">
             <button type="button" onClick={onDone}
-              className={`flex items-center justify-center gap-1.5 rounded-3xl border border-gold bg-gold-soft/60 font-bold text-gold-strong transition active:scale-95 ${r.done}`}>
+              className={`flex items-center justify-center gap-1.5 rounded-3xl bg-gold font-black text-primary-deep shadow-[0_10px_22px_-14px_var(--gold)] transition active:scale-95 ${r.done}`}>
               <Check size={18} strokeWidth={3} />
               {isLast && !stillOwed ? t("adhkar.finish") : t("adhkar.done")}
             </button>
