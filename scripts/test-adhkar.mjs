@@ -82,13 +82,18 @@ const hisnmuslim = await import(pathToFileURL(join(OUT, "lib", "audio", "hisnmus
    hamza carries no letter of its own (ءَامَنَ == آمَنَ). */
 const bare = (t) =>
   t
-    .replace(/\u0670/g, "\u0627")
-    .replace(/[\u064B-\u065F\u0640]/g, "")
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
     .replace(/\u0671/g, "\u0627")
     .replace(/\u0622/g, "\u0627")
     .replace(/\u0621/g, "")
     .replace(/\u0649/g, "\u064A")
     .replace(/[^\p{L}\p{N}]/gu, "");
+
+
+/* Uthmani writes a superscript alef where the standard spelling has none
+   (سُبْحَـٰنَكَ -> سبحانك) and also where it has one (إِلَـٰهَ -> إله). A single
+   fold cannot serve both, so a comparison accepts either reading. */
+const bareAlef = (t) => bare(t.replace(/\u0670/g, "\u0627"));
 
 /**
  * The looser key, which also erases how the salutation was written.
@@ -560,7 +565,8 @@ check("E10: the short repeated adhkar sit back to back for memorisation", () => 
 check("E11: the dua of Yunus reads as one marked verse", () => {
   const item = adhkar.DHIKR_ITEMS.find((i) => i.id === "day-dua-yunus");
   assert.ok(item, "the dua of Yunus must exist");
-  assert.ok(bare(item.text).includes(bare("لا إله إلا أنت سبحانك إني كنت من الظالمين")),
+  const yunus = bare("لا إله إلا أنت سبحانك إني كنت من الظالمين");
+  assert.ok(bare(item.text).includes(yunus) || bareAlef(item.text).includes(yunus),
     "the wording must be the Quranic dua");
   assert.equal(item.type, "quran", "it is Quran 21:87");
   assert.equal(item.count, 3, "it is repeated three times");
