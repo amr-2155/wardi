@@ -76,7 +76,7 @@ export function VersesMushaf({
   noAyahMark = false,
 }: {
   text: string;
-  /** The card's source line, e.g. "القرآن الكريم — سورة البقرة (2:255)". */
+  /** The card's source line, e.g. "The Noble Quran — al-Baqarah (2:255)". */
   source?: string;
   /** "sm" for the card list, "md" for the recite screen. */
   size?: "sm" | "md";
