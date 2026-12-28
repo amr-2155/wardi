@@ -156,6 +156,16 @@ body{background:var(--bg);min-height:100dvh;color:var(--ink);font-family:var(--f
   text-align:center;
 }
 
+/* Everything inside the recite card is centred (Amr, 28 Dec): a short dhikr
+   sat with its last line pinned to the right edge, which read as a layout
+   accident beside centred words. Scoped to .dhikr-card so the adhkar list keeps
+   its own alignment. Type and words are frozen; only the alignment moves. */
+.dhikr-card .text-dhikr,
+.dhikr-card .card-note,
+.dhikr-card .card-source{
+  text-align:center;
+}
+
 /* The rule above the narration, a shade clearer than the hairline under the
    badges: it has to separate the words being recited from the words about
    them without becoming a box. */

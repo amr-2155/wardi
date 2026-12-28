@@ -360,60 +360,40 @@ export function DhikrReciter({
               <span className="card-badge bg-surface-2/70 text-muted">
                 {fraction(digits.format(current), digits.format(target))}
               </span>
-              {item.type !== "quran" && (
-                <span className="card-badge ms-auto bg-gold-soft/70 text-gold-strong/90">
-                  {t(`adhkar.authenticity.${item.authenticity}`)}
-                </span>
-              )}
             </div>
             <div className="card-rule mx-[var(--card-pad)] mt-3 shrink-0" aria-hidden />
 
-            {/* The card's height is shared out instead of pooling in one band
-                (Amr, 28 Dec): the lead and the title hold the top, the words
-                take the middle and grow into it, and the narration and the
-                source sit on the bottom edge. The order is untouched and the
-                card still never scrolls. */}
-            <div className="flex min-h-0 flex-1 flex-col justify-between overflow-hidden">
-              <div className="shrink-0 px-[var(--card-pad)] pt-3">
-                {/* One line, not three: the chip above already carries the
-                    count, so this only says how much is left. */}
-                <div className="dhikr-lead mb-3 flex items-center justify-center">
-                  <span className="text-[14px] font-bold text-muted">
-                    {stillOwed
-                      ? t("adhkar.remaining", { n: digits.format(remaining) }).replace(/\u0651|\u064D/g, "")
-                      : t("adhkar.done")}
-                  </span>
-                </div>
-
+            {/* One centred block between the two rules (Amr, 28 Dec): the
+                title and the words sit together in the middle of whatever the
+                header and the foot leave, so a short dhikr is not stranded at
+                the top with a hole above it. The old «remaining» line went
+                with it — the chip above already carries the count, and when the
+                dhikr was finished it printed a second «تم» right above the
+                button that says the same thing. */}
+            <div
+              ref={fitBodyRef}
+              className="flex min-h-0 flex-1 flex-col justify-center overflow-hidden px-[var(--card-pad)] py-3"
+            >
+              <div ref={fitInnerRef} className="flex shrink-0 flex-col justify-center">
                 {item.title && (
-                  <p className="card-title dhikr-lead mb-0 text-center">
-                    {item.title}
+                  <p className="card-title mb-3 text-center">{item.title}</p>
+                )}
+
+                {item.type === "quran" ? (
+                  <VersesMushaf text={item.text} source={item.source} noAyahMark={item.noAyahMark} />
+                ) : (
+                  <p className="break-words whitespace-pre-line text-ink text-dhikr">
+                    {item.text}
                   </p>
                 )}
-              </div>
 
-              {/* The measured block: only the words live here, so they are
-                  given the whole middle of the card to grow into. */}
-              <div
-                ref={fitBodyRef}
-                className="flex min-h-0 flex-1 flex-col justify-center overflow-hidden px-[var(--card-pad)] py-3"
-              >
-                <div ref={fitInnerRef} className="flex shrink-0 flex-col justify-center">
-                  {item.type === "quran" ? (
-                    <VersesMushaf text={item.text} source={item.source} noAyahMark={item.noAyahMark} />
-                  ) : (
-                    <p className="break-words whitespace-pre-line text-ink text-dhikr">
-                      {item.text}
-                    </p>
-                  )}
-
-                  {target > 1 && !stillOwed && (
-                    <div className="mt-4 flex flex-col items-center">
-                      <p className="text-xs font-bold text-muted">{t("adhkar.doneToday")}</p>
-                    </div>
-                  )}
-                </div>
+                {target > 1 && !stillOwed && (
+                  <div className="mt-4 flex flex-col items-center">
+                    <p className="text-xs font-bold text-muted">{t("adhkar.doneToday")}</p>
+                  </div>
+                )}
               </div>
+            </div>
 
               <div className="shrink-0 px-[var(--card-pad)] pb-4">
                 <div className="card-rule dhikr-rule-strong shrink-0" aria-hidden />
@@ -427,12 +407,18 @@ export function DhikrReciter({
                 )}
 
                 <div className="dhikr-gap mt-2" style={{ minHeight: 19 }}>
-                  <p ref={sourceRef} className="card-source break-words">
+                  <p ref={sourceRef} className="card-source break-words text-center">
                     {locale === "ar"
                       ? /* Arabic-Indic digits live at U+0660..U+0669; deriving them from the
        code point keeps this file free of Arabic string literals. */
                         item.source.replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)))
                       : item.source}
+                    {/* The grade used to sit in the header as a chip of its
+                        own, saying the same thing twice with a rule and a gap
+                        under it (Amr, 28 Dec). It belongs on the source line. */}
+                    {item.type !== "quran" && (
+                      <> — {t(`adhkar.authenticity.${item.authenticity}`)}</>
+                    )}
                   </p>
                 </div>
               </div>

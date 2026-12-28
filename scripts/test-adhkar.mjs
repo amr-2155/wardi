@@ -294,8 +294,10 @@ check("B6: the preference toggles and their labels are still reachable", () => {
     "adhkar.completeHapticDesc",
     "adhkar.completeSound",
     "adhkar.completeSoundDesc",
-    "adhkar.remaining",
   ]) {
+    /* «متبقى N» left the card on 28 Dec: the count chip in the header already
+       carries the same number, and when the dhikr was finished the line printed
+       a second «تم» right above the button that says it. */
     assert.ok(VIEW.includes(`"${key}"`) || RECITER.includes(`"${key}"`),
       `${key} is defined but never rendered`);
     const ar = LOCALE.match(new RegExp(`"${key.replace(/\./g, "\\.")}"\\s*:\\s*"([^"]*)"`));
