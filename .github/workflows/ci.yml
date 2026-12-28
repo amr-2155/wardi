@@ -43,5 +43,12 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Keep the static export for visual checks
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-export
+          path: out
+          retention-days: 1
+
       - name: Dependency gate
         run: npm run audit
