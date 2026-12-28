@@ -161,6 +161,19 @@ export const DHIKR_ITEMS: DhikrItem[] = [
     source: "رواه مسلم",
     authenticity: "sahih",
   },
+  /* The evening list opens with the last two verses of al-Baqarah, as the
+     printed adhkar do; the morning keeps its own copy under day-aman-arrasul. */
+  {
+    id: "evening-aman-arrasul",
+    category: "evening",
+    times: "evening",
+    type: "quran",
+    title: "خواتيم سورة البقرة",
+    text: BAQARAH_END,
+    source: "القرآن الكريم — سورة البقرة (2:285-286)",
+    authenticity: "muttafaq",
+    note: "«من قرأ بالآيتين من آخر سورة البقرة في ليلة كفتاه» (رواه البخاري ومسلم).",
+  },
   {
     id: "day-amsayna",
     hisnId: 77,
@@ -459,17 +472,6 @@ export const DHIKR_ITEMS: DhikrItem[] = [
   },
 
   /* ── Night: the last two verses of Al-Baqarah ── */
-  {
-    id: "evening-aman-arrasul",
-    category: "evening",
-    times: "evening",
-    type: "quran",
-    title: "خواتيم سورة البقرة",
-    text: BAQARAH_END,
-    source: "القرآن الكريم — سورة البقرة (2:285-286)",
-    authenticity: "muttafaq",
-    note: "«من قرأ بالآيتين من آخر سورة البقرة في ليلة كفتاه» (رواه البخاري ومسلم).",
-  },
 
   /* ── Sleep ── */
   {
