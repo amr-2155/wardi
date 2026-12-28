@@ -201,7 +201,12 @@ const FROZEN_HASHES = {
      `ward:v2:prayer:method-fix-1`, the one-time flag that stops the
      location-aware calculation-method default from re-running on every load.
      Same category/format discipline as every other key; covered by test-w1. */
-  "src/lib/userData.ts": "329119507dd347f9", // re-pinned 2026-12-28 (1.0.33: registered ward:v2:mushaf:custom, the reader's saved paper/ink theme, as user data so backup and delete-all cover it)
+  /* Re-pinned 2026-12-28 (1.0.35): the registry gained
+     ward:v2:tadabbur-sessions — the number of reflections the reader has
+     finished, shown on the progress screen. JSON, sanitized on read, exported
+     with the journal so a backup does not lose it. Covered by the A1/A2/A3
+     checks in test-w1. (1.0.33 had re-pinned it for ward:v2:mushaf:custom.) */
+  "src/lib/userData.ts": "303ae562c50cdc56",
   /* Re-pinned 2026-11-17: import validation follows the registry's declared
      format instead of demanding JSON from every key. Corrupt JSON is still
      rejected; only the intentionally-bare string preferences are exempt from
