@@ -434,8 +434,16 @@ function AdhkarCategoryList({
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold text-primary-deep">
               <Sunrise size={19} />
             </span>
-            <span className="flex-1 text-[15px] font-black leading-tight text-ink">
-              {t("adhkar.startRecite")}
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-black leading-tight text-ink">
+                {t("adhkar.startRecite")}
+              </span>
+              {/* The session and the card list show the same dhikr, so the
+                  button says what the session adds instead of reading as the
+                  same screen a second time. */}
+              <span className="mt-0.5 block text-[11px] font-bold leading-5 text-muted">
+                {t("adhkar.startReciteHint")}
+              </span>
             </span>
             {/* The count pair is drawn as an LTR row: Arabic-Indic digits
                 around a spaced slash flip in an RTL paragraph. */}
