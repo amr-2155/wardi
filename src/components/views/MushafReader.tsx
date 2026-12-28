@@ -31,6 +31,7 @@ import {
   PlayCircle,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
@@ -643,6 +644,59 @@ function DockButton({
 
 const RECENT_SEARCHES_KEY = "ward:v2:mushaf:recent-searches";
 
+
+type FanAction = {
+  key: string;
+  label: string;
+  icon: ReactNode;
+  dx: number;
+  dy: number;
+  onPick: () => void;
+};
+
+/**
+ * The surah's real actions, fanned out over the index: the same things the row
+ * can do, but visible instead of hidden behind a tap.
+ */
+function SurahActionFan({
+  name,
+  actions,
+  onClose,
+}: {
+  name: string;
+  actions: FanAction[];
+  onClose: () => void;
+}) {
+  return (
+    <div
+      className="absolute inset-0 z-20 flex items-end justify-center rounded-t-3xl bg-black/30 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div className="relative mb-6 w-full px-6 text-center" onClick={(e) => e.stopPropagation()}>
+        <p className="mb-8 inline-block rounded-full bg-surface px-3.5 py-1.5 font-quran text-sm font-black text-ink shadow-[0_10px_30px_-14px_rgba(0,0,0,0.5)]">
+          {name}
+        </p>
+        <div className="relative mx-auto h-24 w-64">
+          {actions.map((action) => (
+            <button
+              key={action.key}
+              type="button"
+              onClick={action.onPick}
+              aria-label={action.label}
+              className="absolute left-1/2 top-1/2 flex h-14 w-14 flex-col items-center justify-center gap-0.5 rounded-full border border-gold/45 bg-surface text-gold-strong shadow-[0_16px_34px_-16px_rgba(0,0,0,0.6)] transition active:scale-95"
+              style={{
+                transform: `translate(calc(-50% + ${action.dx}px), calc(-50% + ${action.dy}px))`,
+              }}
+            >
+              {action.icon}
+              <span className="text-[9px] font-black leading-none text-ink">{action.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function MushafReaderView({
   data,
@@ -2558,6 +2612,14 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
   /* One touch: a tap toggles the tools exactly like the single page, a hold
      opens the ayah list of the page in view, and any touch pauses the
      hands-free descent. */
+  const stopAutoScroll = useCallback(() => {
+    if (autoRaf.current) {
+      window.cancelAnimationFrame(autoRaf.current);
+      autoRaf.current = 0;
+    }
+    setScrollAuto(false);
+  }, []);
+
   const onScrollTouchStart = useCallback(
     (e: React.TouchEvent) => {
       if (autoRaf.current) stopAutoScroll();
@@ -2571,7 +2633,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
         setAyahsOpen(true);
       }, LONG_PRESS_MS);
     },
-    [scrollAuto, clearScrollLongPress],
+    [scrollAuto, clearScrollLongPress, stopAutoScroll],
   );
 
   const onScrollTouchMove = useCallback(
@@ -2606,14 +2668,6 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
   useEffect(() => {
     speedRef.current = scrollSpeed;
   }, [scrollSpeed]);
-
-  const stopAutoScroll = useCallback(() => {
-    if (autoRaf.current) {
-      window.cancelAnimationFrame(autoRaf.current);
-      autoRaf.current = 0;
-    }
-    setScrollAuto(false);
-  }, []);
 
   const startAutoScroll = useCallback(() => {
     if (autoRaf.current) return;
@@ -4635,80 +4689,54 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             />
 
             {surahFan && (
-              <div
-                className="absolute inset-0 z-20 flex items-end justify-center rounded-t-3xl bg-black/30 backdrop-blur-[2px]"
-                onClick={() => setSurahFan(null)}
-              >
-                <div
-                  className="relative mb-6 w-full px-6 text-center"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <p className="mb-8 inline-block rounded-full bg-surface px-3.5 py-1.5 font-quran text-sm font-black text-ink shadow-[0_10px_30px_-14px_rgba(0,0,0,0.5)]">
-                    {surahFan.name}
-                  </p>
-                  <div className="relative mx-auto h-24 w-64">
-                    {[
-                      {
-                        key: "open",
-                        icon: <BookOpen size={18} />,
-                        label: locale === "ar" ? "فتح" : "Open",
-                        dx: -76,
-                        dy: -18,
-                        onPick: () => {
-                          const f = surahFan;
-                          setSurahFan(null);
-                          setIndexOpen(false);
-                          goTo(f.start);
+              <SurahActionFan
+                name={surahFan.name}
+                actions={[
+                  {
+                    key: "open",
+                    label: locale === "ar" ? "فتح" : "Open",
+                    icon: <BookOpen size={18} />,
+                    dx: -76,
+                    dy: -18,
+                    onPick: () => {
+                      setSurahFan(null);
+                      setIndexOpen(false);
+                      goTo(surahFan.start);
+                    },
+                  },
+                  {
+                    key: "listen",
+                    label: locale === "ar" ? "استماع" : "Listen",
+                    icon: <Headphones size={18} />,
+                    dx: 0,
+                    dy: -44,
+                    onPick: () => {
+                      setSurahFan(null);
+                      setIndexOpen(false);
+                      goTo(surahFan.start);
+                      void audio.actions.loadSurah(surahFan.id, 1);
+                    },
+                  },
+                  ...(videoForSurah(surahFan.id)
+                    ? [
+                        {
+                          key: "video",
+                          label: locale === "ar" ? "فيديو" : "Video",
+                          icon: <PlayCircle size={18} />,
+                          dx: 76,
+                          dy: -18,
+                          onPick: () => {
+                            setSurahFan(null);
+                            setIndexOpen(false);
+                            goTo(surahFan.start);
+                            setVideoSheetOpen(true);
+                          },
                         },
-                      },
-                      {
-                        key: "listen",
-                        icon: <Headphones size={18} />,
-                        label: locale === "ar" ? "استماع" : "Listen",
-                        dx: 0,
-                        dy: -44,
-                        onPick: () => {
-                          const f = surahFan;
-                          setSurahFan(null);
-                          setIndexOpen(false);
-                          goTo(f.start);
-                          void audio.actions.loadSurah(f.id, 1);
-                        },
-                      },
-                      {
-                        key: "video",
-                        icon: <PlayCircle size={18} />,
-                        label: locale === "ar" ? "فيديو" : "Video",
-                        dx: 76,
-                        dy: -18,
-                        onPick: () => {
-                          const f = surahFan;
-                          setSurahFan(null);
-                          setIndexOpen(false);
-                          goTo(f.start);
-                          setVideoSheetOpen(true);
-                        },
-                      },
-                    ]
-                      .filter((a) => a.key !== "video" || videoForSurah(surahFan.id))
-                      .map((a) => (
-                        <button
-                          key={a.key}
-                          type="button"
-                          onClick={a.onPick}
-                          aria-label={a.label}
-                          className="absolute left-1/2 top-1/2 flex h-14 w-14 flex-col items-center justify-center gap-0.5 rounded-full border border-gold/45 bg-surface text-gold-strong shadow-[0_16px_34px_-16px_rgba(0,0,0,0.6)] transition active:scale-95"
-                          style={{
-                            transform: `translate(calc(-50% + ${a.dx}px), calc(-50% + ${a.dy}px))`,
-                          }}
-                        >
-                          {a.icon}
-                          <span className="text-[9px] font-black leading-none text-ink">{a.label}</span>
-                        </button>
-                      ))}
-                  </div>
-                </div>
-              </div>
+                      ]
+                    : []),
+                ]}
+                onClose={() => setSurahFan(null)}
+              />
             )}
 
             <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-1">
