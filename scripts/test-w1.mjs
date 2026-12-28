@@ -225,7 +225,6 @@ const SEED = {
   "ward:v2:mushaf:skin": "reveal",
   "ward:v2:mushaf:custom": JSON.stringify({ paper: "#f7f3e8", ink: "#20180f", accent: "#8c3a55" }),
   "ward:v2:mushaf:recent-searches": JSON.stringify(["الناس"]),
-  "ward:v2:library:recent-searches": JSON.stringify(["الاستغفار"]),
   "ward:v2:locale": "ar",
   "ward:v2:accent:v1": JSON.stringify("emerald"),
   "ward:v2:onboarding:v1": JSON.stringify({ seen: true }),
@@ -380,6 +379,10 @@ const STORAGE_LITERAL =
 /* Deliberately outside user data. The reason is mandatory so this cannot turn
    into a dumping ground for keys nobody classified. */
 const EXEMPT_KEYS = new Map([
+  [
+    "ward:v2:library:recent-searches",
+    "recent search terms for the library box: losing them costs the reader nothing but retyping a word",
+  ],
   [
     "ward:v2:backup:auto",
     "automatic-backup bookkeeping (last run time, kept file names): losing it only means one extra copy is written on the next launch",
