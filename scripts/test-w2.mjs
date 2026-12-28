@@ -62,7 +62,8 @@ const W2_VIEWS = [
   "src/components/views/Ayah.tsx",
   "src/components/views/Home.tsx",
   "src/components/views/Progress.tsx",
-  "src/components/views/QuranReader.tsx",
+  /* 2026-12-28: QuranReader.tsx was folded into MushafReader.tsx, which W1
+     already covers by hash; the stale entry made this whole suite fail to load. */
   "src/components/views/Settings.tsx",
   /* 2026-12-02: History and Khatma merged into Progress.tsx; Plan merged into Settings.tsx; Stats removed (its numbers live in Progress). */
 ];
