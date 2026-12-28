@@ -110,10 +110,7 @@ export function DhikrCardRhythm({
       /* Measure the space the card actually leaves for the text: with an
          explicit height already applied the box reports that height back, so
          the measurement is taken with the height released first. */
-      const applied = box.style.height;
-      box.style.height = "";
       const room = box.clientHeight;
-      box.style.height = applied;
       if (!Number.isFinite(lineHeight) || lineHeight <= 0 || room <= lineHeight) {
         setBodyHeight(null);
         return;
@@ -177,18 +174,15 @@ export function DhikrCardRhythm({
           </div>
           <div className="card-rule mx-[var(--card-pad)] mt-3 shrink-0" aria-hidden />
 
-          <div
-            ref={bodyBoxRef}
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[var(--card-pad)] pb-3 pt-3"
-            style={{
-              /* The visible area ends on a whole line (height snapped to the
-                 text's own line box) and the last sliver fades, so the reader
-                 sees that the dhikr continues instead of a line cut in half. */
-              height: bodyHeight ?? undefined,
-              maskImage: FADE,
-              WebkitMaskImage: FADE,
-            }}
-          >
+          <div ref={bodyBoxRef} className="min-h-0 flex-1 overflow-hidden">
+            <div
+              className="overflow-y-auto overscroll-contain px-[var(--card-pad)] py-3"
+              style={{
+                height: bodyHeight ?? "100%",
+                maskImage: FADE,
+                WebkitMaskImage: FADE,
+              }}
+            >
             <div className={`dhikr-lead flex items-center justify-center ${r.lead}`}>
               <span className="text-[14px] font-bold text-muted">
                 {stillOwed
@@ -202,6 +196,7 @@ export function DhikrCardRhythm({
             ) : (
               <p className={`break-words whitespace-pre-line text-ink text-dhikr ${r.body}`}>{item.text}</p>
             )}
+            </div>
           </div>
 
           <div className="shrink-0 px-[var(--card-pad)]">
