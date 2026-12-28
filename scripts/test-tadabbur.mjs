@@ -400,10 +400,13 @@ check("G5: no new route file was added", () => {
 check("H1: the storage key inventory is unchanged", () => {
   const src = read("src/lib/storage.ts");
   const keys = [...src.matchAll(/const (?:V2|LEGACY)_\w+ = "([^"]+)"/g)].map((m) => m[1]);
+  /* 2026-12-28 (1.0.35): `ward:v2:tadabbur-sessions` joins the journal — the
+     reader asked to see how many reflections he has finished, and that number
+     has to survive a backup like the rest of his work. */
   assert.deepEqual(keys, [
     "ward:v2:settings", "ward:v2:history", "ward:v2:progress", "ward:v2:daily",
     "ward:v2:bookmarks", "ward:v2:wardday", "ward:v2:journal",
-    "ward:v2:quran-progress", "ward-settings", "ward-history",
+    "ward:v2:tadabbur-sessions", "ward:v2:quran-progress", "ward-settings", "ward-history",
   ]);
 });
 
@@ -420,7 +423,11 @@ check("H2: the tadabbur translation key inventory is unchanged", () => {
     "tadabbur.timerDone", "tadabbur.stepTitle", "tadabbur.stepDone", "tadabbur.stepTodo",
     "tadabbur.reflectTitle", "tadabbur.reflectPlaceholder", "tadabbur.reflectSave",
     "tadabbur.reflectHint", "tadabbur.celebrate", "tadabbur.completed", "tadabbur.retake",
-    "tadabbur.source", "tadabbur.section.tafsir", "tadabbur.section.tafsirSub",
+    "tadabbur.source",
+    /* 2026-12-28 (1.0.35): the attribution moved to one line at the end of the
+       card, and says so plainly when a section ever has a source of its own. */
+    "tadabbur.sourceAll", "tadabbur.sourceMixed",
+    "tadabbur.section.tafsir", "tadabbur.section.tafsirSub",
     "tadabbur.section.fromSource", "tadabbur.section.simple", "tadabbur.section.simpleSub",
     "tadabbur.section.live", "tadabbur.section.liveSub", "tadabbur.section.reflect",
     "tadabbur.section.reflectSub", "tadabbur.loading",
