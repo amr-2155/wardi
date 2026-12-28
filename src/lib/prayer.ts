@@ -8,6 +8,8 @@ import {
   Rounding,
 } from "adhan";
 
+import { applyOffsets, loadOffsets } from "./prayerOffsets";
+
 export type PrayerId = "fajr" | "sunrise" | "dhuhr" | "asr" | "maghrib" | "isha";
 
 export const PRAYER_ORDER: PrayerId[] = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"];
@@ -115,14 +117,20 @@ export function computePrayerTimes(
 ): PrayerTimes {
   const co = new Coordinates(coords.latitude, coords.longitude);
   const t = new AdhanPrayerTimes(co, date, toParams(methodId, asrJuristic));
-  return {
-    fajr: t.fajr,
-    sunrise: t.sunrise,
-    dhuhr: t.dhuhr,
-    asr: t.asr,
-    maghrib: t.maghrib,
-    isha: t.isha,
-  };
+  /* The reader's manual shift is applied here, at the one place every consumer
+     reads its times from -- the screen, the countdown, the widget, the silent
+     window and the notification scheduler -- so they can never disagree. */
+  return applyOffsets(
+    {
+      fajr: t.fajr,
+      sunrise: t.sunrise,
+      dhuhr: t.dhuhr,
+      asr: t.asr,
+      maghrib: t.maghrib,
+      isha: t.isha,
+    },
+    loadOffsets()
+  );
 }
 
 /* ── Formatting & helpers ── */

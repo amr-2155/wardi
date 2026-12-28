@@ -380,6 +380,14 @@ const STORAGE_LITERAL =
    into a dumping ground for keys nobody classified. */
 const EXEMPT_KEYS = new Map([
   [
+    "ward:v2:prayer-offsets",
+    "manual per-prayer shift: a display preference read at compute time; losing it costs one trip to the settings screen",
+  ],
+  [
+    "ward:v2:adhkar-reminders",
+    "the adhkar reminder switch: re-arming it is one tap, and the schedule itself lives in the OS",
+  ],
+  [
     "ward:v2:library:recent-searches",
     "recent search terms for the library box: losing them costs the reader nothing but retyping a word",
   ],

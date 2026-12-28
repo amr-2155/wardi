@@ -37,6 +37,7 @@ import { loadDhikrFeedback, playCompletionFeedback, playDhikrTapFeedback, saveDh
 import { matchesAnyArabic } from "@/lib/arabicSearch";
 import { msUntilNextMidnight, todayKey } from "@/lib/dates";
 import { useLocale } from "@/lib/locale";
+import { applyAdhkarReminders, loadAdhkarReminders } from "@/lib/adhkarReminders";
 
 const CATEGORY_ICONS: Record<DhikrCategoryId, React.ComponentType<{ size?: number; className?: string }>> = {
   morning: Sunrise,
@@ -115,6 +116,7 @@ export function AdhkarView({ onBack }: { onBack: () => void }) {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [counts, setCounts] = useState<AdhkarCounts | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [reminderOn, setReminderOn] = useState(() => loadAdhkarReminders().enabled);
 
   /* eslint-disable react-hooks/set-state-in-effect -- hydration-safe load */
   useEffect(() => {
@@ -202,6 +204,32 @@ export function AdhkarView({ onBack }: { onBack: () => void }) {
           onBack={selected ? () => setSelected(null) : onBack}
         />
       </header>
+      {/* The adhkar had no reminder at all while the ward and the prayers had
+          one each. One switch, both halves of the day. */}
+      {!selected && (
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface-2 px-3.5 py-3">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11.5px] font-bold text-ink">{t("adhkar.reminderLabel")}</span>
+            <span className="mt-0.5 block text-[10px] leading-4 text-muted">{t("adhkar.reminderDesc")}</span>
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={reminderOn}
+            aria-label={t("adhkar.reminderLabel")}
+            onClick={() => {
+              const next = !reminderOn;
+              setReminderOn(next);
+              void applyAdhkarReminders(next).then((accepted) => setReminderOn(accepted));
+            }}
+            className={`relative h-7 w-12 shrink-0 rounded-full transition ${reminderOn ? "bg-primary" : "bg-line"}`}
+          >
+            <span
+              className={`absolute top-0.5 h-6 w-6 rounded-full bg-surface shadow transition-all ${reminderOn ? "start-0.5" : "end-0.5"}`}
+            />
+          </button>
+        </div>
+      )}
       {selected ? (
         <AdhkarCategoryList
           key={selected}

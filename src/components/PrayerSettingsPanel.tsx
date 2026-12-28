@@ -1,10 +1,12 @@
 "use client";
 
-import { MapPin, MonitorSmartphone, Music, Volume2 } from "lucide-react";
+import { Clock3, MapPin, MonitorSmartphone, Music, Volume2 } from "lucide-react";
+import { useState } from "react";
 import { Card, NumberField, SectionLabel, SegmentControl, Toggle } from "@/components/ui";
 import { usePrayer } from "@/components/providers/PrayerProvider";
 import { useLocale } from "@/lib/locale";
-import { METHODS, type AsrJuristic, type CalculationMethodId } from "@/lib/prayer";
+import { METHODS, PRAYERS_ADHAN, PRAYER_LABELS, type AsrJuristic, type CalculationMethodId } from "@/lib/prayer";
+import { OFFSET_STEP, loadOffsets, saveOffsets, type PrayerOffsets } from "@/lib/prayerOffsets";
 import { ADHAN_SOUNDS } from "@/lib/prayerSettings";
 
 export function PrayerSettingsPanel() {
@@ -16,6 +18,14 @@ export function PrayerSettingsPanel() {
     requestLocation,
     testAdhan,
   } = usePrayer();
+  /* The manual shift lives outside PrayerSettings (see prayerOffsets), so the
+     panel keeps its own copy and writes it through on every tap. */
+  const [offsets, setOffsets] = useState<PrayerOffsets>(() => loadOffsets());
+  const bump = (id: keyof PrayerOffsets, delta: number) => {
+    const next: PrayerOffsets = { ...offsets, [id]: offsets[id] + delta };
+    setOffsets(next);
+    saveOffsets(next);
+  };
 
   return (
     <div className="mt-5 space-y-4">
@@ -102,6 +112,40 @@ export function PrayerSettingsPanel() {
             />
           </div>
         </div>
+      </Card>
+
+      {/* MANUAL SHIFT */}
+      <Card className="space-y-3 p-4">
+        <div>
+          <FieldLabel icon={<Clock3 size={13} className="text-gold-strong" />} label={t("settings.offsetsTitle")} />
+          <p className="mt-0.5 text-xs text-muted">{t("settings.offsetsDesc")}</p>
+        </div>
+        {PRAYERS_ADHAN.map((p) => (
+          <div key={p} className="flex items-center justify-between gap-2 rounded-2xl bg-surface-2 px-3 py-2">
+            <span className="text-[12px] font-bold text-ink">{t(PRAYER_LABELS[p])}</span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => bump(p, -OFFSET_STEP)}
+                aria-label={t("settings.offsetMinus")}
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-line bg-surface text-base font-black text-ink transition active:scale-95"
+              >
+                −
+              </button>
+              <span className="w-14 text-center text-[11.5px] font-black tabular-nums text-ink" dir="ltr">
+                {offsets[p] > 0 ? `+${offsets[p]}` : offsets[p]}
+              </span>
+              <button
+                type="button"
+                onClick={() => bump(p, OFFSET_STEP)}
+                aria-label={t("settings.offsetPlus")}
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-line bg-surface text-base font-black text-ink transition active:scale-95"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        ))}
       </Card>
 
       {/* SOUNDS */}
