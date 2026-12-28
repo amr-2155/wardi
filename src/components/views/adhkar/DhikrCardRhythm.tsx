@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import { Card } from "@/components/ui";
 import type { DhikrItem } from "@/data/adhkar";
@@ -23,8 +23,9 @@ import { VersesMushaf } from "@/components/views/adhkar/VersesMushaf";
  */
 export type CardRhythm = "dense" | "roomy";
 
-/* The bottom of the scrolling text fades instead of stopping on a hard edge. */
-const FADE = "linear-gradient(to bottom, #000 calc(100% - 20px), transparent 100%)";
+/* The smallest scale the body may shrink to before it stops being a mushaf and
+   becomes fine print. At the dense body size (1.85rem) this floor is ~15px. */
+const MIN_SCALE = 0.5;
 
 const RHYTHMS: Record<
   CardRhythm,
@@ -90,47 +91,57 @@ export function DhikrCardRhythm({
 }) {
   const { t, locale } = useLocale();
   const r = RHYTHMS[rhythm];
-  const bodyBoxRef = useRef<HTMLDivElement | null>(null);
-  const [bodyHeight, setBodyHeight] = useState<number | null>(null);
+  /* The body must fit the card whole: no scroll, no clipped line. The scale is
+     found by binary search against the height the card actually leaves for it,
+     so the longest dhikr (the last two verses of al-Baqarah) and the shortest
+     both fill the same frame. */
+  const fitBoxRef = useRef<HTMLDivElement | null>(null);
+  const fitInnerRef = useRef<HTMLDivElement | null>(null);
 
-  /* Snap the scrolling window to a whole number of text lines. A card that
-     clips at an arbitrary pixel cuts the last line in half, which reads as a
-     broken word; measuring the line box and rounding the window down to it
-     means the bottom edge always lands between two lines. */
-  useLayoutEffect(() => {
-    const box = bodyBoxRef.current;
-    if (!box) return;
-    const snap = () => {
-      const inner = box.firstElementChild as HTMLElement | null;
-      const paras = inner ? [...inner.querySelectorAll("p")] : [];
-      /* The body is the last paragraph: the remaining-count line and the card
-         title sit above it with their own, tighter leading. */
-      const target = (paras[paras.length - 1] as HTMLElement | undefined) ?? inner;
-      const lineHeight = target ? parseFloat(getComputedStyle(target).lineHeight) : NaN;
-      /* Measure the space the card actually leaves for the text: with an
-         explicit height already applied the box reports that height back, so
-         the measurement is taken with the height released first. */
-      const room = box.clientHeight;
-      if (!Number.isFinite(lineHeight) || lineHeight <= 0 || room <= lineHeight) {
-        setBodyHeight(null);
-        return;
-      }
-      setBodyHeight(Math.max(lineHeight, Math.floor(room / lineHeight) * lineHeight));
+  const fitText = useCallback(() => {
+    const box = fitBoxRef.current;
+    const inner = fitInnerRef.current;
+    if (!box || !inner) return;
+    const room = box.getBoundingClientRect().height;
+    if (!room) return;
+    const fits = (scale: number) => {
+      inner.style.zoom = String(scale);
+      return inner.getBoundingClientRect().height <= room + 0.5;
     };
-    snap();
-    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(snap) : null;
-    observer?.observe(box.parentElement ?? box);
-    return () => observer?.disconnect();
-  }, [rhythm, item.id]);
-  const isLast = index === total - 1;
-  const counter = t("adhkar.pageCounter", {
-    i: digits.format(index + 1),
-    n: digits.format(total),
-  });
-  const sourceText =
-    locale === "ar"
-      ? item.source.replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)))
-      : item.source;
+    inner.style.zoom = "1";
+    let scale = 1;
+    if (!fits(1)) {
+      if (!fits(MIN_SCALE)) {
+        scale = MIN_SCALE;
+        inner.style.zoom = String(MIN_SCALE);
+      } else {
+        let lo = MIN_SCALE;
+        let hi = 1;
+        for (let i = 0; i < 12; i += 1) {
+          const mid = (lo + hi) / 2;
+          if (fits(mid)) lo = mid;
+          else hi = mid;
+        }
+        scale = lo;
+        inner.style.zoom = String(lo);
+      }
+    }
+    const base = parseFloat(getComputedStyle(inner).fontSize) || 0;
+    inner.dataset.fitScale = scale.toFixed(3);
+    inner.dataset.fitPx = (base * scale).toFixed(1);
+  }, []);
+
+  useLayoutEffect(() => {
+    fitText();
+    const box = fitBoxRef.current;
+    if (!box || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => fitText());
+    observer.observe(box);
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      void document.fonts.ready.then(() => fitText());
+    }
+    return () => observer.disconnect();
+  }, [fitText, rhythm, item.id]);
 
   return (
     <div className="fixed inset-0 z-40 mx-auto flex w-full max-w-lg flex-col bg-[var(--bg)] px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] animate-fade-up">
@@ -153,7 +164,14 @@ export function DhikrCardRhythm({
           className={`dhikr-card flex min-h-0 flex-1 flex-col overflow-hidden p-0 ${
             item.type === "quran" ? "bg-gold-soft/40" : ""
           }`}
-          style={r.vars}
+          style={{
+            ...r.vars,
+            /* A held object, not a floating surface: a clear edge, a deep soft
+               shadow under it, and a hairline of light along the top. */
+            borderColor: "color-mix(in oklab, var(--gold) 42%, transparent)",
+            boxShadow:
+              "0 30px 56px -38px color-mix(in oklab, var(--ink) 78%, transparent), 0 10px 22px -20px color-mix(in oklab, var(--ink) 45%, transparent), 0 1px 0 color-mix(in oklab, #fff 70%, transparent) inset",
+          }}
         >
           <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-[var(--card-pad)] pt-5">
             <span className={`card-badge bg-gold-soft text-gold-strong ${r.badge}`}>
@@ -174,15 +192,8 @@ export function DhikrCardRhythm({
           </div>
           <div className="card-rule mx-[var(--card-pad)] mt-3 shrink-0" aria-hidden />
 
-          <div ref={bodyBoxRef} className="min-h-0 flex-1 overflow-hidden">
-            <div
-              className="overflow-y-auto overscroll-contain px-[var(--card-pad)] py-3"
-              style={{
-                height: bodyHeight ?? "100%",
-                maskImage: FADE,
-                WebkitMaskImage: FADE,
-              }}
-            >
+          <div ref={fitBoxRef} className="flex min-h-0 flex-1 flex-col justify-center overflow-hidden px-[var(--card-pad)] py-3">
+            <div ref={fitInnerRef} className="flex shrink-0 flex-col">
             <div className={`dhikr-lead flex items-center justify-center ${r.lead}`}>
               <span className="text-[14px] font-bold text-muted">
                 {stillOwed
