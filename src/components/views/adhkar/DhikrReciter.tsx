@@ -17,6 +17,7 @@ import { loadDhikrFeedback, playCompletionFeedback, playDhikrTapFeedback } from 
 import { useLocale } from "@/lib/locale";
 import { resolveSwipeNav } from "@/lib/swipeNav";
 import { VersesMushaf } from "@/components/views/adhkar/VersesMushaf";
+import { DhikrCardLab, type CardVariant } from "@/components/views/adhkar/DhikrCardLab";
 
 /* The smallest type size the card accepts before it starts tightening its
    leading instead of shrinking further, and the absolute floor for a dhikr
@@ -74,6 +75,14 @@ export function DhikrReciter({
     () => new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en"),
     [locale]
   );
+
+  /* Which of the three proposed card compositions to render, if any. Read once
+     from the URL so the screen can be compared without a build flag. */
+  const labVariant = useMemo<CardVariant | null>(() => {
+    if (typeof window === "undefined") return null;
+    const raw = Number(new URLSearchParams(window.location.search).get("card"));
+    return raw === 1 || raw === 2 || raw === 3 ? (raw as CardVariant) : null;
+  }, []);
 
   /* The count pair, drawn as three cells in an LTR flex row. Arabic-Indic
      digits are "Arabic number" characters, so a pair separated by a spaced
@@ -287,6 +296,33 @@ export function DhikrReciter({
   /* The card must exist: `index` is clamped into range, and an empty list is
      guarded by the caller, but rendering `item.id` on undefined would throw. */
   if (!item) return null;
+
+  /* Design lab: `?card=1|2|3` renders one of the three proposed compositions
+     instead of the current card, so they can be compared on the real screen.
+     Temporary — it goes away once the reader picks one. */
+  if (labVariant) {
+    return (
+      <DhikrCardLab
+        variant={labVariant}
+        item={item}
+        title={title}
+        index={index}
+        total={items.length}
+        current={current}
+        target={target}
+        remaining={remaining}
+        stillOwed={stillOwed}
+        digits={digits}
+        onDone={() => {
+          lightUp();
+          advance();
+        }}
+        onPrev={() => go(-1)}
+        onNext={() => go(1)}
+        onExit={onExit}
+      />
+    );
+  }
 
   /* Off-by-one: the old expression showed (n-1)/n on the final card and never
      reached 100%, while the counter beside it read n/n. */
