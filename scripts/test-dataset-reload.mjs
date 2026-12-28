@@ -666,7 +666,8 @@ check("E2: no new locale key, storage key, route or tab", () => {
   }
   const storage = read("src/lib/storage.ts");
   const keys = [...storage.matchAll(/const (?:V2|LEGACY)_\w+ = "([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(keys.length, 10, `storage key count changed: ${keys.length}`);
+  /* 11 since 1.0.35: ward:v2:tadabbur-sessions (finished reflections). */
+  assert.equal(keys.length, 11, `storage key count changed: ${keys.length}`);
   assert.deepEqual(readdirSync(join(ROOT, "src", "app")).filter((f) => f.startsWith("page.")), ["page.tsx"]);
 });
 
