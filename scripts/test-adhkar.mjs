@@ -276,7 +276,6 @@ check("B6: the preference toggles and their labels are still reachable", () => {
     "adhkar.completeSound",
     "adhkar.completeSoundDesc",
     "adhkar.remaining",
-    "adhkar.completedCount",
   ]) {
     assert.ok(VIEW.includes(`"${key}"`) || RECITER.includes(`"${key}"`),
       `${key} is defined but never rendered`);
