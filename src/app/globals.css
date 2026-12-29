@@ -132,13 +132,15 @@ body{background:var(--bg);min-height:100dvh;color:var(--ink);font-family:var(--f
    change .text-dhikr or .text-dhikr-quran for a later visual pass. Anything
    new gets built around them. */
 .text-dhikr{
-  font-family:var(--font-quran-var), "Amiri Quran", serif;
+  /* The reader's own face wins when they picked one (Amr, 29 Dec 2026); with
+     nothing set the fallback is the frozen default, character for character. */
+  font-family:var(--dhikr-family, var(--font-quran-var), "Amiri Quran", serif);
   font-weight:400;
   font-synthesis:none;
   /* The dhikr is the reason the screen exists: its words carry the card, so
      they are set noticeably larger than everything around them, with the
      leading the tashkeel needs at this size. */
-  font-size:2rem;
+  font-size:calc(2rem * var(--dhikr-scale, 1));
   line-height:var(--lh-body,1.65);
   letter-spacing:0;
   word-spacing:.01em;
@@ -151,9 +153,15 @@ body{background:var(--bg);min-height:100dvh;color:var(--ink);font-family:var(--f
   /* A step larger than the old 1.625rem (Amr, 28 Dec): the verse should carry
      the card. Long passages still scale down through the fit engine, so this
      only ever makes the short ones bigger. */
-  font-size:1.85rem;
+  font-size:calc(1.85rem * var(--dhikr-scale, 1));
   line-height:1.72;
   text-align:center;
+}
+
+/* The chosen face reaches the verse too, and only there: outside the recite
+   card the verse block keeps inheriting its surroundings, as it always did. */
+.dhikr-card .text-dhikr-quran{
+  font-family:var(--dhikr-family, var(--font-quran-var), "Amiri Quran", serif);
 }
 
 /* Everything inside the recite card is centred (Amr, 28 Dec): a short dhikr

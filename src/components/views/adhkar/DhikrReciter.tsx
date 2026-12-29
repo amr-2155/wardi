@@ -14,6 +14,16 @@ import { Card } from "@/components/ui";
 import { ProgressRing } from "@/components/ProgressRing";
 import type { DhikrItem } from "@/data/adhkar";
 import { loadDhikrFeedback, playCompletionFeedback, playDhikrTapFeedback } from "@/lib/dhikrFeedback";
+import {
+  cycleFont,
+  DHIKR_FONTS,
+  DHIKR_SCALES,
+  fontStack,
+  loadAdhkarType,
+  saveAdhkarType,
+  stepScale,
+  type AdhkarType,
+} from "@/lib/adhkarType";
 import { useLocale } from "@/lib/locale";
 import { resolveSwipeNav } from "@/lib/swipeNav";
 import { VersesMushaf } from "@/components/views/adhkar/VersesMushaf";
@@ -69,6 +79,25 @@ export function DhikrReciter({
   const [pressed, setPressed] = useState(false);
   const timerRef = useRef<number | null>(null);
   const pressRef = useRef<number | null>(null);
+
+  /* Reading type (Amr, 29 Dec 2026). Read once, in the initializer: the recite
+     screen only ever mounts after a tap, so there is no server frame for a
+     stored choice to disagree with, and the first paint is already the reader's
+     size instead of the default flashing for a frame. The guard keeps the
+     prerender (and any test that renders this outside a browser) working. */
+  const [dhikrType, setDhikrType] = useState<AdhkarType>(() =>
+    typeof window === "undefined" ? { scale: 1, font: "quran" } : loadAdhkarType()
+  );
+
+  const applyType = useCallback((next: AdhkarType) => {
+    setDhikrType(next);
+    saveAdhkarType(next);
+  }, []);
+
+  const atSmallest = dhikrType.scale <= DHIKR_SCALES[0];
+  const atLargest = dhikrType.scale >= DHIKR_SCALES[DHIKR_SCALES.length - 1];
+  const fontLabelKey =
+    (DHIKR_FONTS.find((f) => f.id === dhikrType.font) ?? DHIKR_FONTS[0]).labelKey;
 
   const digits = useMemo(
     () => new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en"),
@@ -244,7 +273,7 @@ export function DhikrReciter({
     if (fitWithin(FIT_MIN, 1) !== null) return;
     fitWithin(FIT_FLOOR, FIT_MIN);
   }, []);
-  const fitKey = `${item?.id ?? ""}|${stillOwed ? 1 : 0}|${target}|${locale}`;
+  const fitKey = `${item?.id ?? ""}|${stillOwed ? 1 : 0}|${target}|${locale}|${dhikrType.scale}|${dhikrType.font}`;
   /* The note and the source keep a fixed height in every card, so the card
      shape never depends on how long the narration is. A note that does not fit
      is set smaller — 14 → 13 → 12 — and only then allowed a third line. It is
@@ -301,7 +330,15 @@ export function DhikrReciter({
   });
 
   return (
-    <div className="fixed inset-0 z-40 mx-auto flex w-full max-w-lg flex-col bg-[var(--bg)] px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] animate-fade-up">
+    <div
+      className="fixed inset-0 z-40 mx-auto flex w-full max-w-lg flex-col bg-[var(--bg)] px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] animate-fade-up"
+      style={
+        {
+          "--dhikr-scale": String(dhikrType.scale),
+          "--dhikr-family": fontStack(dhikrType.font),
+        } as React.CSSProperties
+      }
+    >
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
@@ -321,6 +358,44 @@ export function DhikrReciter({
           className="h-full rounded-full bg-gradient-to-l from-gold to-gold-strong transition-[width] duration-300 ease-out"
           style={{ width: `${pct}%` }}
         />
+      </div>
+
+      {/* Reading type: two type steps and a face, in one slim pill so they read
+          as one control and never take a row of their own (Amr, 29 Dec 2026).
+          The words themselves are untouched — only their size and face. */}
+      <div className="mt-2 flex items-center">
+        <div className="inline-flex items-center gap-0.5 rounded-full bg-surface-2/70 p-0.5">
+          <button
+            type="button"
+            onClick={() => applyType({ ...dhikrType, scale: stepScale(dhikrType.scale, -1) })}
+            disabled={atSmallest}
+            aria-label={t("adhkar.typeSmaller")}
+            className={`flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-black leading-none transition active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              atSmallest ? "text-muted opacity-30" : "text-ink hover:bg-gold/20"
+            }`}
+          >
+            أ
+          </button>
+          <button
+            type="button"
+            onClick={() => applyType({ ...dhikrType, scale: stepScale(dhikrType.scale, 1) })}
+            disabled={atLargest}
+            aria-label={t("adhkar.typeLarger")}
+            className={`flex h-8 w-8 items-center justify-center rounded-full text-[17px] font-black leading-none transition active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              atLargest ? "text-muted opacity-30" : "text-ink hover:bg-gold/20"
+            }`}
+          >
+            أ
+          </button>
+          <button
+            type="button"
+            onClick={() => applyType({ ...dhikrType, font: cycleFont(dhikrType.font) })}
+            aria-label={`${t("adhkar.typeFont")}: ${t(fontLabelKey)}`}
+            className="flex h-8 max-w-[7.5rem] items-center truncate rounded-full px-2.5 text-[11px] font-black text-muted transition active:scale-95 hover:bg-gold/20 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            {t(fontLabelKey)}
+          </button>
+        </div>
       </div>
 
       {/* page card — one fixed frame for every dhikr, so the screen never

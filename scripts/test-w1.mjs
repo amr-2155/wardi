@@ -384,6 +384,10 @@ const EXEMPT_KEYS = new Map([
     "manual per-prayer shift: a display preference read at compute time; losing it costs one trip to the settings screen",
   ],
   [
+    "ward:v2:adhkar-type:v1",
+    "reading size and face on the adhkar recite screen: a display preference, and losing it costs one trip to the three buttons",
+  ],
+  [
     "ward:v2:adhkar-reminders",
     "the adhkar reminder switch: re-arming it is one tap, and the schedule itself lives in the OS",
   ],
