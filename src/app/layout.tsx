@@ -131,9 +131,9 @@ const madaFace = localFont({
   weight: "400",
   display: "swap",
 });
-const reemkufiFace = localFont({
-  src: "./fonts/reemkufi.woff2",
-  variable: "--font-reemkufi-var",
+const vazirmatnFace = localFont({
+  src: "./fonts/vazirmatn.woff2",
+  variable: "--font-vazirmatn-var",
   weight: "400",
   display: "swap",
 });
@@ -185,7 +185,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
-      className={`${cairo.variable} ${amiriQuran.variable} ${lateefName.variable} ${amiriText.variable} ${scheherazade.variable} ${notoNaskh.variable} ${tajawal.variable} ${almarai.variable} ${notoKufi.variable} ${notosansFace.variable} ${plexsansFace.variable} ${readexFace.variable} ${rubikFace.variable} ${alexandriaFace.variable} ${elmessiriFace.variable} ${harmattanFace.variable} ${markaziFace.variable} ${madaFace.variable} ${reemkufiFace.variable} ${kufamFace.variable} h-full antialiased`}
+      className={`${cairo.variable} ${amiriQuran.variable} ${lateefName.variable} ${amiriText.variable} ${scheherazade.variable} ${notoNaskh.variable} ${tajawal.variable} ${almarai.variable} ${notoKufi.variable} ${notosansFace.variable} ${plexsansFace.variable} ${readexFace.variable} ${rubikFace.variable} ${alexandriaFace.variable} ${elmessiriFace.variable} ${harmattanFace.variable} ${markaziFace.variable} ${madaFace.variable} ${vazirmatnFace.variable} ${kufamFace.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

@@ -40,7 +40,7 @@ export type AdhkarFontId =
   | "harmattan"
   | "markazi"
   | "mada"
-  | "reemkufi"
+  | "vazirmatn"
   | "kufam";
 
 export type AdhkarType = { scale: number; font: AdhkarFontId };
@@ -170,10 +170,10 @@ export const DHIKR_FONTS: {
     stack: 'var(--font-mada-var), "Mada", sans-serif',
   },
   {
-    id: "reemkufi",
-    cssVar: "--font-reemkufi-var",
-    labelKey: "adhkar.font.reemkufi",
-    stack: 'var(--font-reemkufi-var), "Reem Kufi", sans-serif',
+    id: "vazirmatn",
+    cssVar: "--font-vazirmatn-var",
+    labelKey: "adhkar.font.vazirmatn",
+    stack: 'var(--font-vazirmatn-var), "Vazirmatn", sans-serif',
   },
   {
     id: "kufam",
