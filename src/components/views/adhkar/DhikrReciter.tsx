@@ -374,7 +374,7 @@ export function DhikrReciter({
               atSmallest ? "text-muted opacity-30" : "text-ink hover:bg-gold/20"
             }`}
           >
-            أ
+            {t("adhkar.typeGlyph")}
           </button>
           <button
             type="button"
@@ -385,7 +385,7 @@ export function DhikrReciter({
               atLargest ? "text-muted opacity-30" : "text-ink hover:bg-gold/20"
             }`}
           >
-            أ
+            {t("adhkar.typeGlyph")}
           </button>
           <button
             type="button"
