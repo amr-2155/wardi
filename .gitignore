@@ -80,6 +80,15 @@ next-env.d.ts
 /public/quran/pages/
 /public/audio/*.mp3
 /android/app/src/main/res/raw/*.mp3
+# The five "the prayer is near" clips are not downloadable: they are generated
+# from the recordings Amr approved (29 Dec 2026), so they are tracked. They are
+# small (about 27 KB each) and every one is normalised to the same loudness.
+!/public/audio/alert-fajr.mp3
+!/public/audio/alert-dhuhr.mp3
+!/public/audio/alert-asr.mp3
+!/public/audio/alert-maghrib.mp3
+!/public/audio/alert-isha.mp3
+!/android/app/src/main/res/raw/alert_*.mp3
 /public/wardi-icon-1024.png
 
 # One-off QA / debug scratch scripts (test + build harnesses are tracked)

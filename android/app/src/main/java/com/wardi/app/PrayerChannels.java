@@ -26,6 +26,13 @@ final class PrayerChannels {
   static final String IQAMA = "wardi_iqama_v3";
   static final String ALERT = "wardi_alert_v1";
   static final String ADHAN_MAADI = "wardi_adhan_maadi_v1";
+  /* One channel per prayer for the "the prayer is near" reminder: a channel's
+     sound is fixed at creation, and each prayer now has its own recording. */
+  static final String ALERT_FAJR = "wardi_alert_fajr_v1";
+  static final String ALERT_DHUHR = "wardi_alert_dhuhr_v1";
+  static final String ALERT_ASR = "wardi_alert_asr_v1";
+  static final String ALERT_MAGHRIB = "wardi_alert_maghrib_v1";
+  static final String ALERT_ISHA = "wardi_alert_isha_v1";
 
   private PrayerChannels() {}
 
@@ -38,6 +45,16 @@ final class PrayerChannels {
     create(nm, context, ALERT, "تنبيه الصلاة", "تنبيه قبل الأذان بصوت مؤذن", R.raw.alert);
     create(nm, context, ADHAN_MAADI, "الأذان — المعادي", "أذان المعادي، القاهرة",
         R.raw.adhan_maadi);
+    create(nm, context, ALERT_FAJR, "تنبيه قبل الفجر", "اقتربت صلاة الفجر",
+        R.raw.alert_fajr);
+    create(nm, context, ALERT_DHUHR, "تنبيه قبل الظهر", "اقتربت صلاة الظهر",
+        R.raw.alert_dhuhr);
+    create(nm, context, ALERT_ASR, "تنبيه قبل العصر", "اقتربت صلاة العصر",
+        R.raw.alert_asr);
+    create(nm, context, ALERT_MAGHRIB, "تنبيه قبل المغرب", "اقتربت صلاة المغرب",
+        R.raw.alert_maghrib);
+    create(nm, context, ALERT_ISHA, "تنبيه قبل العشاء", "اقتربت صلاة العشاء",
+        R.raw.alert_isha);
   }
 
   private static void create(

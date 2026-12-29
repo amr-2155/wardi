@@ -60,6 +60,33 @@ export type NativePrayerEventKind = "adhan" | "pre" | "iqamaReminder" | "iqama";
 const CH_ADHAN = "wardi_adhan_v3";
 const CH_IQAMA = "wardi_iqama_v3";
 const CH_ALERT = "wardi_alert_v1";
+/* One channel per prayer for the pre-prayer reminder (Amr, 29 Dec 2026): each
+   prayer now has its own recording of "the prayer is near", and Android fixes
+   a channel's sound at creation, so the five cannot share one channel. */
+const CH_ALERT_FAJR = "wardi_alert_fajr_v1";
+const CH_ALERT_DHUHR = "wardi_alert_dhuhr_v1";
+const CH_ALERT_ASR = "wardi_alert_asr_v1";
+const CH_ALERT_MAGHRIB = "wardi_alert_maghrib_v1";
+const CH_ALERT_ISHA = "wardi_alert_isha_v1";
+
+/** The channel and sound resource for a prayer's pre-adhan reminder. */
+export function preAdhanChannel(prayer: PrayerId): { channelId: string; sound: string } {
+  switch (prayer) {
+    case "fajr":
+      return { channelId: CH_ALERT_FAJR, sound: "alert_fajr" };
+    case "dhuhr":
+      return { channelId: CH_ALERT_DHUHR, sound: "alert_dhuhr" };
+    case "asr":
+      return { channelId: CH_ALERT_ASR, sound: "alert_asr" };
+    case "maghrib":
+      return { channelId: CH_ALERT_MAGHRIB, sound: "alert_maghrib" };
+    case "isha":
+      return { channelId: CH_ALERT_ISHA, sound: "alert_isha" };
+    default:
+      /* Sunrise has no pre-adhan reminder; the old channel is a safe fallback. */
+      return { channelId: CH_ALERT, sound: "alert" };
+  }
+}
 /* Second adhan channel: the Cairo (Maadi) recording Amr asked for as an option.
    A channel's sound is fixed, so each selectable adhan sound needs its own. */
 const CH_ADHAN_MAADI = "wardi_adhan_maadi_v1";
@@ -116,6 +143,23 @@ export async function ensurePrayerNotificationChannels(): Promise<void> {
       vibration: true,
       visibility: 1,
     });
+    for (const [id, name, prayer] of [
+      [CH_ALERT_FAJR, "تنبيه قبل الفجر", "fajr"],
+      [CH_ALERT_DHUHR, "تنبيه قبل الظهر", "dhuhr"],
+      [CH_ALERT_ASR, "تنبيه قبل العصر", "asr"],
+      [CH_ALERT_MAGHRIB, "تنبيه قبل المغرب", "maghrib"],
+      [CH_ALERT_ISHA, "تنبيه قبل العشاء", "isha"],
+    ] as const) {
+      await LocalNotifications.createChannel({
+        id,
+        name,
+        description: "تنبيه قبل الأذان بصوت مؤذن",
+        importance: 4,
+        sound: `alert_${prayer}`,
+        vibration: true,
+        visibility: 1,
+      });
+    }
   } catch {
     /* best-effort — channel creation failures are non-fatal */
   }
@@ -323,7 +367,7 @@ export async function schedulePrayerNotifications(
             : n.extra.kind === "iqama"
               ? { channelId: CH_IQAMA, sound: "adhan" }
               : n.extra.kind === "pre"
-                ? { channelId: CH_ALERT, sound: "alert" }
+                ? preAdhanChannel(n.extra.prayer)
                 : {};
         return {
           id: n.id,

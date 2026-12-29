@@ -22,10 +22,21 @@ import { isTtsSupported, loadSelectedVoiceName, speakText, stopDhikrSpeech } fro
 import { t, type Locale } from "./locale";
 import { PRAYER_LABELS, type PrayerId } from "./prayer";
 
-const ALERT_CLIP = "/audio/alert-sheikh.mp3";
+/* One clip per prayer (Amr, 29 Dec 2026): the reminder now says which prayer
+   is near instead of playing the opening of a general adhan. Same five
+   recordings the notification channels use, normalised to one loudness. */
+const ALERT_CLIPS: Record<PrayerId, string> = {
+  fajr: "/audio/alert-fajr.mp3",
+  sunrise: "/audio/alert-sheikh.mp3",
+  dhuhr: "/audio/alert-dhuhr.mp3",
+  asr: "/audio/alert-asr.mp3",
+  maghrib: "/audio/alert-maghrib.mp3",
+  isha: "/audio/alert-isha.mp3",
+};
 
-/** Shared element so a second alert stops the first instead of overlapping. */
-let clipAudio: HTMLAudioElement | null = null;
+/* One element per clip so a second alert for the same prayer restarts rather
+   than overlapping, and switching prayer does not reload the previous file. */
+const clipAudio = new Map<string, HTMLAudioElement>();
 
 /** The sentence itself lives in locale.ts in both languages (TTS fallback). */
 export function prayerVoiceText(prayer: PrayerId, locale: Locale): string {
@@ -43,13 +54,21 @@ export function prayerVoiceText(prayer: PrayerId, locale: Locale): string {
 export function playPrayerAlert(prayer: PrayerId, locale: Locale): boolean {
   if (typeof window === "undefined") return false;
   try {
-    if (!clipAudio) {
-      clipAudio = new window.Audio(ALERT_CLIP);
-      clipAudio.preload = "auto";
+    const src = ALERT_CLIPS[prayer] ?? ALERT_CLIPS.fajr;
+    let audio = clipAudio.get(src);
+    if (!audio) {
+      audio = new window.Audio(src);
+      audio.preload = "auto";
+      clipAudio.set(src, audio);
     }
-    clipAudio.currentTime = 0;
-    clipAudio.volume = 1;
-    const started = clipAudio.play();
+    /* Pause the others: a reminder for a different prayer must not talk over
+       the one already playing. */
+    clipAudio.forEach((a) => {
+      if (a !== audio) a.pause();
+    });
+    audio.currentTime = 0;
+    audio.volume = 1;
+    const started = audio.play();
     if (started && typeof started.catch === "function") {
       started.catch(() => {
         /* Asset missing or autoplay blocked: speak instead, never go silent. */
@@ -74,7 +93,7 @@ export function playPrayerAlert(prayer: PrayerId, locale: Locale): boolean {
 
 export function stopPrayerVoice(): void {
   try {
-    clipAudio?.pause();
+    clipAudio.forEach((a) => a.pause());
   } catch {
     /* element unavailable */
   }
