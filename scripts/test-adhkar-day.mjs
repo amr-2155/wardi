@@ -47,8 +47,8 @@ function makeStorage() {
 globalThis.localStorage = makeStorage();
 const LS = globalThis.localStorage;
 
-const store = await import(pathToFileURL(join(OUT, "lib", "adhkarStore.js")).href);
-const { dateKey } = await import(pathToFileURL(join(OUT, "lib", "dates.js")).href);
+const store = await import(pathToFileURL(join(OUT, "adhkarStore.js")).href);
+const { dateKey } = await import(pathToFileURL(join(OUT, "dates.js")).href);
 
 const COUNTS = "ward:v2:adhkar-counts";
 const yesterday = dateKey(new Date(Date.now() - 24 * 60 * 60 * 1000));
