@@ -39,6 +39,111 @@ const amiriText = localFont({
   display: "swap",
 });
 
+/* The adhkar reading faces (Amr, 29 Dec 2026: «زود خطوط»). Google Fonts
+   Arabic subsets — the range that carries the letters, the tashkeel and the
+   Arabic-Indic digits — bundled as woff2 so nothing is fetched at runtime and
+   each one costs a few dozen kilobytes. Licence texts sit beside the files.
+   The note above is why the Quran face stays the full Amiri Quran: a subset can
+   break cursive joining under a diacritic, so every face below is checked on a
+   dhikr that carries a shadda and a tanween before it ships. */
+const scheherazade = localFont({
+  src: "./fonts/scheherazade.woff2",
+  variable: "--font-scheherazade-var",
+  weight: "400",
+  display: "swap",
+});
+const notoNaskh = localFont({
+  src: "./fonts/notonaskh.woff2",
+  variable: "--font-notonaskh-var",
+  weight: "400",
+  display: "swap",
+});
+const tajawal = localFont({
+  src: "./fonts/tajawal.woff2",
+  variable: "--font-tajawal-var",
+  weight: "400",
+  display: "swap",
+});
+const almarai = localFont({
+  src: "./fonts/almarai.woff2",
+  variable: "--font-almarai-var",
+  weight: "400",
+  display: "swap",
+});
+const notoKufi = localFont({
+  src: "./fonts/notokufi.woff2",
+  variable: "--font-notokufi-var",
+  weight: "400",
+  display: "swap",
+});
+
+const notosansFace = localFont({
+  src: "./fonts/notosans.woff2",
+  variable: "--font-notosans-var",
+  weight: "400",
+  display: "swap",
+});
+const plexsansFace = localFont({
+  src: "./fonts/plexsans.woff2",
+  variable: "--font-plexsans-var",
+  weight: "400",
+  display: "swap",
+});
+const readexFace = localFont({
+  src: "./fonts/readex.woff2",
+  variable: "--font-readex-var",
+  weight: "400",
+  display: "swap",
+});
+const rubikFace = localFont({
+  src: "./fonts/rubik.woff2",
+  variable: "--font-rubik-var",
+  weight: "400",
+  display: "swap",
+});
+const alexandriaFace = localFont({
+  src: "./fonts/alexandria.woff2",
+  variable: "--font-alexandria-var",
+  weight: "400",
+  display: "swap",
+});
+const elmessiriFace = localFont({
+  src: "./fonts/elmessiri.woff2",
+  variable: "--font-elmessiri-var",
+  weight: "400",
+  display: "swap",
+});
+const harmattanFace = localFont({
+  src: "./fonts/harmattan.woff2",
+  variable: "--font-harmattan-var",
+  weight: "400",
+  display: "swap",
+});
+const markaziFace = localFont({
+  src: "./fonts/markazi.woff2",
+  variable: "--font-markazi-var",
+  weight: "400",
+  display: "swap",
+});
+const madaFace = localFont({
+  src: "./fonts/mada.woff2",
+  variable: "--font-mada-var",
+  weight: "400",
+  display: "swap",
+});
+const reemkufiFace = localFont({
+  src: "./fonts/reemkufi.woff2",
+  variable: "--font-reemkufi-var",
+  weight: "400",
+  display: "swap",
+});
+const kufamFace = localFont({
+  src: "./fonts/kufam.woff2",
+  variable: "--font-kufam-var",
+  weight: "400",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "وردي",
   description: "مساعدك في متابعة وردك اليومي وقراءة القرآن",
@@ -80,7 +185,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
-      className={`${cairo.variable} ${amiriQuran.variable} ${lateefName.variable} ${amiriText.variable} h-full antialiased`}
+      className={`${cairo.variable} ${amiriQuran.variable} ${lateefName.variable} ${amiriText.variable} ${scheherazade.variable} ${notoNaskh.variable} ${tajawal.variable} ${almarai.variable} ${notoKufi.variable} ${notosansFace.variable} ${plexsansFace.variable} ${readexFace.variable} ${rubikFace.variable} ${alexandriaFace.variable} ${elmessiriFace.variable} ${harmattanFace.variable} ${markaziFace.variable} ${madaFace.variable} ${reemkufiFace.variable} ${kufamFace.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

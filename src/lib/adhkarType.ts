@@ -7,14 +7,41 @@
    APK and nothing is downloaded at runtime:
 
    - Amiri Quran (amirifont.org, OFL) — the mushaf face the dhikr uses today;
-   - Amiri (OFL) — the same family's book weight, a little lighter on screen;
+   - Amiri (aliftype, OFL) — the same family's book weight, lighter on screen;
+   - Scheherazade New (SIL, OFL) — the largest, airiest Naskh of the set;
+   - Noto Naskh Arabic (Google, OFL) — the neutral Naskh workhorse;
    - Lateef (SIL, OFL) — the soft Naskh Amr picked for the header;
-   - Cairo (OFL) — the app's own UI face, the easiest of the four for a long
-     read on a phone because it carries no calligraphic contrast. */
+   - Cairo (Google, OFL) — the app's own UI face;
+   - Tajawal (Google, OFL) — a compact geometric sans;
+   - Almarai (Google, OFL) — a humanist sans with wide counters;
+   - Noto Kufi Arabic (Google, OFL) — a Kufi-flavoured sans.
+
+   Nine faces, all OFL, all bundled: the five added ones are Arabic subsets at
+   9–79 KB each (211 KB in total), so the list costs nothing at runtime. */
 
 const KEY = "ward:v2:adhkar-type:v1";
 
-export type AdhkarFontId = "quran" | "amiri" | "lateef" | "cairo";
+export type AdhkarFontId =
+  | "quran"
+  | "amiri"
+  | "scheherazade"
+  | "notonaskh"
+  | "lateef"
+  | "cairo"
+  | "tajawal"
+  | "almarai"
+  | "notokufi"
+  | "notosans"
+  | "plexsans"
+  | "readex"
+  | "rubik"
+  | "alexandria"
+  | "elmessiri"
+  | "harmattan"
+  | "markazi"
+  | "mada"
+  | "reemkufi"
+  | "kufam";
 
 export type AdhkarType = { scale: number; font: AdhkarFontId };
 
@@ -47,6 +74,18 @@ export const DHIKR_FONTS: {
     stack: 'var(--font-amiri-var), "Amiri", serif',
   },
   {
+    id: "scheherazade",
+    cssVar: "--font-scheherazade-var",
+    labelKey: "adhkar.font.scheherazade",
+    stack: 'var(--font-scheherazade-var), "Scheherazade New", serif',
+  },
+  {
+    id: "notonaskh",
+    cssVar: "--font-notonaskh-var",
+    labelKey: "adhkar.font.notonaskh",
+    stack: 'var(--font-notonaskh-var), "Noto Naskh Arabic", serif',
+  },
+  {
     id: "lateef",
     cssVar: "--font-ruqaa-var",
     labelKey: "adhkar.font.lateef",
@@ -57,6 +96,90 @@ export const DHIKR_FONTS: {
     cssVar: "--font-cairo",
     labelKey: "adhkar.font.cairo",
     stack: 'var(--font-cairo), "Cairo", sans-serif',
+  },
+  {
+    id: "tajawal",
+    cssVar: "--font-tajawal-var",
+    labelKey: "adhkar.font.tajawal",
+    stack: 'var(--font-tajawal-var), "Tajawal", sans-serif',
+  },
+  {
+    id: "almarai",
+    cssVar: "--font-almarai-var",
+    labelKey: "adhkar.font.almarai",
+    stack: 'var(--font-almarai-var), "Almarai", sans-serif',
+  },
+  {
+    id: "notokufi",
+    cssVar: "--font-notokufi-var",
+    labelKey: "adhkar.font.notokufi",
+    stack: 'var(--font-notokufi-var), "Noto Kufi Arabic", sans-serif',
+  },
+  {
+    id: "notosans",
+    cssVar: "--font-notosans-var",
+    labelKey: "adhkar.font.notosans",
+    stack: 'var(--font-notosans-var), "Noto Sans Arabic", sans-serif',
+  },
+  {
+    id: "plexsans",
+    cssVar: "--font-plexsans-var",
+    labelKey: "adhkar.font.plexsans",
+    stack: 'var(--font-plexsans-var), "IBM Plex Sans Arabic", sans-serif',
+  },
+  {
+    id: "readex",
+    cssVar: "--font-readex-var",
+    labelKey: "adhkar.font.readex",
+    stack: 'var(--font-readex-var), "Readex Pro", sans-serif',
+  },
+  {
+    id: "rubik",
+    cssVar: "--font-rubik-var",
+    labelKey: "adhkar.font.rubik",
+    stack: 'var(--font-rubik-var), "Rubik", sans-serif',
+  },
+  {
+    id: "alexandria",
+    cssVar: "--font-alexandria-var",
+    labelKey: "adhkar.font.alexandria",
+    stack: 'var(--font-alexandria-var), "Alexandria", sans-serif',
+  },
+  {
+    id: "elmessiri",
+    cssVar: "--font-elmessiri-var",
+    labelKey: "adhkar.font.elmessiri",
+    stack: 'var(--font-elmessiri-var), "El Messiri", serif',
+  },
+  {
+    id: "harmattan",
+    cssVar: "--font-harmattan-var",
+    labelKey: "adhkar.font.harmattan",
+    stack: 'var(--font-harmattan-var), "Harmattan", sans-serif',
+  },
+  {
+    id: "markazi",
+    cssVar: "--font-markazi-var",
+    labelKey: "adhkar.font.markazi",
+    stack: 'var(--font-markazi-var), "Markazi Text", serif',
+  },
+  {
+    id: "mada",
+    cssVar: "--font-mada-var",
+    labelKey: "adhkar.font.mada",
+    stack: 'var(--font-mada-var), "Mada", sans-serif',
+  },
+  {
+    id: "reemkufi",
+    cssVar: "--font-reemkufi-var",
+    labelKey: "adhkar.font.reemkufi",
+    stack: 'var(--font-reemkufi-var), "Reem Kufi", sans-serif',
+  },
+  {
+    id: "kufam",
+    cssVar: "--font-kufam-var",
+    labelKey: "adhkar.font.kufam",
+    stack: 'var(--font-kufam-var), "Kufam", sans-serif',
   },
 ];
 

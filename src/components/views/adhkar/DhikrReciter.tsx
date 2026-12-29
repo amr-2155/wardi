@@ -1,11 +1,14 @@
 "use client";
 
 import {
+  AArrowDown,
+  AArrowUp,
   Check,
   ChevronLeft,
   ChevronRight,
   Play,
   Square,
+  Type,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -15,7 +18,6 @@ import { ProgressRing } from "@/components/ProgressRing";
 import type { DhikrItem } from "@/data/adhkar";
 import { loadDhikrFeedback, playCompletionFeedback, playDhikrTapFeedback } from "@/lib/dhikrFeedback";
 import {
-  cycleFont,
   DHIKR_FONTS,
   DHIKR_SCALES,
   fontStack,
@@ -88,6 +90,13 @@ export function DhikrReciter({
   const [dhikrType, setDhikrType] = useState<AdhkarType>(() =>
     typeof window === "undefined" ? { scale: 1, font: "quran" } : loadAdhkarType()
   );
+
+  /* The face button opens the list instead of cycling it (Amr, 29 Dec 2026):
+     twenty faces is past what a cycle can show, and the sheet can draw each
+     one on the dhikr being read rather than on a line of filler text. Tapping a
+     row applies it straight away; the sheet stays open so several can be tried,
+     and «تم» closes it. */
+  const [fontSheet, setFontSheet] = useState(false);
 
   const applyType = useCallback((next: AdhkarType) => {
     setDhikrType(next);
@@ -324,6 +333,10 @@ export function DhikrReciter({
   /* Named, not a bare "2 / 27": the ward bar below counts only the cards that
      have a recording, so two numbers with different denominators must not look
      like the same thing. */
+  /* One line of the dhikr itself, for the face list. A sample string would let
+     a face look fine in the sheet and fail on a shadda in the text. */
+  const fontSample = (item.text || "").replace(/\s+/g, " ").trim().slice(0, 46);
+
   const counter = t("adhkar.pageCounter", {
     i: digits.format(index + 1),
     n: digits.format(items.length),
@@ -360,40 +373,40 @@ export function DhikrReciter({
         />
       </div>
 
-      {/* Reading type: two type steps and a face, in one slim pill so they read
-          as one control and never take a row of their own (Amr, 29 Dec 2026).
-          The words themselves are untouched — only their size and face. */}
-      <div className="mt-2 flex items-center">
+      {/* Reading type: three icon buttons in one slim pill (Amr, 29 Dec
+          2026: icons only, no name written on the strip). The words of the
+          dhikr are untouched — only their size and face. */}
+      <div className="relative mt-2 flex items-center">
         <div className="inline-flex items-center gap-0.5 rounded-full bg-surface-2/70 p-0.5">
           <button
             type="button"
             onClick={() => applyType({ ...dhikrType, scale: stepScale(dhikrType.scale, -1) })}
             disabled={atSmallest}
             aria-label={t("adhkar.typeSmaller")}
-            className={`flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-black leading-none transition active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+            className={`flex h-8 w-8 items-center justify-center rounded-full transition active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
               atSmallest ? "text-muted opacity-30" : "text-ink hover:bg-gold/20"
             }`}
           >
-            {t("adhkar.typeGlyph")}
+            <AArrowDown size={16} strokeWidth={2.4} />
           </button>
           <button
             type="button"
             onClick={() => applyType({ ...dhikrType, scale: stepScale(dhikrType.scale, 1) })}
             disabled={atLargest}
             aria-label={t("adhkar.typeLarger")}
-            className={`flex h-8 w-8 items-center justify-center rounded-full text-[17px] font-black leading-none transition active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+            className={`flex h-8 w-8 items-center justify-center rounded-full transition active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
               atLargest ? "text-muted opacity-30" : "text-ink hover:bg-gold/20"
             }`}
           >
-            {t("adhkar.typeGlyph")}
+            <AArrowUp size={16} strokeWidth={2.4} />
           </button>
           <button
             type="button"
-            onClick={() => applyType({ ...dhikrType, font: cycleFont(dhikrType.font) })}
+            onClick={() => setFontSheet(true)}
             aria-label={`${t("adhkar.typeFont")}: ${t(fontLabelKey)}`}
-            className="flex h-8 max-w-[7.5rem] items-center truncate rounded-full px-2.5 text-[11px] font-black text-muted transition active:scale-95 hover:bg-gold/20 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition active:scale-90 hover:bg-gold/20 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            {t(fontLabelKey)}
+            <Type size={16} strokeWidth={2.4} />
           </button>
         </div>
       </div>
@@ -581,6 +594,65 @@ export function DhikrReciter({
           {digits.format(index + 1)}/{digits.format(items.length)}
         </span>
       </div>
+
+      {/* The face list. Each row draws the dhikr being read — not a sample
+          string — in the face it offers, so the choice is made by eye. */}
+      {fontSheet && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("adhkar.typeFont")}
+        >
+          <button
+            type="button"
+            aria-label={t("adhkar.exit")}
+            onClick={() => setFontSheet(false)}
+            className="absolute inset-0 bg-[color-mix(in_oklab,var(--ink)_45%,transparent)] animate-fade-in"
+          />
+          <div className="relative flex max-h-[74%] flex-col rounded-t-3xl border-t border-line bg-[var(--bg)] shadow-[0_-18px_40px_-24px_var(--ink)] animate-fade-up">
+            <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-1 pt-4">
+              <span className="text-[13px] font-black text-ink">{t("adhkar.typeFont")}</span>
+              <button
+                type="button"
+                onClick={() => setFontSheet(false)}
+                className="rounded-full bg-surface-2 px-4 py-1.5 text-[12px] font-black text-ink transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                {t("adhkar.done")}
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-1">
+              {DHIKR_FONTS.map((face) => {
+                const selected = face.id === dhikrType.font;
+                return (
+                  <button
+                    key={face.id}
+                    type="button"
+                    onClick={() => applyType({ ...dhikrType, font: face.id })}
+                    aria-pressed={selected}
+                    className={`mb-1 flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-start transition ${
+                      selected ? "bg-gold/20" : "hover:bg-surface-2/70"
+                    }`}
+                  >
+                    <span className="w-[4.6rem] shrink-0 text-[10.5px] font-black leading-4 text-muted">
+                      {t(face.labelKey)}
+                    </span>
+                    <span
+                      className="min-w-0 flex-1 truncate text-[17px] text-ink"
+                      style={{ fontFamily: face.stack }}
+                    >
+                      {fontSample}
+                    </span>
+                    <span className="w-4 shrink-0">
+                      {selected && <Check size={15} strokeWidth={3} className="text-gold-strong" />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
