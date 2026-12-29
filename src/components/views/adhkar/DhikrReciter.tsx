@@ -95,7 +95,7 @@ export function DhikrReciter({
      twenty faces is past what a cycle can show, and the sheet can draw each
      one on the dhikr being read rather than on a line of filler text. Tapping a
      row applies it straight away; the sheet stays open so several can be tried,
-     and «تم» closes it. */
+     and the confirm button closes it. */
   const [fontSheet, setFontSheet] = useState(false);
 
   const applyType = useCallback((next: AdhkarType) => {
