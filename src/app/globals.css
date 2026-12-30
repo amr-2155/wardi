@@ -1922,6 +1922,26 @@ body{
   background-repeat:repeat, repeat, repeat, no-repeat, no-repeat;
   background-blend-mode:soft-light, soft-light, overlay, normal, normal;
 }
+/* Night mode wins over the palette canvases (Amr, 30 Dec 2026: Home stayed
+   cream in night mode while every other screen went dark). The palette rules
+   below are more specific than the `.dark .wardi-home` ones above, so with the
+   olive palette picked, the home canvas and its tokens stayed light. This
+   carries the dark set at a specificity that beats them, for every palette. */
+html.dark[data-palette] .wardi-home{
+  --bg:#242d43; --surface:#323d55; --surface-2:#3d4863; --surface-3:#475270;
+  --ink:#eef1fa; --ink-2:#c6cee2; --muted:#98a3bf;
+  --line:#eef1fa1a; --line-2:#eef1fa29;
+  --primary:#4a5f96; --primary-deep:#39496f; --primary-soft:#2c3a57;
+  --primary-hover:#43578b; --primary-ink:#aebde8;
+  --gold:#91a7e5; --gold-strong:#b9c8f2; --gold-soft:#2a3450; --gold-hover:#a5b7ea;
+  background-image:var(--grain), var(--grain),
+    radial-gradient(92% 42% at 50% -6%, #2d3954 0%, rgba(36,45,67,0) 62%),
+    linear-gradient(180deg, #28324a 0%, #242d43 46%, #1e2638 100%);
+  background-size:150px 150px, 420px 420px, auto, auto;
+  background-repeat:repeat, repeat, no-repeat, no-repeat;
+  background-blend-mode:soft-light, soft-light, normal, normal;
+}
+
 /* The tile follows the palette's ink instead of staying rose. */
 :root[data-palette="olive"] .wardi-canvas-pattern,
 :root[data-palette="olive"] .wardi-canvas-pattern-fine,
