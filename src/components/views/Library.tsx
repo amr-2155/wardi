@@ -1,7 +1,7 @@
 "use client";
 
 import { Bookmark, BookOpen, Check, ChevronLeft, Clock3, HeartHandshake, History, ArrowDownToLine, MoonStar, ScrollText, Search, Shuffle, Sparkles, Sunrise, Target } from "lucide-react";
-import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Card, SegmentControl, Sheet } from "@/components/ui";
 import { DatasetNotice } from "@/components/DatasetNotice";
 import { VerseText } from "@/components/quran";
@@ -30,6 +30,10 @@ import { useDailyEssentials } from "@/hooks/useDailyEssentials";
 import { formatHijri, todayHijri } from "@/lib/hijri";
 import type { WardData } from "@/hooks/useWardData";
 import { RecitersView } from "@/components/views/audio/RecitersView";
+
+/* How many hits one page of the result list draws. The count above the list is
+   the true total, never this number. */
+const SEARCH_PAGE = 40;
 
 const topics = TOPICS;
 
@@ -112,7 +116,22 @@ export function LibraryView({
      the (heavier) result list renders from a deferred value. Keeps the field
      responsive while a query is still settling. */
   const deferredQuery = useDeferredValue(query);
-  const results = useMemo(() => quran.search(deferredQuery, 40), [quran, deferredQuery]);
+  /* Every match is counted and only the drawing is paged. A list capped at 40
+     that reports "40 results" tells the reader a small number is the whole
+     answer, and a cut number in the UI is a wrong number (Amr). The search
+     index is already in memory, so the full count costs one pass over the
+     6,236 pre-normalized verses: no storage read, no network. */
+  const allResults = useMemo(
+    () => quran.search(deferredQuery, Number.POSITIVE_INFINITY),
+    [quran, deferredQuery],
+  );
+  const [shown, setShown] = useState(SEARCH_PAGE);
+  /* A new query starts a new list: without this the next word would open on
+     however many rows the previous one had already paged in. */
+  useEffect(() => {
+    setShown(SEARCH_PAGE);
+  }, [deferredQuery]);
+  const results = useMemo(() => allResults.slice(0, shown), [allResults, shown]);
 
   const topicVerses = useMemo(() => {
     const topic = selectedTopic ? topics.find((tp) => tp.name === selectedTopic) : null;
@@ -347,8 +366,8 @@ export function LibraryView({
               {quran.datasetStatus !== "verified" && <DatasetNotice quran={quran} />}
               {quran.datasetStatus === "verified" && deferredQuery.trim().length > 0 && !refQuery && (
                 <p className="text-[11px] text-muted">
-                  {results.length > 0
-                    ? `${results.length} ${t("library.resultsFor")} «${deferredQuery}»`
+                  {allResults.length > 0
+                    ? `${allResults.length} ${t("library.resultsFor")} «${deferredQuery}»`
                     : `${t("library.noResults")} «${deferredQuery}»`}
                 </p>
               )}
@@ -379,6 +398,15 @@ export function LibraryView({
                 ) : (
                   <TopicEmpty t={t} />
                 ))}
+              {showResults && !refQuery && shown < allResults.length && (
+                <button
+                  type="button"
+                  onClick={() => setShown((n) => n + SEARCH_PAGE)}
+                  className="mx-auto mt-1 rounded-full border border-line bg-surface-2 px-4 py-2 text-[11.5px] font-black text-ink transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  {t("library.showMore", { n: String(allResults.length - shown) })}
+                </button>
+              )}
             </div>
           </>
         )

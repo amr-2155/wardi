@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Play,
   Square,
+  Volume2,
   Type,
   X,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import type { TouchEvent as ReactTouchEvent } from "react";
 import { Card } from "@/components/ui";
 import { ProgressRing } from "@/components/ProgressRing";
 import type { DhikrItem } from "@/data/adhkar";
+import { adhkarClip } from "@/lib/audio/adhkarClips";
 import { loadDhikrFeedback, playCompletionFeedback, playDhikrTapFeedback } from "@/lib/dhikrFeedback";
 import {
   DHIKR_FONTS,
@@ -142,6 +144,44 @@ export function DhikrReciter({
   );
 
   const item = items[index];
+
+  /* The dhikr's own recording, when one was cut and verified. A button is
+     drawn only for a clip that exists: a play control that finds nothing is
+     worse than no control at all. */
+  const clip = useMemo(() => (item ? adhkarClip(item.id) : null), [item]);
+  const [clipState, setClipState] = useState<"idle" | "playing" | "failed">("idle");
+  const clipRef = useRef<HTMLAudioElement | null>(null);
+  /* A page turn, an exit, or the screen closing must never leave a recording
+     running under the next dhikr. */
+  useEffect(() => {
+    setClipState("idle");
+    return () => {
+      const el = clipRef.current;
+      if (el) {
+        el.pause();
+        el.currentTime = 0;
+      }
+    };
+  }, [item?.id]);
+  const toggleClip = useCallback(() => {
+    if (!clip) return;
+    const el = clipRef.current ?? new Audio();
+    clipRef.current = el;
+    if (clipState === "playing") {
+      el.pause();
+      el.currentTime = 0;
+      setClipState("idle");
+      return;
+    }
+    el.preload = "none";
+    if (el.src !== clip.url) el.src = clip.url;
+    el.onended = () => setClipState("idle");
+    el.onerror = () => setClipState("failed");
+    void el
+      .play()
+      .then(() => setClipState("playing"))
+      .catch(() => setClipState("failed"));
+  }, [clip, clipState]);
 
   const isLast = index === items.length - 1;
 
@@ -461,6 +501,36 @@ export function DhikrReciter({
               <span className="card-badge bg-surface-2/70 text-muted">
                 {fraction(digits.format(current), digits.format(target))}
               </span>
+              {/* The recording of this dhikr, streamed from the release that
+                  holds the verified clips. Only cards with a clip get it. */}
+              {clip && (
+                <button
+                  type="button"
+                  onClick={toggleClip}
+                  disabled={clipState === "failed"}
+                  aria-label={
+                    clipState === "playing" ? t("adhkar.listenStop") : t("adhkar.listen")
+                  }
+                  className={`card-badge flex items-center gap-1 transition active:scale-95 ${
+                    clipState === "playing"
+                      ? "bg-gold text-primary-deep"
+                      : clipState === "failed"
+                        ? "bg-surface-2/70 text-muted opacity-60"
+                        : "bg-surface-2/70 text-muted"
+                  }`}
+                >
+                  {clipState === "playing" ? (
+                    <Square size={11} strokeWidth={3} />
+                  ) : (
+                    <Volume2 size={12} strokeWidth={2.6} />
+                  )}
+                  {clipState === "failed"
+                    ? t("adhkar.listenFailed")
+                    : clipState === "playing"
+                      ? t("adhkar.listenStop")
+                      : t("adhkar.listen")}
+                </button>
+              )}
             </div>
             <div className="card-rule mx-[var(--card-pad)] mt-3 shrink-0" aria-hidden />
 
