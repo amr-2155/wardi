@@ -2196,3 +2196,69 @@ html.dark[data-palette] .wardi-hero{
   border-color:rgba(238,241,250,.18);
 }
 html.dark[data-palette] .wardi-hero-pattern{opacity:.06}
+
+/* ==========================================================================
+   Night mode is the palette, darkened (Amr, 30 Dec 2026: «شوف الافضل» — his
+   identity should still be there at night). Each palette gets its own dark
+   token set and its own dark canvas, so «ليلي» over the olive palette is a
+   deep olive night and over the mauve palette a deep indigo one. These come
+   last so they beat both the generic dark set above and the palette rules.
+   ========================================================================== */
+html.dark[data-palette="rose"]{
+  --bg:#2a1820; --surface:#38222b; --surface-2:#452a34; --surface-3:#51323d;
+  --ink:#f8eef0; --ink-2:#e0c8cd; --muted:#b3959c;
+  --line:rgba(248,238,240,.10); --line-2:rgba(248,238,240,.18);
+  --primary:#8c3a55; --primary-deep:#6f2740; --primary-soft:#3c2530;
+  --primary-hover:#9a4562; --primary-ink:#f2ccd7;
+  --gold:#e8c3a8; --gold-strong:#f0d3bd; --gold-soft:#3a2a24; --gold-hover:#e7bfa5;
+  --danger:#e06052; --danger-soft:#3a211e; --success:#4d9e70; --success-soft:#1f3527;
+  --info:#5fa3d9; --info-soft:#212f42;
+}
+html.dark[data-palette="mauve"]{
+  --bg:#1f2233; --surface:#2a2e44; --surface-2:#343951; --surface-3:#3e445e;
+  --ink:#eceaf8; --ink-2:#c9c6e2; --muted:#9a97b8;
+  --line:rgba(236,234,248,.10); --line-2:rgba(236,234,248,.18);
+  --primary:#5b4b96; --primary-deep:#463a78; --primary-soft:#2c2a45;
+  --primary-hover:#6a58a8; --primary-ink:#c9c2f0;
+  --gold:#ceddf6; --gold-strong:#dfe8fb; --gold-soft:#232c46; --gold-hover:#dbe6f9;
+  --danger:#e06052; --danger-soft:#3a211e; --success:#4d9e70; --success-soft:#1f3527;
+  --info:#5fa3d9; --info-soft:#212f42;
+}
+html.dark[data-palette="olive"]{
+  --bg:#1c2115; --surface:#252c1c; --surface-2:#2f3725; --surface-3:#39432d;
+  --ink:#eef1e4; --ink-2:#cfd6bf; --muted:#a0a992;
+  --line:rgba(238,241,228,.10); --line-2:rgba(238,241,228,.18);
+  --primary:#4c5a33; --primary-deep:#3a4626; --primary-soft:#2a3020;
+  --primary-hover:#5a6a3d; --primary-ink:#d7dfbe;
+  --gold:#e6d6a8; --gold-strong:#f0e3c0; --gold-soft:#2a2a1c; --gold-hover:#e8d9ae;
+  --danger:#e06052; --danger-soft:#3a211e; --success:#4d9e70; --success-soft:#1f3527;
+  --info:#5fa3d9; --info-soft:#212f42;
+}
+
+html.dark[data-palette="rose"] .wardi-home{
+  background-image:var(--grain), var(--grain),
+    radial-gradient(92% 42% at 50% -6%, #43263a 0%, rgba(42,24,32,0) 62%),
+    linear-gradient(180deg, #331d27 0%, #2a1820 46%, #201219 100%);
+}
+html.dark[data-palette="mauve"] .wardi-home{
+  background-image:var(--grain), var(--grain),
+    radial-gradient(92% 42% at 50% -6%, #303a5e 0%, rgba(31,34,51,0) 62%),
+    linear-gradient(180deg, #262a42 0%, #1f2233 46%, #171a27 100%);
+}
+html.dark[data-palette="olive"] .wardi-home{
+  background-image:var(--grain), var(--grain),
+    radial-gradient(92% 42% at 50% -6%, #2d3a1e 0%, rgba(28,33,21,0) 62%),
+    linear-gradient(180deg, #232a19 0%, #1c2115 46%, #141810 100%);
+}
+html.dark[data-palette="rose"] .wardi-hero{
+  background:linear-gradient(155deg, #3c2530 0%, #35202a 52%, #2d1b23 100%);
+  border-color:rgba(248,238,240,.16);
+}
+html.dark[data-palette="mauve"] .wardi-hero{
+  background:linear-gradient(155deg, #303655 0%, #2a2f4a 52%, #242840 100%);
+  border-color:rgba(236,234,248,.16);
+}
+html.dark[data-palette="olive"] .wardi-hero{
+  background:linear-gradient(155deg, #2b3421 0%, #252c1c 52%, #1f2518 100%);
+  border-color:rgba(238,241,228,.16);
+}
