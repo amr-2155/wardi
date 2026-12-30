@@ -97,6 +97,19 @@ export function DhikrReciter({
      row applies it straight away; the sheet stays open so several can be tried,
      and the confirm button closes it. */
   const [fontSheet, setFontSheet] = useState(false);
+  const sheetListRef = useRef<HTMLDivElement | null>(null);
+
+  /* Twenty faces are taller than the sheet, so opening it always landed on the
+     first row: a reader whose face is near the bottom had to hunt for it every
+     time. Centring the current one on open is the whole fix. */
+  useEffect(() => {
+    if (!fontSheet) return;
+    const list = sheetListRef.current;
+    if (!list) return;
+    const row = list.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!row) return;
+    list.scrollTop = Math.max(0, row.offsetTop - list.clientHeight / 2 + row.offsetHeight / 2);
+  }, [fontSheet]);
 
   const applyType = useCallback((next: AdhkarType) => {
     setDhikrType(next);
@@ -608,7 +621,7 @@ export function DhikrReciter({
             type="button"
             aria-label={t("adhkar.exit")}
             onClick={() => setFontSheet(false)}
-            className="absolute inset-0 bg-[color-mix(in_oklab,var(--ink)_45%,transparent)] animate-fade-in"
+            className="absolute inset-0 bg-black/55 animate-fade-in"
           />
           <div className="relative flex max-h-[74%] flex-col rounded-t-3xl border-t border-line bg-[var(--bg)] shadow-[0_-18px_40px_-24px_var(--ink)] animate-fade-up">
             <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-1 pt-4">
@@ -621,7 +634,10 @@ export function DhikrReciter({
                 {t("adhkar.done")}
               </button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-1">
+            <div
+              ref={sheetListRef}
+              className="min-h-0 flex-1 overflow-y-auto px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-1"
+            >
               {DHIKR_FONTS.map((face) => {
                 const selected = face.id === dhikrType.font;
                 return (
