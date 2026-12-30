@@ -2236,16 +2236,31 @@ html.dark[data-palette="olive"]{
 }
 
 html.dark[data-palette="rose"] .wardi-home{
+  /* The home wrapper sets its own tokens, so the palette accent has to be
+     restated here or every button inside falls back to the neutral navy. */
+  --primary:#8c3a55; --primary-deep:#6f2740; --primary-soft:#3c2530;
+  --primary-hover:#9a4562; --primary-ink:#f2ccd7;
+  --gold:#e8c3a8; --gold-strong:#f0d3bd; --gold-soft:#3a2a24;
   background-image:var(--grain), var(--grain),
     radial-gradient(92% 42% at 50% -6%, #43263a 0%, rgba(42,24,32,0) 62%),
     linear-gradient(180deg, #331d27 0%, #2a1820 46%, #201219 100%);
 }
 html.dark[data-palette="mauve"] .wardi-home{
+  /* The home wrapper sets its own tokens, so the palette accent has to be
+     restated here or every button inside falls back to the neutral navy. */
+  --primary:#5b4b96; --primary-deep:#463a78; --primary-soft:#2c2a45;
+  --primary-hover:#6a58a8; --primary-ink:#c9c2f0;
+  --gold:#ceddf6; --gold-strong:#dfe8fb; --gold-soft:#232c46;
   background-image:var(--grain), var(--grain),
     radial-gradient(92% 42% at 50% -6%, #303a5e 0%, rgba(31,34,51,0) 62%),
     linear-gradient(180deg, #262a42 0%, #1f2233 46%, #171a27 100%);
 }
 html.dark[data-palette="olive"] .wardi-home{
+  /* The home wrapper sets its own tokens, so the palette accent has to be
+     restated here or every button inside falls back to the neutral navy. */
+  --primary:#4c5a33; --primary-deep:#3a4626; --primary-soft:#2a3020;
+  --primary-hover:#5a6a3d; --primary-ink:#d7dfbe;
+  --gold:#e6d6a8; --gold-strong:#f0e3c0; --gold-soft:#2a2a1c;
   background-image:var(--grain), var(--grain),
     radial-gradient(92% 42% at 50% -6%, #2d3a1e 0%, rgba(28,33,21,0) 62%),
     linear-gradient(180deg, #232a19 0%, #1c2115 46%, #141810 100%);
@@ -2290,16 +2305,37 @@ html.black[data-palette="olive"]{
   --primary-hover:#4b5a33; --primary-ink:#d7dfbe;
   --gold:#e6d6a8; --gold-strong:#f0e3c0; --gold-soft:#14140f; --gold-hover:#e8d9ae;
 }
-html.black[data-palette] .wardi-home{
-  /* The home wrapper carries its own token set (the night one), so the black
-     mode has to restate them here or every card inside stays navy on a black
-     page. */
+html.black[data-palette="rose"] .wardi-home{
   --bg:#000000; --surface:#0c0c0e; --surface-2:#131316; --surface-3:#1a1a1f;
   --ink:#f4f4f7; --ink-2:#d2d2d9; --muted:#a6a6b0;
   --line:rgba(244,244,247,.13); --line-2:rgba(244,244,247,.22);
+  --primary:#7d3450; --primary-deep:#5e2438; --primary-soft:#160e11;
+  --primary-hover:#8f3e5c; --primary-ink:#f2ccd7;
+  --gold:#e8c3a8; --gold-strong:#f0d3bd; --gold-soft:#141110;
   background-image:none;
   background-color:#000;
 }
+html.black[data-palette="mauve"] .wardi-home{
+  --bg:#000000; --surface:#0c0c0e; --surface-2:#131316; --surface-3:#1a1a1f;
+  --ink:#f4f4f7; --ink-2:#d2d2d9; --muted:#a6a6b0;
+  --line:rgba(244,244,247,.13); --line-2:rgba(244,244,247,.22);
+  --primary:#4b3f7d; --primary-deep:#3a3163; --primary-soft:#12121a;
+  --primary-hover:#594c90; --primary-ink:#c9c2f0;
+  --gold:#ceddf6; --gold-strong:#dfe8fb; --gold-soft:#101319;
+  background-image:none;
+  background-color:#000;
+}
+html.black[data-palette="olive"] .wardi-home{
+  --bg:#000000; --surface:#0c0c0e; --surface-2:#131316; --surface-3:#1a1a1f;
+  --ink:#f4f4f7; --ink-2:#d2d2d9; --muted:#a6a6b0;
+  --line:rgba(244,244,247,.13); --line-2:rgba(244,244,247,.22);
+  --primary:#3f4b2a; --primary-deep:#2e371f; --primary-soft:#12140e;
+  --primary-hover:#4b5a33; --primary-ink:#d7dfbe;
+  --gold:#e6d6a8; --gold-strong:#f0e3c0; --gold-soft:#14140f;
+  background-image:none;
+  background-color:#000;
+}
+
 html.black[data-palette] .wardi-hero{
   background:linear-gradient(155deg, #111114 0%, #0c0c0e 52%, #08080a 100%);
   border-color:rgba(244,244,247,.15);
