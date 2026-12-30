@@ -117,11 +117,11 @@ jobs:
           ./gradlew assembleRelease -x lintVitalRelease --no-daemon
           APK=$(ls app/build/outputs/apk/release/app-release*.apk | grep -v -- -unsigned | head -1)
           echo "built: $APK"
-          cp "$APK" ../wardi-new-1.0.48.apk
+          cp "$APK" ../wardi-new-1.0.49.apk
 
       - name: Prove the identity of the build
         run: |
-          APK=wardi-new-1.0.48.apk
+          APK=wardi-new-1.0.49.apk
           ls -l "$APK"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           if [ -x "$BT/aapt" ]; then
@@ -130,16 +130,16 @@ jobs:
             "$BT/aapt2" dump badging "$APK" | head -3 | tee /tmp/badging.txt
           fi
           grep -q "package: name='com.wardi.new'" /tmp/badging.txt
-          grep -q "versionCode='49'" /tmp/badging.txt
-          grep -q "versionName='1.0.48'" /tmp/badging.txt
+          grep -q "versionCode='50'" /tmp/badging.txt
+          grep -q "versionName='1.0.49'" /tmp/badging.txt
           "$BT/apksigner" verify --print-certs "$APK" | tee /tmp/certs.txt
           grep -q "CN=Wardi New" /tmp/certs.txt
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: wardi-new-1.0.48
-          path: wardi-new-1.0.48.apk
+          name: wardi-new-1.0.49
+          path: wardi-new-1.0.49.apk
 
       - name: Attach the APK to a CI pre-release
         uses: softprops/action-gh-release@v2
@@ -148,4 +148,4 @@ jobs:
           name: Wardi New 1.0.45 (com.wardi.new) - adhkar icons and nine faces
           body: "Trial build of the new visual direction as a separate app: applicationId com.wardi.new, label «وردي جديد», signed in CI with the preview key from Actions secrets (WARDI_NEW_KEYSTORE_B64), so it installs next to the installed Wardi and shares nothing with it."
           prerelease: true
-          files: wardi-new-1.0.48.apk
+          files: wardi-new-1.0.49.apk
