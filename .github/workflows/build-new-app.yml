@@ -130,8 +130,8 @@ jobs:
             "$BT/aapt2" dump badging "$APK" | head -3 | tee /tmp/badging.txt
           fi
           grep -q "package: name='com.wardi.new'" /tmp/badging.txt
-          grep -q "versionCode='55'" /tmp/badging.txt
-          grep -q "versionName='1.0.54'" /tmp/badging.txt
+          grep -q "versionCode='56'" /tmp/badging.txt
+          grep -q "versionName='1.0.55'" /tmp/badging.txt
           "$BT/apksigner" verify --print-certs "$APK" | tee /tmp/certs.txt
           grep -q "CN=Wardi New" /tmp/certs.txt
 
