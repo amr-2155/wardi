@@ -2291,6 +2291,12 @@ html.black[data-palette="olive"]{
   --gold:#e6d6a8; --gold-strong:#f0e3c0; --gold-soft:#14140f; --gold-hover:#e8d9ae;
 }
 html.black[data-palette] .wardi-home{
+  /* The home wrapper carries its own token set (the night one), so the black
+     mode has to restate them here or every card inside stays navy on a black
+     page. */
+  --bg:#000000; --surface:#0c0c0e; --surface-2:#131316; --surface-3:#1a1a1f;
+  --ink:#f4f4f7; --ink-2:#d2d2d9; --muted:#a6a6b0;
+  --line:rgba(244,244,247,.13); --line-2:rgba(244,244,247,.22);
   background-image:none;
   background-color:#000;
 }
