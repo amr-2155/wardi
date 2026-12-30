@@ -170,12 +170,13 @@ const THEME_SCRIPT = `(function () {
     var theme = "system";
     if (stored) {
       var parsed = JSON.parse(stored);
-      if (parsed && (parsed.theme === "light" || parsed.theme === "dark" || parsed.theme === "system")) {
+      if (parsed && (parsed.theme === "light" || parsed.theme === "dark" || parsed.theme === "black" || parsed.theme === "system")) {
         theme = parsed.theme;
       }
     }
-    var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var dark = theme === "dark" || theme === "black" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.classList.toggle("dark", dark);
+    document.documentElement.classList.toggle("black", theme === "black");
   } catch (e) {}
 })();`;
 

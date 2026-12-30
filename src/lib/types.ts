@@ -1,6 +1,6 @@
 import { todayKey } from "./dates";
 
-export type ThemeMode = "light" | "dark" | "system";
+export type ThemeMode = "light" | "dark" | "black" | "system";
 
 export type ManualOverride = {
   date: string;

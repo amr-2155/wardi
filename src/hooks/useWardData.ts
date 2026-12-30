@@ -75,10 +75,14 @@ function reminderSoundOn(): boolean {
 }
 
 function applyThemeClass(theme: ThemeMode): void {
+  /* «أسود» is night mode with the lights off: it keeps every dark rule and
+     adds the AMOLED set, so nothing has to be duplicated for it. */
   const dark =
     theme === "dark" ||
+    theme === "black" ||
     (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", dark);
+  document.documentElement.classList.toggle("black", theme === "black");
 }
 
 /**

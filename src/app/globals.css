@@ -2262,3 +2262,41 @@ html.dark[data-palette="olive"] .wardi-hero{
   background:linear-gradient(155deg, #2b3421 0%, #252c1c 52%, #1f2518 100%);
   border-color:rgba(238,241,228,.16);
 }
+
+/* ==========================================================================
+   «أسود صافي» — a true AMOLED black (Amr, 30 Dec 2026). It builds on the
+   night set (the element carries both classes) and only pushes the surfaces
+   down to black: page #000, cards a hair above it, hairlines bright enough to
+   read, and the palette's own accent kept in the buttons so the identity does
+   not disappear. Text stays at night-mode contrast, never below it.
+   ========================================================================== */
+html.black[data-palette]{
+  --bg:#000000; --surface:#0c0c0e; --surface-2:#131316; --surface-3:#1a1a1f;
+  --ink:#f4f4f7; --ink-2:#d2d2d9; --muted:#a6a6b0;
+  --line:rgba(244,244,247,.13); --line-2:rgba(244,244,247,.22);
+}
+html.black[data-palette="rose"]{
+  --primary:#7d3450; --primary-deep:#5e2438; --primary-soft:#160e11;
+  --primary-hover:#8f3e5c; --primary-ink:#f2ccd7;
+  --gold:#e8c3a8; --gold-strong:#f0d3bd; --gold-soft:#141110; --gold-hover:#e7bfa5;
+}
+html.black[data-palette="mauve"]{
+  --primary:#4b3f7d; --primary-deep:#3a3163; --primary-soft:#12121a;
+  --primary-hover:#594c90; --primary-ink:#c9c2f0;
+  --gold:#ceddf6; --gold-strong:#dfe8fb; --gold-soft:#101319; --gold-hover:#dbe6f9;
+}
+html.black[data-palette="olive"]{
+  --primary:#3f4b2a; --primary-deep:#2e371f; --primary-soft:#12140e;
+  --primary-hover:#4b5a33; --primary-ink:#d7dfbe;
+  --gold:#e6d6a8; --gold-strong:#f0e3c0; --gold-soft:#14140f; --gold-hover:#e8d9ae;
+}
+html.black[data-palette] .wardi-home{
+  background-image:none;
+  background-color:#000;
+}
+html.black[data-palette] .wardi-hero{
+  background:linear-gradient(155deg, #111114 0%, #0c0c0e 52%, #08080a 100%);
+  border-color:rgba(244,244,247,.15);
+}
+html.black .wardi-glass{background-color:rgba(255,255,255,.045)}
+html.black .felt-card{background-color:#0c0c0e}

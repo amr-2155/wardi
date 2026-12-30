@@ -101,6 +101,18 @@ const PALETTES: PaletteCard[] = [
     accent: "#91a7e5",
     dots: ["#323d55", "#4a5f96", "#91a7e5", "#eef1fa"],
   },
+  {
+    /* Pure black for AMOLED screens: the page is #000, the cards a hair above
+       it, and the palette's own accent still carries the buttons. */
+    id: "black",
+    nameKey: "settings.paletteBlack",
+    hintKey: "settings.paletteBlackHint",
+    page: "#000000",
+    card: "#0d0d0f",
+    line: "#1b1b20",
+    accent: "#c9a86b",
+    dots: ["#0d0d0f", "#1b1b20", "#c9a86b", "#f2f2f5"],
+  },
 ];
 
 /** Surahs whose every verse is in the audio cache (whole-surah downloads). */
@@ -365,9 +377,12 @@ export function SettingsView({
             <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label={t("settings.palette")}>
               {PALETTES.map((p) => {
                 const isNight = p.id === "night";
-                const selected = isNight
-                  ? data.settings.theme === "dark"
-                  : accent === p.id && data.settings.theme !== "dark";
+                const isBlack = p.id === "black";
+                const selected = isBlack
+                  ? data.settings.theme === "black"
+                  : isNight
+                    ? data.settings.theme === "dark"
+                    : accent === p.id && data.settings.theme !== "dark" && data.settings.theme !== "black";
                 return (
                   <button
                     key={p.id}
@@ -376,7 +391,9 @@ export function SettingsView({
                     aria-checked={selected}
                     aria-label={t(p.nameKey)}
                     onClick={() => {
-                      if (isNight) {
+                      if (isBlack) {
+                        data.applyTheme("black");
+                      } else if (isNight) {
                         data.applyTheme("dark");
                       } else {
                         setAccent(p.id as AccentId);

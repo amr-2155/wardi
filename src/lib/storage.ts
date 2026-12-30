@@ -38,7 +38,10 @@ export function sanitizeSettings(raw: unknown): WardSettings {
 
   const totalPages = Math.max(1, Math.floor(num(r.totalPages, d.totalPages)));
   const currentPage = Math.min(totalPages, Math.max(1, Math.floor(num(r.currentPage, d.currentPage))));
-  const theme = r.theme === "light" || r.theme === "dark" || r.theme === "system" ? r.theme : d.theme;
+  const theme =
+    r.theme === "light" || r.theme === "dark" || r.theme === "black" || r.theme === "system"
+      ? r.theme
+      : d.theme;
   const reminderTime = typeof r.reminderTime === "string" ? r.reminderTime : d.reminderTime;
   const lateReminderTime =
     typeof r.lateReminderTime === "string" && /^\d{2}:\d{2}$/.test(r.lateReminderTime)
