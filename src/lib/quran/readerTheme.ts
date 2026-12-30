@@ -1,6 +1,6 @@
 "use client";
 
-export type MushafThemeId = "ivory" | "yellow" | "white" | "sepia" | "dark" | "midnight";
+export type MushafThemeId = "ivory" | "yellow" | "white" | "sepia" | "dark" | "midnight" | "warm";
 
 /** Reading fit: how the page fills the screen (see globals.css .mushaf-stage). */
 export type MushafFitId = "page" | "full" | "width" | "cozy" | "auto";
@@ -22,6 +22,10 @@ export const MUSHAF_THEMES: MushafTheme[] = [
   { id: "white", page: "#ffffff", ink: "#23231f" },
   { id: "ivory", page: "#faf4e3", ink: "#463a20" },
   { id: "dark", page: "#24201c", ink: "#f2efe4" },
+  /* The night sheet the reader opens on when the app itself is dark: warm
+     charcoal paper rather than black, with cream ink — long reading at night
+     without the glare of a white page or the flatness of pure black. */
+  { id: "warm", page: "#241d17", ink: "#f0e6d2" },
 ];
 
 /* The reader opens on warm ivory paper, the calm cream-and-gold surface people
@@ -29,6 +33,36 @@ export const MUSHAF_THEMES: MushafTheme[] = [
    the appearance sheet, but they are no longer the first thing a new reader
    sees. */
 export const DEFAULT_MUSHAF_THEME: MushafThemeId = "ivory";
+
+/** True for any sheet whose page is dark, so the page image is inverted. */
+export function isDarkMushafTheme(id: MushafThemeId): boolean {
+  return id === "dark" || id === "warm";
+}
+
+/**
+ * The sheet the reader opens on (Amr, 30 Dec 2026).
+ *
+ * A sheet the reader picked themselves always wins and keeps winning until they
+ * change it. With nothing stored, the reader follows the app: light keeps the
+ * ivory page it has always had, and night or pure black opens on the warm dark
+ * sheet instead of flashing a white page at midnight.
+ */
+export function resolveMushafTheme(): MushafThemeId {
+  try {
+    const raw = localStorage.getItem(THEME_KEY);
+    if (raw) {
+      const id = JSON.parse(raw) as MushafThemeId;
+      if (MUSHAF_THEMES.some((t) => t.id === id)) return id;
+    }
+  } catch {
+    /* fall through to the app mode */
+  }
+  try {
+    return document.documentElement.classList.contains("dark") ? "warm" : DEFAULT_MUSHAF_THEME;
+  } catch {
+    return DEFAULT_MUSHAF_THEME;
+  }
+}
 
 export function loadMushafTheme(): MushafThemeId {
   try {

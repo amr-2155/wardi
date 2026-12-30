@@ -42,7 +42,8 @@ import { ayahAt, loadAyahMap, peekAyahMap, rectsFor } from "@/lib/quran/ayahHit"
 import { HIGHLIGHT_FILL, HIGHLIGHT_RADIUS_PX, bandOpacity, bandPx } from "@/lib/quran/highlightStyle";
 import { AyahActionsSheet } from "@/components/views/AyahActionsSheet";
 import {
-  loadMushafTheme,
+  isDarkMushafTheme,
+  resolveMushafTheme,
   saveMushafTheme,
   MUSHAF_THEMES,
   type MushafThemeId,
@@ -826,7 +827,7 @@ export function MushafReaderView({
   const [themeOpen, setThemeOpen] = useState(false);
   /* Resolved once on mount — the root element also carries data-mushaf-theme.
      A saved theme wins, otherwise we default to the warm yellow parchment. */
-  const [mushafTheme, setMushafTheme] = useState<MushafThemeId>(() => loadMushafTheme());
+  const [mushafTheme, setMushafTheme] = useState<MushafThemeId>(() => resolveMushafTheme());
   /* Design skin (round 4 of the Quran page redesign). The same reader can be
      dressed in genuinely different directions; the value is read from ?skin=
      or a saved key on mount so a design round can be reviewed in the real app
@@ -1618,7 +1619,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
 
   /* The dark theme has no drawn frame, so its fit keeps no frame gap: the
      page uses the full stage width (the halo still protects edge glyphs). */
-  const fit = area ? fitGlyph(area, fitMode, glyph, mushafTheme === "dark" ? 0 : 1) : null;
+  const fit = area ? fitGlyph(area, fitMode, glyph, isDarkMushafTheme(mushafTheme) ? 0 : 1) : null;
   /* A page with few lines (page 2 of al-Baqarah, the surah openers, the last
      pages) has an ink box far shorter than the stage. Centred, it reads as an
      island floating in blank paper. It is anchored to the top instead, so the
@@ -3512,7 +3513,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             /* The gold frame hugs the page by about 3 mm on all four sides
                (Amr, 1.5.21), so it never reaches the ayahs. */
             style={
-              fit && glyph && mushafTheme !== "dark" && fitMode !== "page" && fitMode !== "full"
+              fit && glyph && !isDarkMushafTheme(mushafTheme) && fitMode !== "page" && fitMode !== "full"
                 ? ({
                     /* frame = ink box + 2 mm each side + its own 1px border;
                        the halo the fit keeps around the ink is taken off so
