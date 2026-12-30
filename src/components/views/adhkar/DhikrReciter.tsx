@@ -17,7 +17,7 @@ import type { TouchEvent as ReactTouchEvent } from "react";
 import { Card } from "@/components/ui";
 import { ProgressRing } from "@/components/ProgressRing";
 import type { DhikrItem } from "@/data/adhkar";
-import { adhkarClip } from "@/lib/audio/adhkarClips";
+import { adhkarClip, playAdhkarClip, stopAdhkarClip } from "@/lib/audio/adhkarClips";
 import { loadDhikrFeedback, playCompletionFeedback, playDhikrTapFeedback } from "@/lib/dhikrFeedback";
 import {
   DHIKR_FONTS,
@@ -149,39 +149,36 @@ export function DhikrReciter({
      drawn only for a clip that exists: a play control that finds nothing is
      worse than no control at all. */
   const clip = useMemo(() => (item ? adhkarClip(item.id) : null), [item]);
-  const [clipState, setClipState] = useState<"idle" | "playing" | "failed">("idle");
-  const clipRef = useRef<HTMLAudioElement | null>(null);
+  /* Keyed to the card it belongs to, so turning the page starts from idle
+     without an effect that writes state on every turn. */
+  const [clipUi, setClipUi] = useState<{
+    id: string | null;
+    state: "idle" | "playing" | "failed";
+  }>({ id: null, state: "idle" });
+  const clipState = clipUi.id === item?.id ? clipUi.state : "idle";
+  const setClip = useCallback(
+    (state: "idle" | "playing" | "failed") =>
+      setClipUi({ id: item?.id ?? null, state }),
+    [item?.id]
+  );
   /* A page turn, an exit, or the screen closing must never leave a recording
      running under the next dhikr. */
-  useEffect(() => {
-    setClipState("idle");
-    return () => {
-      const el = clipRef.current;
-      if (el) {
-        el.pause();
-        el.currentTime = 0;
-      }
-    };
-  }, [item?.id]);
+  useEffect(() => stopAdhkarClip, [item?.id]);
   const toggleClip = useCallback(() => {
-    if (!clip) return;
-    const el = clipRef.current ?? new Audio();
-    clipRef.current = el;
+    if (!clip || !item) return;
     if (clipState === "playing") {
-      el.pause();
-      el.currentTime = 0;
-      setClipState("idle");
+      stopAdhkarClip();
+      setClip("idle");
       return;
     }
-    el.preload = "none";
-    if (el.src !== clip.url) el.src = clip.url;
-    el.onended = () => setClipState("idle");
-    el.onerror = () => setClipState("failed");
-    void el
-      .play()
-      .then(() => setClipState("playing"))
-      .catch(() => setClipState("failed"));
-  }, [clip, clipState]);
+    setClip("playing");
+    const started = playAdhkarClip(
+      item.id,
+      () => setClip("idle"),
+      () => setClip("failed")
+    );
+    if (!started) setClip("failed");
+  }, [clip, clipState, item, setClip]);
 
   const isLast = index === items.length - 1;
 

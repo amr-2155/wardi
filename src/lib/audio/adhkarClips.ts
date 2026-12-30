@@ -74,3 +74,52 @@ export function adhkarClip(dhikrId: string): { url: string; reciter: AdhkarClipR
 export function adhkarClipCount(): number {
   return Object.keys(CLIPS).length;
 }
+
+/* One clip plays at a time. The element lives here rather than in the screen
+   because three different moments have to stop it (a page turn, leaving the
+   recite screen, the clip ending) and none of them should have to hold a
+   reference to a React ref to do it. */
+let playing: HTMLAudioElement | null = null;
+
+export function stopAdhkarClip(): void {
+  const el = playing;
+  playing = null;
+  if (!el) return;
+  el.pause();
+  try {
+    el.currentTime = 0;
+  } catch {
+    /* a stream that has not buffered yet refuses the seek; pausing is enough */
+  }
+}
+
+/**
+ * Start a dhikr's recording. Returns false when the dhikr has no clip or the
+ * platform has no Audio (the prerender), so the caller can say so instead of
+ * showing a button that silently does nothing.
+ */
+export function playAdhkarClip(
+  dhikrId: string,
+  onEnd?: () => void,
+  onError?: () => void
+): boolean {
+  const clip = adhkarClip(dhikrId);
+  if (!clip || typeof Audio === "undefined") return false;
+  stopAdhkarClip();
+  const el = new Audio(clip.url);
+  el.preload = "none";
+  playing = el;
+  el.onended = () => {
+    if (playing === el) playing = null;
+    onEnd?.();
+  };
+  el.onerror = () => {
+    if (playing === el) playing = null;
+    onError?.();
+  };
+  void el.play().catch(() => {
+    if (playing === el) playing = null;
+    onError?.();
+  });
+  return true;
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { Bookmark, BookOpen, Check, ChevronLeft, Clock3, HeartHandshake, History, ArrowDownToLine, MoonStar, ScrollText, Search, Shuffle, Sparkles, Sunrise, Target } from "lucide-react";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { Card, SegmentControl, Sheet } from "@/components/ui";
 import { DatasetNotice } from "@/components/DatasetNotice";
 import { VerseText } from "@/components/quran";
@@ -125,12 +125,10 @@ export function LibraryView({
     () => quran.search(deferredQuery, Number.POSITIVE_INFINITY),
     [quran, deferredQuery],
   );
-  const [shown, setShown] = useState(SEARCH_PAGE);
-  /* A new query starts a new list: without this the next word would open on
-     however many rows the previous one had already paged in. */
-  useEffect(() => {
-    setShown(SEARCH_PAGE);
-  }, [deferredQuery]);
+  /* Paging is keyed to the query it belongs to, so a new word opens on its
+     first page without an effect writing state on every keystroke. */
+  const [paging, setPaging] = useState<{ q: string; n: number }>({ q: "", n: SEARCH_PAGE });
+  const shown = paging.q === deferredQuery ? paging.n : SEARCH_PAGE;
   const results = useMemo(() => allResults.slice(0, shown), [allResults, shown]);
 
   const topicVerses = useMemo(() => {
@@ -401,7 +399,7 @@ export function LibraryView({
               {showResults && !refQuery && shown < allResults.length && (
                 <button
                   type="button"
-                  onClick={() => setShown((n) => n + SEARCH_PAGE)}
+                  onClick={() => setPaging({ q: deferredQuery, n: shown + SEARCH_PAGE })}
                   className="mx-auto mt-1 rounded-full border border-line bg-surface-2 px-4 py-2 text-[11.5px] font-black text-ink transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   {t("library.showMore", { n: String(allResults.length - shown) })}
