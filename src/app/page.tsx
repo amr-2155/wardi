@@ -16,7 +16,6 @@ import { PrayerView } from "@/components/views/PrayerView";
 import { AdhkarView } from "@/components/views/adhkar/AdhkarView";
 import { OccasionsView } from "@/components/views/OccasionsView";
 import { OnboardingOverlay } from "@/components/views/Onboarding";
-import { SplashScreen } from "@/components/SplashScreen";
 import { AudioPlayerProvider } from "@/components/providers/AudioProvider";
 import { PrayerProvider } from "@/components/providers/PrayerProvider";
 import { useQuran } from "@/hooks/useQuran";
@@ -123,24 +122,32 @@ export default function Page() {
     return null;
   };
 
+  /* The loading frame is the splash itself (Amr, 30 Dec 2026): the native
+     video overlay plays the green film, and anything it uncovers has to be the
+     same green with the same book and the same two lines — never a second
+     splash in another colour. Hard-coded on purpose: the splash is one screen
+     in every theme. */
   if (!data.loaded) {
     return (
-      <>
-        <SplashScreen data={data} />
-        <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-bg text-ink">
-          <span className="animate-glow-pulse flex h-20 w-20 items-center justify-center rounded-[26px] bg-gold text-3xl font-black text-primary-deep shadow-lg shadow-gold/25">
-            و
-          </span>
-          <p className="text-lg font-black">{t("app.name")}</p>
-          <p className="animate-pulse text-xs font-bold text-muted">{t("app.loading")}</p>
-        </div>
-      </>
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-5" style={{ backgroundColor: "#06100D" }}>
+        <span
+          className="animate-glow-pulse flex h-24 w-24 items-center justify-center rounded-[26px] text-4xl font-black"
+          style={{ backgroundColor: "#C9A253", color: "#123b30" }}
+        >
+          و
+        </span>
+        <p className="text-[34px] font-black tracking-tight" style={{ color: "#F7F3E8" }}>
+          {t("app.name")}
+        </p>
+        <p className="text-[15px] font-bold" style={{ color: "#C9A253" }}>
+          {t("app.tagline")}
+        </p>
+      </div>
     );
   }
 
   return (
     <>
-      <SplashScreen data={data} />
       <PrayerProvider>
       <AudioPlayerProvider>
       {(() => {

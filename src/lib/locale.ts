@@ -6,6 +6,7 @@ export type Locale = "ar" | "en";
 
 const AR: Record<string, string> = {
   "app.name": "وردي",
+  "app.tagline": "رفيقك اليومي للقرآن والورد والأذكار",
   "app.loading": "جاري تحميل وردي...",
   "splash.tagline": "رفيقك اليومي للقرآن والورد والأذكار",
   "splash.desc": "اقرأ صفحتك، أنجز وردك، وتابع تقدمك خطوة بخطوة.",
@@ -981,6 +982,7 @@ const AR: Record<string, string> = {
 
 const EN: Record<string, string> = {
   "app.name": "Wardi",
+  "app.tagline": "Your daily companion for Quran, wird and adhkar",
   "app.loading": "Loading Wardi...",
   "splash.tagline": "Your daily companion for Quran, ward and adhkar",
   "splash.desc": "Read your page, complete your ward, and follow your progress step by step.",

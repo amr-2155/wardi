@@ -50,7 +50,7 @@ const LANGUAGES = [
  * palettes.
  */
 type PaletteCard = {
-  id: AccentId | "night";
+  id: AccentId | "night" | "black";
   nameKey: string;
   hintKey: string;
   page: string;
