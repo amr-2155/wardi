@@ -2236,8 +2236,11 @@ html.dark[data-palette="olive"]{
 }
 
 html.dark[data-palette="rose"] .wardi-home{
-  /* The home wrapper sets its own tokens, so the palette accent has to be
-     restated here or every button inside falls back to the neutral navy. */
+  /* The home wrapper sets its own tokens, so the whole night set has to be
+     restated here: without it the cards inside stayed the neutral navy. */
+  --bg:#2a1820; --surface:#38222b; --surface-2:#452a34; --surface-3:#51323d;
+  --ink:#f8eef0; --ink-2:#e0c8cd; --muted:#b3959c;
+  --line:rgba(248,238,240,.10); --line-2:rgba(248,238,240,.18);
   --primary:#8c3a55; --primary-deep:#6f2740; --primary-soft:#3c2530;
   --primary-hover:#9a4562; --primary-ink:#f2ccd7;
   --gold:#e8c3a8; --gold-strong:#f0d3bd; --gold-soft:#3a2a24;
@@ -2246,8 +2249,11 @@ html.dark[data-palette="rose"] .wardi-home{
     linear-gradient(180deg, #331d27 0%, #2a1820 46%, #201219 100%);
 }
 html.dark[data-palette="mauve"] .wardi-home{
-  /* The home wrapper sets its own tokens, so the palette accent has to be
-     restated here or every button inside falls back to the neutral navy. */
+  /* The home wrapper sets its own tokens, so the whole night set has to be
+     restated here: without it the cards inside stayed the neutral navy. */
+  --bg:#1f2233; --surface:#2a2e44; --surface-2:#343951; --surface-3:#3e445e;
+  --ink:#eceaf8; --ink-2:#c9c6e2; --muted:#9a97b8;
+  --line:rgba(236,234,248,.10); --line-2:rgba(236,234,248,.18);
   --primary:#5b4b96; --primary-deep:#463a78; --primary-soft:#2c2a45;
   --primary-hover:#6a58a8; --primary-ink:#c9c2f0;
   --gold:#ceddf6; --gold-strong:#dfe8fb; --gold-soft:#232c46;
@@ -2256,8 +2262,11 @@ html.dark[data-palette="mauve"] .wardi-home{
     linear-gradient(180deg, #262a42 0%, #1f2233 46%, #171a27 100%);
 }
 html.dark[data-palette="olive"] .wardi-home{
-  /* The home wrapper sets its own tokens, so the palette accent has to be
-     restated here or every button inside falls back to the neutral navy. */
+  /* The home wrapper sets its own tokens, so the whole night set has to be
+     restated here: without it the cards inside stayed the neutral navy. */
+  --bg:#1c2115; --surface:#252c1c; --surface-2:#2f3725; --surface-3:#39432d;
+  --ink:#eef1e4; --ink-2:#cfd6bf; --muted:#a0a992;
+  --line:rgba(238,241,228,.10); --line-2:rgba(238,241,228,.18);
   --primary:#4c5a33; --primary-deep:#3a4626; --primary-soft:#2a3020;
   --primary-hover:#5a6a3d; --primary-ink:#d7dfbe;
   --gold:#e6d6a8; --gold-strong:#f0e3c0; --gold-soft:#2a2a1c;
