@@ -48,6 +48,7 @@ import {
 import { minutesBefore } from "@/lib/reminderTime";
 import { playPrayerAlert } from "@/lib/prayerVoice";
 import { scheduleWhiteDaysReminders, whiteDaysScheduleSignature } from "@/lib/whiteDaysReminder";
+import { scheduleSalawatReminders } from "@/lib/salawatReminder";
 import { syncPrayerWidget } from "@/lib/prayerWidgetSync";
 import { useLocale } from "@/lib/locale";
 import { nativeAdhanAvailable, playAdhanNatively, stopAdhanNatively } from "@/lib/nativeAdhan";
@@ -650,6 +651,21 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
       locale: getLocaleFromStorage(),
     });
   }, [settings, dayKey]);
+
+  /* ── Salawat reminder ──
+     The interval is the whole setting, so the signature is the interval: one
+     re-arm per change, never on every tick. The OS delivers while the app is
+     closed; opening the app tops the day's queue back up. */
+  const salawatSigRef = useRef<string>("");
+  useEffect(() => {
+    const sig = String(settings.salawatIntervalMinutes);
+    if (sig === salawatSigRef.current) return;
+    salawatSigRef.current = sig;
+    void scheduleSalawatReminders({
+      enabled: settings.salawatIntervalMinutes > 0,
+      intervalMinutes: settings.salawatIntervalMinutes,
+    });
+  }, [settings.salawatIntervalMinutes]);
 
   const value = useMemo<PrayerContextValue>(
     () => ({

@@ -121,6 +121,8 @@ export type PrayerSettings = {
   whiteDaysReminderTime: string;
   /** Hijri calendar correction in days, -2…+2. */
   whiteDaysHijriOffset: number;
+  /** Salawat reminder interval in minutes; 0 = off. Default one hour. */
+  salawatIntervalMinutes: number;
 };
 
 const allPrayers = (value: boolean): Record<PrayerId, boolean> =>
@@ -152,6 +154,7 @@ export const DEFAULT_PRAYER_SETTINGS: PrayerSettings = {
   whiteDaysReminderEnabled: false,
   whiteDaysReminderTime: "20:00",
   whiteDaysHijriOffset: 0,
+  salawatIntervalMinutes: 0,
 };
 
 const KEY = "ward:v2:prayer";
@@ -228,6 +231,10 @@ export function sanitizePrayerSettings(raw: unknown): PrayerSettings {
         : d.whiteDaysReminderEnabled,
     whiteDaysReminderTime: whiteDaysTime,
     whiteDaysHijriOffset: Math.max(-2, Math.min(2, Math.trunc(num(r.whiteDaysHijriOffset, d.whiteDaysHijriOffset)))),
+    salawatIntervalMinutes: Math.max(
+      0,
+      Math.min(240, Math.trunc(num(r.salawatIntervalMinutes, d.salawatIntervalMinutes)))
+    ),
   };
 }
 

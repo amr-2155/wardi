@@ -8,6 +8,7 @@ import { useLocale } from "@/lib/locale";
 import { getSilentModeState, requestSilentModeAccess, silentModeSupported, syncSilentMode } from "@/lib/silentMode";
 import { formatTime, PRAYER_LABELS, PRAYERS_ADHAN } from "@/lib/prayer";
 import { playPrayerAlert } from "@/lib/prayerVoice";
+import { testSalawatReminder } from "@/lib/salawatReminder";
 import {
   formatDayList,
   hijriMonthLabel,
@@ -265,6 +266,42 @@ export function RemindersSettingsPanel({ data }: { data: WardData }) {
             </div>
           </div>
         </div>
+      </Card>
+
+      {/* SALAWAT REMINDER */}
+      <Card className="space-y-4 p-4">
+        <Toggle
+          checked={settings.salawatIntervalMinutes > 0}
+          onChange={(v) => updateSettings({ salawatIntervalMinutes: v ? 60 : 0 })}
+          label={t("settings.salawat")}
+          description={t("settings.salawatDesc")}
+        />
+        {settings.salawatIntervalMinutes > 0 && (
+          <div className="animate-fade-up space-y-3 border-t border-line pt-4">
+            <div>
+              <p className="mb-1.5 text-[11px] font-bold text-muted">
+                {t("settings.salawatEvery")}
+              </p>
+              <SegmentControl
+                options={[
+                  { value: "30", label: t("settings.salawat30") },
+                  { value: "60", label: t("settings.salawat60") },
+                  { value: "120", label: t("settings.salawat120") },
+                ]}
+                value={String(settings.salawatIntervalMinutes)}
+                onChange={(value) => updateSettings({ salawatIntervalMinutes: Number(value) })}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => void testSalawatReminder()}
+              className="w-full rounded-2xl bg-surface-2 px-4 py-2.5 text-[11.5px] font-black text-ink transition active:scale-95"
+            >
+              {t("settings.salawatTest")}
+            </button>
+            <p className="text-[10px] leading-relaxed text-muted">{t("settings.salawatSource")}</p>
+          </div>
+        )}
       </Card>
 
       {/* WHITE DAYS */}

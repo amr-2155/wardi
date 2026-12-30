@@ -33,6 +33,9 @@ final class PrayerChannels {
   static final String ALERT_ASR = "wardi_alert_asr_v1";
   static final String ALERT_MAGHRIB = "wardi_alert_maghrib_v1";
   static final String ALERT_ISHA = "wardi_alert_isha_v1";
+  /* The salawat reminder: its own channel so its recording is the sound the
+     notification plays, on the same alarm stream as the adhan. */
+  static final String SALAWAT = "wardi_salawat_v1";
 
   private PrayerChannels() {}
 
@@ -55,6 +58,8 @@ final class PrayerChannels {
         R.raw.alert_maghrib);
     create(nm, context, ALERT_ISHA, "تنبيه قبل العشاء", "اقتربت صلاة العشاء",
         R.raw.alert_isha);
+    create(nm, context, SALAWAT, "الصلاة على النبي", "تذكير بالصلاة على النبي ﷺ",
+        R.raw.salawat);
   }
 
   private static void create(
