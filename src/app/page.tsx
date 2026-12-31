@@ -17,6 +17,7 @@ import { AdhkarView } from "@/components/views/adhkar/AdhkarView";
 import { OccasionsView } from "@/components/views/OccasionsView";
 import { OnboardingOverlay } from "@/components/views/Onboarding";
 import { AudioPlayerProvider } from "@/components/providers/AudioProvider";
+import { ConnectivityBanner } from "@/components/ConnectivityBanner";
 import { PrayerProvider } from "@/components/providers/PrayerProvider";
 import { useQuran } from "@/hooks/useQuran";
 import { useWardData } from "@/hooks/useWardData";
@@ -149,6 +150,7 @@ export default function Page() {
   return (
     <>
       <PrayerProvider>
+      <ConnectivityBanner />
       <AudioPlayerProvider>
       {(() => {
         if (view === "hifz") {

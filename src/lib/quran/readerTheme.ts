@@ -47,6 +47,23 @@ export function isDarkMushafTheme(id: MushafThemeId): boolean {
  * ivory page it has always had, and night or pure black opens on the warm dark
  * sheet instead of flashing a white page at midnight.
  */
+/**
+ * Whether the app itself is dark right now.
+ *
+ * The `.dark` class is only one of the ways: pure black is its own class, and
+ * charcoal is a palette that is dark without being a mode. Reading only
+ * `.dark` left the mushaf opening on an ivory page inside a black or charcoal
+ * app — the brightest thing on a screen the reader chose for being dark.
+ */
+export function appIsDark(): boolean {
+  const el = document.documentElement;
+  return (
+    el.classList.contains("dark") ||
+    el.classList.contains("black") ||
+    el.dataset.palette === "charcoal"
+  );
+}
+
 export function resolveMushafTheme(): MushafThemeId {
   try {
     const raw = localStorage.getItem(THEME_KEY);
@@ -58,7 +75,7 @@ export function resolveMushafTheme(): MushafThemeId {
     /* fall through to the app mode */
   }
   try {
-    return document.documentElement.classList.contains("dark") ? "warm" : DEFAULT_MUSHAF_THEME;
+    return appIsDark() ? "warm" : DEFAULT_MUSHAF_THEME;
   } catch {
     return DEFAULT_MUSHAF_THEME;
   }
