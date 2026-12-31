@@ -498,6 +498,14 @@ export function DhikrReciter({
               <span className="card-badge bg-surface-2/70 text-muted">
                 {fraction(digits.format(current), digits.format(target))}
               </span>
+              {/* The grade describes the narration, so it sits with the other
+                  chips and the source line keeps its own words (Amr, 31 Dec:
+                  «رواه مسلم» alone, no dash after it). */}
+              {item.type !== "quran" && (
+                <span className="card-badge bg-gold-soft/70 text-gold-strong/90">
+                  {t(`adhkar.authenticity.${item.authenticity}`)}
+                </span>
+              )}
               {/* The recording of this dhikr, streamed from the release that
                   holds the verified clips. Only cards with a clip get it. */}
               {clip && (
@@ -555,11 +563,6 @@ export function DhikrReciter({
                   </p>
                 )}
 
-                {target > 1 && !stillOwed && (
-                  <div className="mt-4 flex flex-col items-center">
-                    <p className="text-xs font-bold text-muted">{t("adhkar.doneToday")}</p>
-                  </div>
-                )}
               </div>
             </div>
 
@@ -581,12 +584,6 @@ export function DhikrReciter({
        code point keeps this file free of Arabic string literals. */
                         item.source.replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)))
                       : item.source}
-                    {/* The grade used to sit in the header as a chip of its
-                        own, saying the same thing twice with a rule and a gap
-                        under it (Amr, 28 Dec). It belongs on the source line. */}
-                    {item.type !== "quran" && (
-                      <> — {t(`adhkar.authenticity.${item.authenticity}`)}</>
-                    )}
                   </p>
                 </div>
               </div>
