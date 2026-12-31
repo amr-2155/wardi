@@ -84,6 +84,8 @@ export function defaultMethodFor(latitude: number, longitude: number): Calculati
   return "MWL";
 }
 
+export type PrePrayerSoundId = "voice" | "chime" | "adhan";
+
 export type PrayerSettings = {
   enabled: boolean;
   autoLocation: boolean;
@@ -95,6 +97,9 @@ export type PrayerSettings = {
   adhanEnabled: boolean;
   preAdhanReminderEnabled: boolean;
   preAdhanLeadMin: number;
+  /** Which sound the pre-prayer reminder speaks with. A channel's sound is
+      fixed at creation, so each choice has its own channel (see PrayerChannels). */
+  prePrayerSoundId: PrePrayerSoundId;
   iqamaOffsetMin: number;
   iqamaReminderEnabled: boolean;
   iqamaReminderLeadMin: number;
@@ -142,6 +147,7 @@ export const DEFAULT_PRAYER_SETTINGS: PrayerSettings = {
   adhanEnabled: true,
   preAdhanReminderEnabled: true,
   preAdhanLeadMin: 10,
+  prePrayerSoundId: "voice",
   iqamaOffsetMin: 15,
   iqamaReminderEnabled: true,
   iqamaReminderLeadMin: 5,
@@ -222,6 +228,10 @@ export function sanitizePrayerSettings(raw: unknown): PrayerSettings {
     ),
     browserNotifications:
       typeof r.browserNotifications === "boolean" ? r.browserNotifications : d.browserNotifications,
+    prePrayerSoundId:
+      r.prePrayerSoundId === "chime" || r.prePrayerSoundId === "adhan"
+        ? r.prePrayerSoundId
+        : d.prePrayerSoundId,
     prePrayerPerPrayer,
     prePrayerVoiceEnabled:
       typeof r.prePrayerVoiceEnabled === "boolean" ? r.prePrayerVoiceEnabled : d.prePrayerVoiceEnabled,

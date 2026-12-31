@@ -36,6 +36,11 @@ final class PrayerChannels {
   /* The salawat reminder: its own channel so its recording is the sound the
      notification plays, on the same alarm stream as the adhan. */
   static final String SALAWAT = "wardi_salawat_v1";
+  /* The two other pre-prayer sounds the reader can pick: a calm chime with no
+     speech, and the full adhan. Separate channels because a channel's sound
+     cannot be changed after it is created. */
+  static final String ALERT_CHIME = "wardi_alert_chime_v1";
+  static final String ALERT_ADHAN = "wardi_alert_adhan_v1";
 
   private PrayerChannels() {}
 
@@ -60,6 +65,10 @@ final class PrayerChannels {
         R.raw.alert_isha);
     create(nm, context, SALAWAT, "الصلاة على النبي", "تذكير بالصلاة على النبي ﷺ",
         R.raw.salawat);
+    create(nm, context, ALERT_CHIME, "تنبيه الصلاة — رنين", "رنين هادي قبل الأذان",
+        R.raw.alert_chime);
+    create(nm, context, ALERT_ADHAN, "تنبيه الصلاة — أذان", "الأذان كامل قبل الصلاة",
+        R.raw.adhan);
   }
 
   private static void create(

@@ -23,7 +23,7 @@
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { PRAYERS_ADHAN, computePrayerTimes, type PrayerId, type PrayerTimes } from "./prayer";
-import type { PrayerSettings } from "./prayerSettings";
+import type { PrayerSettings, PrePrayerSoundId } from "./prayerSettings";
 import { getLocaleFromStorage, t as translate } from "./locale";
 import { minutesBefore } from "./reminderTime";
 
@@ -69,8 +69,22 @@ const CH_ALERT_ASR = "wardi_alert_asr_v1";
 const CH_ALERT_MAGHRIB = "wardi_alert_maghrib_v1";
 const CH_ALERT_ISHA = "wardi_alert_isha_v1";
 
-/** The channel and sound resource for a prayer's pre-adhan reminder. */
-export function preAdhanChannel(prayer: PrayerId): { channelId: string; sound: string } {
+const CH_ALERT_CHIME = "wardi_alert_chime_v1";
+const CH_ALERT_ADHAN = "wardi_alert_adhan_v1";
+
+/**
+ * The channel and sound resource for a prayer's pre-adhan reminder.
+ *
+ * The sound is the reader's pick: the five per-prayer voice clips, one calm
+ * chime, or the full adhan. Each lives on its own channel because Android
+ * fixes a channel's sound at creation, and all three are on the alarm stream.
+ */
+export function preAdhanChannel(
+  prayer: PrayerId,
+  soundId: PrePrayerSoundId = "voice"
+): { channelId: string; sound: string } {
+  if (soundId === "chime") return { channelId: CH_ALERT_CHIME, sound: "alert_chime" };
+  if (soundId === "adhan") return { channelId: CH_ALERT_ADHAN, sound: "adhan" };
   switch (prayer) {
     case "fajr":
       return { channelId: CH_ALERT_FAJR, sound: "alert_fajr" };
@@ -367,7 +381,7 @@ export async function schedulePrayerNotifications(
             : n.extra.kind === "iqama"
               ? { channelId: CH_IQAMA, sound: "adhan" }
               : n.extra.kind === "pre"
-                ? preAdhanChannel(n.extra.prayer)
+                ? preAdhanChannel(n.extra.prayer, settings.prePrayerSoundId)
                 : {};
         return {
           id: n.id,

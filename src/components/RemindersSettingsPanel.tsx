@@ -181,6 +181,26 @@ export function RemindersSettingsPanel({ data }: { data: WardData }) {
             />
 
             <div>
+              <p className="mb-1.5 text-[11px] font-bold text-muted">
+                {t("settings.prePrayerSound")}
+              </p>
+              <SegmentControl
+                options={[
+                  { value: "voice", label: t("settings.prePrayerSoundVoice") },
+                  { value: "chime", label: t("settings.prePrayerSoundChime") },
+                  { value: "adhan", label: t("settings.prePrayerSoundAdhan") },
+                ]}
+                value={settings.prePrayerSoundId}
+                onChange={(value) =>
+                  updateSettings({ prePrayerSoundId: value as "voice" | "chime" | "adhan" })
+                }
+              />
+              <p className="mt-2 text-[10px] leading-relaxed text-muted">
+                {t("settings.prePrayerSoundHint")}
+              </p>
+            </div>
+
+            <div>
               <p className="mb-2 text-[11px] font-bold text-muted">
                 {t("settings.prePrayerPerPrayer")}
               </p>

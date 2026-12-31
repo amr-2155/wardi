@@ -89,6 +89,8 @@ next-env.d.ts
 !/public/audio/alert-maghrib.mp3
 !/public/audio/alert-isha.mp3
 !/android/app/src/main/res/raw/alert_*.mp3
+!/android/app/src/main/res/raw/alert_chime.mp3
+!/public/audio/alert-chime.mp3
 /public/wardi-icon-1024.png
 
 # One-off QA / debug scratch scripts (test + build harnesses are tracked)
