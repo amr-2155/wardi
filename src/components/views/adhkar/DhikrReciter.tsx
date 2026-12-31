@@ -499,8 +499,8 @@ export function DhikrReciter({
                 {fraction(digits.format(current), digits.format(target))}
               </span>
               {/* The grade describes the narration, so it sits with the other
-                  chips and the source line keeps its own words (Amr, 31 Dec:
-                  «رواه مسلم» alone, no dash after it). */}
+                  chips and the source line keeps its own words alone, with no
+                  dash after them (Amr, 31 Dec). */}
               {item.type !== "quran" && (
                 <span className="card-badge bg-gold-soft/70 text-gold-strong/90">
                   {t(`adhkar.authenticity.${item.authenticity}`)}
