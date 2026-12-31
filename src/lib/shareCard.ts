@@ -414,25 +414,52 @@ const SHARE_TIMEOUT_MS = 8000;
  * budget, and the sheet closes.
  */
 const SHARE_DEADLINE_MS = 12000;
+/** A text fallback may not hold the sheet either. */
+const FALLBACK_TIMEOUT_MS = 6000;
 
 /** What a share attempt actually produced, for the sheet to report honestly. */
 export type ShareOutcome = "image" | "text" | "canceled";
 
-/** Run the caller's text share, swallowing a failure of the fallback itself. */
+/**
+ * Run the caller's text share, swallowing a failure of the fallback itself.
+ *
+ * It is bounded on purpose. The fallback ends in `navigator.share`, which on an
+ * Android WebView reports support and then never settles — the exact reason the
+ * sheet used to stay on «سيتم…»: the 12-second guard awaited this call, so the
+ * thing meant to rescue the screen hung in the same place as the thing it was
+ * rescuing.
+ */
 async function safeFallback(onFallback: () => Promise<void>): Promise<void> {
   try {
-    await onFallback();
+    await withTimeout(onFallback(), FALLBACK_TIMEOUT_MS);
+    trace("fallback:ok");
   } catch {
-    // nothing left to try; the outcome still tells the sheet what happened
+    trace("fallback:timeout");
   }
 }
 
 /** The last native failure, kept so the UI can show a reason instead of nothing. */
 let lastNativeError: string | null = null;
 
-/** The reason the last share fell back to text, or null when nothing failed. */
+/**
+ * Where the last share actually stopped, in order.
+ *
+ * The bug this answers: the sheet sat on «سيتم…» with no image and no reason.
+ * Every step now records itself, so the reader's screen can say which one
+ * stalled instead of a debugger being needed on the device.
+ */
+let shareTrace: string[] = [];
+
+function trace(step: string): void {
+  shareTrace.push(step);
+  if (shareTrace.length > 12) shareTrace.shift();
+}
+
+/** The reason the last share fell back to text, with the steps behind it. */
 export function lastShareError(): string | null {
-  return lastNativeError;
+  if (!lastNativeError && shareTrace.length === 0) return null;
+  const steps = shareTrace.join(" → ");
+  return [lastNativeError, steps].filter(Boolean).join(" · ").slice(0, 220);
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
@@ -506,15 +533,19 @@ export async function shareVerseCard(
   input: VerseCardInput,
   onFallback: () => Promise<void>
 ): Promise<ShareOutcome> {
+  shareTrace = [];
+  trace(`start:${input.size ?? "square"}`);
   const attempt = (async (): Promise<ShareOutcome> => {
     try {
       const file = await createVerseCard(input);
+      trace(file ? "card:ok" : "card:null");
       if (!file) {
         lastNativeError = "card:null";
         await safeFallback(onFallback);
         return "text";
       }
       const native = await shareCardNatively(file, input.reference);
+      trace(`native:${native}`);
       if (native === "shared") return "image";
       if (native === "canceled") return "canceled";
       const nav = navigator as Navigator & {
@@ -523,8 +554,10 @@ export async function shareVerseCard(
       };
       if (nav.share && nav.canShare?.({ files: [file] })) {
         await withTimeout(nav.share({ files: [file], title: input.reference }), SHARE_TIMEOUT_MS);
+        trace("webshare:ok");
         return "image";
       }
+      trace("webshare:unavailable");
     } catch (err) {
       lastNativeError = String((err as { message?: string })?.message || err).slice(0, 120);
     }
@@ -536,9 +569,12 @@ export async function shareVerseCard(
      gets the text share, and the sheet is told the image did not happen. */
   return Promise.race([
     attempt,
-    after(SHARE_DEADLINE_MS).then(async () => {
+    after(SHARE_DEADLINE_MS).then(() => {
+      /* Deliberately not awaited: the guard exists so the sheet always gets an
+         answer, and awaiting the fallback here is what kept it stuck. */
       lastNativeError = "deadline";
-      await safeFallback(onFallback);
+      trace("deadline");
+      void safeFallback(onFallback);
       return "text" as ShareOutcome;
     }),
   ]);
