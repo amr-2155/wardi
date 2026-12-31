@@ -92,6 +92,18 @@ const PALETTES: PaletteCard[] = [
     dots: ["#f5f3e7", "#e9e8d8", "#f2e6c4", "#3a4626"],
   },
   {
+    /* Charcoal: a dark palette rather than a mode, so it carries its own
+       tokens and the reader can keep it with the night switch either way. */
+    id: "charcoal",
+    nameKey: "settings.paletteCharcoal",
+    hintKey: "settings.paletteCharcoalHint",
+    page: "#1b1917",
+    card: "#232120",
+    line: "#353130",
+    accent: "#e8c9a0",
+    dots: ["#232120", "#353130", "#e8c9a0", "#f2ece3"],
+  },
+  {
     id: "night",
     nameKey: "settings.paletteNight",
     hintKey: "settings.paletteNightHint",

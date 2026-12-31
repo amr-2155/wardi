@@ -11,11 +11,11 @@ import { useCallback, useEffect, useState } from "react";
  * accent system so anyone already carrying an accent value still loads.
  */
 
-export type AccentId = "rose" | "mauve" | "olive";
+export type AccentId = "rose" | "mauve" | "olive" | "charcoal";
 
 const KEY = "ward:v2:accent:v1";
 
-export const ACCENTS: readonly AccentId[] = ["rose", "mauve", "olive"];
+export const ACCENTS: readonly AccentId[] = ["rose", "mauve", "olive", "charcoal"];
 
 export function loadAccent(): AccentId {
   try {

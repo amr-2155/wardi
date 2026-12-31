@@ -14,6 +14,7 @@ const CHOICES: { id: Choice; nameKey: string; dot: string; edge: string }[] = [
   { id: "rose", nameKey: "settings.paletteRose", dot: "#8c3a55", edge: "#e0b7bb" },
   { id: "mauve", nameKey: "settings.paletteMauve", dot: "#5b4b96", edge: "#ceddf6" },
   { id: "olive", nameKey: "settings.paletteOlive", dot: "#4c5a33", edge: "#f2e6c4" },
+  { id: "charcoal", nameKey: "settings.paletteCharcoal", dot: "#1b1917", edge: "#e8c9a0" },
   { id: "night", nameKey: "settings.paletteNight", dot: "#242d43", edge: "#91a7e5" },
 ];
 
@@ -22,16 +23,18 @@ const CHOICES: { id: Choice; nameKey: string; dot: string; edge: string }[] = [
    above a button anchored to the bottom of the screen. */
 const SPREADS = {
   down: [
-    [58, 0],
-    [114, 6],
-    [170, 6],
-    [226, 0],
+    [50, 0],
+    [96, 8],
+    [142, 12],
+    [188, 8],
+    [234, 0],
   ],
   up: [
-    [-138, -4],
-    [-46, -22],
-    [46, -22],
-    [138, -4],
+    [-184, -2],
+    [-92, -18],
+    [0, -24],
+    [92, -18],
+    [184, -2],
   ],
 } as const;
 

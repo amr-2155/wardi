@@ -105,6 +105,30 @@ html.dark[data-palette="rose"]{--gold:#f0cdb6;--gold-strong:#f3d8c6;--gold-soft:
 html.dark[data-palette="mauve"]{--gold:#ceddf6;--gold-strong:#dfe8fb;--gold-soft:#232c46;--gold-hover:#dbe6f9;--primary-ink:#c4cdf2}
 html.dark[data-palette="olive"]{--gold:#f2e6c4;--gold-strong:#f6eed6;--gold-soft:#2a2d20;--gold-hover:#e8d9ae;--primary-ink:#d7dfbe}
 
+:root[data-palette="charcoal"]{
+  color-scheme:dark;
+  --bg:#1b1917;--surface:#232120;--surface-2:#2b2826;--surface-3:#353130;
+  --ink:#f2ece3;--ink-2:#d6cec2;--muted:#a2988c;
+  --line:rgba(242,236,227,.10);--line-2:rgba(242,236,227,.18);
+  --primary:#7d5b3c;--primary-deep:#63482f;--primary-soft:#2e2723;
+  --primary-hover:#8d6745;--primary-ink:#e8cbab;
+  --gold:#e8c9a0;--gold-strong:#f2dcc0;--gold-soft:#2f2721;--gold-hover:#f4e0c6;
+  --danger:#e06052;--danger-soft:#3a211e;--success:#4d9e70;--success-soft:#1c352a;
+  --info:#5fa3d9;--info-soft:#212f42;
+}
+/* Charcoal is a dark palette of its own: turning night on must not repaint it
+   navy, so its tokens are repeated for the .dark case and win by order. */
+html.dark[data-palette="charcoal"]{
+  color-scheme:dark;
+  --bg:#1b1917;--surface:#232120;--surface-2:#2b2826;--surface-3:#353130;
+  --ink:#f2ece3;--ink-2:#d6cec2;--muted:#a2988c;
+  --line:rgba(242,236,227,.10);--line-2:rgba(242,236,227,.18);
+  --primary:#7d5b3c;--primary-deep:#63482f;--primary-soft:#2e2723;
+  --primary-hover:#8d6745;--primary-ink:#e8cbab;
+  --gold:#e8c9a0;--gold-strong:#f2dcc0;--gold-soft:#2f2721;--gold-hover:#f4e0c6;
+  --danger:#e06052;--danger-soft:#3a211e;--success:#4d9e70;--success-soft:#1c352a;
+  --info:#5fa3d9;--info-soft:#212f42;
+}
 html.dark{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}
 
 body{background:var(--bg);min-height:100dvh;color:var(--ink);font-family:var(--font-cairo), "Segoe UI", system-ui, sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizelegibility;padding-top:env(safe-area-inset-top, 0px)}
