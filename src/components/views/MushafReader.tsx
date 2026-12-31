@@ -920,6 +920,10 @@ export function MushafReaderView({
     }
   }, []);
   const [imgError, setImgError] = useState(false);
+  /* The page whose scan has actually painted. A page that is still downloading
+     used to be an empty sheet, which reads as the app losing the page. */
+  const [imgLoadedPage, setImgLoadedPage] = useState<number | null>(null);
+  const pageReady = imgLoadedPage === page;
   const [imgRetryKey, setImgRetryKey] = useState(0);
 
   // Mode determines the page range and which session/storage to use.
@@ -3616,10 +3620,14 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
             >
               {imgError ? (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-8 text-center">
-                  <p className="text-sm font-black text-[#5a4a28]">
+                  {/* These colours were fixed to the ivory sheet, so on the
+                      night, black and charcoal sheets the message was dark
+                      brown on dark brown — unreadable exactly when the reader
+                      needs it. */}
+                  <p className="text-sm font-black text-ink">
                     {t("mushaf.pageLoadError")}
                   </p>
-                  <p className="text-xs font-bold text-[#5a4a28]/70">
+                  <p className="text-xs font-bold text-ink/70">
                     {t("mushaf.pageNumber", { page: String(page) })}
                   </p>
                   <button
@@ -3634,6 +3642,15 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                   </button>
                 </div>
               ) : (
+                <>
+                  {!pageReady && (
+                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2">
+                      <span className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-gold-strong" />
+                      <p className="text-[11px] font-bold text-muted">
+                        {t("mushaf.pageLoading")}
+                      </p>
+                    </div>
+                  )}
                 <Image
                   key={imgRetryKey}
                   ref={pageImgRef}
@@ -3641,6 +3658,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                   height={1656}
                   unoptimized
                   onLoad={(e) => {
+                    setImgLoadedPage(page);
                     measureGlyphRow(page, e.currentTarget);
                     applyViewRaw(viewRef.current, false);
                   }}
@@ -3665,6 +3683,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                       : { maxWidth: "100%", maxHeight: "100%" }
                   }
                 />
+                </>
               )}
               {/* The printed ayah the app means right now: the one whose sheet
                   is open, or the one being recited on this page. */}
