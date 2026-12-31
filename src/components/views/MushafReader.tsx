@@ -879,6 +879,16 @@ export function MushafReaderView({
   /* Which pages are mounted around the visible one. */
   const [scrollWin, setScrollWin] = useState<{ first: number; last: number } | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  /* Where a touch stopped the descent, so a second tap inside the double-tap
+     window can pick it up again from the same pixel at the same speed (Amr,
+     31 Dec). Cleared once the surface re-opens on it. */
+  const resumeScrollTop = useRef<number | null>(null);
+  const walkStoppedAt = useRef<number>(0);
+  const walkStoppedDir = useRef<1 | -1>(1);
+  /* startWalk is defined further down the component; the double-tap handler is
+     above it, so it reaches the walk through this ref instead of a binding
+     that is still in its temporal dead zone when the handler is created. */
+  const startWalkRef = useRef<(dir: 1 | -1) => void>(() => {});
   /* Page to land on when the surface mounts. Held in a ref, not in the effect
      deps, so a committed page or a re-measured stage never yanks the reader
      back to where the scroll started. */
@@ -2155,12 +2165,22 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
        are state, so resuming is only clearing the pause — nothing restarts at
        the first page and no setting is rewritten. Zoom stays the double tap
        for a reader with no descent session running. */
+    /* A walk the touch just stopped: the second tap of the double picks it up
+       again from the same place, at the speed it was already running. */
+    if (
+      walkDir === null &&
+      resumeScrollTop.current !== null &&
+      Date.now() - walkStoppedAt.current <= DOUBLE_TAP_MS * 2
+    ) {
+      startWalkRef.current(walkStoppedDir.current);
+      return;
+    }
     if (autoScrollOn && !isQuranMode && !isDone) {
       setAutoPaused(false);
       return;
     }
     toggleZoom();
-  }, [autoScrollOn, isQuranMode, isDone, setAutoPaused, toggleZoom]);
+  }, [autoScrollOn, isQuranMode, isDone, setAutoPaused, toggleZoom, walkDir]);
 
   const handleTap = useCallback(() => {    const now = Date.now();
     if (now - lastTapTime.current < DOUBLE_TAP_MS) {
@@ -2190,8 +2210,15 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
   const onTouchStart = useCallback(
     (e: React.TouchEvent) => {
       if (celebration) return;
-      // Any touch of the mushaf sheet stops a running walk.
-      if (walkDir !== null) endWalk();
+      // Any touch of the mushaf sheet stops a running walk. The position it
+      // stopped at is kept: a second tap inside the double-tap window resumes
+      // there instead of at the top of the page.
+      if (walkDir !== null) {
+        resumeScrollTop.current = scrollRef.current ? scrollRef.current.scrollTop : null;
+        walkStoppedAt.current = Date.now();
+        walkStoppedDir.current = walkDir;
+        endWalk();
+      }
       // Smart pause: any touch of the mushaf sheet pauses the auto-scroll.
       if (autoScrollOn && !autoPaused && !isQuranMode) setAutoPaused(true);
       const t = e.touches;
@@ -2567,7 +2594,10 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
       scrollAnchored.current = true;
       const want = scrollAnchor.current ?? pageRef.current ?? range.start;
       scrollAnchor.current = null;
-      el.scrollTop = Math.max(0, scrollPage.tops[want - range.start] ?? 0);
+      const resumeAt = resumeScrollTop.current;
+      resumeScrollTop.current = null;
+      el.scrollTop =
+        resumeAt !== null ? resumeAt : Math.max(0, scrollPage.tops[want - range.start] ?? 0);
     }
     const idx = Math.max(0, (pageRef.current ?? range.start) - range.start);
     const first = clampPage(range.start + idx - SCROLL_KEEP_BEFORE, range.start, range.end);
@@ -2740,6 +2770,10 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
     },
     [page, area, walkDir, range.start, range.end, showToast, t, endWalk, goTo],
   );
+
+  useEffect(() => {
+    startWalkRef.current = startWalk;
+  }, [startWalk]);
 
   const flowDown = useCallback(() => {
     if (page === null || !area) return;
