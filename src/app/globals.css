@@ -2378,3 +2378,49 @@ html.black[data-palette] .wardi-hero{
 }
 html.black .wardi-glass{background-color:rgba(255,255,255,.045)}
 html.black .felt-card{background-color:#0c0c0e}
+
+/* ==========================================================================
+   «فحمي» — charcoal. Appended last on purpose: the canvas, hero and pattern
+   rules for the other palettes are more specific than the base `.dark` ones,
+   so the charcoal set has to come after them to win for its own palette.
+   Charcoal is a warm near-black, never #000: pure black is its own theme.
+   ========================================================================== */
+:root[data-palette="charcoal"] .wardi-home,
+html.dark[data-palette="charcoal"] .wardi-home{
+  --bg:#1b1917; --surface:#232120; --surface-2:#2b2826; --surface-3:#353130;
+  --ink:#f2ece3; --ink-2:#d6cec2; --muted:#a2988c;
+  --line:rgba(242,236,227,.10); --line-2:rgba(242,236,227,.18);
+  --primary:#7d5b3c; --primary-deep:#63482f; --primary-soft:#2e2723;
+  --primary-hover:#8d6745; --primary-ink:#e8cbab;
+  --gold:#e8c9a0; --gold-strong:#f2dcc0; --gold-soft:#2f2721; --gold-hover:#f4e0c6;
+  color:var(--ink);
+  background:
+    radial-gradient(92% 42% at 50% -6%, #2c2722 0%, rgba(27,25,23,0) 62%),
+    linear-gradient(180deg, #211e1b 0%, #1b1917 48%, #151312 100%);
+}
+html.black[data-palette="charcoal"] .wardi-home{
+  --bg:#000000; --surface:#0d0c0b; --surface-2:#141211; --surface-3:#1b1917;
+  --ink:#f4efe8; --ink-2:#d3cbc1; --muted:#a79d91;
+  --line:rgba(244,239,232,.13); --line-2:rgba(244,239,232,.22);
+  --primary:#6b4d32; --primary-deep:#543b26; --primary-soft:#14100d;
+  --primary-hover:#7d5b3c; --primary-ink:#e8cbab;
+  --gold:#e8c9a0; --gold-strong:#f2dcc0; --gold-soft:#14100d;
+  background-image:none;
+  background-color:#000;
+}
+:root[data-palette="charcoal"] .wardi-hero,
+html.dark[data-palette="charcoal"] .wardi-hero{
+  background:linear-gradient(155deg, #2b2621 0%, #241f1c 52%, #1d1a17 100%);
+  border-color:rgba(242,236,227,.16);
+}
+:root[data-palette="charcoal"] .wardi-canvas-pattern,
+:root[data-palette="charcoal"] .wardi-canvas-pattern-fine,
+:root[data-palette="charcoal"] .wardi-hero-pattern,
+:root[data-palette="charcoal"] .wardi-card-pattern,
+:root[data-palette="charcoal"] .wardi-app-pattern{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23E8C9A0' stroke-width='1.05'%3E%3Crect x='22' y='22' width='76' height='76'/%3E%3Crect x='22' y='22' width='76' height='76' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Crect x='52' y='52' width='16' height='16' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E");
+}
+:root[data-palette="charcoal"] .wardi-canvas-rose{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23E8C9A0' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='100' cy='86' r='30'/%3E%3Cpath d='M100 56c14 0 24 12 24 30s-10 30-24 30-24-12-24-30 10-30 24-30z'/%3E%3Cpath d='M76 86c0-18 10-30 24-30M124 86c0 18-10 30-24 30'/%3E%3C/g%3E%3C/svg%3E");
+  opacity:.20;
+}
