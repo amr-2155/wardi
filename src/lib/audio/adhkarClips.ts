@@ -1,3 +1,4 @@
+import { hisnAudioUrl } from "./hisnmuslim";
 /**
  * Per-dhikr adhkar recordings (hadith adhkar).
  *
@@ -71,6 +72,19 @@ export function adhkarClip(dhikrId: string): { url: string; reciter: AdhkarClipR
   return c ? { url: c.base + c.file, reciter: c.reciter } : null;
 }
 
+/** Where a card's own recording lives: the cut clip when one was verified, else
+    the published per-dhikr recitation the card's `hisnId` points at. */
+export type DhikrAudio = { url: string; kind: "clip" | "hisn" };
+
+export function dhikrAudio(dhikrId: string, hisnId?: number): DhikrAudio | null {
+  const clip = adhkarClip(dhikrId);
+  if (clip) return { url: clip.url, kind: "clip" };
+  if (typeof hisnId === "number" && hisnId > 0) {
+    return { url: hisnAudioUrl(hisnId), kind: "hisn" };
+  }
+  return null;
+}
+
 export function adhkarClipCount(): number {
   return Object.keys(CLIPS).length;
 }
@@ -99,14 +113,13 @@ export function stopAdhkarClip(): void {
  * showing a button that silently does nothing.
  */
 export function playAdhkarClip(
-  dhikrId: string,
+  url: string,
   onEnd?: () => void,
   onError?: () => void
 ): boolean {
-  const clip = adhkarClip(dhikrId);
-  if (!clip || typeof Audio === "undefined") return false;
+  if (!url || typeof Audio === "undefined") return false;
   stopAdhkarClip();
-  const el = new Audio(clip.url);
+  const el = new Audio(url);
   el.preload = "none";
   playing = el;
   el.onended = () => {

@@ -17,7 +17,7 @@ import type { TouchEvent as ReactTouchEvent } from "react";
 import { Card } from "@/components/ui";
 import { ProgressRing } from "@/components/ProgressRing";
 import type { DhikrItem } from "@/data/adhkar";
-import { adhkarClip, playAdhkarClip, stopAdhkarClip } from "@/lib/audio/adhkarClips";
+import { dhikrAudio, playAdhkarClip, stopAdhkarClip } from "@/lib/audio/adhkarClips";
 import { loadDhikrFeedback, playCompletionFeedback, playDhikrTapFeedback } from "@/lib/dhikrFeedback";
 import {
   DHIKR_FONTS,
@@ -148,7 +148,7 @@ export function DhikrReciter({
   /* The dhikr's own recording, when one was cut and verified. A button is
      drawn only for a clip that exists: a play control that finds nothing is
      worse than no control at all. */
-  const clip = useMemo(() => (item ? adhkarClip(item.id) : null), [item]);
+  const clip = useMemo(() => (item ? dhikrAudio(item.id, item.hisnId) : null), [item]);
   /* Keyed to the card it belongs to, so turning the page starts from idle
      without an effect that writes state on every turn. */
   const [clipUi, setClipUi] = useState<{
@@ -173,7 +173,7 @@ export function DhikrReciter({
     }
     setClip("playing");
     const started = playAdhkarClip(
-      item.id,
+      clip.url,
       () => setClip("idle"),
       () => setClip("failed")
     );
