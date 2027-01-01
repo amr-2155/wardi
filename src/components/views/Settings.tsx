@@ -271,7 +271,10 @@ export function SettingsView({
 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-lg px-5 pb-32 pt-6">
-      <h2 className="text-2xl font-black">{t("settings.title")}</h2>
+      {/* The rule sits under the title's last line; at this size the Arabic
+          tails (ت، ا) hang below the line box, so the title carries its own
+          bottom padding instead of letting the gold line strike through it. */}
+      <h2 className="text-2xl font-black pb-1.5">{t("settings.title")}</h2>
       <span aria-hidden className="wardi-rule-gold mt-2" />
 
       <SettingsSection

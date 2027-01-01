@@ -991,7 +991,7 @@ const AR: Record<string, string> = {
   "adhkar.title": "الأذكار",
   "adhkar.todayProgress": "تقدم اليوم",
   "adhkar.resume": "أكمل من حيث توقفت",
-  "adhkar.separator": "آ·",
+  "adhkar.separator": " · ",
   "adhkar.unfavorite": "إزالة من المفضلة",
 
 
