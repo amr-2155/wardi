@@ -155,13 +155,18 @@ export function PrayerBar({ onOpenPrayer }: { onOpenPrayer: () => void }) {
           <ChevronLeft size={16} className="shrink-0 text-muted" />
         </div>
 
-        {/* progress bar */}
+        {/* How much of this interval has passed. The strip used to sit flush on
+            the bottom edge, where the card's rounded corner swallowed all but a
+            dark sliver of it; an inset track survives the corner and reads as a
+            meter instead of a glitch. */}
         {next && next.secondsTo > 0 && (
-          <div className="h-[3px] w-full">
-            <div
-              className="h-full bg-gradient-to-l from-gold/80 to-primary/60 transition-[width] duration-1000 ease-linear"
-              style={{ width: `${progress}%` }}
-            />
+          <div className="px-4 pb-3">
+            <div className="h-1 w-full overflow-hidden rounded-full bg-surface-3">
+              <div
+                className="h-full rounded-full bg-gradient-to-l from-gold to-primary transition-[width] duration-1000 ease-linear"
+                style={{ width: `${Math.max(2, progress)}%` }}
+              />
+            </div>
           </div>
         )}
 
