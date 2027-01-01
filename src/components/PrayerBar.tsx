@@ -129,15 +129,18 @@ export function PrayerBar({ onOpenPrayer }: { onOpenPrayer: () => void }) {
                     </span>
                   )}
                 </span>
-                <span className="block text-[11px] font-bold tabular-nums text-muted">
+                {/* The countdown answers "how long do I have"; the clock time
+                    is the anchor it counts down to. The old card hung the
+                    "time remaining" label on the clock time instead. */}
+                <span className="mt-0.5 block text-[13.5px] font-black leading-tight tabular-nums text-primary-ink">
                   {countdownLabel}
                 </span>
               </span>
               <span className="flex shrink-0 flex-col items-end">
-                <span className="text-sm font-black leading-tight tabular-nums text-primary-ink">
+                <span className="text-[15px] font-black leading-tight tabular-nums text-ink">
                   {formatTime(next.time, arabicDigits)}
                 </span>
-                <span className="text-[10px] font-bold text-muted">{t("prayer.remaining")}</span>
+                <span className="text-[10px] font-bold text-muted">{t("prayer.adhanAt")}</span>
               </span>
             </>
           ) : (

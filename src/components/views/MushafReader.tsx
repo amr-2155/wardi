@@ -3258,34 +3258,32 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               skin gets it, not only reveal. */}
           {(
             <div
-              className={`pointer-events-none absolute inset-y-0 end-1.5 my-auto flex h-7 w-7 items-center justify-center transition-opacity duration-200 ${
+              className={`pointer-events-none absolute inset-y-0 end-1.5 my-auto flex h-7 w-7 items-center justify-center gap-1 transition-opacity duration-200 ${
                 chrome ? "opacity-0" : "opacity-100"
               }`}
               aria-label={t(isQuranMode ? "mushaf.quranProgress" : "mushaf.wardProgress")}
               role="img"
             >
-              <svg viewBox="0 0 36 36" className="h-7 w-7 -rotate-90" aria-hidden>
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="15.5"
-                  fill="none"
-                  stroke="color-mix(in oklab, var(--mgold) 24%, transparent)"
-                  strokeWidth="2.4"
-                />
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="15.5"
-                  fill="none"
-                  stroke="var(--mgold)"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeDasharray={`${(Math.max(0, Math.min(100, donePct)) / 100) * 97.4} 97.4`}
-                />
-              </svg>
+              {/* The figure with a bar beside it, and no bar until there is
+                  something to fill: the old badge squeezed an 8px number into
+                  a 28px ring and read as a hole at the start of a ward. */}
+              {Math.round(donePct) > 0 && (
+                <span
+                  className="h-1.5 w-6 overflow-hidden rounded-full"
+                  style={{ background: "color-mix(in oklab, var(--mgold) 24%, transparent)" }}
+                  aria-hidden
+                >
+                  <span
+                    className="block h-full rounded-full"
+                    style={{
+                      width: `${Math.max(0, Math.min(100, donePct))}%`,
+                      background: "var(--mgold)",
+                    }}
+                  />
+                </span>
+              )}
               <span
-                className="absolute text-[8px] font-black tabular-nums"
+                className="text-[9.5px] font-black tabular-nums"
                 style={{ color: "var(--mink)" }}
               >
                 {`${Math.round(donePct)}%`}

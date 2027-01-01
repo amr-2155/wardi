@@ -634,41 +634,43 @@ export function HomeView({
         </div>
 
         <div className="relative mt-4 flex items-center gap-3">
+          {/* The pages left are the card's one figure, so the ring belongs
+              around them: the number and its own progress in one place, at a
+              size that stays legible at zero instead of a separate empty
+              ring off to the side. */}
+          <div className="ring-inset shrink-0">
+            <ProgressRing
+              percent={todayPercent}
+              animated
+              drawMs={700}
+              showDot={todayPercent > 0}
+              size={82}
+              stroke={7}
+              track="color-mix(in oklab, var(--gold-strong) 26%, transparent)"
+              bar="var(--gold-strong)"
+              label={
+                <span className="flex flex-col items-center leading-none">
+                  <span className="text-[23px] font-black text-ink">
+                    {numStr(data.remainingPages)}
+                  </span>
+                  <span className="mt-1 text-[8.5px] font-bold text-ink/70">
+                    {t("home.remainingLabel")} {t("home.pagesWord")}
+                  </span>
+                </span>
+              }
+            />
+          </div>
           <div className="min-w-0 flex-1">
             {/* One sentence instead of three competing numbers (Amr, 28 Dec):
-                where today's ward runs, then how much of it is left as the one
-                big figure on the card. */}
+                where today's ward runs, then how much of it is left. */}
             <p className="text-[11px] font-bold text-ink/70">
               {t("home.wardToday", { from: numStr(data.startPage), to: numStr(data.endPage) })}
             </p>
-            <div className="mt-1.5 flex items-baseline gap-2">
-              <span className="text-[11px] font-bold text-ink/75">{t("home.remainingLabel")}</span>
-              <span className="text-[38px] font-black leading-none">{numStr(data.remainingPages)}</span>
-              <span className="text-[13px] font-bold text-ink/75">{t("home.pagesWord")}</span>
-            </div>
             {/* Pages say how much; minutes say whether it fits right now. */}
             <p className="mt-1 text-[10.5px] font-bold text-ink/55">
               {t("home.estimate", { n: numStr(estimateMinutes(data.todayPages)) })}
             </p>
           </div>
-          {/* A ring sitting at zero is a hole, not a progress bar: it appears
-              once there is something to show. */}
-          {todayPercent > 0 && (
-            <div className="ring-inset">
-              <ProgressRing
-                percent={todayPercent}
-                animated
-                drawMs={700}
-                showDot
-                size={96}
-                stroke={8}
-                track="color-mix(in oklab, var(--ink) 14%, transparent)"
-                bar="var(--gold)"
-                className="shrink-0"
-                label={<span className="text-base font-black text-ink">{todayPercent}%</span>}
-              />
-            </div>
-          )}
         </div>
 
 
