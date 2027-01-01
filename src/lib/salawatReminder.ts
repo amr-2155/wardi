@@ -36,7 +36,7 @@ const MAX_QUEUE = 48;
 const MIN_INTERVAL = 15;
 
 export const SALAWAT_TITLE = "الصلاة على النبي ﷺ";
-export const SALAWAT_BODY = "اللهم صل على محمد وعلى آل محمد — رواه البخاري (٣٣٧٠)";
+export const SALAWAT_BODY = "اللهم صل على محمد وعلى آل محمد — رواه البخاري (3370)";
 
 export type SalawatStatus =
   | "scheduled"

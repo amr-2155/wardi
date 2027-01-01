@@ -390,10 +390,11 @@ export function ProgressView({ data }: { data: WardData }) {
       </div>
 
       {completedList.length === 0 ? (
-        <Card className="p-8 text-center">
-          <Sparkles size={28} className="mx-auto mb-3 text-gold-strong" />
-          <p className="text-sm font-bold">{t("khatma.noCompleted")}</p>
-          <p className="mt-1 text-[11px] text-muted">{t("khatma.keepGoing")}</p>
+        <Card className="flex items-center gap-2.5 px-4 py-3">
+          <Sparkles size={16} className="shrink-0 text-gold-strong" />
+          <p className="text-[11px] font-bold text-muted">
+            {t("khatma.noCompleted")} — {t("khatma.keepGoing")}
+          </p>
         </Card>
       ) : (
         <div className="space-y-2">
@@ -473,9 +474,9 @@ export function ProgressView({ data }: { data: WardData }) {
       </div>
 
       {data.history.length === 0 ? (
-        <Card className="p-10 text-center text-muted">
-          <History size={30} className="mx-auto mb-3" />
-          {t("history.empty")}
+        <Card className="flex items-center gap-2.5 px-4 py-3 text-muted">
+          <History size={16} className="shrink-0" />
+          <p className="text-[11px] font-bold">{t("history.empty")}</p>
         </Card>
       ) : (
         <div className="space-y-2">

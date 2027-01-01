@@ -578,11 +578,15 @@ export function DhikrReciter({
 
                 <div className="dhikr-gap mt-2" style={{ minHeight: 19 }}>
                   <p ref={sourceRef} className="card-source break-words text-center">
-                    {locale === "ar"
-                      ? /* Arabic-Indic digits live at U+0660..U+0669; deriving them from the
-       code point keeps this file free of Arabic string literals. */
-                        item.source.replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)))
-                      : item.source}
+                    {/* Every number in the app reads in Latin digits, the
+                        hadith citations inside the Arabic quotation included
+                        (Amr, 2 Jan 2027). The dataset already holds them in
+                        Latin digits, so the source line is printed as is. */}
+                    {/* Latin digits in an RTL paragraph reorder around the
+                        colon and the hyphen, so a citation printed
+                        "(2:285-286)" read "(286-285:2)". LRI/PDI isolates the
+                        parenthetical and keeps it in its own direction. */}
+                    {item.source.replace(/\(([^)]+)\)/g, "\u2066($1)\u2069")}
                   </p>
                 </div>
               </div>

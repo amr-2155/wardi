@@ -775,7 +775,14 @@ function SettingsSection({
           className={"shrink-0 text-muted transition-transform duration-200 " + (open ? "rotate-180" : "")}
         />
       </button>
-      {open && <div className="settings-flat mt-3 animate-fade-up">{children}</div>}
+      {/* The open section's content used to float straight on the page while
+          its own header was a card, so an expanded section read as a header
+          followed by loose text. The wrapper gives it the same surface. */}
+      {open && (
+        <div className="settings-flat mt-2 animate-fade-up rounded-[20px] bg-surface-2/60 p-2.5">
+          {children}
+        </div>
+      )}
     </section>
   );
 }

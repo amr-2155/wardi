@@ -464,7 +464,12 @@ export function LibraryView({
               <History size={19} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-black text-ink">{t("library.continueTitle")}</span>
+              {/* Before the first reading there is nothing to continue, and
+                  "resume where you stopped" over page 1 told a reader they
+                  had lost a place they never had. */}
+              <span className="block text-sm font-black text-ink">
+                {resumePage > 1 ? t("library.continueTitle") : t("library.startFromFirst")}
+              </span>
               <span className="mt-0.5 block text-[10px] leading-4 text-muted">
                 {t("library.continuePage", {
                   page: String(resumePage),

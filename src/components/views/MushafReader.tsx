@@ -1103,6 +1103,16 @@ export function MushafReaderView({
   const wardPct = clampValue(rangeTotal > 0 ? (wardReached / rangeTotal) * 100 : 0, 0, 100);
   const wardDone = isQuranMode ? false : wardIsComplete(session);
   const donePct = isQuranMode ? quranPct : wardPct;
+  /* What the bare-state corner says. A ward is counted in pages, because a
+     25-page ward moves in 4% steps and a reader on the first page watched a
+     0% that could not move until the page was confirmed. Free reading keeps
+     the mushaf percentage, and shows nothing at all while it still rounds to
+     zero — the same rule the bar beside it already followed. */
+  const cornerFigure = isQuranMode
+    ? Math.round(donePct) > 0
+      ? `${Math.round(donePct)}%`
+      : ""
+    : `${wardReached} / ${rangeTotal}`;
   const remainingPages = Math.max(0, rangeTotal - (isQuranMode ? quranProgress : wardReached));
 
   const isDone = isQuranMode
@@ -3258,7 +3268,7 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
               skin gets it, not only reveal. */}
           {(
             <div
-              className={`pointer-events-none absolute inset-y-0 end-1.5 my-auto flex h-7 w-7 items-center justify-center gap-1 transition-opacity duration-200 ${
+              className={`pointer-events-none absolute inset-y-0 end-1.5 my-auto flex h-7 w-auto min-w-7 items-center justify-center gap-1 px-1 transition-opacity duration-200 ${
                 chrome ? "opacity-0" : "opacity-100"
               }`}
               aria-label={t(isQuranMode ? "mushaf.quranProgress" : "mushaf.wardProgress")}
@@ -3282,11 +3292,17 @@ scrollSpeed: clampValue(prev?.scrollSpeed ?? DEFAULT_SCROLL_SPEED, MIN_SCROLL_SP
                   />
                 </span>
               )}
+              {/* In the ward the figure is pages, not a percentage: a
+                  25-page ward moves in 4% steps, so a reader on the first
+                  page watched a 0% that could not move until the page was
+                  confirmed. Quran mode keeps the percentage, which is the
+                  honest unit for a whole-mushaf position. */}
               <span
+                dir="ltr"
                 className="text-[9.5px] font-black tabular-nums"
                 style={{ color: "var(--mink)" }}
               >
-                {`${Math.round(donePct)}%`}
+                {cornerFigure}
               </span>
             </div>
           )}
