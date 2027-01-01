@@ -400,7 +400,7 @@ function AdhkarCategoryList({
   onSetCount: (itemId: string, next: number) => void;
   onToggleFavorite: (id: string) => void;
 }) {
-  const { locale, t } = useLocale();
+  const { t } = useLocale();
   const numStr = (v: number) => String(v);
   const [query, setQuery] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -473,12 +473,13 @@ function AdhkarCategoryList({
                 {t("adhkar.startReciteHint")}
               </span>
             </span>
-            {/* The count pair is drawn as an LTR row: Arabic-Indic digits
-                around a spaced slash flip in an RTL paragraph. */}
+            {/* Latin digits, like every other count in the app, and drawn as
+                an LTR row so the pair around a spaced slash cannot flip in an
+                RTL paragraph. */}
             <span dir="ltr" className="inline-flex shrink-0 items-baseline gap-1 text-[13px] font-black tabular-nums text-gold-strong">
-              <span>{new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en").format(doneCount)}</span>
+              <span>{numStr(doneCount)}</span>
               <span aria-hidden className="opacity-40">/</span>
-              <span>{new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en").format(items.length)}</span>
+              <span>{numStr(items.length)}</span>
             </span>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold text-primary-deep">
               <ChevronLeft size={16} className="ltr:rotate-180" />
@@ -526,7 +527,8 @@ function AdhkarCategoryList({
 
       {/* Completion feedback as two switches, not a card: it is a setting, and
           its two long descriptions were the tallest block above the content. */}
-      <div className="mt-2.5 flex items-center gap-2 animate-fade-up" style={{ animationDelay: "100ms" }}>
+      <div className="mt-2.5 animate-fade-up" style={{ animationDelay: "100ms" }}>
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => setFeedbackKey("haptic", !feedback.haptic)}
@@ -553,7 +555,11 @@ function AdhkarCategoryList({
           {t("adhkar.completeSound")}
           <span aria-hidden className={`ms-0.5 h-1.5 w-1.5 rounded-full ${feedback.sound ? "bg-gold-strong" : "bg-muted/40"}`} />
         </button>
-        <span className="ms-auto text-[11.5px] font-bold text-muted/80">{t("adhkar.dailyReset")}</span>
+      </div>
+      {/* The reset note used to sit at the end of the switch row with
+          ms-auto, where the two switches left it no room and it was clipped by
+          the screen edge. It gets its own line under them instead. */}
+      <p className="mt-1.5 text-[11px] font-bold text-muted/80">{t("adhkar.dailyReset")}</p>
       </div>
 
       <div className="mt-4 flex flex-col gap-3">

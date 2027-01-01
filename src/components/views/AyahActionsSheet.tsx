@@ -254,7 +254,7 @@ export function AyahActionsSheet({
             <section className="mt-5">
               <h4 className="mb-2 text-sm font-black">{t("ayah.tafsirTitle")}</h4>
               {shownModel && shownModel.status !== "unavailable" ? (
-                <TafsirPanel model={shownModel} />
+                <TafsirPanel model={shownModel} hideVerse />
               ) : tafsir ? (
                 <TafsirSections tafsir={tafsir} />
               ) : (

@@ -1,11 +1,35 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { ChevronLeft, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui";
 import { useLocale } from "@/lib/locale";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { SurahListView } from "./SurahListView";
+
+const LATIN_ONLY = /^[\x20-\x7E]+$/;
+
+/* The two facts a reciter row can add to the name: a Latin transliteration
+   (the API sends the Arabic name back as englishName for most reciters, so
+   printing it unconditionally repeated the name on a second line) and the
+   recitation style. */
+function reciterFacts(
+  reciter: { name: string; englishName: string; style?: string | null },
+  t: (key: string) => string
+): { latin: string; style: string } {
+  const latin = reciter.englishName?.trim() ?? "";
+  return {
+    latin: latin && LATIN_ONLY.test(latin) && latin !== reciter.name ? latin : "",
+    style:
+      reciter.style === "murattal"
+        ? t("audio.style.murattal")
+        : reciter.style === "mujawwad"
+          ? t("audio.style.mujawwad")
+          : reciter.style === "normal"
+            ? t("audio.style.normal")
+            : "",
+  };
+}
 
 /**
  * RecitersView — the first step of the audio UX.
@@ -112,43 +136,40 @@ export function RecitersView() {
       <div className="mt-2 flex flex-col gap-1.5">
         {filtered.map((reciter, i) => {
           const isSelected = false;
+          const facts = reciterFacts(reciter, t);
           return (
             <button
               key={reciter.id}
               type="button"
               onClick={() => void selectReciter(reciter.id)}
-              className={`flex items-center justify-between rounded-2xl border border-line bg-surface p-3.5 text-right transition animate-fade-up ${
+              className={`flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-right transition animate-fade-up ${
                 isSelected
                   ? "border-gold/50 bg-primary-soft"
                   : "hover:border-gold/30 hover:bg-surface-2"
               }`}
               style={{ animationDelay: `${i * 40}ms` }}
             >
-              <div className="flex flex-col items-end">
-                <span className="text-sm font-black text-ink">
+              <span className="flex min-w-0 flex-1 flex-col items-end">
+                <span className="w-full truncate text-sm font-black text-ink">
                   {reciter.name}
                 </span>
-                <span className="text-xs text-muted">
-                  {reciter.englishName}
-                  {reciter.style && (
-                    <span className="mx-1">•</span>
-                  )}
-                  {reciter.style && (
-                    <span className="text-[10px] text-muted">
-                      {reciter.style === "murattal"
-                        ? "مورتل"
-                        : reciter.style === "mujawwad"
-                        ? "مجوّد"
-                        : "عادي"}
-                    </span>
-                  )}
+                {facts.latin && (
+                  <span className="w-full truncate text-[10px] text-muted">
+                    {facts.latin}
+                  </span>
+                )}
+              </span>
+              {facts.style && (
+                <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[10px] font-bold text-muted">
+                  {facts.style}
                 </span>
-              </div>
+              )}
               {isSelected && (
-                <span className="text-[10px] font-black text-primary-ink">
+                <span className="shrink-0 text-[10px] font-black text-primary-ink">
                   {t("audio.selected")}
                 </span>
               )}
+              <ChevronLeft size={16} className="shrink-0 text-muted rtl:rotate-180" />
             </button>
           );
         })}

@@ -123,16 +123,15 @@ export function DhikrReciter({
   const fontLabelKey =
     (DHIKR_FONTS.find((f) => f.id === dhikrType.font) ?? DHIKR_FONTS[0]).labelKey;
 
-  const digits = useMemo(
-    () => new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en"),
-    [locale]
-  );
+  /* Latin digits in both locales: the app reads its numbers in English
+     everywhere else (home, ward, progress), and Arabic-Indic digits here made
+     the dhikr counter the only screen that disagreed. */
+  const digits = useMemo(() => new Intl.NumberFormat("en-US"), []);
 
 
-  /* The count pair, drawn as three cells in an LTR flex row. Arabic-Indic
-     digits are "Arabic number" characters, so a pair separated by a spaced
-     slash inside an RTL paragraph was laid out right-to-left and "0 / 1" read
-     as "1 / 0". Cell order in an LTR flex row cannot flip. */
+  /* The count pair, drawn as three cells in an LTR flex row: a pair separated
+     by a spaced slash inside an RTL paragraph was laid out right-to-left and
+     "0 / 1" read as "1 / 0". Cell order in an LTR flex row cannot flip. */
   const fraction = (a: string, b: string) => (
     <span dir="ltr" className="inline-flex items-baseline gap-1 tabular-nums">
       <span>{a}</span>

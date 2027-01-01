@@ -91,6 +91,23 @@ export function ProgressView({ data }: { data: WardData }) {
   const maxBar = Math.max(1, ...bars.map((b) => b.pages));
   const weekPages = bars.reduce((sum, b) => sum + b.pages, 0);
 
+  /* The 30-day strip: one cell per day from the same history the month
+     numbers are summed from, so the reading rhythm is visible instead of a
+     single total. Oldest day first; in an RTL row that reads right to left. */
+  const activity = Array.from({ length: 30 }, (_, i) => {
+    const key = addDays(data.today, -(29 - i));
+    const pages = data.history
+      .filter((item) => item.completed && item.date === key)
+      .reduce((sum, item) => sum + item.pages, 0);
+    return { key, pages };
+  });
+  const activeDays = activity.filter((day) => day.pages > 0).length;
+  const busiestDay = Math.max(1, ...activity.map((day) => day.pages));
+  /* What is left at the planned pace, in days; the khatma card turns it into
+     a date so the plan has an end instead of only a count. */
+  const paceDays =
+    data.settings.dailyPages > 0 ? Math.ceil(khatmaRemaining / data.settings.dailyPages) : 0;
+
   const shareAsText = async () => {
     const text = t("stats.weekShareText", { n: weekPages, app: t("app.name") });
     if (navigator.share) {
@@ -185,6 +202,13 @@ export function ProgressView({ data }: { data: WardData }) {
             <p className="mt-0.5 text-[11px] text-gold">
               {t("khatma.remaining", { n: khatmaRemaining })}
             </p>
+            {paceDays > 0 && (
+              <p className="mt-1 text-[10px] font-bold text-white/55">
+                {t("khatma.expectedFinish", {
+                  date: formatLocaleShort(locale, addDays(data.today, paceDays)),
+                })}
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -260,6 +284,41 @@ export function ProgressView({ data }: { data: WardData }) {
         <SummaryCard label={t("history.totalPages")} value={`${data.totalRead}`} unit={t("week.pages")} />
       </div>
 
+      <Card className="mt-3 p-4">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[11px] font-black text-ink">{t("progress.activityTitle")}</p>
+          <p className="text-[10px] font-bold text-muted">
+            {t("progress.activitySummary", { n: activeDays })}
+          </p>
+        </div>
+        <div className="mt-2.5 flex h-7 items-stretch gap-[2px]" aria-hidden="true">
+          {activity.map((day, i) => (
+            <span
+              key={day.key}
+              className={`flex-1 rounded-[2px] ${
+                day.pages === 0
+                  ? "bg-surface-2"
+                  : day.pages / busiestDay <= 0.34
+                    ? "bg-gold/35"
+                    : day.pages / busiestDay <= 0.67
+                      ? "bg-gold/65"
+                      : "bg-gold"
+              } ${i === activity.length - 1 ? "ring-1 ring-gold-strong/50" : ""}`}
+            />
+          ))}
+        </div>
+        <div className="mt-1.5 flex items-center justify-between text-[9px] font-bold text-muted">
+          <span>{t("progress.activityLess")}</span>
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-2 rounded-[2px] bg-surface-2" />
+            <span className="h-2 w-2 rounded-[2px] bg-gold/35" />
+            <span className="h-2 w-2 rounded-[2px] bg-gold/65" />
+            <span className="h-2 w-2 rounded-[2px] bg-gold" />
+          </span>
+          <span>{t("progress.activityMore")}</span>
+        </div>
+      </Card>
+
       <Card className="mt-3 flex items-center justify-between gap-3 p-4">
         <div className="flex items-center gap-2">
           <Sparkles size={16} className="text-gold-strong" />
@@ -311,14 +370,18 @@ export function ProgressView({ data }: { data: WardData }) {
       </>
       )}
 
-      <button
-        type="button"
-        onClick={() => void handleShareWeek()}
-        className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gold text-sm font-black text-primary-deep shadow-md transition active:scale-[0.98]"
-      >
-        <Share2 size={16} />
-        {t("stats.shareWeek")}
-      </button>
+      {/* A week report of zeros is not a report: the button only exists once
+          there is at least one reading to share. */}
+      {data.history.length > 0 && (
+        <button
+          type="button"
+          onClick={() => void handleShareWeek()}
+          className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gold text-sm font-black text-primary-deep shadow-md transition active:scale-[0.98]"
+        >
+          <Share2 size={16} />
+          {t("stats.shareWeek")}
+        </button>
+      )}
 
       {/* COMPLETED KHATMAS */}
       <div className="mb-2 mt-6 flex items-center gap-1.5 px-1">

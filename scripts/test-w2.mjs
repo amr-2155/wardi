@@ -650,8 +650,9 @@ const ARABIC_INVENTORY = {
     "frozen by decision: audio architecture untouched in W2",
   "src/components/providers/PrayerProvider.tsx":
     "orphaned prayer feature, notification artist string",
-  "src/components/views/audio/RecitersView.tsx":
-    "out of the approved W2 scope: reciter genre labels",
+  /* 2027-01-01: RecitersView left this list because the reciter genre labels
+     moved to locale keys (audio.style.*) during the second visual round; the
+     file now carries no Arabic literal at all. */
   "src/components/TadabburSheet.tsx":
     "out of the approved W2 scope: copy notice (the full-tafsir CTA is now localized)",
 };

@@ -31,7 +31,16 @@ type AvailableModel = Extract<TafsirResult, { status: "curated" | "generated" }>
  * output as draft so it is never mistaken for reviewed commentary. The verse
  * text is displayed from the resolved dataset context, never from the entry.
  */
-export function TafsirPanel({ model }: { model: TafsirResult }) {
+export function TafsirPanel({
+  model,
+  hideVerse = false,
+}: {
+  model: TafsirResult;
+  /* The screen above the panel already shows the ayah in full, so the panel's
+     own verse card repeated it word for word (seen on the ayah screen and in
+     both sheets). Callers that draw the ayah themselves pass this. */
+  hideVerse?: boolean;
+}) {
   const { t } = useLocale();
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<number | null>(null);
@@ -165,12 +174,14 @@ export function TafsirPanel({ model }: { model: TafsirResult }) {
   return (
     <div className="flex flex-col gap-3">
       {/* VERSE (canonical) */}
-      <div className="rounded-2xl border border-gold/30 bg-surface p-4 text-center">
-        <VerseText text={context.verseText} className="text-lg leading-[1.8]" />
-        <p className="mt-2 text-[11px] font-bold text-muted">
-          {t("tadabbur.verseOf", { name: context.chapterName, number: context.ayahNumber })}
-        </p>
-      </div>
+      {!hideVerse && (
+        <div className="rounded-2xl border border-gold/30 bg-surface p-4 text-center">
+          <VerseText text={context.verseText} className="text-lg leading-[1.8]" />
+          <p className="mt-2 text-[11px] font-bold text-muted">
+            {t("tadabbur.verseOf", { name: context.chapterName, number: context.ayahNumber })}
+          </p>
+        </div>
+      )}
 
       {/* REVIEW STATUS */}
       <div

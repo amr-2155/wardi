@@ -190,7 +190,7 @@ export function TadabburSheet({
                 <BookOpen size={14} className="text-gold-strong" />
                 <h3 className="text-sm font-black">{t("ayah.tafsirTitle")}</h3>
               </div>
-              <TafsirPanel model={tafsirModel} />
+              <TafsirPanel model={tafsirModel} hideVerse />
             </section>
           )}
 

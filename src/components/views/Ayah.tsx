@@ -287,7 +287,7 @@ export function AyahView({
             <Sparkles size={14} className="text-gold-strong" />
             <h3 className="text-sm font-black">{t("ayah.tafsirTitle")}</h3>
           </div>
-          <TafsirPanel model={displayModel} />
+          <TafsirPanel model={displayModel} hideVerse />
         </section>
       ) : tafsir ? (
         <section className="mt-6">
